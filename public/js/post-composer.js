@@ -1137,6 +1137,7 @@
                 return;
             }
             continueButton.disabled = true;
+            clearTimeout(saveTimer);
             const synced = await syncServerWhenIdle();
             const mediaSynced = synced && await syncDraftMedia();
             if (!synced || !mediaSynced || revision < 1 || !draftId) {
