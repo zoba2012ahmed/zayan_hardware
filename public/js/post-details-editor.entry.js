@@ -233,7 +233,7 @@ function create({ textarea, host, onChange }) {
     const transformed = lines.map((line, index) => {
       if (type === 'heading') return /^#{1,6}\s/.test(line) ? line.replace(/^#{1,6}\s/, '') : '## ' + line;
       if (type === 'bullet') return /^\s*[-*+]\s/.test(line) ? line.replace(/^\s*[-*+]\s/, '') : '- ' + line;
-      if (type === 'numbered') return /^\s*\\d+[.)]\s/.test(line) ? line.replace(/^\s*\\d+[.)]\s/, '') : (index + 1) + '. ' + line;
+      if (type === 'numbered') return /^\s*\d+[.)]\s/.test(line) ? line.replace(/^\s*\d+[.)]\s/, '') : (index + 1) + '. ' + line;
       return /^\s*>\s?/.test(line) ? line.replace(/^\s*>\s?/, '') : '> ' + line;
     }).join('\n');
     view.dispatch({ changes: { from: first.from, to: last.to, insert: transformed }, selection: { anchor: first.from, head: first.from + transformed.length }, scrollIntoView: true, userEvent: 'input' });
