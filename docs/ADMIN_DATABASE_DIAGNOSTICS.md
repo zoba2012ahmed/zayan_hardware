@@ -33,3 +33,10 @@ A future automated migration runner requires a separately designed migration led
 `db status` now reports only files under `database/managed_migrations/` as candidates for future managed execution. It checks each recorded migration's SHA-256 checksum against the current file and reports checksum drift, unresolved execution states, and orphan ledger records. The historical `database/migrations/000–019` files are listed only as historical artifacts and are never treated as pending managed migrations.
 
 `db preflight` verifies the exact fresh-install baseline marker and checks for unresolved `applying`, `failed`, or `interrupted` ledger states. Both commands remain read-only. A baseline marker is created by `database/fresh_install.sql` only; it is not a shortcut for adopting an existing database.
+
+
+## Managed CLI runner boundary
+
+The managed migration runner is available at `bin/managed-migrate.php` for trusted server-side CLI/SSH use only. It can select any existing database on the configured MySQL/MariaDB server by name; this does not expose migration execution through the website. The browser diagnostic console remains read-only and does not accept `adopt`, `apply`, SQL, shell commands, or backup attestations.
+
+Use the CLI `inspect` / `status` commands first. Existing databases without a ledger can be adopted only after a separately verified database and private-media backup, isolated restore, schema/data comparison, and explicit fingerprint review. See `database/managed_migrations/README.md` for exact commands and manifest requirements. No historical numbered migration is replayed by the managed runner.
