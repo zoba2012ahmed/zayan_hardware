@@ -1,3 +1,12 @@
+## 2026-11-03 — Managed migration runner implemented (runtime unverified)
+
+- Added CLI-only `bin/managed-migrate.php` with `inspect`, `status`, `adopt`, and `apply`.
+- Target database is selected with `--database=NAME` and is not hard-coded to `zayanhardware_db`; host/port/user/password remain in private `.env`. The runner supports MySQL 8.0+ and MariaDB 10.4+.
+- Existing non-empty databases without a ledger can be adopted only after separate verified backup/restore and schema/data review, exact fingerprint confirmation, and explicit target confirmation. Adoption creates only a baseline ledger and operation-audit table.
+- Forward execution is restricted to managed SQL files with JSON manifests, dependencies, pre/postcondition checks, checksums, advisory lock, increasing sequence, and failure-state/audit recording. Historical 000–020 and fresh-install SQL are excluded. Browser diagnostics remain read-only.
+- Tests were not run per owner instruction. No lint or runtime verification is claimed. No DB was created, adopted, modified, or migrated; no migration SQL was executed.
+- Latest implementation/doc commits are on `main`; task MIG-OPEN-001 is IN REVIEW pending owner runtime use and log review.
+
 ## 2026-11-03 — Managed migration portability task opened
 
 - Owner requested direct work on `zoba2012ahmed/zayan_hardware:main` and explicitly asked that tests not be run for this task.
