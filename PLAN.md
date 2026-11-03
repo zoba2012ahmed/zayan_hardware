@@ -31,6 +31,18 @@
 
 ## 4. Active Tasks
 
+### UI-POST-TOOLBAR-001 — Restore Markdown formatting controls in the post composer
+- **Description:** Restore the formatting toolbar for the CodeMirror post-details editor with inline formatting, headings, lists, quotes, code blocks, and dividers while retaining live preview, history, and textarea synchronization.
+- **Priority:** P2
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Toolbar controls render in the RTL composer; each action updates the CodeMirror document and synced textarea; formatting survives draft save/reload; generated bundle matches the entry source; focused JS/PHP checks and browser keyboard/mobile checks are recorded.
+- **Dependencies:** Local esbuild build using the project's locked dependencies; browser verification; Actions allowance before CI.
+- **Affected Files:** `app/views/issues/create.php`, `public/css/post-composer.css`, `public/js/post-composer.js`, `public/js/post-details-editor.entry.js`, `public/js/post-details-editor.bundle.js`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Source edits committed on the feature branch. Bundle rebuild, JS/PHP syntax checks, automated tests, browser behavior, and CI are pending; no passing result is claimed.
+- **Commit/PR:** Feature branch `feat/restore-line-toolbar-20261103`; PR pending.
+- **Implementation Notes:** The target `main` intentionally removed the toolbar in a prior product decision. This branch restores it as a separate, reviewable feature; it does not change `main`.
+
+
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
 - **Description:** Bring PR #48's audio recorder, real mono 16 kHz PCM16 WAV trimming, private original/rendered media separation, draft persistence, server validation, and publish rollback into the current main baseline.
 - **Priority:** P1
@@ -204,4 +216,4 @@
 
 ## 12. Next Priority
 
-Connect the owner's existing local checkout to `zoba2012ahmed/zayan_hardware` only after a read-only `git status` and diff review; preserve all local changes and inspect the local `.env`/database identity without exposing secrets. Then complete browser/device acceptance for microphone recording, pause/resume, trim/export, draft recovery/conflict handling, and published playback. `main` is currently unprotected; branch-protection changes require explicit owner approval. Keep live-database changes blocked until schema-at-019 preflight, verified backup/restore, and explicit approval.
+Complete `UI-POST-TOOLBAR-001`: rebuild the CodeMirror bundle from the updated entry source, run focused syntax/tests, inspect the final diff, and verify toolbar behavior in desktop/mobile browsers before requesting review or merge.
