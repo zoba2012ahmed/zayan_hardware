@@ -4,7 +4,7 @@
 - Restored RTL toolbar markup and styling in the post composer; added CodeMirror formatting actions for bold, italic, heading, bullet/numbered lists, quote, inline code, code block, and divider.
 - Wired toolbar clicks through the existing composer event delegation. No routes, database schema, migrations, private media, or production data changed.
 - The existing `public/js/post-details-editor.bundle.js` has **not** yet been rebuilt from the updated entry source. Build and syntax checks, browser/mobile behavior, draft save/reload, CI, merge, and deployment remain pending.
-- Local `zayan_hardware-merge` worktree is clean at the branch base; local build dependencies are available in the separate original checkout, not in the merge worktree. The original checkout must remain untouched.
+- Draft PR #3 is open: https://github.com/zoba2012ahmed/zayan_hardware/pull/3. Local `zayan_hardware-merge` worktree was verified clean at the branch base; local build dependencies are available in the separate original checkout, not in the merge worktree. The original checkout must remain untouched.
 
 ## 2026-11-03 — Full project snapshot merged and verified on target main
 
