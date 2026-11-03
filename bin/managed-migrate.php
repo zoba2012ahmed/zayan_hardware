@@ -408,6 +408,7 @@ try {
                 $duration = (int) round((microtime(true) - $start) * 1000);
                 $update = $pdo->prepare("UPDATE app_migration_ledger SET execution_status='applied',applied_at=UTC_TIMESTAMP(6),execution_duration_ms=?,failure_details=NULL WHERE migration_name=?");
                 $update->execute([$duration, $name]);
+                recordOperation($pdo, 'apply', $name, (string) $options['backup-reference'], $fingerprint, 'succeeded', 'Postcondition verified.');
                 echo "[APPLIED] {$name} ({$duration} ms)\n";
             } catch (Throwable $error) {
                 $update = $pdo->prepare("UPDATE app_migration_ledger SET execution_status='failed',execution_duration_ms=?,failure_details=? WHERE migration_name=?");
