@@ -1,3 +1,12 @@
+## 2026-11-03 — Editor toolbar merged into main
+
+- Squash-merged PR #4 into `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/4.
+- Merge commit: `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f`; feature branch: `feat/post-editor-line-toolbar-20261103`.
+- The merged change includes the RTL Markdown toolbar, line-aware CodeMirror formatting/list behavior, generated editor bundle, and related composer documentation.
+- PR #3 was closed without merging; PR #4 is merged. There is one active mainline for this feature.
+- No tests, backups, database operations, migrations, deployment, or local filesystem operations were performed, per owner instruction.
+- Existing database configuration/data were not changed. Runtime behavior and local checkout synchronization remain unverified.
+
 ## 2026-11-03 — Consolidate editor toolbar work into one pull request
 
 - Opened draft PR #4: https://github.com/zoba2012ahmed/zayan_hardware/pull/4 from `feat/post-editor-line-toolbar-20261103` to `main`.
