@@ -46,7 +46,7 @@ New upgrades use a single, unique, monotonically increasing sequence after the h
 - MySQL and supported MariaDB compatibility coverage;
 - an explicit record of partial failure, because DDL is not reliably transactional.
 
-A future runner should be CLI-only, use a database advisory lock, verify the ledger and checksums, refuse unknown or drifted states, stop on the first error, and never automatically retry a partially applied DDL migration. The web diagnostic console remains read-only. Manual SQL migrations are run only through a trusted local SQL client or CLI after confirming the target schema.
+The managed runner is now implemented as `bin/managed-migrate.php` and is CLI-only. It accepts an explicitly selected database name on the configured server, uses a per-database advisory lock, verifies ledger baselines and file checksums, enforces migration manifests and increasing sequence numbers, stops on the first error, and never automatically retries a partially applied DDL migration. The web diagnostic console remains read-only. Manual SQL migrations are run only through a trusted local SQL client or CLI after confirming the target schema.
 
 ## Commands available
 
@@ -74,3 +74,14 @@ The ledger schema reserves the fields required by the managed runner: migration 
 This marker is emitted only when `database/fresh_install.sql` creates a new empty database. It must never be copied into an existing installation merely because the tables look similar. Existing databases without this ledger remain UNKNOWN/BLOCKED until the separately documented backup, isolated restore, schema/data comparison, private-media verification, and explicit baseline-adoption review are complete.
 
 The historical `database/migrations/000–019` files remain immutable evidence. Owner-approved forward migrations continue in that directory's numbered sequence while the managed runner is unfinished; the runner-specific directory is reserved for its later adoption. Migration 020 adds original-audio metadata and is included in the consolidated fresh-install schema. It must not be applied after `fresh_install.sql` has already created those columns.
+
+
+## Managed runner operational notes (2026-11-03)
+
+- Commands and manifest format are documented in [database/managed_migrations/README.md](../database/managed_migrations/README.md).
+- `inspect` and `status` are read-only and accept `--database=NAME`; the runner does not hard-code the application's default database name.
+- `adopt` supports a non-empty existing database without a ledger only after the operator has independently verified database and private-media backups, restored to a separate database, compared schema/data, and reviewed the exact current schema fingerprint. It records one explicit operator-reviewed baseline; it does not mark historical SQL files as applied.
+- `apply` runs only new files in `database/managed_migrations/` that have a matching JSON manifest. It never executes `database/migrations/000–020` or `database/fresh_install.sql`.
+- Both mutating commands require exact target confirmation and an operator backup-verification attestation/reference. The runner does not itself inspect or validate backup artifacts.
+- Managed SQL currently excludes `DELIMITER` and stored-program/trigger definitions. Failed DDL is recorded and requires manual recovery; no automatic retry is permitted.
+- No database has been adopted or migrated as part of this source change. No tests were run per owner instruction; deployment/runtime verification remains pending.
