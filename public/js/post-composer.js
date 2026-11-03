@@ -753,6 +753,16 @@
         }
     }
 
+    async function syncServerWhenIdle() {
+        let attempts = 0;
+        while (saving && attempts < 50) {
+            await new Promise(function (resolve) { window.setTimeout(resolve, 100); });
+            attempts += 1;
+        }
+        if (saving) return false;
+        return syncServer(true);
+    }
+
     function markDirty() {
         dirty = true;
         if (!initialized) return;
@@ -1127,7 +1137,7 @@
                 return;
             }
             continueButton.disabled = true;
-            const synced = await syncServer(true);
+            const synced = await syncServerWhenIdle();
             const mediaSynced = synced && await syncDraftMedia();
             if (!synced || !mediaSynced || revision < 1 || !draftId) {
                 continueButton.disabled = false;
