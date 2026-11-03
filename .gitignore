@@ -1,0 +1,11 @@
+.env
+/vendor/
+/storage/logs/*
+/storage/cache/*
+/storage/private/*
+/public/uploads/*
+!/public/uploads/.htaccess
+!.gitkeep
+/.graphify/
+
+/node_modules/
