@@ -1,3 +1,11 @@
+## 2026-11-03 — Markdown formatting toolbar restored on isolated feature branch
+
+- Branch: `feat/restore-line-toolbar-20261103`, based on target `main` at `770211c2c2849b0b00e144d0e5f4ae623973a382`.
+- Restored RTL toolbar markup and styling in the post composer; added CodeMirror formatting actions for bold, italic, heading, bullet/numbered lists, quote, inline code, code block, and divider.
+- Wired toolbar clicks through the existing composer event delegation. No routes, database schema, migrations, private media, or production data changed.
+- The existing `public/js/post-details-editor.bundle.js` has **not** yet been rebuilt from the updated entry source. Build and syntax checks, browser/mobile behavior, draft save/reload, CI, merge, and deployment remain pending.
+- Local `zayan_hardware-merge` worktree is clean at the branch base; local build dependencies are available in the separate original checkout, not in the merge worktree. The original checkout must remain untouched.
+
 ## 2026-11-03 — Full project snapshot merged and verified on target main
 
 - Working repository: `zoba2012ahmed/zayan_hardware`; upstream provenance: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` commit `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
