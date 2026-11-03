@@ -34,12 +34,12 @@
 ### UI-POST-EDITOR-002 — Restore and harden the post-details Markdown toolbar
 - **Description:** Add an RTL formatting toolbar to the CodeMirror post-details editor and selectively incorporate the local line-aware editor improvements without reverting the current audio recorder, WAV trimming, draft lifecycle, or managed-migration work.
 - **Priority:** P2
-- **State:** IN PROGRESS
+- **State:** IN REVIEW
 - **Acceptance Criteria:** Toolbar actions cover bold, italic, heading, bullet/numbered lists, quote, inline code, code block, and divider; active states track the cursor line; inline formatting at an empty cursor does not wrap unrelated text; block formatting supports selected lines; Enter continues lists and avoids carrying inline styles to a new line; textarea/draft synchronization remains intact; generated bundle is rebuilt from the entry source; desktop/mobile and draft save/reload behavior are reviewed.
 - **Dependencies:** Owner-directed no-test/no-backup constraint; browser/device acceptance is deferred; no database work is in scope.
 - **Affected Files:** `app/views/issues/create.php`, `public/css/post-composer.css`, `public/js/post-composer.js`, `public/js/post-details-editor.entry.js`, `public/js/post-details-editor.bundle.js`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
 - **Test Results:** No tests or backups were run, per owner instruction. The owner previously built the editor bundle and ran syntax/build checks before commit `9f89dc3`; no new verification was performed for PR #4. Browser/mobile behavior and draft save/reload remain unverified.
-- **Commit/PR:** Draft PR #4: https://github.com/zoba2012ahmed/zayan_hardware/pull/4. Branch `feat/post-editor-line-toolbar-20261103`, based on `bcf98d5dc8251c6daccc40f30374001752db3a1a`; head `9f89dc300e53d33a4a2d6e71529f04e7404b6f70`. Supersedes PR #3, which was closed without merging.
+- **Commit/PR:** Draft PR #4: https://github.com/zoba2012ahmed/zayan_hardware/pull/4. Branch `feat/post-editor-line-toolbar-20261103`, based on `bcf98d5dc8251c6daccc40f30374001752db3a1a`; feature implementation commit `9f89dc300e53d33a4a2d6e71529f04e7404b6f70`; latest documentation-updated PR head `47aa98258af101abdd23a846bab4a2035a691718`. Supersedes PR #3, which was closed without merging.
 - **Implementation Notes:** This branch is additive on current `main` and is the single active PR for this toolbar work. Preserve all audio UI controls, microphone selection, input-level indication, real WAV trim acceptance, server validation, and migration runner behavior. No tests, backups, DB operations, or migrations were performed. PR remains draft and unmerged pending owner approval.
 
 ### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
