@@ -193,7 +193,54 @@ function create({ textarea, host, onChange }) {
     parent: host
   });
   textarea.classList.add('is-code-editor-enhanced');
+  function format(type) {
+    const selection = view.state.selection.main;
+    const doc = view.state.doc;
+    const from = selection.from;
+    const to = selection.to;
+    const selected = doc.sliceString(from, to);
+    const pairs = { bold: ['**', '**'], italic: ['*', '*'], inline_code: [String.fromCharCode(96), String.fromCharCode(96)] };
+    if (pairs[type]) {
+      const left = pairs[type][0];
+      const right = pairs[type][1];
+      const wrapped = selected.length >= left.length + right.length && selected.startsWith(left) && selected.endsWith(right);
+      const insert = wrapped ? selected.slice(left.length, -right.length) : left + (selected || 'نص') + right;
+      const innerFrom = from + (wrapped ? 0 : left.length);
+      const innerTo = innerFrom + (wrapped ? insert.length : (selected ? selected.length : 1));
+      view.dispatch({ changes: { from, to, insert }, selection: { anchor: innerFrom, head: innerTo }, scrollIntoView: true, userEvent: 'input' });
+      return;
+    }
+    if (type === 'divider') {
+      const insert = (from > 0 && doc.sliceString(from - 1, from) !== '\n' ? '\n' : '') + '---\n';
+      view.dispatch({ changes: { from, to, insert }, selection: { anchor: from + insert.length }, scrollIntoView: true, userEvent: 'input' });
+      return;
+    }
+    const first = doc.lineAt(from);
+    const last = doc.lineAt(to);
+    const block = doc.sliceString(first.from, last.to);
+    if (type === 'code_block') {
+      const body = selected || block;
+      const insert = String.fromCharCode(96, 96, 96) + '\n' + body + '\n' + String.fromCharCode(96, 96, 96);
+      const start = selected ? from : first.from;
+      const end = selected ? to : last.to;
+      view.dispatch({ changes: { from: start, to: end, insert }, selection: { anchor: start + 4, head: start + 4 + body.length }, scrollIntoView: true, userEvent: 'input' });
+      return;
+    }
+    const prefixes = { heading: '## ', bullet: '- ', numbered: '1. ', quote: '> ' };
+    const prefix = prefixes[type];
+    if (!prefix) return;
+    const lines = block.split('\n');
+    const transformed = lines.map((line, index) => {
+      if (type === 'heading') return /^#{1,6}\\s/.test(line) ? line.replace(/^#{1,6}\\s/, '') : '## ' + line;
+      if (type === 'bullet') return /^\\s*[-*+]\\s/.test(line) ? line.replace(/^\\s*[-*+]\\s/, '') : '- ' + line;
+      if (type === 'numbered') return /^\\s*\\d+[.)]\\s/.test(line) ? line.replace(/^\\s*\\d+[.)]\\s/, '') : (index + 1) + '. ' + line;
+      return /^\\s*>\\s?/.test(line) ? line.replace(/^\\s*>\\s?/, '') : '> ' + line;
+    }).join('\n');
+    view.dispatch({ changes: { from: first.from, to: last.to, insert: transformed }, selection: { anchor: first.from, head: first.from + transformed.length }, scrollIntoView: true, userEvent: 'input' });
+  }
+
   return {
+    format,
     setValue(value) {
       const next = String(value || '');
       if (view.state.doc.toString() !== next) {
