@@ -1,3 +1,18 @@
+## 2026-11-03 — Restore Markdown formatting toolbar in post composer
+
+- **Type:** UI / Feature / Documentation
+- **Summary:** Restored a Markdown formatting toolbar on an isolated feature branch while retaining the CodeMirror live-preview editor.
+- **Code areas:** `app/views/issues/create.php`, `public/css/post-composer.css`, `public/js/post-composer.js`, `public/js/post-details-editor.entry.js`.
+- **Database:** None.
+- **Safety:** No routes, database schema, migrations, private media, or production data changed.
+- **Verification:** Source edits were committed to the feature branch. Bundle rebuild, syntax checks, automated tests, browser/mobile behavior, and CI are pending; no passing result is claimed.
+- **Status:** Implemented in source only; not bundle-built, tested, merged, or deployed.
+- **Branch:** `feat/restore-line-toolbar-20261103`, based on target `main` at `770211c2c2849b0b00e144d0e5f4ae623973a382`.
+- Restored RTL toolbar markup and styling in the post composer; added CodeMirror formatting actions for bold, italic, heading, bullet/numbered lists, quote, inline code, code block, and divider.
+- Wired toolbar clicks through the existing composer event delegation. No routes, database schema, migrations, private media, or production data changed.
+- The existing `public/js/post-details-editor.bundle.js` has **not** yet been rebuilt from the updated entry source. Build and syntax checks, browser/mobile behavior, draft save/reload, CI, merge, and deployment remain pending.
+- Local `zayan_hardware-merge` worktree is clean at the branch base; local build dependencies are available in the separate original checkout, not in the merge worktree. The original checkout must remain untouched.
+
 ## 2026-11-03 — Complete repository sync merged and verified
 
 - Merged PR #1 into `zoba2012ahmed/zayan_hardware:main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/1.
