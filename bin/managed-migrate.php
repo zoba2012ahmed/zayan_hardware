@@ -268,7 +268,7 @@ try {
         ensureLedger($pdo);
         $rows = baselineRows($pdo);
         echo validBaseline($rows) ? "Baseline: VERIFIED\n" : "Baseline: BLOCKED (invalid or ambiguous)\n";
-        $ledger = $pdo->query("SELECT migration_name,checksum,execution_status FROM app_migration_ledger ORDER BY migration_name")->fetchAll();
+        $ledger = $pdo->query("SELECT migration_name,checksum,execution_status,is_baseline FROM app_migration_ledger ORDER BY migration_name")->fetchAll();
         $files = migrationFiles($root . '/database/managed_migrations');
         $known = [];
         foreach ($files as $file) {
@@ -334,9 +334,15 @@ try {
         if ($unresolved > 0) { fail('Unresolved applying/failed/interrupted ledger rows exist; manual recovery is required.'); }
         $files = migrationFiles($root . '/database/managed_migrations');
         if (!$files) { echo "No managed forward migrations are currently available.\n"; exit(0); }
-        $applied = $pdo->query("SELECT migration_name,checksum,execution_status FROM app_migration_ledger WHERE is_baseline=0")->fetchAll();
+        $applied = $pdo->query("SELECT migration_name,checksum,execution_status,is_baseline FROM app_migration_ledger WHERE is_baseline=0")->fetchAll();
         $appliedByName = [];
-        foreach ($applied as $row) $appliedByName[$row['migration_name']] = $row;
+        $highestAppliedSequence = 0;
+        foreach ($applied as $row) {
+            $appliedByName[$row['migration_name']] = $row;
+            if (preg_match('/^(\\d{3})_/', (string) $row['migration_name'], $match)) {
+                $highestAppliedSequence = max($highestAppliedSequence, (int) $match[1]);
+            }
+        }
         foreach ($files as $file) {
             $name = basename($file);
             $checksum = hash_file('sha256', $file);
@@ -346,14 +352,23 @@ try {
                 }
                 continue;
             }
+            if ((int) substr($name, 0, 3) <= $highestAppliedSequence) {
+                fail("Pending migration {$name} is not newer than the highest recorded sequence {$highestAppliedSequence}; no SQL executed.");
+            }
             $manifestPath = substr($file, 0, -4) . '.json';
             if (!is_file($manifestPath)) { fail("Missing manifest for {$name}; no SQL executed."); }
             $manifest = json_decode((string) file_get_contents($manifestPath), true);
             if (!is_array($manifest) || ($manifest['migration'] ?? null) !== $name || ($manifest['backup_required'] ?? null) !== true
                 || !is_string($manifest['recovery'] ?? null) || trim($manifest['recovery']) === ''
                 || !is_string($manifest['precondition_sql'] ?? null) || !array_key_exists('precondition_expected', $manifest)
-                || !is_string($manifest['postcondition_sql'] ?? null) || !array_key_exists('postcondition_expected', $manifest)) {
+                || !is_string($manifest['postcondition_sql'] ?? null) || !array_key_exists('postcondition_expected', $manifest)
+                || !is_array($manifest['requires'] ?? null)) {
                 fail("Invalid migration manifest for {$name}; no SQL executed.");
+            }
+            foreach ($manifest['requires'] as $requiredMigration) {
+                if (!is_string($requiredMigration) || !isset($appliedByName[$requiredMigration]) || $appliedByName[$requiredMigration]['execution_status'] !== 'applied') {
+                    fail("Required migration is not recorded as applied for {$name}; no SQL executed.");
+                }
             }
             scalarCheck($pdo, $manifest['precondition_sql'], $manifest['precondition_expected'], 'precondition');
             $start = microtime(true);
