@@ -1,3 +1,12 @@
+## 2026-11-03 — Two-stage issue creation wizard in progress
+
+- Active branch: `feat/issue-create-two-stage-wizard`, based on target `main` SHA `30642379e77beb5d9aa341d679310e620bad3f6a`.
+- Implemented distinct server-rendered routes for Stage 1 (`/issues/create`) and Stage 2 (`/issues/create/details?draft=<uuid>`). Stage 2 requires an authenticated owner-scoped draft and validates the Stage 1 title and text/audio content before rendering.
+- Stage 1 presents title, written/audio details, and attachments. Stage 2 presents content type, manufacturer/model, help category, and tested steps. The stepper follows the registration wizard visual language.
+- Stage 1 navigation waits for the existing server draft and pending media to synchronize. Stage 2 can return to Stage 1 using the same draft. Final publish remains the existing revision-checked `DraftPublishingService` path.
+- No schema or migration change. No tests, backups, database operations, browser checks, or deployment were performed, per owner instruction. Runtime behavior is not yet verified.
+- Next: inspect the complete branch diff and review the rendered wizard/JS behavior before opening a draft PR. Do not merge without explicit owner approval.
+
 ## 2026-11-03 — Editor toolbar merged
 
 - PR #4 squash-merged into `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/4.
