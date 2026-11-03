@@ -1,3 +1,22 @@
+## 2026-11-03 — Full project synchronization into the local-development repository
+
+- Working target: `zoba2012ahmed/zayan_hardware`; upstream source: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
+- Target `main` baseline before import: `7ec6c4844df85be07573e29e10debba557871880`. Dedicated branch: `sync/full-project-from-upstream-20261103`.
+- Tree comparison found 231 upstream blobs and 108 target blobs; no target-only tracked paths. All 108 target blobs were already present in upstream; 124 paths required replacement/addition to match upstream content. Snapshot import is under review; target `main` has not been changed.
+- All three upstream workflow files are included unchanged. No workflow was disabled/deleted and no Actions run was triggered during import preparation. Target Actions allowance is unverified; target CI must be run once allowance is confirmed.
+- Upstream exact-main verification: PHP run 41577446468, Graphify run 41577446626, DB integration run 41577446614; DB matrix passed on MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11. These results do not replace target-commit verification.
+- No local `.env`, database, uploads, logs, private media, or owner filesystem was accessed. No migrations or deployment were performed.
+
+## 2026-11-03 — Repository diff and exact-main verification
+
+- Canonical connected repository confirmed as `abdelhamidzayansocial-wq/ZayanHardwareWebsite`; current `main` head is `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` (PR #52). Older `zayanfordesign` references in historical handoff notes are superseded.
+- Compared complete Git trees with `zoba2012ahmed/zayan_hardware`: primary has 278 tree entries / 231 blobs; comparison has 128 / 108. Every comparison blob exists in primary; no comparison-only file exists; primary has 123 unique blobs; only shared file with a different blob SHA is README.md. No source files were copied or deleted.
+- Exact current main SHA passed PHP syntax/regression workflow [41577446468](https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/actions/runs/41577446468), Graphify workflow [41577446626](https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/actions/runs/41577446626), and DB integration workflow [41577446614](https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/actions/runs/41577446614). DB matrix passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11; each engine ran audio publish/metadata/rollback integration successfully.
+- Reviewed `AudioWavPolicy`, its standalone test, the audio publish integration test, fresh-install schema, migration 020, managed-migration README, and migration-readiness policy. Migration 020 is correctly located in `database/migrations/` until the managed runner is ready; it is intended for a verified schema-at-019 upgrade. It was not applied to any live database.
+- The standalone WAV policy test passed in an isolated local harness. It is not currently a step in the PHP workflow; tracked as CI-AUDIO-001 for a future batched PR after Actions allowance is confirmed.
+- No workflow YAML was changed, no Actions rerun/dispatch was triggered, no source migration or deployment was performed, and no owner/local/live database was accessed. Browser/device acceptance remains pending.
+- Verification work is documented on branch `audit/verify-main-audio-20261103`; no PR was opened pending Actions billing/allowance confirmation.
+
 ## 2026-11-02 — PR #49 merged: canonical DB defaults and project plan
 
 - PR #49 merged into `main` as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`.

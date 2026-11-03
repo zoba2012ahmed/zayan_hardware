@@ -1,0 +1,24 @@
+# The public directory is the only web entry point.
+Options -Indexes -MultiViews
+DirectoryIndex index.php
+
+# Correct PWA manifest MIME type and keep worker updates fresh.
+AddType application/manifest+json .webmanifest
+<Files "service-worker.js">
+    <IfModule mod_headers.c>
+        Header set Cache-Control "no-cache, no-store, must-revalidate"
+    </IfModule>
+</Files>
+
+<FilesMatch "^\.">
+    Require all denied
+</FilesMatch>
+
+RewriteEngine On
+
+# Serve real public assets directly; send application routes to the front controller.
+RewriteCond %{REQUEST_FILENAME} -f [OR]
+RewriteCond %{REQUEST_FILENAME} -d
+RewriteRule ^ - [L]
+
+RewriteRule ^ index.php [L,QSA]
