@@ -34,13 +34,13 @@
 ### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
 - **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
 - **Priority:** P1
-- **State:** IN PROGRESS
+- **State:** IN REVIEW
 - **Acceptance Criteria:** The target database identity is printed and must be explicitly confirmed; supported MySQL/MariaDB versions are checked; fresh empty databases use only the consolidated fresh-install path; existing databases are schema-fingerprinted and can be adopted only after exact compatibility and backup/recovery prerequisites are satisfied; migration files are immutable and checksum-verified; execution is serialized, ordered, auditable, and stops on partial failure; historical migrations 000–019 are never blindly replayed; no browser SQL execution or automatic live-database mutation is introduced.
 - **Dependencies:** Inspect the complete ledger schema, migration files, supported DB versions, backup/restore procedure, and local target configuration. Owner must identify/confirm the intended database before any actual migration is executed.
-- **Affected Files:** `bin/`, `database/managed_migrations/`, `database/migrations/`, `database/fresh_install.sql`, `app/controllers/AdminTerminalController.php`, `docs/MIGRATION_READINESS.md`, `docs/ADMIN_DATABASE_DIAGNOSTICS.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Per owner instruction, no tests are to be run for this task. No test or runtime result is claimed.
-- **Commit/PR:** Direct updates to `main` explicitly requested; no implementation commit yet.
-- **Implementation Notes:** "Any database" means no hard-coded application DB name: the operator may select a target database. It does not mean blindly replaying SQL against an unknown schema or bypassing target confirmation, schema compatibility, backup, or partial-failure safeguards. No database has been created or modified and no migration has been executed.
+- **Affected Files:** `bin/managed-migrate.php`, `database/managed_migrations/README.md`, `docs/MIGRATION_READINESS.md`, `docs/ADMIN_DATABASE_DIAGNOSTICS.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Per owner instruction, no tests were run. No PHP lint, integration, database, browser, or runtime result is claimed. Production/database execution remains pending.
+- **Commit/PR:** Direct commits to `main`: runner `5a8b92f`; hardening `bc6cfd0`, `08998de`, `b84c189`, `f69cb4c`; docs `9b7a021`, `e081a3f`, `2572cc9`. No PR opened, per owner request.
+- **Implementation Notes:** Added CLI-only `status`, `inspect`, `adopt`, and `apply`; explicit database selection; schema fingerprint; operator-confirmed existing-database baseline adoption; per-database advisory lock; JSON migration manifests with prerequisites/pre/postcondition scalar checks and recovery notes; SHA-256 pinning; monotonic sequence enforcement; applying/applied/failed ledger states; persistent operation audit. Historical 000–020 and fresh-install SQL are never replayed by the runner. Adoption records a human-reviewed fingerprint; it does not independently prove historical schema equivalence. Backup flags are operator attestations, not backup-file verification. No database has been created or modified and no migration has been executed.
 
 
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
