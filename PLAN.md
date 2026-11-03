@@ -23,7 +23,7 @@
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified head after task documentation: `0ace3e315ad520ea68955f9bce3203a0d9460b5e` (documentation commits only; no application implementation yet). The complete upstream source snapshot is present as 231 blobs / 278 tree entries.
+- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified baseline for this task: `bcf98d5dc8251c6daccc40f30374001752db3a1a`. The complete upstream source snapshot and managed migration runner are present; editor toolbar work is isolated on a feature branch.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
