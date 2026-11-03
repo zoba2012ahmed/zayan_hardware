@@ -104,6 +104,29 @@ function ensureLedger(PDO $pdo): void
     }
 }
 
+function ensureAuditTable(PDO $pdo): void
+{
+    $pdo->exec("CREATE TABLE IF NOT EXISTS app_migration_operation_audit (
+        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+        operation VARCHAR(32) NOT NULL,
+        migration_name VARCHAR(190) NULL,
+        backup_reference VARCHAR(255) NOT NULL,
+        schema_fingerprint CHAR(64) NOT NULL,
+        outcome ENUM('started','succeeded','failed') NOT NULL,
+        details VARCHAR(500) NULL,
+        created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
+        PRIMARY KEY (id),
+        KEY idx_migration_audit_created (created_at),
+        KEY idx_migration_audit_migration (migration_name)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+}
+
+function recordOperation(PDO $pdo, string $operation, ?string $migration, string $backupReference, string $fingerprint, string $outcome, ?string $details = null): void
+{
+    $insert = $pdo->prepare("INSERT INTO app_migration_operation_audit (operation,migration_name,backup_reference,schema_fingerprint,outcome,details) VALUES (?,?,?,?,?,?)");
+    $insert->execute([$operation, $migration, substr($backupReference, 0, 255), $fingerprint, $outcome, $details]);
+}
+
 function baselineRows(PDO $pdo): array
 {
     return $pdo->query("SELECT migration_name,checksum,execution_status,application_version,is_baseline,baseline_marker,applied_at FROM app_migration_ledger WHERE is_baseline=1")->fetchAll(PDO::FETCH_ASSOC);
@@ -318,6 +341,8 @@ try {
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
         $insert = $pdo->prepare("INSERT INTO app_migration_ledger (migration_name,checksum,applied_at,execution_status,application_version,execution_duration_ms,failure_details,is_baseline,baseline_marker) VALUES (?, ?, UTC_TIMESTAMP(6), 'applied', 'owner-reviewed', 0, NULL, 1, ?)");
         $insert->execute([$baselineName, $checksum, $marker]);
+        ensureAuditTable($pdo);
+        recordOperation($pdo, 'adopt-baseline', null, (string) $options['backup-reference'], $fingerprint, 'succeeded', 'Owner-confirmed schema review; no application tables or rows changed.');
         echo "Adoption baseline recorded. No application tables or user rows were changed.\n";
         echo "Backup reference recorded by operator: " . preg_replace('/[^A-Za-z0-9_.:\/-]/', '_', (string) $options['backup-reference']) . "\n";
         exit(0);
@@ -325,6 +350,7 @@ try {
 
     ensureLedger($pdo);
     if (!validBaseline(baselineRows($pdo))) { fail('No valid baseline. Existing DB adoption or fresh-install baseline must be reviewed first.'); }
+    ensureAuditTable($pdo);
     $lockName = 'zayan_migrate_' . substr(hash('sha256', $target), 0, 40);
     $lock = $pdo->prepare('SELECT GET_LOCK(?, 10)');
     $lock->execute([$lockName]);
@@ -372,6 +398,7 @@ try {
             }
             scalarCheck($pdo, $manifest['precondition_sql'], $manifest['precondition_expected'], 'precondition');
             $start = microtime(true);
+            recordOperation($pdo, 'apply', $name, (string) $options['backup-reference'], $fingerprint, 'started');
             $insert = $pdo->prepare("INSERT INTO app_migration_ledger (migration_name,checksum,execution_status,application_version,is_baseline,baseline_marker) VALUES (?, ?, 'applying', 'managed-cli-1', 0, NULL)");
             $insert->execute([$name, $checksum]);
             try {
@@ -385,6 +412,7 @@ try {
             } catch (Throwable $error) {
                 $update = $pdo->prepare("UPDATE app_migration_ledger SET execution_status='failed',execution_duration_ms=?,failure_details=? WHERE migration_name=?");
                 $update->execute([(int) round((microtime(true) - $start) * 1000), get_class($error) . ' code=' . (string) $error->getCode(), $name]);
+                recordOperation($pdo, 'apply', $name, (string) $options['backup-reference'], $fingerprint, 'failed', get_class($error) . ' code=' . (string) $error->getCode());
                 fail("Migration {$name} failed and was marked FAILED. DDL may have partially committed. Stop and follow its manifest recovery instructions.", 1);
             }
         }
