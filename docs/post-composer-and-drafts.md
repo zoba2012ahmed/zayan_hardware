@@ -18,7 +18,7 @@ This specification applies to the Zayan Hardware post-creation flow. It is inten
 ## Post-details editor behavior
 
 - The post-details editor keeps CodeMirror 6, its live preview, undo/redo history, keyboard navigation and textarea synchronization for form submission and draft persistence.
-- The formatting toolbar is intentionally removed. Markdown is typed directly: `**text**` and `*text*` render bold in the live preview while the raw Markdown remains in the stored description.
+- The formatting toolbar provides bold, italic, heading, bulleted/numbered list, quote, inline code, code block, and divider actions. Markdown remains the stored source and is rendered through the live preview.
 - Bulleted (`- `) and numbered (`1. `) lists continue on Enter. Pressing Enter on an empty list item exits the list.
 - Tested steps are single-line inputs. Enter appends and focuses the next input; numbering is derived from current order and updates after deletion.
 
