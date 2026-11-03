@@ -225,11 +225,12 @@ function applyFormat(view, format) {
   const lines = range.block.split('\n');
 
   if (format === 'divider') {
-    const isDivider = /^\s*(?:---+|___+|\*\*\*+)\s*$/.test(lines[0]);
+    const currentLine = doc.lineAt(selection.head);
+    const isDivider = /^\s*(?:---+|___+|\*\*\*+)\s*$/.test(currentLine.text);
     const insert = isDivider ? '' : '---';
     view.dispatch({
-      changes: { from: range.first.from, to: range.last.to, insert },
-      selection: { anchor: range.first.from + insert.length },
+      changes: { from: currentLine.from, to: currentLine.to, insert },
+      selection: { anchor: currentLine.from + insert.length },
       scrollIntoView: true,
       userEvent: 'input'
     });
