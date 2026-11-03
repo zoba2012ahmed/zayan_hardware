@@ -49,3 +49,12 @@ Migration 012 creates the manufacturer/model catalog, moderated model suggestion
 - Test draft refresh recovery, offline edits, retry, cross-device resume and revision conflict with two simultaneous clients.
 - Verify private storage cannot be served directly and that only the owning member can read/update/delete a draft or its media.
 - Test desktop, Android and iOS/PWA layouts and recorder capability differences. Do not claim microphone recording works in a browser context until permission, secure-context and MIME support are checked.
+
+## Two-stage, server-rendered creation wizard
+
+- Issue creation is presented as two server-rendered stages, not a client-only show/hide wizard. Stage 1 is `GET /issues/create`; Stage 2 is `GET /issues/create/details?draft=<owned-draft-uuid>`.
+- Stage 1 contains the title, written details or audio recorder, and image/video attachments. Type, device catalog, help category, and tested steps are completed in Stage 2.
+- Before navigating forward, the composer synchronizes the revisioned draft and all pending media to the authenticated server draft. The Stage 2 controller independently loads the draft by both ID and current user ID and validates the title plus text/audio requirements before rendering the second page.
+- The Stage 2 previous link returns to Stage 1 with the same draft ID. Existing server draft revision checks, private media routes, upload validation, image editor state, and atomic `DraftPublishingService` publishing remain the persistence and publish path.
+- Final publishing is only offered in Stage 2. The publish service remains the authoritative validator for manufacturer/model ownership, content type, help category, text/audio exclusivity, media count, and attachment promotion.
+- This change is additive and requires no schema change or migration. Stage transition and browser/device acceptance must be verified separately; no test or runtime success is implied by source implementation alone.
