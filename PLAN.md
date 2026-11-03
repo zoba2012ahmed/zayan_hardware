@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-11-03.
-> Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1).
+> Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
 
@@ -23,7 +23,7 @@
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified head before this task: `770211c2c2849b0b00e144d0e5f4ae623973a382` (PR #2). The complete upstream source snapshot is present as 231 blobs / 278 tree entries.
+- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified head after task documentation: `0ace3e315ad520ea68955f9bce3203a0d9460b5e` (documentation commits only; no application implementation yet). The complete upstream source snapshot is present as 231 blobs / 278 tree entries.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
@@ -190,7 +190,7 @@
 - Canonical GitHub repository: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` (verified against the connected GitHub account and merged PR history on 2026-11-03). Historical references to `zayanfordesign/ZayanHardwareWebsite` are stale and superseded.
 - Official local folder, per owner: `/opt/lampp/htdocs/zayan_hardware`.
 - Canonical database name requested by owner: `zayanhardware_db`.
-- New work starts from latest `main` on a dedicated branch; do not work directly on `main`.
+- Default Git workflow is a dedicated feature branch. For MIG-OPEN-001 only, the owner explicitly overrode that rule and requested direct commits to `main`; do not generalize this one-task override to future work.
 - Never overwrite owner-local changes or delete workspace folders before inventory, reconciliation, and verified archive.
 - Keep secrets in local environment only; commit only safe templates.
 - No destructive DB operations, migrations, or production-data writes as part of this consolidation.
@@ -216,4 +216,4 @@
 
 ## 12. Next Priority
 
-Connect the owner's existing local checkout to `zoba2012ahmed/zayan_hardware` only after a read-only `git status` and diff review; preserve all local changes and inspect the local `.env`/database identity without exposing secrets. Then complete browser/device acceptance for microphone recording, pause/resume, trim/export, draft recovery/conflict handling, and published playback. `main` is currently unprotected; branch-protection changes require explicit owner approval. Keep live-database changes blocked until schema-at-019 preflight, verified backup/restore, and explicit approval.
+Implement MIG-OPEN-001: build the CLI-only managed migration workflow for explicitly selected MySQL/MariaDB databases, with schema-aware existing-database adoption and clear partial-failure recovery. Do not run tests for this task per the owner's instruction, and report that verification was not performed. Do not execute a migration against any owner database until its exact identity is confirmed and the required schema/backup preconditions are met.
