@@ -38,9 +38,9 @@
 - **State:** IN PROGRESS
 - **Acceptance Criteria:** Stage 1 and Stage 2 have distinct server routes and URLs; Stage 1 validates and persists its required fields before continuing; Stage 2 loads the same authenticated user's draft and media; Previous/continue navigation preserves all values and attachments; draft ownership, CSRF, revision checks, upload MIME/size policy, and backend validation remain enforced; final publish uses the existing atomic draft publishing flow; mobile RTL layout follows the registration wizard stepper; audio recording, CodeMirror, image editing, and media ordering remain intact.
 - **Dependencies:** Existing revisioned PostDraft system, private draft-media routes, composer JS/editor/audio modules, device catalog, and DraftPublishingService.
-- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/controllers/DraftController.php` (only if required), `app/views/issues/create.php` and stage view(s), `public/js/post-composer.js`, `public/css/post-composer.css`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Not run per owner instruction. Static review only so far; browser/mobile, draft recovery, upload, audio, and publish behavior remain unverified.
-- **Commit/PR:** Branch `feat/issue-create-two-stage-wizard`; no commit or PR yet.
+- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** No tests, lint, browser checks, backups, database operations, migrations, or Actions were run per owner instruction. Static source review only; browser/mobile, draft recovery, upload, audio, and publish behavior remain unverified.
+- **Commit/PR:** Branch `feat/issue-create-two-stage-wizard`; implementation commits include `7f4a390` (server Stage 2 controller), `a160868` (route), `0fb8bca` (server-rendered panels), `c2240b2` / `4975181` (composer navigation), `65a11ab` (stepper CSS), and documentation commits `4fab63f`, `fd52bbc`, `5b90361`. Draft PR not opened yet.
 - **Implementation Notes:** No schema change or migration is planned. Reuse the existing server-side draft/media pipeline; do not implement the wizard as a client-only hide/show interaction. Do not run tests, backups, migrations, or database operations without new owner approval.
 
 
