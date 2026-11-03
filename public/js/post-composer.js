@@ -1000,6 +1000,13 @@
     });
 
     form.addEventListener('click', function (event) {
+        const formatButton = event.target.closest('[data-format]');
+        if (formatButton && detailsEditor) {
+            event.preventDefault();
+            detailsEditor.format(formatButton.dataset.format);
+            detailsEditor.focus();
+            return;
+        }
         if (event.target.closest('[data-add-step]')) addStep('');
         const remove = event.target.closest('[data-remove-step]');
         if (remove) {
