@@ -5,7 +5,7 @@
 - Stage 1 presents title, written/audio details, and attachments. Stage 2 presents content type, manufacturer/model, help category, and tested steps. The stepper follows the registration wizard visual language.
 - Stage 1 navigation waits for the existing server draft and pending media to synchronize. Stage 2 can return to Stage 1 using the same draft. Final publish remains the existing revision-checked `DraftPublishingService` path.
 - No schema or migration change. No tests, backups, database operations, browser checks, or deployment were performed, per owner instruction. Runtime behavior is not yet verified.
-- Next: inspect the complete branch diff and review the rendered wizard/JS behavior before opening a draft PR. Do not merge without explicit owner approval.
+- Draft PR #5 is open for owner review: https://github.com/zoba2012ahmed/zayan_hardware/pull/5. Branch diff lists 9 changed files (200 additions / 14 deletions); GitHub reports the PR open, draft, and unmerged. Do not merge without explicit owner approval.
 
 ## 2026-11-03 — Editor toolbar merged
 
