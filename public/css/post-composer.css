@@ -205,3 +205,17 @@
 @media (max-width: 640px) {
   .post-composer__text-mode { padding-bottom: 0; }
 }
+
+
+/* Markdown formatting toolbar for the CodeMirror post-details editor */
+.post-composer__format-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .45rem; border: 1px solid var(--color-border); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--color-surface); }
+.post-composer__format-toolbar button { min-width: 2.15rem; min-height: 2rem; padding: .25rem .5rem; border: 1px solid transparent; border-radius: .4rem; color: var(--color-ink); background: transparent; font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.post-composer__format-toolbar button:hover, .post-composer__format-toolbar button:focus-visible { border-color: var(--color-primary); background: var(--color-primary-soft); outline: none; }
+.post-composer__format-toolbar button.is-active { border-color: var(--color-primary); color: var(--color-primary); background: var(--color-primary-soft); }
+.post-composer__format-toolbar button:focus-visible { outline: 2px solid var(--color-primary); outline-offset: 2px; }
+.post-composer__text-mode [data-details-editor] { border-top-left-radius: 0; border-top-right-radius: 0; }
+.post-composer__text-mode .cm-live-preview-italic { font-style: italic; }
+@media (max-width: 640px) {
+    .post-composer__format-toolbar { gap: .2rem; padding: .35rem; }
+    .post-composer__format-toolbar button { min-width: 2rem; min-height: 2rem; padding-inline: .4rem; }
+}
