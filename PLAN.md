@@ -23,13 +23,25 @@
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified head: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1). The complete upstream source snapshot is present as 231 blobs / 278 tree entries.
+- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified head before this task: `770211c2c2849b0b00e144d0e5f4ae623973a382` (PR #2). The complete upstream source snapshot is present as 231 blobs / 278 tree entries.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
 - No live database was queried or changed. No tests or GitHub Actions were run for this consolidation.
 
 ## 4. Active Tasks
+
+### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
+- **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** The target database identity is printed and must be explicitly confirmed; supported MySQL/MariaDB versions are checked; fresh empty databases use only the consolidated fresh-install path; existing databases are schema-fingerprinted and can be adopted only after exact compatibility and backup/recovery prerequisites are satisfied; migration files are immutable and checksum-verified; execution is serialized, ordered, auditable, and stops on partial failure; historical migrations 000–019 are never blindly replayed; no browser SQL execution or automatic live-database mutation is introduced.
+- **Dependencies:** Inspect the complete ledger schema, migration files, supported DB versions, backup/restore procedure, and local target configuration. Owner must identify/confirm the intended database before any actual migration is executed.
+- **Affected Files:** `bin/`, `database/managed_migrations/`, `database/migrations/`, `database/fresh_install.sql`, `app/controllers/AdminTerminalController.php`, `docs/MIGRATION_READINESS.md`, `docs/ADMIN_DATABASE_DIAGNOSTICS.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Per owner instruction, no tests are to be run for this task. No test or runtime result is claimed.
+- **Commit/PR:** Direct updates to `main` explicitly requested; no implementation commit yet.
+- **Implementation Notes:** "Any database" means no hard-coded application DB name: the operator may select a target database. It does not mean blindly replaying SQL against an unknown schema or bypassing target confirmation, schema compatibility, backup, or partial-failure safeguards. No database has been created or modified and no migration has been executed.
+
 
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
 - **Description:** Bring PR #48's audio recorder, real mono 16 kHz PCM16 WAV trimming, private original/rendered media separation, draft persistence, server validation, and publish rollback into the current main baseline.
