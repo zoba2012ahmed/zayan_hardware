@@ -31,6 +31,17 @@
 
 ## 4. Active Tasks
 
+### UI-POST-EDITOR-002 — Restore and harden the post-details Markdown toolbar
+- **Description:** Add an RTL formatting toolbar to the CodeMirror post-details editor and selectively incorporate the local line-aware editor improvements without reverting the current audio recorder, WAV trimming, draft lifecycle, or managed-migration work.
+- **Priority:** P2
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Toolbar actions cover bold, italic, heading, bullet/numbered lists, quote, inline code, code block, and divider; active states track the cursor line; inline formatting at an empty cursor does not wrap unrelated text; block formatting supports selected lines; Enter continues lists and avoids carrying inline styles to a new line; textarea/draft synchronization remains intact; generated bundle is rebuilt from the entry source; desktop/mobile and draft save/reload behavior are reviewed.
+- **Dependencies:** Build dependencies in an isolated checkout; focused JS/PHP checks; browser/device acceptance; confirm Actions allowance before CI.
+- **Affected Files:** `app/views/issues/create.php`, `public/css/post-composer.css`, `public/js/post-composer.js`, `public/js/post-details-editor.entry.js`, `public/js/post-details-editor.bundle.js`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Not run in this implementation step. Bundle rebuild, syntax checks, regression tests, browser/mobile behavior, and draft save/reload are pending; no passing result is claimed.
+- **Commit/PR:** Branch `feat/post-editor-line-toolbar-20261103`, based on `bcf98d5dc8251c6daccc40f30374001752db3a1a`; PR not opened yet.
+- **Implementation Notes:** This branch is additive on current `main`. Preserve all audio UI controls, microphone selection, input-level indication, real WAV trim acceptance, server validation, and migration runner behavior. Do not merge the historical local branch wholesale.
+
 ### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
 - **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
 - **Priority:** P1
@@ -216,4 +227,4 @@
 
 ## 12. Next Priority
 
-Implement MIG-OPEN-001: build the CLI-only managed migration workflow for explicitly selected MySQL/MariaDB databases, with schema-aware existing-database adoption and clear partial-failure recovery. Do not run tests for this task per the owner's instruction, and report that verification was not performed. Do not execute a migration against any owner database until its exact identity is confirmed and the required schema/backup preconditions are met.
+Complete UI-POST-EDITOR-002: rebuild the editor bundle from the updated entry source, run focused checks, review the complete branch diff, and verify desktop/mobile toolbar and draft behavior before merge.
