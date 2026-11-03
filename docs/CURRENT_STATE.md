@@ -1,3 +1,12 @@
+## 2026-11-03 — Post-details Markdown toolbar work in progress
+
+- Created branch `feat/post-editor-line-toolbar-20261103` from target `main` at `bcf98d5dc8251c6daccc40f30374001752db3a1a`.
+- Added RTL toolbar controls for bold, italic, heading, lists, quote, inline code, code block, and divider; active states are synchronized with the current CodeMirror line.
+- Added line-aware Enter handling for bold, italic, and inline-code spans, and improved selection/cursor behavior for inline and block formatting.
+- The current main audio recorder UI and WAV trim controls are preserved; no database, migration, or private-media changes were made.
+- Generated bundle rebuild, syntax checks, focused regression tests, browser/mobile acceptance, and draft save/reload remain pending. No CI was triggered and no merge/deployment occurred.
+- Next: build `public/js/post-details-editor.bundle.js` from `public/js/post-details-editor.entry.js`, review exact diff, and complete focused/browser acceptance before merge.
+
 ## 2026-11-03 — Managed migration runner implemented (runtime unverified)
 
 - Added CLI-only `bin/managed-migrate.php` with `inspect`, `status`, `adopt`, and `apply`.
