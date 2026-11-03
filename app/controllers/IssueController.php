@@ -58,6 +58,7 @@ final class IssueController extends Controller
             $draftId = $this->request->query['draft'] ?? '';
             $draftId = is_string($draftId) && preg_match('/^[a-f0-9-]{36}$/i', $draftId) ? strtolower($draftId) : '';
             $draft = $draftId !== '' ? PostDraft::findForUser($draftId, (int) $user['id']) : null;
+            if (!$draft) $draftId = '';
             return $this->renderComposer($user, $draftId, $draft, 1);
         }
 
