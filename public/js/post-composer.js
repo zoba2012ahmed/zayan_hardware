@@ -49,6 +49,9 @@
     const mediaList = form.querySelector('[data-media-list]');
     const stepList = form.querySelector('[data-step-list]');
     const publishButton = form.querySelector('[data-publish-button]');
+    const continueButton = form.querySelector('[data-continue-button]');
+    const activeStage = Number(form.dataset.stage || 1);
+    const stageTwoUrl = form.dataset.stageTwoUrl || '';
     const modelsUrl = form.dataset.modelsUrl || '';
     const suggestUrl = form.dataset.suggestUrl || '';
     const mediaBase = form.dataset.mediaBase || '';
@@ -1096,6 +1099,7 @@
 
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
+        if (activeStage !== 2) return;
         if (conflict) {
             setStatus('حل تعارض المسودة قبل النشر.', 'conflict');
             return;
