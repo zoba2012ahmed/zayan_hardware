@@ -147,6 +147,17 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
             </div>
 
             <div class="post-composer__text-mode" data-text-mode <?= $detailsMode !== 'text' ? 'hidden' : '' ?>>
+                <div class="post-composer__format-toolbar" data-details-toolbar role="toolbar" aria-label="تنسيق تفاصيل المنشور">
+                    <button type="button" data-format="bold" aria-label="خط عريض" title="خط عريض" aria-pressed="false"><strong>B</strong></button>
+                    <button type="button" data-format="italic" aria-label="خط مائل" title="خط مائل" aria-pressed="false"><em>I</em></button>
+                    <button type="button" data-format="heading" aria-label="عنوان فرعي" title="عنوان" aria-pressed="false">H</button>
+                    <button type="button" data-format="bullet" aria-label="قائمة نقطية" title="قائمة نقطية" aria-pressed="false">•</button>
+                    <button type="button" data-format="numbered" aria-label="قائمة مرقمة" title="قائمة مرقمة" aria-pressed="false">1.</button>
+                    <button type="button" data-format="quote" aria-label="اقتباس" title="اقتباس" aria-pressed="false">❝</button>
+                    <button type="button" data-format="inline_code" aria-label="كود داخل السطر" title="كود" aria-pressed="false">&#96;</button>
+                    <button type="button" data-format="code_block" aria-label="كتلة كود" title="كتلة كود" aria-pressed="false">{ }</button>
+                    <button type="button" data-format="divider" aria-label="فاصل" title="فاصل" aria-pressed="false">―</button>
+                </div>
                 <div class="field post-composer__details-field" role="group" aria-label="تفاصيل المنشور">
                     <span class="sr-only" id="post-details-label">تفاصيل المنشور</span>
                     <div class="post-composer__details-editor" data-details-editor role="textbox" aria-multiline="true" aria-labelledby="post-details-label"></div>

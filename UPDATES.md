@@ -1,3 +1,23 @@
+## 2026-11-03 — Consolidate editor toolbar work into one pull request
+
+- Opened draft PR #4: https://github.com/zoba2012ahmed/zayan_hardware/pull/4 from `feat/post-editor-line-toolbar-20261103` to `main`.
+- PR #4 contains the consolidated toolbar implementation and generated bundle feature implementation commit `9f89dc300e53d33a4a2d6e71529f04e7404b6f70`, latest PR head is tracked live on GitHub; 14 commits, 9 changed files.
+- Closed the older, divergent PR #3 without merging; PR #4 is now the single active pull request for this feature.
+- No tests, backups, database operations, migrations, deployment, or local filesystem changes were performed, per owner instruction.
+- The owner previously built the editor bundle and ran syntax/build checks before committing `9f89dc3`; no new verification is claimed for this consolidation.
+- PR #4 remains draft and unmerged pending owner approval. Browser/device behavior and draft save/reload remain unverified.
+
+## 2026-11-03 — Restore and harden the post-details Markdown toolbar
+
+- Created isolated branch `feat/post-editor-line-toolbar-20261103` from target `main` at `bcf98d5dc8251c6daccc40f30374001752db3a1a`.
+- Added an RTL formatting toolbar for bold, italic, headings, bulleted/numbered lists, quotes, inline code, code blocks, and dividers; active toolbar states follow the editor cursor line.
+- Incorporated line-aware Enter handling for bold, italic, and inline-code text, preserving list continuation without carrying inline formatting onto the next line.
+- Improved inline formatting at an empty cursor and block formatting across selected lines; retained CodeMirror/textarea synchronization and draft integration.
+- Preserved the current main audio UI and recorder behavior, including microphone selection, input-level indication, and actual WAV trim acceptance. No audio, migration, database, or private-media files were removed or changed.
+- Updated the post-composer behavior specification and PLAN.md. The generated editor bundle still needs to be rebuilt from the entry source.
+- Verification: not run in this implementation step. Build, JS/PHP syntax checks, focused regression tests, browser/mobile behavior, and draft save/reload remain pending. No CI workflow was triggered; Actions allowance was not rechecked.
+- Status: source and documentation changes are on the isolated feature branch only; not merged or deployed.
+
 ## 2026-11-03 — Add CLI managed migration runner
 
 - Added `bin/managed-migrate.php` with read-only `inspect` / `status`, explicit existing-schema `adopt`, and forward-only `apply` commands.

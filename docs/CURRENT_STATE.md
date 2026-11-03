@@ -1,3 +1,22 @@
+## 2026-11-03 — Editor toolbar consolidated into one draft PR
+
+- Consolidated the CodeMirror Markdown toolbar and line-aware editor behavior in draft PR #4: https://github.com/zoba2012ahmed/zayan_hardware/pull/4.
+- Active branch: `feat/post-editor-line-toolbar-20261103`; PR branch: `feat/post-editor-line-toolbar-20261103` (editor bundle implementation commit: `9f89dc300e53d33a4a2d6e71529f04e7404b6f70`); base: `main` at `bcf98d5dc8251c6daccc40f30374001752db3a1a`.
+- Closed the older divergent PR #3 without merging; PR #4 is the only active PR for this feature.
+- No tests or backups were run. No database, migration, deployment, or local filesystem operation was performed.
+- The owner previously built the bundle and ran syntax/build checks before commit `9f89dc3`; no additional verification is claimed.
+- Audio recorder/WAV trim behavior, draft system, and managed migration runner remain in the same repository baseline.
+- Next: owner review of draft PR #4; merge only with explicit owner approval.
+
+## 2026-11-03 — Post-details Markdown toolbar work in progress
+
+- Created branch `feat/post-editor-line-toolbar-20261103` from target `main` at `bcf98d5dc8251c6daccc40f30374001752db3a1a`.
+- Added RTL toolbar controls for bold, italic, heading, lists, quote, inline code, code block, and divider; active states are synchronized with the current CodeMirror line.
+- Added line-aware Enter handling for bold, italic, and inline-code spans, and improved selection/cursor behavior for inline and block formatting.
+- The current main audio recorder UI and WAV trim controls are preserved; no database, migration, or private-media changes were made.
+- Generated bundle rebuild, syntax checks, focused regression tests, browser/mobile acceptance, and draft save/reload remain pending. No CI was triggered and no merge/deployment occurred.
+- Next: build `public/js/post-details-editor.bundle.js` from `public/js/post-details-editor.entry.js`, review exact diff, and complete focused/browser acceptance before merge.
+
 ## 2026-11-03 — Managed migration runner implemented (runtime unverified)
 
 - Added CLI-only `bin/managed-migrate.php` with `inspect`, `status`, `adopt`, and `apply`.

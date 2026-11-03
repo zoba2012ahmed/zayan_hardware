@@ -1000,6 +1000,41 @@
     });
 
     form.addEventListener('click', function (event) {
+        const formatButton = event.target.closest('[data-format]');
+        if (formatButton) {
+            event.preventDefault();
+            const format = formatButton.dataset.format;
+            if (detailsEditor) {
+                detailsEditor.applyFormat(format);
+            } else if (detailsInput) {
+                const start = detailsInput.selectionStart || 0;
+                const end = detailsInput.selectionEnd || start;
+                const selected = detailsInput.value.slice(start, end);
+                const inlineMarkers = { bold: '**', italic: '*', inline_code: String.fromCharCode(96) };
+                if (inlineMarkers[format]) {
+                    const marker = inlineMarkers[format];
+                    const insert = selected ? marker + selected + marker : marker + marker;
+                    detailsInput.setRangeText(insert, start, end, 'select');
+                    if (!selected) detailsInput.setSelectionRange(start + marker.length, start + marker.length);
+                } else {
+                    const lineStart = detailsInput.value.lastIndexOf('\n', Math.max(0, start - 1)) + 1;
+                    const lineEndIndex = detailsInput.value.indexOf('\n', end);
+                    const lineEnd = lineEndIndex < 0 ? detailsInput.value.length : lineEndIndex;
+                    const line = detailsInput.value.slice(lineStart, lineEnd);
+                    const prefixes = { heading: '### ', bullet: '- ', numbered: '1. ', quote: '> ', divider: '---' };
+                    const prefix = prefixes[format];
+                    if (format === 'code_block') {
+                        const fence = String.fromCharCode(96).repeat(3);
+                        detailsInput.setRangeText(fence + '\n' + line + '\n' + fence, lineStart, lineEnd, 'select');
+                    } else if (prefix) {
+                        detailsInput.setRangeText(prefix + line, lineStart, lineEnd, 'select');
+                    }
+                }
+                detailsInput.focus();
+                detailsInput.dispatchEvent(new Event('input', { bubbles: true }));
+            }
+            return;
+        }
         if (event.target.closest('[data-add-step]')) addStep('');
         const remove = event.target.closest('[data-remove-step]');
         if (remove) {
