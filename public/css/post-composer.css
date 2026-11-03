@@ -205,3 +205,10 @@
 @media (max-width: 640px) {
   .post-composer__text-mode { padding-bottom: 0; }
 }
+
+
+/* Post-details Markdown formatting toolbar */
+.post-composer__format-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .35rem; padding: .45rem; border: 1px solid var(--color-border); border-bottom: 0; border-radius: var(--radius-md) var(--radius-md) 0 0; background: var(--color-surface); }
+.post-composer__format-toolbar button { min-width: 2.15rem; min-height: 2rem; padding: .25rem .5rem; border: 1px solid transparent; border-radius: .4rem; color: var(--color-ink); background: transparent; font: inherit; font-size: var(--text-xs); cursor: pointer; }
+.post-composer__format-toolbar button:hover, .post-composer__format-toolbar button:focus-visible { border-color: var(--color-primary); background: var(--color-primary-soft); outline: none; }
+.post-composer__text-mode [data-details-editor] { border-top-left-radius: 0; border-top-right-radius: 0; }
