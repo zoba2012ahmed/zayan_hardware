@@ -39,7 +39,7 @@
 - **Dependencies:** Local esbuild build using the project's locked dependencies; browser verification; Actions allowance before CI.
 - **Affected Files:** `app/views/issues/create.php`, `public/css/post-composer.css`, `public/js/post-composer.js`, `public/js/post-details-editor.entry.js`, `public/js/post-details-editor.bundle.js`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
 - **Test Results:** Source edits committed on the feature branch. Bundle rebuild, JS/PHP syntax checks, automated tests, browser behavior, and CI are pending; no passing result is claimed.
-- **Commit/PR:** Feature branch `feat/restore-line-toolbar-20261103`; PR pending.
+- **Commit/PR:** Feature branch `feat/restore-line-toolbar-20261103`; draft PR #3: https://github.com/zoba2012ahmed/zayan_hardware/pull/3.
 - **Implementation Notes:** The target `main` intentionally removed the toolbar in a prior product decision. This branch restores it as a separate, reviewable feature; it does not change `main`.
 
 
