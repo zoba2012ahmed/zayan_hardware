@@ -7,7 +7,7 @@
 - Product: **Zayan Hardware — عصارة الورش**.
 - Working repository: `zoba2012ahmed/zayan_hardware` (target for local development and future feature branches).
 - Upstream source snapshot: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` (2026-11-03). Historical PR/action links below refer to upstream unless their URL explicitly names the target repository.
-- Target `main` baseline before synchronization: `7ec6c4844df85be07573e29e10debba557871880`; snapshot is being prepared on `sync/full-project-from-upstream-20261103`.
+- Target `main` baseline before synchronization: `7ec6c4844df85be07573e29e10debba557871880`. PR #1 merged the complete snapshot into target `main` as `f187904361df51cd9e9d589b1acd228b81cb63d0`. Exact-main checks passed: PHP `41582836947`, Graphify `41582836873`, database `41582836974` (MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11).
 - Purpose: an Arabic-first, RTL technical community and knowledge system for mobile-phone hardware repair, board-level diagnosis, measurements, schematics, and repair outcomes.
 - Stack: custom PHP 8.2+ MVC, MySQL/MariaDB, vanilla JavaScript/CSS, responsive web UI, PWA and Web Push.
 - Required architecture: Core → Controllers → Services / Models → Views; route definitions in `config/routes.php`; public document root is `public/`.
