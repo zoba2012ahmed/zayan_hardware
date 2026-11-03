@@ -1,11 +1,14 @@
-## 2026-11-03 — Full project synchronization into the local-development repository
+## 2026-11-03 — Full project snapshot merged and verified on target main
 
-- Working target: `zoba2012ahmed/zayan_hardware`; upstream source: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
-- Target `main` baseline before import: `7ec6c4844df85be07573e29e10debba557871880`. Dedicated branch: `sync/full-project-from-upstream-20261103`.
-- Tree comparison found 231 upstream blobs and 108 target blobs; no target-only tracked paths. All 108 target blobs were already present in upstream; 124 paths required replacement/addition to match upstream content. Snapshot import is under review; target `main` has not been changed.
-- All three upstream workflow files are included unchanged. No workflow was disabled/deleted and no Actions run was triggered during import preparation. Target Actions allowance is unverified; target CI must be run once allowance is confirmed.
-- Upstream exact-main verification: PHP run 41577446468, Graphify run 41577446626, DB integration run 41577446614; DB matrix passed on MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11. These results do not replace target-commit verification.
-- No local `.env`, database, uploads, logs, private media, or owner filesystem was accessed. No migrations or deployment were performed.
+- Working repository: `zoba2012ahmed/zayan_hardware`; upstream provenance: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` commit `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
+- PR #1 merged successfully: https://github.com/zoba2012ahmed/zayan_hardware/pull/1. Target main merge commit: `f187904361df51cd9e9d589b1acd228b81cb63d0`.
+- Final tree: 278 entries / 231 blobs. No `.env`, private uploads, logs, or private media were imported; only storage/upload `.htaccess` guards are tracked.
+- PR-head checks all passed: PHP `41582709936`, Graphify `41582709881`, database matrix `41582709948`.
+- Post-merge checks all passed on exact target main SHA: PHP `41582836947`, Graphify `41582836873`, database matrix `41582836974`. Matrix passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11.
+- All three existing GitHub Actions workflows remain present and unchanged from upstream. No workflow was deleted or disabled.
+- No local `.env`, local database, private media, or owner filesystem was accessed. No migration was applied and no deployment/browser/device acceptance is claimed.
+- Target `main` is not branch-protected; no protection settings were changed.
+
 
 ## 2026-11-03 — Repository diff and exact-main verification
 

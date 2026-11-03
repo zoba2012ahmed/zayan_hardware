@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-11-03.
-> Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`.
+> Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1).
 
 ## 1. Project Overview
 
@@ -23,25 +23,13 @@
 
 ## 3. Current Project Status
 
-- GitHub `main` current verified head: `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` (PR #52); its parents preserve the audio integration merge and documentation follow-up.
+- Working repository `zoba2012ahmed/zayan_hardware` `main` current verified head: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1). The complete upstream source snapshot is present as 231 blobs / 278 tree entries.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
 - No live database was queried or changed. No tests or GitHub Actions were run for this consolidation.
 
 ## 4. Active Tasks
-
-### SYNC-REPO-001 — Import and validate the complete upstream project snapshot
-- **Description:** Synchronize the full PHP MVC application, documentation, database schema/migrations, tests, tooling, and GitHub Actions workflows from the verified upstream main snapshot into this repository while preserving target history and adapting repository identity/handoff documentation.
-- **Priority:** P1
-- **State:** IN PROGRESS
-- **Acceptance Criteria:** All 231 upstream blobs are represented at matching paths/content in the target snapshot; no target-only tracked files are silently discarded; all three workflow files are present and unchanged from upstream; README/AI_CONTEXT/PLAN/CURRENT_STATE identify this repository as the working target; no secrets, `.env`, runtime uploads, logs, or private user data are introduced; target PR is reviewed and target-main CI is verified before claiming ready.
-- **Dependencies:** Target GitHub write access; review of target-main baseline; Actions usage allowance for target CI.
-- **Affected Files:** Full tracked source tree; `.github/workflows/*`; `README.md`, `AI_CONTEXT.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Upstream exact commit `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` passed PHP workflow run `41577446468`, Graphify `41577446626`, and DB matrix `41577446614` (MySQL 8.0, MariaDB 10.4.32, 10.11). Target-specific CI has not yet run. No target Actions run was triggered during snapshot preparation.
-- **Commit/PR:** Working branch `sync/full-project-from-upstream-20261103`; PR pending.
-- **Implementation Notes:** Target baseline SHA `7ec6c4844df85be07573e29e10debba557871880`; upstream snapshot SHA above. Preserve target Git history; do not force-push or overwrite main directly. Historical PR links in imported docs refer to the upstream repository unless explicitly stated otherwise.
-
 
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
 - **Description:** Bring PR #48's audio recorder, real mono 16 kHz PCM16 WAV trimming, private original/rendered media separation, draft persistence, server validation, and publish rollback into the current main baseline.
@@ -158,6 +146,18 @@
 - Future workspace automation should generate a reconciliation manifest and checksum-verified archive before any cleanup.
 
 ## 8. Completed Tasks
+
+### SYNC-REPO-001 — Import and validate the complete upstream project snapshot
+- **Description:** Synchronize the full PHP MVC application, documentation, database schema/migrations, tests, tooling, and GitHub Actions workflows from the verified upstream main snapshot into this repository while preserving target history and adapting repository identity/handoff documentation.
+- **Priority:** P1
+- **State:** COMPLETED
+- **Acceptance Criteria:** All 231 upstream blobs are represented at matching paths/content in the target snapshot; no target-only tracked files are silently discarded; all three workflow files are present and unchanged from upstream; README/AI_CONTEXT/PLAN/CURRENT_STATE identify this repository as the working target; no secrets, `.env`, runtime uploads, logs, or private user data are introduced; target PR is reviewed and target-main CI is verified before claiming ready.
+- **Dependencies:** Target GitHub write access; review of target-main baseline; Actions usage allowance for target CI.
+- **Affected Files:** Full tracked source tree; `.github/workflows/*`; `README.md`, `AI_CONTEXT.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Upstream exact commit `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` passed PHP workflow run `41577446468`, Graphify `41577446626`, and DB matrix `41577446614` (MySQL 8.0, MariaDB 10.4.32, 10.11). Target PR #1 checks passed on `a2f134815c297a1354daaa997487f450357c4320`: PHP run `41582709936`, Graphify `41582709881`, DB matrix `41582709948`. After merge, target `main` commit `f187904361df51cd9e9d589b1acd228b81cb63d0` passed PHP run `41582836947`, Graphify `41582836873`, and DB matrix `41582836974`.
+- **Commit/PR:** Branch `sync/full-project-from-upstream-20261103`; PR #1 merged: https://github.com/zoba2012ahmed/zayan_hardware/pull/1. Merge commit `f187904361df51cd9e9d589b1acd228b81cb63d0`.
+- **Implementation Notes:** Target baseline SHA `7ec6c4844df85be07573e29e10debba557871880`; upstream snapshot SHA above. Preserved target Git history; no force-push or direct-main update. All 231 blobs / 278 tree entries are present on target main. No target-only paths existed before synchronization. All three workflow files match upstream byte-for-byte. Historical PR links in imported docs refer to the upstream repository unless explicitly stated otherwise.
+
 ### AUDIT-REPO-DIFF-001 — Compare both connected GitHub repositories and verify current main
 - **Description:** Compare the connected primary repository with `zoba2012ahmed/zayan_hardware`, preserve all source, and verify the merged audio feature and CI evidence.
 - **Priority:** P1
@@ -193,7 +193,8 @@
 ## 11. GitHub References
 
 - Repository: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite
-- Main baseline: `0d9a2f15645055d958adf583de284c97634d1eb7`
+- Target main before synchronization: `7ec6c4844df85be07573e29e10debba557871880`.
+- Target main after synchronization: `f187904361df51cd9e9d589b1acd228b81cb63d0`.
 - Working branch: `chore/repository-db-name-consolidation`
 - PR #49: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/49 — merged as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`.
 - PR #51: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/51 — audio integration merged as `7437b190335dc4bffba3d6a542b0372a4e85dbca`.
@@ -203,4 +204,4 @@
 
 ## 12. Next Priority
 
-Complete review and target-repository verification of `SYNC-REPO-001`: confirm the snapshot diff, verify all three GitHub Actions workflows on the target commit when Actions allowance is confirmed, then merge through PR. After local setup, complete browser/device acceptance for microphone recording, pause/resume, trim/export, draft recovery/conflict handling, and published playback. Keep live-database changes blocked until schema-at-019 preflight, verified backup/restore, and explicit approval.
+Connect the owner's existing local checkout to `zoba2012ahmed/zayan_hardware` only after a read-only `git status` and diff review; preserve all local changes and inspect the local `.env`/database identity without exposing secrets. Then complete browser/device acceptance for microphone recording, pause/resume, trim/export, draft recovery/conflict handling, and published playback. `main` is currently unprotected; branch-protection changes require explicit owner approval. Keep live-database changes blocked until schema-at-019 preflight, verified backup/restore, and explicit approval.

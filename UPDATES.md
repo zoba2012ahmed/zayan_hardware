@@ -1,11 +1,13 @@
-## 2026-11-03 — Prepare complete project snapshot for zayan_hardware
+## 2026-11-03 — Complete repository sync merged and verified
 
-- Prepared dedicated target branch `sync/full-project-from-upstream-20261103` from target baseline `7ec6c4844df85be07573e29e10debba557871880`.
-- Source snapshot: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` commit `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Tree comparison: 231 source blobs, 108 target blobs, no target-only paths; 124 target paths differ or are absent. Existing target history is preserved; no force push or direct-main update.
-- Snapshot includes application controllers/views/services/models, database schema and migrations, public assets, tests, tooling, docs, and the three existing GitHub Actions workflows. Workflow definitions are preserved byte-for-byte.
-- Adapted top-level repository handoff documentation to identify `zoba2012ahmed/zayan_hardware` as the working target and upstream as provenance. Target PR/CI verification remains pending.
-- No Actions rerun/dispatch was triggered during preparation because target Actions allowance is not yet verified. Upstream exact-main checks previously passed (PHP 41577446468, Graphify 41577446626, DB 41577446614); these do not certify the target commit.
-- No local DB, `.env`, private uploads/media, logs, or production data accessed or changed; no migration or deployment performed.
+- Merged PR #1 into `zoba2012ahmed/zayan_hardware:main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/1.
+- Merge commit: `f187904361df51cd9e9d589b1acd228b81cb63d0`. Imported upstream snapshot `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` while preserving target history.
+- Verified final tree contains 231 blobs / 278 entries; no target-only paths were lost. No `.env`, runtime uploads, logs, private media, or database contents are in the repository.
+- All three Actions workflows were preserved byte-for-byte. PR-head checks passed: PHP `41582709936`, Graphify `41582709881`, database `41582709948`.
+- Post-merge exact-main checks passed: PHP `41582836947`, Graphify `41582836873`, database `41582836974`. Database matrix: MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11.
+- No live/local database was queried or modified; no migration or deployment was performed. Browser/device acceptance and local checkout reconciliation remain pending.
+- `main` remains unprotected; branch rules were not changed.
+
 
 ## 2026-11-03 — Repository diff, audio verification, and Actions preservation
 
