@@ -1,3 +1,12 @@
+## 2026-11-03 — Managed migration portability task opened
+
+- Owner requested direct work on `zoba2012ahmed/zayan_hardware:main` and explicitly asked that tests not be run for this task.
+- Baseline `main` head before task documentation: `770211c2c2849b0b00e144d0e5f4ae623973a382`.
+- Task MIG-OPEN-001 is active in `PLAN.md`: make the CLI migration workflow target any explicitly selected MySQL/MariaDB database and safely adopt compatible existing installations using schema evidence rather than guessed migration history.
+- Current state confirmed from source/docs: admin database commands are read-only; managed runner is not implemented; historical migrations 000–019 must not be replayed as a generic queue; migration 020 requires a verified schema-at-019 target; fresh-install SQL is for a new empty database only.
+- No source implementation has been changed yet. No database, ledger, local `.env`, or user data has been modified. No migration has been executed. Tests intentionally not run per owner instruction.
+- Next: inspect the complete fresh-install ledger definition and all migration prerequisites, then implement the CLI runner and schema-aware adoption path. A target must still be explicitly identified and confirmed before execution; "any database" means configurable targeting, not blind SQL against unknown schemas.
+
 ## 2026-11-03 — Full project snapshot merged and verified on target main
 
 - Working repository: `zoba2012ahmed/zayan_hardware`; upstream provenance: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` commit `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
