@@ -40,7 +40,7 @@
 - **Dependencies:** Existing revisioned PostDraft system, private draft-media routes, composer JS/editor/audio modules, device catalog, and DraftPublishingService.
 - **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
 - **Test Results:** No tests, lint, browser checks, backups, database operations, migrations, or Actions were run per owner instruction. Static source review only; browser/mobile, draft recovery, upload, audio, and publish behavior remain unverified.
-- **Commit/PR:** Branch `feat/issue-create-two-stage-wizard`; latest head `babf3bf8b8faa0429cfb30b7be51266a062b6c1f`. Draft PR #5: https://github.com/zoba2012ahmed/zayan_hardware/pull/5 (open, unmerged). Implementation and documentation commits are recorded in the branch history.
+- **Commit/PR:** Branch `feat/issue-create-two-stage-wizard`; implementation commit `babf3bf8b8faa0429cfb30b7be51266a062b6c1f`, followed by documentation-only PR-tracking updates. Draft PR #5: https://github.com/zoba2012ahmed/zayan_hardware/pull/5 (open, unmerged). Implementation and documentation commits are recorded in the branch history.
 - **Implementation Notes:** No schema change or migration is planned. Reuse the existing server-side draft/media pipeline; do not implement the wizard as a client-only hide/show interaction. Do not run tests, backups, migrations, or database operations without new owner approval.
 
 
