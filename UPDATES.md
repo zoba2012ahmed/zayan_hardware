@@ -1,3 +1,14 @@
+## 2026-11-03 — Add CLI managed migration runner
+
+- Added `bin/managed-migrate.php` with read-only `inspect` / `status`, explicit existing-schema `adopt`, and forward-only `apply` commands.
+- Target database selection is configurable through `--database=NAME` on the configured MySQL/MariaDB server; mutating commands require exact `--confirm-database`, operator backup attestation/reference, and adoption additionally requires the reviewed current schema fingerprint.
+- Existing non-empty databases can receive a separately marked baseline only after the operator has completed backup/restore, schema/data comparison, and explicit fingerprint review. Adoption creates only the ledger and operation-audit tables; it does not infer or backfill historical migrations.
+- The runner executes only `database/managed_migrations/*.sql` with matching JSON manifests, pre/postcondition scalar checks, dependency declarations, SHA-256 checksums, increasing sequence enforcement, per-database advisory locking, and persistent applying/applied/failed plus operation-audit records. Failed DDL is not retried automatically.
+- Historical `database/migrations/000–020` and `database/fresh_install.sql` are never executed by the runner. The web admin diagnostic console remains read-only; this is a trusted CLI/SSH operation only.
+- Updated migration readiness, managed migration, and admin diagnostic documentation. Task tracked as MIG-OPEN-001 in `PLAN.md`.
+- Verification: tests were intentionally not run per owner instruction. No lint, DB execution, browser, or runtime verification is claimed. No database or user data has been modified; no migration has been executed.
+- Implementation is committed directly to `main` as requested; final review/runtime acceptance is pending.
+
 ## 2026-11-03 — Start managed migration portability work
 
 - Owner explicitly requested direct work on `zoba2012ahmed/zayan_hardware:main`, without running tests.
