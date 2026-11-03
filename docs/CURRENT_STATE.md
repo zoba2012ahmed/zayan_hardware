@@ -1,3 +1,13 @@
+## 2026-11-03 — Editor toolbar merged
+
+- PR #4 squash-merged into `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/4.
+- Merge commit: `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f`.
+- Merged the RTL CodeMirror Markdown toolbar, line-aware editing/list behavior, generated bundle, and composer documentation.
+- PR #3 closed without merging. No parallel open PR remains for this feature.
+- No tests, backups, DB changes, migrations, deployment, or local filesystem operations were performed.
+- The existing database configuration and data were left untouched. Local runtime and browser behavior remain unverified.
+- Next: reconcile the local checkout against merged `main` while preserving uncommitted local work.
+
 ## 2026-11-03 — Editor toolbar consolidated into one draft PR
 
 - Consolidated the CodeMirror Markdown toolbar and line-aware editor behavior in draft PR #4: https://github.com/zoba2012ahmed/zayan_hardware/pull/4.
