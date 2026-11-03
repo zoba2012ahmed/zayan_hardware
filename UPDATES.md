@@ -1,3 +1,13 @@
+## 2026-11-03 — Start managed migration portability work
+
+- Owner explicitly requested direct work on `zoba2012ahmed/zayan_hardware:main`, without running tests.
+- Confirmed target `main` head before this documentation commit: `770211c2c2849b0b00e144d0e5f4ae623973a382`.
+- Read the repository README, contributor rules, AI context, current-state handoff, architecture map, database diagnostics, fresh-install, backup/restore, migration-readiness, managed-migration policy, and the current admin diagnostic implementation.
+- Confirmed the current browser database console is read-only; historical migrations 000–019 are not a safe execution queue; migration 020 is only valid for a verified schema-at-019 upgrade; the managed migration directory currently contains policy documentation but no runner.
+- Logged MIG-OPEN-001 in PLAN.md: make the CLI migration workflow portable across explicitly selected DB names and support compatible existing installations through schema-aware adoption.
+- No application code, database, migration ledger, local environment, or user data has been changed. No migration has been executed. No tests were run, as requested.
+- Safety boundary: target selection can be database-agnostic, but execution against an unknown/incompatible schema or unconfirmed target will not be made unconditional.
+
 ## 2026-11-03 — Complete repository sync merged and verified
 
 - Merged PR #1 into `zoba2012ahmed/zayan_hardware:main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/1.
