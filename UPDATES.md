@@ -1,3 +1,13 @@
+## 2026-11-03 — Start two-stage server-rendered issue creation wizard
+
+- Created isolated branch `feat/issue-create-two-stage-wizard` from target `main` at `30642379e77beb5d9aa341d679310e620bad3f6a`.
+- Added a dedicated server route for Stage 2 (`/issues/create/details`) and server-side ownership/content validation before that page is rendered.
+- Split the composer presentation: Stage 1 contains title, written/audio details, and attachments; Stage 2 contains post type, device/manufacturer, help category, and tested steps.
+- Added a registration-style responsive stepper, a previous-stage link, and a continue action that synchronizes the existing revisioned server draft and media before navigating to Stage 2.
+- Reused the existing private media, image-editor, audio-trim, revision-conflict, and atomic publish services. No database schema or migration changes.
+- Static source review only. No tests, backups, database operations, migrations, browser checks, or deployment were performed, per owner instruction. Stage transition, media restoration, audio, and final publish remain runtime-unverified.
+- Work remains on the feature branch and is not merged or deployed. Owner review is required before merge.
+
 ## 2026-11-03 — Editor toolbar merged into main
 
 - Squash-merged PR #4 into `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/4.

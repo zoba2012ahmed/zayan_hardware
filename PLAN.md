@@ -31,6 +31,19 @@
 
 ## 4. Active Tasks
 
+### UI-ISSUE-WIZARD-001 — Split issue creation into two server-backed stages
+
+- **Description:** Replace the single long issue composer with two distinct PHP-rendered pages using the registration wizard visual language. Stage 1 contains the title, written/audio details, and image/media attachments. Stage 2 contains the remaining metadata and technical fields, review, and final publish.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Stage 1 and Stage 2 have distinct server routes and URLs; Stage 1 validates and persists its required fields before continuing; Stage 2 loads the same authenticated user's draft and media; Previous/continue navigation preserves all values and attachments; draft ownership, CSRF, revision checks, upload MIME/size policy, and backend validation remain enforced; final publish uses the existing atomic draft publishing flow; mobile RTL layout follows the registration wizard stepper; audio recording, CodeMirror, image editing, and media ordering remain intact.
+- **Dependencies:** Existing revisioned PostDraft system, private draft-media routes, composer JS/editor/audio modules, device catalog, and DraftPublishingService.
+- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** No tests, lint, browser checks, backups, database operations, migrations, or Actions were run per owner instruction. Static source review only; browser/mobile, draft recovery, upload, audio, and publish behavior remain unverified.
+- **Commit/PR:** Branch `feat/issue-create-two-stage-wizard`; implementation commit `babf3bf8b8faa0429cfb30b7be51266a062b6c1f`, followed by documentation-only PR-tracking updates. Draft PR #5: https://github.com/zoba2012ahmed/zayan_hardware/pull/5 (open, unmerged). Implementation and documentation commits are recorded in the branch history.
+- **Implementation Notes:** No schema change or migration is planned. Reuse the existing server-side draft/media pipeline; do not implement the wizard as a client-only hide/show interaction. Do not run tests, backups, migrations, or database operations without new owner approval.
+
+
 ### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
 - **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
 - **Priority:** P1

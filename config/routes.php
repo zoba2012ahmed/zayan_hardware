@@ -34,6 +34,7 @@ return static function (Router $router): void {
     $router->get('/workbench', [WorkbenchController::class, 'index']);
     $router->get('/my-posts', [MyPostsController::class, 'index']);
     $router->get('/issues/create', [IssueController::class, 'create']);
+    $router->get('/issues/create/details', [IssueController::class, 'createDetails']);
     $router->post('/issues/create', [IssueController::class, 'create']);
 
     $router->get('/drafts', [DraftController::class, 'index']);

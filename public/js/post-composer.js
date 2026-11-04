@@ -49,6 +49,9 @@
     const mediaList = form.querySelector('[data-media-list]');
     const stepList = form.querySelector('[data-step-list]');
     const publishButton = form.querySelector('[data-publish-button]');
+    const continueButton = form.querySelector('[data-continue-button]');
+    const activeStage = Number(form.dataset.stage || 1);
+    const stageTwoUrl = form.dataset.stageTwoUrl || '';
     const modelsUrl = form.dataset.modelsUrl || '';
     const suggestUrl = form.dataset.suggestUrl || '';
     const mediaBase = form.dataset.mediaBase || '';
@@ -750,6 +753,16 @@
         }
     }
 
+    async function syncServerWhenIdle() {
+        let attempts = 0;
+        while (saving && attempts < 50) {
+            await new Promise(function (resolve) { window.setTimeout(resolve, 100); });
+            attempts += 1;
+        }
+        if (saving) return false;
+        return syncServer(true);
+    }
+
     function markDirty() {
         dirty = true;
         if (!initialized) return;
@@ -1094,8 +1107,51 @@
         return true;
     }
 
+    if (continueButton) {
+        continueButton.addEventListener('click', async function () {
+            if (conflict) {
+                setStatus('حل تعارض المسودة قبل المتابعة.', 'conflict');
+                return;
+            }
+            if (titleInput.value.trim().length < 5 || titleInput.value.trim().length > 180) {
+                titleInput.focus();
+                setStatus('العنوان لازم يكون من 5 إلى 180 حرفًا.', 'error');
+                return;
+            }
+            if (getMode() === 'text' && detailsInput.value.trim().length < 10) {
+                if (detailsEditor) detailsEditor.focus();
+                else detailsInput.focus();
+                setStatus('اكتب تفاصيل لا تقل عن 10 أحرف.', 'error');
+                return;
+            }
+            if (getMode() === 'audio' && !media.some(function (item) { return item.media_kind === 'audio'; })) {
+                setStatus('سجّل مقطعًا صوتيًا قبل المتابعة.', 'error');
+                return;
+            }
+            if (getMode() === 'audio' && !window.ZayanComposer.isAudioTrimApplied()) {
+                setStatus('اعتمد القص الصوتي قبل المتابعة.', 'error');
+                return;
+            }
+            if (media.some(function (item) { return item.media_kind === 'image' && item.needsRender; })) {
+                setStatus('اعتمد تعديلات الصور بالضغط على «تم» قبل المتابعة.', 'error');
+                return;
+            }
+            continueButton.disabled = true;
+            clearTimeout(saveTimer);
+            const synced = await syncServerWhenIdle();
+            const mediaSynced = synced && await syncDraftMedia();
+            if (!synced || !mediaSynced || revision < 1 || !draftId) {
+                continueButton.disabled = false;
+                setStatus('لم يكتمل حفظ المحتوى والمرفقات. حاول مرة أخرى قبل الانتقال.', 'error');
+                return;
+            }
+            window.location.assign(stageTwoUrl + '?draft=' + encodeURIComponent(draftId));
+        });
+    }
+
     form.addEventListener('submit', async function (event) {
         event.preventDefault();
+        if (activeStage !== 2) return;
         if (conflict) {
             setStatus('حل تعارض المسودة قبل النشر.', 'conflict');
             return;

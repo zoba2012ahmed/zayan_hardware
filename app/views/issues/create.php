@@ -1,5 +1,7 @@
 <?php
 $draftPayload = is_array($draft['payload'] ?? null) ? $draft['payload'] : [];
+$composerStage = (int) ($composerStage ?? 1);
+$draftQuery = !empty($draft['id']) ? '?draft=' . rawurlencode((string) $draft['id']) : '';
 $contentType = (string) ($draftPayload['content_type'] ?? 'technical_post');
 $detailsMode = (string) ($draftPayload['details_mode'] ?? 'text');
 $selectedManufacturer = (string) ($draftPayload['manufacturer_id'] ?? '');
@@ -31,8 +33,8 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
 <div class="page-head content-create-head">
     <a class="issue-back" href="<?= $e($baseUrl) ?>/feed">← الرجوع للمنشورات</a>
     <div>
-        <h1 class="page-head__title"><?= !empty($draft) ? 'استكمال المسودة' : 'إنشاء منشور' ?></h1>
-        <p class="muted">شارك معلومة فنية واضحة تساعد فنيين الورش.</p>
+        <h1 class="page-head__title"><?= $composerStage === 2 ? 'بيانات المنشور' : (!empty($draft) ? 'استكمال المسودة' : 'إنشاء منشور') ?></h1>
+        <p class="muted"><?= $composerStage === 1 ? 'ابدأ بعنوان واضح وتفاصيل وصور الحالة الفنية.' : 'أكمل بيانات الجهاز والتصنيف قبل مراجعة ونشر المحتوى.' ?></p>
     </div>
 </div>
 
@@ -43,6 +45,8 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
         data-media-base="<?= $e($baseUrl) ?>/drafts"
         data-models-url="<?= $e($baseUrl) ?>/devices/models"
         data-suggest-url="<?= $e($baseUrl) ?>/devices/suggestions"
+        data-stage="<?= $composerStage ?>"
+        data-stage-two-url="<?= $e($baseUrl) ?>/issues/create/details"
         data-initial="<?= $e($initialJson) ?>">
         <?= $csrf() ?>
         <input type="hidden" name="draft_id" data-draft-id value="<?= $e((string) ($draft['id'] ?? ($requestedDraftId ?? ''))) ?>">
@@ -53,6 +57,17 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
             <span data-save-label>المسودة هتتحفظ تلقائيًا</span>
         </div>
 
+        <nav class="post-wizard" aria-label="مراحل إنشاء المنشور">
+            <a class="post-wizard__step <?= $composerStage === 1 ? 'is-active' : 'is-done' ?>" href="<?= $e($baseUrl) ?>/issues/create<?= $draftQuery ?>" aria-current="<?= $composerStage === 1 ? 'step' : 'false' ?>">
+                <span>1</span><strong>المحتوى والصور</strong>
+            </a>
+            <span class="post-wizard__connector" aria-hidden="true"></span>
+            <span class="post-wizard__step <?= $composerStage === 2 ? 'is-active' : '' ?>" <?= $composerStage === 2 ? 'aria-current="step"' : '' ?>>
+                <span>2</span><strong>بيانات فنية</strong>
+            </span>
+        </nav>
+
+        <div class="post-composer__stage-panel" data-stage-panel="2"<?= $composerStage === 2 ? '' : ' hidden' ?>>
         <fieldset class="post-composer__types">
             <legend class="field__label">نوع المنشور</legend>
             <label class="post-composer__type <?= $contentType === 'technical_post' ? 'is-selected' : '' ?>">
@@ -121,7 +136,28 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
                 </select>
             </div>
         </section>
+        <section class="post-composer__steps" data-stage-panel="2"<?= $composerStage === 2 ? '' : ' hidden' ?>>
+            <div class="post-composer__section-heading">
+                <h2>الخطوات والفحوصات المجربة</h2>
+                <span class="muted">اختياري</span>
+            </div>
+            <div class="post-composer__step-list" data-step-list>
+                <?php foreach ($steps as $index => $step) : ?>
+                    <?php if (!is_string($step)) continue; ?>
+                    <div class="post-composer__step-row" data-step-row>
+                        <span class="post-composer__step-number"><?= (int) $index + 1 ?></span>
+                        <input type="text" maxlength="2000" data-step-input placeholder="اكتب الفحص أو التجربة..." value="<?= $e($step) ?>">
+                        <button type="button" data-remove-step aria-label="حذف الخطوة">×</button>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <button class="text-action text-action--primary post-composer__add-step" type="button" data-add-step>
+                <span>＋</span> إضافة
+            </button>
+        </section>
+        </div>
 
+        <div class="post-composer__stage-panel" data-stage-panel="1"<?= $composerStage === 1 ? '' : ' hidden' ?>>
         <label class="field post-composer__title-field">
             <span class="field__label">عنوان المنشور</span>
             <input class="field__input post-composer__title" name="title" minlength="5" maxlength="180" required
@@ -195,25 +231,7 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
             </div>
         </section>
 
-        <section class="post-composer__steps">
-            <div class="post-composer__section-heading">
-                <h2>الخطوات والفحوصات المجربة</h2>
-                <span class="muted">اختياري</span>
-            </div>
-            <div class="post-composer__step-list" data-step-list>
-                <?php foreach ($steps as $index => $step) : ?>
-                    <?php if (!is_string($step)) continue; ?>
-                    <div class="post-composer__step-row" data-step-row>
-                        <span class="post-composer__step-number"><?= (int) $index + 1 ?></span>
-                        <input type="text" maxlength="2000" data-step-input placeholder="اكتب الفحص أو التجربة..." value="<?= $e($step) ?>">
-                        <button type="button" data-remove-step aria-label="حذف الخطوة">×</button>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            <button class="text-action text-action--primary post-composer__add-step" type="button" data-add-step>
-                <span>＋</span> إضافة
-            </button>
-        </section>
+
 
         <section class="post-composer__attachments">
             <div class="post-composer__section-heading">
@@ -243,10 +261,16 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
             </div>
             <small class="muted">الصور تظهر كمصغرات، ويمكن فتحها وتعديلها قبل النشر.</small>
         </section>
+        </div>
 
         <div class="post-composer__footer">
-            <a class="btn btn--secondary" href="<?= $e($baseUrl) ?>/feed">إلغاء</a>
-            <button class="btn btn--primary" type="submit" data-publish-button>نشر المنشور</button>
+            <?php if ($composerStage === 1) : ?>
+                <a class="btn btn--secondary" href="<?= $e($baseUrl) ?>/feed">إلغاء</a>
+                <button class="btn btn--primary" type="button" data-continue-button>حفظ ومتابعة <span aria-hidden="true">←</span></button>
+            <?php else : ?>
+                <a class="btn btn--secondary" href="<?= $e($baseUrl) ?>/issues/create<?= $draftQuery ?>">السابق</a>
+                <button class="btn btn--primary" type="submit" data-publish-button>مراجعة ونشر المنشور</button>
+            <?php endif; ?>
         </div>
     </form>
 </div>

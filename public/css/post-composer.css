@@ -219,3 +219,23 @@
     .post-composer__format-toolbar { gap: .2rem; padding: .35rem; }
     .post-composer__format-toolbar button { min-width: 2rem; min-height: 2rem; padding-inline: .4rem; }
 }
+
+
+/* Server-rendered two-stage issue creation wizard */
+.post-wizard { display: grid; grid-template-columns: minmax(0,1fr) 2.5rem minmax(0,1fr); align-items: center; gap: .45rem; padding: .85rem; border: 1px solid var(--color-border); border-radius: var(--radius-lg); background: var(--color-field); }
+.post-wizard__step { display: flex; align-items: center; justify-content: center; gap: .55rem; min-width: 0; color: var(--color-muted); text-align: center; font-size: var(--text-sm); }
+.post-wizard__step > span { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; flex: 0 0 2rem; border: 1px solid var(--color-border); border-radius: 50%; background: var(--color-surface); font-weight: 800; }
+.post-wizard__step strong { overflow-wrap: anywhere; }
+.post-wizard__step.is-active { color: var(--color-primary); }
+.post-wizard__step.is-active > span, .post-wizard__step.is-done > span { color: white; border-color: var(--color-primary); background: var(--color-primary); }
+.post-wizard__step.is-done { color: var(--color-primary); }
+.post-wizard__connector { height: 2px; background: var(--color-border); }
+.post-composer__stage-panel[hidden], .post-composer [hidden] { display: none !important; }
+.post-composer__footer { align-items: center; }
+.post-composer__footer .btn { min-width: 9rem; }
+@media (max-width: 520px) {
+    .post-wizard { grid-template-columns: minmax(0,1fr) 1.5rem minmax(0,1fr); padding: .7rem .45rem; }
+    .post-wizard__step { flex-direction: column; gap: .3rem; font-size: var(--text-xs); }
+    .post-composer__footer { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+    .post-composer__footer .btn { min-width: 0; width: 100%; }
+}

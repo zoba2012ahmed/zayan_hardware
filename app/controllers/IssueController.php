@@ -58,14 +58,8 @@ final class IssueController extends Controller
             $draftId = $this->request->query['draft'] ?? '';
             $draftId = is_string($draftId) && preg_match('/^[a-f0-9-]{36}$/i', $draftId) ? strtolower($draftId) : '';
             $draft = $draftId !== '' ? PostDraft::findForUser($draftId, (int) $user['id']) : null;
-            return $this->view('issues/create', [
-                'title' => 'إنشاء منشور',
-                'active' => 'add',
-                'currentUser' => $user,
-                'manufacturers' => DeviceCatalog::manufacturers(),
-                'draft' => $draft,
-                'requestedDraftId' => $draftId,
-            ]);
+            if (!$draft) $draftId = '';
+            return $this->renderComposer($user, $draftId, $draft, 1);
         }
 
         if (!Csrf::verify($this->request->input('_token'))) {
@@ -168,6 +162,58 @@ final class IssueController extends Controller
             App::logException('ERROR', 'issue.publish_failed', $error, ['user_id' => (int) $user['id']]);
             return $this->fail('/issues/create', 'تعذر نشر المنشور بسبب خطأ داخلي. لم يتم اعتماد أي جزء من العملية.');
         }
+    }
+
+    public function createDetails(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+
+        $draftId = $this->request->query['draft'] ?? '';
+        $draftId = is_string($draftId) && preg_match('/^[a-f0-9-]{36}$/i', $draftId) ? strtolower($draftId) : '';
+        if ($draftId === '') return $this->redirect('/issues/create');
+
+        $draft = PostDraft::findForUser($draftId, (int) $user['id']);
+        if (!$draft) return $this->fail('/issues/create', 'المسودة غير موجودة أو لا تملك صلاحية الوصول إليها.');
+
+        $payload = $draft['payload'];
+        $title = trim((string) ($payload['title'] ?? ''));
+        if (mb_strlen($title) < 5 || mb_strlen($title) > 180) {
+            return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'اكتب عنوانًا من 5 إلى 180 حرفًا قبل الانتقال للمرحلة التالية.');
+        }
+
+        $mode = (string) ($payload['details_mode'] ?? 'text');
+        if ($mode === 'text') {
+            $description = trim((string) ($payload['description'] ?? ''));
+            if (mb_strlen($description) < 10 || mb_strlen($description) > 10000) {
+                return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'اكتب تفاصيل واضحة لا تقل عن 10 أحرف قبل المتابعة.');
+            }
+        } elseif ($mode === 'audio') {
+            $audio = array_values(array_filter(
+                $draft['media'],
+                static fn (array $item): bool => ($item['media_kind'] ?? '') === 'audio'
+            ));
+            if (count($audio) !== 1 || empty($audio[0]['rendered_path'])) {
+                return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'أكمل التسجيل واعتمد قص الصوت قبل الانتقال للمرحلة التالية.');
+            }
+        } else {
+            return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'اختار كتابة التفاصيل أو التسجيل الصوتي.');
+        }
+
+        return $this->renderComposer($user, $draftId, $draft, 2);
+    }
+
+    private function renderComposer(array $user, string $draftId, ?array $draft, int $stage): Response
+    {
+        return $this->view('issues/create', [
+            'title' => $stage === 2 ? 'بيانات المنشور' : 'إنشاء منشور',
+            'active' => 'add',
+            'currentUser' => $user,
+            'manufacturers' => DeviceCatalog::manufacturers(),
+            'draft' => $draft,
+            'requestedDraftId' => $draftId,
+            'composerStage' => $stage,
+        ]);
     }
 
     public function deleteIssue(int $id): Response
