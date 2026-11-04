@@ -1,6 +1,6 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-11-03.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-11-04.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -30,19 +30,6 @@
 - No live database was queried or changed. No tests or GitHub Actions were run for this consolidation.
 
 ## 4. Active Tasks
-
-### UI-ISSUE-WIZARD-001 — Split issue creation into two server-backed stages
-
-- **Description:** Replace the single long issue composer with two distinct PHP-rendered pages using the registration wizard visual language. Stage 1 contains the title, written/audio details, and image/media attachments. Stage 2 contains the remaining metadata and technical fields, review, and final publish.
-- **Priority:** P1
-- **State:** IN REVIEW
-- **Acceptance Criteria:** Stage 1 and Stage 2 have distinct server routes and URLs; Stage 1 validates and persists its required fields before continuing; Stage 2 loads the same authenticated user's draft and media; Previous/continue navigation preserves all values and attachments; draft ownership, CSRF, revision checks, upload MIME/size policy, and backend validation remain enforced; final publish uses the existing atomic draft publishing flow; mobile RTL layout follows the registration wizard stepper; audio recording, CodeMirror, image editing, and media ordering remain intact.
-- **Dependencies:** Existing revisioned PostDraft system, private draft-media routes, composer JS/editor/audio modules, device catalog, and DraftPublishingService.
-- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** No tests, lint, browser checks, backups, database operations, migrations, or Actions were run per owner instruction. Static source review only; browser/mobile, draft recovery, upload, audio, and publish behavior remain unverified.
-- **Commit/PR:** Branch `feat/issue-create-two-stage-wizard`; implementation commit `babf3bf8b8faa0429cfb30b7be51266a062b6c1f`, followed by documentation-only PR-tracking updates. Draft PR #5: https://github.com/zoba2012ahmed/zayan_hardware/pull/5 (open, unmerged). Implementation and documentation commits are recorded in the branch history.
-- **Implementation Notes:** No schema change or migration is planned. Reuse the existing server-side draft/media pipeline; do not implement the wizard as a client-only hide/show interaction. Do not run tests, backups, migrations, or database operations without new owner approval.
-
 
 ### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
 - **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
@@ -171,6 +158,18 @@
 - Future workspace automation should generate a reconciliation manifest and checksum-verified archive before any cleanup.
 
 ## 8. Completed Tasks
+
+### UI-ISSUE-WIZARD-001 — Split issue creation into two server-backed stages
+
+- **Description:** Replace the single long issue composer with two distinct PHP-rendered pages using the registration wizard visual language. Stage 1 contains the title, written/audio details, and image/video attachments. Stage 2 contains post type, device/manufacturer, help category, tested steps, and final publish.
+- **Priority:** P1
+- **State:** COMPLETED (implementation merged; runtime acceptance pending)
+- **Acceptance Criteria:** Implemented distinct authenticated server routes and URLs; Stage 1 validates and synchronizes the revisioned draft and media before continuing; Stage 2 loads only the current user's draft and validates Stage 1 title/details; Previous/continue navigation retains the same draft; existing CSRF, draft ownership, revision checks, upload policy, audio/image editing, and atomic publishing paths are reused; responsive RTL stepper added. Browser/mobile and end-to-end acceptance remain pending owner runtime testing.
+- **Dependencies:** Existing revisioned PostDraft system, private draft-media routes, composer JS/editor/audio modules, device catalog, and DraftPublishingService.
+- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `docs/post-composer-and-drafts.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Static review of all 9 changed files and PR diff only. No tests, lint, browser checks, backups, database operations, migrations, or Actions were run per owner instruction. Runtime stage transition, media/audio recovery, and publish behavior remain unverified.
+- **Commit/PR:** PR #5 squash-merged into `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/5. Merge commit `f09273c84ca58def4538bde210aef945f7599559`; feature head `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`; corrective view commit `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`.
+- **Implementation Notes:** Fixed a source-review finding before merge: the tested-steps section was nested inside the Stage 1 wrapper and therefore hidden in Stage 2; it now sits inside Stage 2. No schema change or migration. Merge is source-control completion only; local runtime/deployment are not implied.
 
 ### UI-POST-EDITOR-002 — Restore and harden the post-details Markdown toolbar
 - **Description:** Add the RTL CodeMirror formatting toolbar and line-aware editing behavior while preserving audio recording/WAV trimming, drafts, and managed migrations in the same application repository.

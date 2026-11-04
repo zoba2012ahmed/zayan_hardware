@@ -1,3 +1,11 @@
+## 2026-11-04 — Merge two-stage server-rendered issue creation wizard
+
+- Reviewed all 9 changed files in PR #5 and identified a Stage 2 layout defect: tested steps were nested under the Stage 1 wrapper. Moved the section into the Stage 2 wrapper before merge (fix commit `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`).
+- Squash-merged PR #5 into `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/5. Merge commit: `f09273c84ca58def4538bde210aef945f7599559`.
+- Stage 1: title, written/audio details, image/video attachments. Stage 2: post type, device/manufacturer, help category, tested steps, and final publish. Stage 2 is a separate authenticated PHP route and validates the owner-scoped draft and required Stage 1 content.
+- Updated PLAN.md and CURRENT_STATE.md to record source merge. No schema/migration changes.
+- Verification: static GitHub source/diff review only. No tests, lint, browser checks, backups, database operations, migrations, Actions, or deployment were run, per owner instruction. Runtime behavior remains pending owner testing after local update.
+
 ## 2026-11-03 — Start two-stage server-rendered issue creation wizard
 
 - Created isolated branch `feat/issue-create-two-stage-wizard` from target `main` at `30642379e77beb5d9aa341d679310e620bad3f6a`.

@@ -1,11 +1,12 @@
-## 2026-11-03 — Two-stage issue creation wizard in progress
+## 2026-11-04 — Two-stage issue creation wizard merged
 
-- Active branch: `feat/issue-create-two-stage-wizard`, based on target `main` SHA `30642379e77beb5d9aa341d679310e620bad3f6a`.
-- Implemented distinct server-rendered routes for Stage 1 (`/issues/create`) and Stage 2 (`/issues/create/details?draft=<uuid>`). Stage 2 requires an authenticated owner-scoped draft and validates the Stage 1 title and text/audio content before rendering.
-- Stage 1 presents title, written/audio details, and attachments. Stage 2 presents content type, manufacturer/model, help category, and tested steps. The stepper follows the registration wizard visual language.
-- Stage 1 navigation waits for the existing server draft and pending media to synchronize. Stage 2 can return to Stage 1 using the same draft. Final publish remains the existing revision-checked `DraftPublishingService` path.
-- No schema or migration change. No tests, backups, database operations, browser checks, or deployment were performed, per owner instruction. Runtime behavior is not yet verified.
-- Draft PR #5 is open for owner review: https://github.com/zoba2012ahmed/zayan_hardware/pull/5. Branch diff lists 9 changed files (200 additions / 14 deletions); GitHub reports the PR open, draft, and unmerged. Do not merge without explicit owner approval.
+- PR #5 merged into target `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/5.
+- Merge commit: `f09273c84ca58def4538bde210aef945f7599559`; feature branch: `feat/issue-create-two-stage-wizard`; corrective view commit: `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`.
+- Stage 1 (`GET /issues/create`): title, written/audio details, and image/video attachments. Stage 2 (`GET /issues/create/details?draft=<uuid>`): post type, device/manufacturer, help category, tested steps, and final publish.
+- Stage 2 enforces authentication, owner-scoped draft lookup, and server-side validation of Stage 1 content. Draft revision/media sync and the existing atomic publishing pipeline are reused.
+- Static review found and corrected the tested-steps section being nested in the Stage 1 wrapper; it now renders within Stage 2.
+- No schema or migration change. No tests, lint, browser checks, backups, database operations, migrations, Actions, or deployment were performed. Runtime/browser/mobile behavior remains unverified pending owner testing.
+- Next: update the local checkout from `origin/main` and test the two-stage flow on the local site.
 
 ## 2026-11-03 — Editor toolbar merged
 
