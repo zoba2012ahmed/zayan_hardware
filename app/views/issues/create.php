@@ -136,6 +136,25 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
                 </select>
             </div>
         </section>
+        <section class="post-composer__steps" data-stage-panel="2"<?= $composerStage === 2 ? '' : ' hidden' ?>>
+            <div class="post-composer__section-heading">
+                <h2>الخطوات والفحوصات المجربة</h2>
+                <span class="muted">اختياري</span>
+            </div>
+            <div class="post-composer__step-list" data-step-list>
+                <?php foreach ($steps as $index => $step) : ?>
+                    <?php if (!is_string($step)) continue; ?>
+                    <div class="post-composer__step-row" data-step-row>
+                        <span class="post-composer__step-number"><?= (int) $index + 1 ?></span>
+                        <input type="text" maxlength="2000" data-step-input placeholder="اكتب الفحص أو التجربة..." value="<?= $e($step) ?>">
+                        <button type="button" data-remove-step aria-label="حذف الخطوة">×</button>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+            <button class="text-action text-action--primary post-composer__add-step" type="button" data-add-step>
+                <span>＋</span> إضافة
+            </button>
+        </section>
         </div>
 
         <div class="post-composer__stage-panel" data-stage-panel="1"<?= $composerStage === 1 ? '' : ' hidden' ?>>
@@ -212,25 +231,7 @@ $initialJson = json_encode($initialState, JSON_UNESCAPED_UNICODE | JSON_UNESCAPE
             </div>
         </section>
 
-        <section class="post-composer__steps" data-stage-panel="2"<?= $composerStage === 2 ? '' : ' hidden' ?>>
-            <div class="post-composer__section-heading">
-                <h2>الخطوات والفحوصات المجربة</h2>
-                <span class="muted">اختياري</span>
-            </div>
-            <div class="post-composer__step-list" data-step-list>
-                <?php foreach ($steps as $index => $step) : ?>
-                    <?php if (!is_string($step)) continue; ?>
-                    <div class="post-composer__step-row" data-step-row>
-                        <span class="post-composer__step-number"><?= (int) $index + 1 ?></span>
-                        <input type="text" maxlength="2000" data-step-input placeholder="اكتب الفحص أو التجربة..." value="<?= $e($step) ?>">
-                        <button type="button" data-remove-step aria-label="حذف الخطوة">×</button>
-                    </div>
-                <?php endforeach; ?>
-            </div>
-            <button class="text-action text-action--primary post-composer__add-step" type="button" data-add-step>
-                <span>＋</span> إضافة
-            </button>
-        </section>
+
 
         <section class="post-composer__attachments">
             <div class="post-composer__section-heading">
