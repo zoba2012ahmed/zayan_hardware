@@ -1,3 +1,12 @@
+## 2026-11-08 — Unify the authenticated application shell
+
+- Continued the real-app UI work on `feat/zayan-ui-ux-foundation-20261108` (PR #7); no changes were made to `main`.
+- Added `public/css/zayan-shell.css` and loaded it after the existing stylesheets so the shared authenticated header, brand mark, action controls, account trigger, navigation rail, and mobile bottom bar use one consistent Zayan visual system.
+- Improved mobile brand visibility and compact action spacing; refined tablet/desktop navigation surfaces, active states, safe-area spacing, and reduced-motion handling. Existing PHP navigation targets, account menus, unread counters, permissions, and route behavior remain unchanged.
+- Reused existing CSS tokens only; no database, route, controller, model, or migration changes.
+- Verification: source-level review only. PHP syntax, CSS/browser rendering, mobile/tablet/desktop acceptance, CI, database, and deployment have not been run or claimed.
+- Next: refine the existing issue cards and help-request detail/diagnosis presentation without changing backend behavior.
+
 ## 2026-11-08 — Zayan feed visual foundation started
 
 - Working repository: `zoba2012ahmed/zayan_hardware`; feature branch: `feat/zayan-ui-ux-foundation-20261108`, based on target `main` at `0cbc642b275239e2c035066681eef78169504a5f`.
