@@ -1,11 +1,12 @@
-## 2026-11-08 — UI/UX foundation and shared shell in progress
+## 2026-11-08 — UI/UX foundation, shared shell, and technical discussion styling in progress
 
-- Active UI branch: `feat/zayan-ui-ux-foundation-20261108`; open draft PR #7 targets `main`. The branch began at `0cbc642b275239e2c035066681eef78169504a5f`; latest changes remain isolated from `main`.
-- The first pass adds a Zayan-branded introduction, clearer feed hierarchy, and a responsive empty state in the real database-backed PHP MVC application, not the separate MagicPath demo.
-- Added `public/css/zayan-shell.css`, loaded last in the shared head, to unify the authenticated header, brand mark, action controls, account menu trigger, tablet/desktop navigation rail, and mobile bottom navigation.
-- Existing PHP routes, account menus, unread counters, permissions, content behavior, and database-backed feed remain unchanged. The canonical design tokens in `public/css/tokens.css` are the only color source.
+- Active UI branch: `feat/zayan-ui-ux-foundation-20261108`; open draft PR #7 targets `main`. The branch began at `0cbc642b275239e2c035066681eef78169504a5f`; all new work remains isolated from `main`.
+- The real PHP MVC application now has a Zayan-branded feed introduction, clearer feed hierarchy, and responsive empty state. This is not the separate MagicPath demo.
+- Added `public/css/zayan-shell.css` for the authenticated header, brand mark, action controls, account trigger, tablet/desktop navigation rail, and mobile bottom navigation.
+- Added `public/css/zayan-content.css` for feed issue cards and the existing issue-detail surfaces: original question, tags, measurements, tested steps, diagnostic timeline, replies, and accepted solution.
+- Existing routes, authentication, permissions, account menus, unread counters, issue state transitions, diagnostics, replies, attachments, and database behavior remain unchanged. All new styling uses the canonical tokens in `public/css/tokens.css`.
 - No database, controller, model, route, or migration changes. No PHP syntax, browser/device, CI, database, or deployment verification has been performed for this UI work.
-- Next: refine issue cards and the help-request detail/diagnosis presentation while preserving existing backend behavior.
+- Next: redesign the existing two-stage help-request composer without replacing its draft/media pipeline or server-side validation.
 
 ## 2026-11-04 — Two-stage issue creation wizard merged
 
