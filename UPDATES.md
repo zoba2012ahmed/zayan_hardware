@@ -1,3 +1,12 @@
+## 2026-11-08 — Refine issue cards and technical discussion surfaces
+
+- Added `public/css/zayan-content.css` and loaded it after the shared shell layer.
+- Refined the feed issue cards: author identity, technical tags, title/excerpt hierarchy, status, comment metadata, and optional audio surface.
+- Refined the existing issue-detail presentation: status/back row, original question, technical metadata, tested steps, measurements, diagnostic timeline, replies, and accepted-solution surface.
+- All changes are presentation-only. Existing issue records, status transitions, permissions, replies, diagnostics, attachments, and repair-result behavior remain server-owned and unchanged.
+- Verification: source/diff review and CSS structural checks only. No PHP/browser/mobile runtime, CI, database, migration, or deployment checks have been run.
+- Next: redesign the existing two-stage help-request composer while preserving its draft/media pipeline and server-side validation.
+
 ## 2026-11-08 — Unify the authenticated application shell
 
 - Continued the real-app UI work on `feat/zayan-ui-ux-foundation-20261108` (PR #7); no changes were made to `main`.
