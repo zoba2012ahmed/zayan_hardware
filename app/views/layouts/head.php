@@ -30,3 +30,4 @@ $pageTitle = isset($title) && $title !== '' ? $title . ' | ' . $appName : $appNa
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/pwa-guide.css">
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/post-composer.css">
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/zayan-shell.css">
+<link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/zayan-content.css">
