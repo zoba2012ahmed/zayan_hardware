@@ -1,12 +1,13 @@
-## 2026-11-08 — UI/UX foundation, shared shell, and technical discussion styling in progress
+## 2026-11-08 — UI/UX foundation and core content surfaces in progress
 
 - Active UI branch: `feat/zayan-ui-ux-foundation-20261108`; open draft PR #7 targets `main`. The branch began at `0cbc642b275239e2c035066681eef78169504a5f`; all new work remains isolated from `main`.
 - The real PHP MVC application now has a Zayan-branded feed introduction, clearer feed hierarchy, and responsive empty state. This is not the separate MagicPath demo.
 - Added `public/css/zayan-shell.css` for the authenticated header, brand mark, action controls, account trigger, tablet/desktop navigation rail, and mobile bottom navigation.
-- Added `public/css/zayan-content.css` for feed issue cards and the existing issue-detail surfaces: original question, tags, measurements, tested steps, diagnostic timeline, replies, and accepted solution.
-- Existing routes, authentication, permissions, account menus, unread counters, issue state transitions, diagnostics, replies, attachments, and database behavior remain unchanged. All new styling uses the canonical tokens in `public/css/tokens.css`.
-- No database, controller, model, route, or migration changes. No PHP syntax, browser/device, CI, database, or deployment verification has been performed for this UI work.
-- Next: redesign the existing two-stage help-request composer without replacing its draft/media pipeline or server-side validation.
+- Added `public/css/zayan-content.css` for feed issue cards and existing issue-detail surfaces: original question, tags, measurements, tested steps, diagnostic timeline, replies, and accepted solution.
+- Added `public/css/zayan-composer.css` for the existing two-stage creation flow, autosave state, stepper, type/mode selection, device fields, details editor, attachment control, and responsive actions.
+- All changes are presentation-only. Existing routes, authentication, permissions, account menus, unread counters, issue state transitions, diagnostics, replies, attachments, revisioned drafts, audio/media processing, and database behavior remain unchanged. New styling uses canonical tokens from `public/css/tokens.css`.
+- No PHP, JavaScript, route, controller, model, database, or migration behavior changes. No PHP syntax, browser/device, CI, database, or deployment verification has been performed.
+- Next: refresh profile and public technical-reference page surfaces using their existing data and access rules.
 
 ## 2026-11-04 — Two-stage issue creation wizard merged
 
