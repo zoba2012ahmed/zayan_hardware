@@ -1,0 +1,400 @@
+/* ==========================================================
+   Zayan member profiles and public technical reference library
+   Existing visibility, consent and private-data boundaries stay intact.
+   ========================================================== */
+
+.public-profile {
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  gap: 1.15rem;
+  padding-block-end: 2.5rem;
+}
+
+.public-profile > .profile {
+  gap: 1.35rem;
+  padding: clamp(1rem, 3vw, 1.7rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1.2rem;
+  background: var(--color-surface);
+  box-shadow: 0 4px 18px rgba(51, 60, 55, .04);
+}
+
+.public-profile .profile__intro {
+  display: grid;
+  gap: .9rem;
+  padding-block-end: 1.15rem;
+  border-block-end: 1px solid var(--color-border);
+}
+
+.public-profile .profile__head {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  min-inline-size: 0;
+}
+
+.public-profile .profile__head > .avatar {
+  inline-size: 5rem;
+  block-size: 5rem;
+  border: 3px solid var(--color-primary-soft);
+  box-shadow: 0 0 0 1px var(--color-primary-border);
+}
+
+.public-profile .profile__who {
+  display: grid;
+  gap: .2rem;
+  min-inline-size: 0;
+}
+
+.public-profile .profile__name {
+  color: var(--color-ink);
+  font-size: clamp(1.25rem, 3vw, 1.7rem);
+  overflow-wrap: anywhere;
+}
+
+.public-profile .profile__user {
+  color: var(--color-primary);
+  font-size: .8rem;
+}
+
+.public-profile .profile__head > .badge {
+  margin-inline-start: auto;
+  flex: 0 0 auto;
+  border: 1px solid var(--color-primary-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.public-profile__bio {
+  max-inline-size: 48rem;
+  color: var(--color-muted);
+  line-height: 1.9;
+}
+
+.public-profile .profile-section-title {
+  margin-block-end: .7rem;
+  color: var(--color-primary);
+  font-size: 1rem;
+}
+
+.public-profile .profile__list {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: .9rem;
+  background: var(--color-bg);
+}
+
+.public-profile .profile__list > div {
+  align-items: center;
+  padding: .8rem .95rem;
+}
+
+.public-profile .profile__list > div:last-child {
+  border-block-end: 0;
+}
+
+.public-profile .profile__list dt {
+  font-size: .8rem;
+}
+
+.public-profile .profile__list dd {
+  color: var(--color-ink);
+  font-size: .84rem;
+  font-weight: 600;
+}
+
+.public-profile .profile__unverified {
+  display: inline-flex;
+  padding: .15rem .45rem;
+  border-radius: var(--radius-pill);
+  background: var(--color-warning-soft);
+  color: var(--color-warning-ink);
+  font-size: .68rem;
+}
+
+.public-profile .profile-skills {
+  display: grid;
+  gap: .7rem;
+}
+
+.public-profile .profile-skills__row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: .2rem .8rem;
+  padding: .8rem .9rem;
+  border: 1px solid var(--color-border);
+  border-radius: .85rem;
+  background: var(--color-bg);
+}
+
+.public-profile .profile-skills__row strong {
+  color: var(--color-primary);
+  font-variant-numeric: tabular-nums;
+}
+
+.public-profile .profile-skills__row small {
+  grid-column: 1 / -1;
+}
+
+.public-profile .profile__actions {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr));
+  gap: .55rem;
+}
+
+.public-profile .profile__actions .btn {
+  min-block-size: 2.8rem;
+  border-radius: .8rem;
+}
+
+.profile-activity {
+  display: grid;
+  gap: .75rem;
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+}
+
+.profile-activity__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: .8rem;
+  padding-inline: .15rem;
+}
+
+.profile-activity__head h2 {
+  color: var(--color-ink);
+  font-size: 1.05rem;
+}
+
+.profile-activity > .profile-post,
+.profile-activity > .empty-state {
+  border: 1px solid var(--color-border);
+  border-radius: .95rem;
+  background: var(--color-surface);
+}
+
+.profile-activity > .profile-post {
+  display: grid;
+  gap: .6rem;
+  padding: 1rem;
+}
+
+.profile-post__meta {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.profile-post h3 {
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+.profile-post h3 a:hover {
+  color: var(--color-primary);
+}
+
+.profile-post > .muted {
+  font-size: .75rem;
+}
+
+.help-library {
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  gap: .9rem;
+  padding-block-end: 2.5rem;
+}
+
+.help-library > .help-library-card {
+  display: grid;
+  gap: .85rem;
+  padding: clamp(1rem, 2.5vw, 1.35rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+  box-shadow: 0 3px 12px rgba(51, 60, 55, .035);
+  transition: border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.help-library > .help-library-card:hover {
+  border-color: var(--color-primary-border);
+  box-shadow: 0 7px 20px rgba(51, 60, 55, .06);
+}
+
+.help-library-card__top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: .5rem;
+}
+
+.help-library-card__top .tag,
+.help-public-article > .tag {
+  border: 1px solid var(--color-success-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-success-soft);
+  color: var(--color-success-ink);
+  font-size: .7rem;
+  font-weight: 700;
+}
+
+.help-library-card h2 {
+  color: var(--color-ink);
+  font-size: 1.08rem;
+  line-height: 1.6;
+}
+
+.help-library-card h2 a:hover {
+  color: var(--color-primary);
+}
+
+.help-library-card > p {
+  color: var(--color-muted);
+  font-size: .86rem;
+  line-height: 1.9;
+}
+
+.help-library-card__people,
+.help-public-article__people {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .55rem 1rem;
+  padding-block: .65rem;
+  border-block: 1px solid var(--color-border);
+}
+
+.help-library-person {
+  display: inline-flex;
+  align-items: center;
+  gap: .45rem;
+  color: var(--color-ink);
+  font-size: .76rem;
+}
+
+.help-library-person .avatar {
+  inline-size: 2rem;
+  block-size: 2rem;
+  border: 1px solid var(--color-border);
+}
+
+.help-library-card > .text-action {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  min-block-size: 2.5rem;
+  font-weight: 700;
+}
+
+.help-library__article {
+  max-inline-size: 56rem;
+}
+
+.help-public-article {
+  display: grid;
+  gap: 1.15rem;
+  padding: clamp(1.1rem, 3vw, 1.8rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1.15rem;
+  background: var(--color-surface);
+  box-shadow: 0 4px 18px rgba(51, 60, 55, .04);
+}
+
+.help-public-article h1 {
+  color: var(--color-ink);
+  font-size: clamp(1.35rem, 3vw, 1.9rem);
+  line-height: 1.55;
+}
+
+.help-public-article > section {
+  display: grid;
+  gap: .55rem;
+  padding: 1rem;
+  border: 1px solid var(--color-border);
+  border-radius: .9rem;
+  background: var(--color-bg);
+}
+
+.help-public-article > section h2 {
+  color: var(--color-primary);
+  font-size: .95rem;
+}
+
+.help-public-article > section p {
+  color: var(--color-ink);
+  line-height: 2;
+  overflow-wrap: anywhere;
+}
+
+.help-public-article > .muted {
+  padding-block-start: .5rem;
+  border-block-start: 1px solid var(--color-border);
+  line-height: 1.8;
+}
+
+@media (max-width: 639px) {
+  .public-profile {
+    padding-inline: .75rem;
+  }
+
+  .public-profile > .profile {
+    gap: 1rem;
+    padding: 1rem;
+    border-radius: 1rem;
+  }
+
+  .public-profile .profile__head {
+    gap: .7rem;
+  }
+
+  .public-profile .profile__head > .avatar {
+    inline-size: 4rem;
+    block-size: 4rem;
+  }
+
+  .public-profile .profile__head > .badge {
+    align-self: flex-start;
+    font-size: .65rem;
+  }
+
+  .public-profile .profile__list > div {
+    align-items: flex-start;
+    gap: .4rem;
+  }
+
+  .public-profile .profile__list dd {
+    max-inline-size: 60%;
+    overflow-wrap: anywhere;
+  }
+
+  .profile-activity {
+    padding-inline: .75rem;
+  }
+
+  .help-library {
+    padding-inline: .75rem;
+  }
+
+  .help-library-card__people,
+  .help-public-article__people {
+    display: grid;
+    gap: .6rem;
+  }
+
+  .help-public-article {
+    padding: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .help-library > .help-library-card {
+    transition: none;
+  }
+}
