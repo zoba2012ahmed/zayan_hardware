@@ -1,3 +1,12 @@
+## 2026-11-08 — Refresh the two-stage composer visual system
+
+- Added `public/css/zayan-composer.css` and loaded it after the shared shell and content layers.
+- Refined the composer page heading, autosave indicator, two-stage progress stepper, content-type and text/audio choices, device fields, details editor, attachment control, and action footer.
+- Preserved the existing two-stage server-rendered flow, title/details fields, CodeMirror/textarea synchronization, audio recording and WAV trim, media editor, revisioned drafts, manufacturer/model lookup, and atomic publishing pipeline.
+- No JavaScript, PHP, route, controller, model, schema, or migration behavior changed.
+- Verification: source/diff review and CSS structural checks only. No PHP syntax, browser/device acceptance, CI, database, or deployment checks have been run.
+- Next: refresh the profile and public technical-reference page surfaces using their existing data and access rules.
+
 ## 2026-11-08 — Refine issue cards and technical discussion surfaces
 
 - Added `public/css/zayan-content.css` and loaded it after the shared shell layer.
