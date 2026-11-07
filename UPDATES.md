@@ -1,3 +1,13 @@
+## 2026-11-08 — Refresh member profiles and public technical references
+
+- Added `public/css/zayan-community.css` and loaded it after the existing Zayan UI layers.
+- Refined the public profile hierarchy: technician identity, role, biography, technical information, skill assessments, owner shortcuts, and published activity.
+- Refined the consent-based public help library: reference cards, participants, article title, problem, diagnosis/measurements, and final solution sections.
+- Preserved existing profile visibility, personal-help request authorization, participant attribution, publication consent, and the rule that private messages/attachments are not exposed in public references.
+- No PHP, JavaScript, route, controller, model, database, or migration behavior changed.
+- Verification: source/diff review and CSS structural checks only. No PHP syntax, browser/device acceptance, CI, database, or deployment checks have been run.
+- Next: final cross-page source review and responsive stylesheet consistency check before handing the branch over for local browser feedback.
+
 ## 2026-11-08 — Refresh the two-stage composer visual system
 
 - Added `public/css/zayan-composer.css` and loaded it after the shared shell and content layers.
