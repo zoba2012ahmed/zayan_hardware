@@ -1,10 +1,11 @@
-## 2026-11-08 — UI/UX foundation in progress
+## 2026-11-08 — UI/UX foundation and shared shell in progress
 
-- Active UI branch: `feat/zayan-ui-ux-foundation-20261108`, created from target `main` at `0cbc642b275239e2c035066681eef78169504a5f`.
-- The first real-application UI pass is scoped to the database-backed feed and uses the canonical Zayan palette in `docs/BRAND_IDENTITY.md` and `public/css/tokens.css`. This is not the separate MagicPath demo.
-- Feed changes add a Zayan-branded introduction and clearer feed section/empty state while retaining existing PHP issue data, cards, routes, and authentication.
-- No PHP/browser/CI tests or deployment have been performed for this UI pass yet.
-- Next: establish consistent shared header/navigation surfaces, then improve issue cards and the help-request detail/diagnosis flow without changing backend behavior.
+- Active UI branch: `feat/zayan-ui-ux-foundation-20261108`; open draft PR #7 targets `main`. The branch began at `0cbc642b275239e2c035066681eef78169504a5f`; latest changes remain isolated from `main`.
+- The first pass adds a Zayan-branded introduction, clearer feed hierarchy, and a responsive empty state in the real database-backed PHP MVC application, not the separate MagicPath demo.
+- Added `public/css/zayan-shell.css`, loaded last in the shared head, to unify the authenticated header, brand mark, action controls, account menu trigger, tablet/desktop navigation rail, and mobile bottom navigation.
+- Existing PHP routes, account menus, unread counters, permissions, content behavior, and database-backed feed remain unchanged. The canonical design tokens in `public/css/tokens.css` are the only color source.
+- No database, controller, model, route, or migration changes. No PHP syntax, browser/device, CI, database, or deployment verification has been performed for this UI work.
+- Next: refine issue cards and the help-request detail/diagnosis presentation while preserving existing backend behavior.
 
 ## 2026-11-04 — Two-stage issue creation wizard merged
 
