@@ -1,0 +1,275 @@
+/* ==========================================================
+   Zayan composer surfaces — visual refinement only
+   Keeps the existing two-stage draft and publishing workflow.
+   ========================================================== */
+
+.content-create-head {
+  inline-size: min(100% - 2rem, 58rem);
+  margin: 1.35rem auto .75rem;
+  padding: 0;
+  gap: .5rem;
+}
+
+.content-create-head > div {
+  display: grid;
+  gap: .3rem;
+}
+
+.content-create-head .page-head__title {
+  color: var(--color-ink);
+  font-size: clamp(1.35rem, 3vw, 1.8rem);
+}
+
+.content-create-head .muted {
+  font-size: .82rem;
+  line-height: 1.7;
+}
+
+.content-create {
+  inline-size: 100%;
+  max-inline-size: 60rem;
+  margin-inline: auto;
+  padding-inline: 1rem;
+}
+
+.post-composer {
+  inline-size: 100%;
+  max-inline-size: 58rem;
+  gap: 1.35rem;
+  padding: clamp(1rem, 3vw, 1.8rem);
+  border: 1px solid var(--color-border);
+  border-radius: 1.2rem;
+  background: var(--color-surface);
+  box-shadow: 0 5px 20px rgba(51, 60, 55, .045);
+}
+
+.post-composer__save-state {
+  inline-size: fit-content;
+  min-block-size: 2rem;
+  padding: .25rem .7rem;
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-bg);
+  font-size: .72rem;
+}
+
+.post-composer__save-dot {
+  inline-size: .45rem;
+  block-size: .45rem;
+}
+
+.post-wizard {
+  padding: .7rem;
+  border-color: var(--color-primary-border);
+  border-radius: 1rem;
+  background: var(--color-primary-soft);
+}
+
+.post-wizard__step {
+  min-block-size: 2.7rem;
+  font-weight: 600;
+}
+
+.post-wizard__step > span {
+  inline-size: 2.15rem;
+  block-size: 2.15rem;
+  flex-basis: 2.15rem;
+  border-color: var(--color-primary-border);
+}
+
+.post-wizard__step.is-active strong,
+.post-wizard__step.is-done strong {
+  color: var(--color-primary);
+}
+
+.post-wizard__connector {
+  background: var(--color-primary-border);
+}
+
+.post-composer__stage-panel:not([hidden]) {
+  display: grid;
+  gap: 1.35rem;
+}
+
+.post-composer__section,
+.post-composer__steps,
+.post-composer__attachments {
+  padding: 1.1rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-bg);
+}
+
+.post-composer__section-heading h2 {
+  color: var(--color-ink);
+  font-size: 1rem;
+}
+
+.post-composer__section-heading .muted {
+  font-size: .72rem;
+}
+
+.post-composer__type,
+.post-composer__mode {
+  min-block-size: 4rem;
+  border-radius: .9rem;
+  background: var(--color-surface);
+}
+
+.post-composer__type:hover,
+.post-composer__mode:hover {
+  border-color: var(--color-primary-border);
+}
+
+.post-composer__type.is-selected,
+.post-composer__mode.is-selected {
+  border-color: var(--color-primary);
+  background: var(--color-primary-soft);
+  box-shadow: inset 0 0 0 1px var(--color-primary);
+}
+
+.post-composer__title-field {
+  display: grid;
+  gap: .55rem;
+}
+
+.post-composer__title {
+  min-block-size: 3.7rem;
+  padding-inline: 1rem;
+  border-radius: .85rem;
+  background: var(--color-surface);
+  font-size: clamp(1.05rem, 2.5vw, 1.35rem);
+}
+
+.post-composer__details-field {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: .9rem;
+  background: var(--color-surface);
+}
+
+.post-composer__details-field:focus-within {
+  border-color: var(--color-primary);
+  box-shadow: 0 0 0 3px var(--color-primary-soft);
+}
+
+.post-composer__details {
+  min-block-size: 13rem;
+  padding: 1rem;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  line-height: 1.9;
+}
+
+.post-composer__format-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .25rem;
+  padding: .45rem;
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-bg);
+}
+
+.post-composer__format-toolbar button {
+  display: grid;
+  place-items: center;
+  min-inline-size: 2.25rem;
+  min-block-size: 2.25rem;
+  border: 1px solid transparent;
+  border-radius: .55rem;
+  color: var(--color-muted);
+}
+
+.post-composer__format-toolbar button:hover,
+.post-composer__format-toolbar button[aria-pressed="true"] {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.post-composer__paperclip {
+  min-block-size: 3.4rem;
+  border-color: var(--color-primary-border);
+  border-radius: .85rem;
+  background: var(--color-primary-soft);
+  font-size: .85rem;
+  font-weight: 700;
+}
+
+.post-composer__footer {
+  padding-block-start: 1.2rem;
+  border-block-start-color: var(--color-border);
+}
+
+.post-composer__footer .btn {
+  min-block-size: 2.9rem;
+  border-radius: .8rem;
+  font-weight: 700;
+}
+
+@media (max-width: 639px) {
+  .content-create-head {
+    inline-size: auto;
+    margin: 1rem 1rem .5rem;
+  }
+
+  .content-create {
+    padding-inline: .75rem;
+  }
+
+  .post-composer {
+    padding: .9rem;
+    gap: 1rem;
+    border-radius: 1rem;
+  }
+
+  .post-composer__stage-panel:not([hidden]) {
+    gap: 1rem;
+  }
+
+  .post-composer__section,
+  .post-composer__steps,
+  .post-composer__attachments {
+    padding: .85rem;
+    border-radius: .85rem;
+  }
+
+  .post-composer__device-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-composer__types,
+  .post-composer__mode-switch {
+    gap: .5rem;
+  }
+
+  .post-composer__type,
+  .post-composer__mode {
+    padding: .7rem;
+  }
+
+  .post-composer__format-toolbar {
+    gap: .15rem;
+  }
+
+  .post-composer__format-toolbar button {
+    min-inline-size: 2rem;
+    min-block-size: 2rem;
+  }
+
+  .post-composer__details {
+    min-block-size: 11rem;
+    font-size: 1rem;
+  }
+}
+
+@media (max-width: 380px) {
+  .post-composer__types {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .post-composer__type {
+    min-block-size: 3.5rem;
+  }
+}

@@ -1,3 +1,16 @@
+## 2026-11-08 — Zayan UI/UX pass across core application pages
+
+- Active UI branch: `feat/zayan-ui-ux-foundation-20261108`; open draft PR #7 targets `main`. The branch began at `0cbc642b275239e2c035066681eef78169504a5f`; all work remains isolated from `main`.
+- Feed foundation: Zayan-branded introduction, clearer community hierarchy, responsive empty state, and refined issue cards.
+- Shared shell: authenticated header, brand mark, account/action controls, tablet/desktop navigation rail, and mobile bottom navigation.
+- Technical discussion: improved issue detail presentation for the original question, technical metadata, tested steps, measurements, diagnostic timeline, replies, and accepted solution.
+- Composer: refreshed the existing two-stage creation flow, autosave state, stepper, type/mode selection, device fields, details editor, attachments, and responsive actions.
+- Community pages: refreshed member profiles, technical information/skill assessments, profile activity, and consent-based public technical references.
+- New page-specific stylesheets are `zayan-shell.css`, `zayan-content.css`, `zayan-composer.css`, and `zayan-community.css`; all consume the canonical `public/css/tokens.css` palette.
+- All work is presentation-only. Existing routes, authentication, permissions, unread counters, issue state transitions, diagnostics, replies, attachments, revisioned drafts, audio/media processing, publication consent, participant attribution, and private-data boundaries remain unchanged.
+- No PHP, JavaScript, route, controller, model, database, or migration behavior changed. No PHP syntax, browser/device, CI, database, or deployment verification has been performed.
+- Next: final cross-page source review and responsive stylesheet consistency check before local browser feedback.
+
 ## 2026-11-04 — Two-stage issue creation wizard merged
 
 - PR #5 merged into target `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/5.

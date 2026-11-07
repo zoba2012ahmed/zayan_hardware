@@ -1,0 +1,259 @@
+/* ==========================================================
+   Zayan shared application shell
+   Loaded after the legacy responsive layer so the shared shell
+   has one consistent visual language across every app page.
+   ========================================================== */
+
+.app-header {
+  position: sticky;
+  inset-block-start: 0;
+  z-index: 40;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+  border-block-end: 1px solid var(--color-border);
+  background: var(--color-surface);
+  box-shadow: 0 2px 12px rgba(51, 60, 55, 0.035);
+}
+
+.app-header .topbar {
+  inline-size: 100%;
+  max-inline-size: 88rem;
+  min-block-size: 4.25rem;
+  margin-inline: auto;
+  gap: clamp(.75rem, 2vw, 1.5rem);
+}
+
+.app-header .brand {
+  flex: 0 1 auto;
+  gap: .7rem;
+  text-decoration: none;
+}
+
+.app-header .brand__logo {
+  inline-size: 2.7rem;
+  block-size: 2.7rem;
+  border: 1px solid rgba(255, 255, 255, .16);
+  border-radius: .85rem;
+  background: var(--color-primary);
+  box-shadow: 0 3px 8px rgba(16, 80, 35, .16);
+}
+
+.app-header .brand__logo .icon {
+  inline-size: 1.45rem;
+  block-size: 1.45rem;
+}
+
+.app-header .brand__name {
+  max-inline-size: 12rem;
+  color: var(--color-ink);
+  font-size: 1.05rem;
+  font-weight: 700;
+  letter-spacing: -.02em;
+}
+
+.app-header .header-actions {
+  gap: .45rem;
+}
+
+.app-header .header-actions > .icon-btn,
+.app-header .header-actions > .notification-menu > summary,
+.app-header .header-actions > .help-request-menu > summary {
+  border-color: transparent;
+  border-radius: .85rem;
+  background: var(--color-field);
+  color: var(--color-ink);
+  transition: background-color 160ms ease, color 160ms ease, transform 160ms ease;
+}
+
+.app-header .header-actions > .icon-btn:hover,
+.app-header .header-actions > .notification-menu > summary:hover,
+.app-header .header-actions > .help-request-menu > summary:hover {
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.app-header .header-actions > .icon-btn.is-active,
+.app-header .header-actions > .notification-menu > summary.is-active,
+.app-header .header-actions > .help-request-menu > summary.is-active,
+.app-header .header-actions > .notification-menu[open] > summary,
+.app-header .header-actions > .help-request-menu[open] > summary {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.app-header .account-menu__trigger {
+  min-block-size: 2.75rem;
+  border-color: var(--color-border);
+  border-radius: var(--radius-pill);
+  background: var(--color-surface);
+}
+
+.app-header .account-menu__trigger:hover,
+.app-header .account-menu__trigger.is-active,
+.app-header .account-menu[open] .account-menu__trigger {
+  border-color: var(--color-primary-border);
+  background: var(--color-primary-soft);
+}
+
+.app__body {
+  inline-size: 100%;
+  max-inline-size: 88rem;
+  margin-inline: auto;
+  padding-inline: clamp(1rem, 3vw, 2rem);
+}
+
+.app__main {
+  min-inline-size: 0;
+}
+
+.bottom-nav__item {
+  transition: background-color 160ms ease, color 160ms ease;
+}
+
+.bottom-nav__item.is-active {
+  border: 1px solid var(--color-primary-border);
+  background: var(--color-primary-soft);
+  color: var(--color-primary);
+}
+
+.bottom-nav__item--add .bottom-nav__icon {
+  border-radius: .85rem;
+  box-shadow: 0 3px 8px rgba(215, 84, 33, .16);
+}
+
+@media (max-width: 639px) {
+  .app-header {
+    padding-inline: .75rem;
+  }
+
+  .app-header .topbar {
+    min-block-size: 3.65rem;
+    flex-wrap: nowrap;
+    gap: .45rem;
+  }
+
+  .app-header .brand {
+    flex: 1 1 auto;
+    min-inline-size: 0;
+    gap: .5rem;
+  }
+
+  .app-header .brand__logo {
+    inline-size: 2.35rem;
+    block-size: 2.35rem;
+    border-radius: .7rem;
+  }
+
+  .app-header .brand__name {
+    display: block !important;
+    max-inline-size: 7.2rem;
+    font-size: .82rem;
+    line-height: 1.25;
+    white-space: normal;
+  }
+
+  .app-header .header-actions {
+    flex: 0 0 auto;
+    gap: .18rem;
+  }
+
+  .app-header .header-actions > .icon-btn,
+  .app-header .header-actions > .notification-menu > summary,
+  .app-header .header-actions > .help-request-menu > summary {
+    inline-size: 2.35rem;
+    min-inline-size: 2.35rem;
+    block-size: 2.35rem;
+    min-block-size: 2.35rem;
+    border-radius: .7rem;
+  }
+
+  .app-header .account-menu__mobile-profile .account-menu__avatar {
+    inline-size: 2.25rem;
+    block-size: 2.25rem;
+    border: 2px solid var(--color-primary-soft);
+  }
+
+  .app__body {
+    padding-inline: 0;
+  }
+
+  .bottom-nav {
+    min-block-size: calc(var(--nav-height) + env(safe-area-inset-bottom));
+    padding: .35rem .45rem calc(.35rem + env(safe-area-inset-bottom));
+    border-block-start: 1px solid var(--color-border);
+    background: rgba(255, 254, 250, .97);
+    box-shadow: 0 -5px 18px rgba(51, 60, 55, .055);
+    backdrop-filter: blur(14px);
+  }
+
+  .bottom-nav__item {
+    gap: .18rem;
+    min-block-size: 2.9rem;
+    border: 1px solid transparent;
+    border-radius: .75rem;
+    font-size: .68rem;
+  }
+
+  .bottom-nav__item .bottom-nav__icon .icon {
+    inline-size: 1.25rem;
+    block-size: 1.25rem;
+  }
+
+  .bottom-nav__item--add .bottom-nav__icon {
+    inline-size: 2.65rem;
+    block-size: 2.25rem;
+    border-radius: .75rem;
+  }
+}
+
+@media (min-width: 640px) {
+  .app__body {
+    column-gap: clamp(1rem, 2vw, 2rem);
+  }
+
+  .bottom-nav {
+    inset-block-start: 1.25rem;
+    align-self: start;
+    margin-block-start: 1.25rem;
+    padding: .65rem;
+    border: 1px solid var(--color-border);
+    border-radius: 1.1rem;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .bottom-nav__item {
+    border: 1px solid transparent;
+    border-radius: .85rem;
+  }
+
+  .bottom-nav__item.is-active {
+    box-shadow: inset 3px 0 0 var(--color-primary);
+  }
+}
+
+@media (min-width: 1024px) {
+  .app-header .topbar {
+    min-block-size: 4.65rem;
+  }
+
+  .bottom-nav {
+    gap: .35rem;
+    padding: .8rem;
+  }
+
+  .bottom-nav__item {
+    min-block-size: 3.15rem;
+  }
+
+  .bottom-nav__item--add {
+    margin-block: .35rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-header .header-actions > *,
+  .bottom-nav__item {
+    transition: none;
+  }
+}

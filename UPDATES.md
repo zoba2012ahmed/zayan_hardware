@@ -1,3 +1,48 @@
+## 2026-11-08 — Refresh member profiles and public technical references
+
+- Added `public/css/zayan-community.css` and loaded it after the existing Zayan UI layers.
+- Refined the public profile hierarchy: technician identity, role, biography, technical information, skill assessments, owner shortcuts, and published activity.
+- Refined the consent-based public help library: reference cards, participants, article title, problem, diagnosis/measurements, and final solution sections.
+- Preserved existing profile visibility, personal-help request authorization, participant attribution, publication consent, and the rule that private messages/attachments are not exposed in public references.
+- No PHP, JavaScript, route, controller, model, database, or migration behavior changed.
+- Verification: source/diff review and CSS structural checks only. No PHP syntax, browser/device acceptance, CI, database, or deployment checks have been run.
+- Next: final cross-page source review and responsive stylesheet consistency check before handing the branch over for local browser feedback.
+
+## 2026-11-08 — Refresh the two-stage composer visual system
+
+- Added `public/css/zayan-composer.css` and loaded it after the shared shell and content layers.
+- Refined the composer page heading, autosave indicator, two-stage progress stepper, content-type and text/audio choices, device fields, details editor, attachment control, and action footer.
+- Preserved the existing two-stage server-rendered flow, title/details fields, CodeMirror/textarea synchronization, audio recording and WAV trim, media editor, revisioned drafts, manufacturer/model lookup, and atomic publishing pipeline.
+- No JavaScript, PHP, route, controller, model, schema, or migration behavior changed.
+- Verification: source/diff review and CSS structural checks only. No PHP syntax, browser/device acceptance, CI, database, or deployment checks have been run.
+- Next: refresh the profile and public technical-reference page surfaces using their existing data and access rules.
+
+## 2026-11-08 — Refine issue cards and technical discussion surfaces
+
+- Added `public/css/zayan-content.css` and loaded it after the shared shell layer.
+- Refined the feed issue cards: author identity, technical tags, title/excerpt hierarchy, status, comment metadata, and optional audio surface.
+- Refined the existing issue-detail presentation: status/back row, original question, technical metadata, tested steps, measurements, diagnostic timeline, replies, and accepted-solution surface.
+- All changes are presentation-only. Existing issue records, status transitions, permissions, replies, diagnostics, attachments, and repair-result behavior remain server-owned and unchanged.
+- Verification: source/diff review and CSS structural checks only. No PHP/browser/mobile runtime, CI, database, migration, or deployment checks have been run.
+- Next: redesign the existing two-stage help-request composer while preserving its draft/media pipeline and server-side validation.
+
+## 2026-11-08 — Unify the authenticated application shell
+
+- Continued the real-app UI work on `feat/zayan-ui-ux-foundation-20261108` (PR #7); no changes were made to `main`.
+- Added `public/css/zayan-shell.css` and loaded it after the existing stylesheets so the shared authenticated header, brand mark, action controls, account trigger, navigation rail, and mobile bottom bar use one consistent Zayan visual system.
+- Improved mobile brand visibility and compact action spacing; refined tablet/desktop navigation surfaces, active states, safe-area spacing, and reduced-motion handling. Existing PHP navigation targets, account menus, unread counters, permissions, and route behavior remain unchanged.
+- Reused existing CSS tokens only; no database, route, controller, model, or migration changes.
+- Verification: source-level review only. PHP syntax, CSS/browser rendering, mobile/tablet/desktop acceptance, CI, database, and deployment have not been run or claimed.
+- Next: refine the existing issue cards and help-request detail/diagnosis presentation without changing backend behavior.
+
+## 2026-11-08 — Zayan feed visual foundation started
+
+- Working repository: `zoba2012ahmed/zayan_hardware`; feature branch: `feat/zayan-ui-ux-foundation-20261108`, based on target `main` at `0cbc642b275239e2c035066681eef78169504a5f`.
+- Began the first UI/UX pass inside the real PHP MVC application, not the separate MagicPath prototype. Added a branded Zayan feed introduction, clearer feed hierarchy, and responsive visual treatments using the existing canonical design tokens.
+- Preserved the database-backed feed, issue-card partial, authentication, routes, and content behavior. Calls to action use existing create/search routes.
+- Verification: source review only. PHP syntax, browser/mobile acceptance, CI, database, and deployment have not been run or claimed.
+- Next: continue the shared app shell and navigation, then refine issue cards and the help-request detail/diagnosis experience.
+
 ## 2026-11-04 — Merge two-stage server-rendered issue creation wizard
 
 - Reviewed all 9 changed files in PR #5 and identified a Stage 2 layout defect: tested steps were nested under the Stage 1 wrapper. Moved the section into the Stage 2 wrapper before merge (fix commit `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`).
