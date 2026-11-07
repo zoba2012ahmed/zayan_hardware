@@ -1,3 +1,11 @@
+## 2026-11-08 — UI/UX foundation in progress
+
+- Active UI branch: `feat/zayan-ui-ux-foundation-20261108`, created from target `main` at `0cbc642b275239e2c035066681eef78169504a5f`.
+- The first real-application UI pass is scoped to the database-backed feed and uses the canonical Zayan palette in `docs/BRAND_IDENTITY.md` and `public/css/tokens.css`. This is not the separate MagicPath demo.
+- Feed changes add a Zayan-branded introduction and clearer feed section/empty state while retaining existing PHP issue data, cards, routes, and authentication.
+- No PHP/browser/CI tests or deployment have been performed for this UI pass yet.
+- Next: establish consistent shared header/navigation surfaces, then improve issue cards and the help-request detail/diagnosis flow without changing backend behavior.
+
 ## 2026-11-04 — Two-stage issue creation wizard merged
 
 - PR #5 merged into target `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/5.
