@@ -1,3 +1,13 @@
+## 2026-12-14 — Unified direct-publish composer in progress
+
+- Active branch: feat/simplified-help-composer-20261214.
+- The create screen is now a single RTL composer with Help Request default and Knowledge Sharing, one body field, optional device and steps, multi-image preview/replace/remove, and direct publishing.
+- The server derives an internal title from the body, stores optional steps in issues.steps_json, accepts free-form device text, and uses the existing transactional private-media pipeline.
+- Draft save/load/sync and wizard routes are removed from the active route table; the new composer JavaScript does not use IndexedDB or autosave. Legacy draft classes, tables, historical rows and private files remain untouched pending retirement review.
+- Added knowledge_share to the fresh-install enum and a managed migration with manifest. No migration has been executed and no database was modified.
+- Feed and issue display labels are updated for Knowledge Sharing. Help Request repair acceptance and reputation remain type-restricted server-side.
+- Verification: no PHP/JS lint, focused automated tests, DB integration, browser/device testing, CI, or deployment verification has been run.
+- Next: inspect all changed files and type-dependent flows, add regression tests, validate the managed migration on disposable MySQL/MariaDB, then open a review PR.
 ## 2026-11-04 — Two-stage issue creation wizard merged
 
 - PR #5 merged into target `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/5.
