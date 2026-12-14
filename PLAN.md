@@ -154,8 +154,8 @@
 
 ## 7. New Ideas & Feature Requests
 
-### COMPOSER-HELP-001 — Unified composer for help requests and knowledge sharing
-- **Description:** Replace the current multi-stage post-creation experience with one organized, single-screen composer. A compact post-type selector at the top defaults to `help_request` and also offers `knowledge_share`. The same composer structure is retained for both types; only labels, placeholders, helper copy, and type-specific outcome/reputation behavior change.
+### COMPOSER-HELP-001 — Rebuild the post creation and publishing architecture
+- **Description:** Treat this as a greenfield redesign of the create/publish flow: replace the current multi-stage composer and draft-centric architecture with a direct, single-screen composer. Breaking changes to obsolete create-flow internals are allowed after dependency review; preserve published content and unrelated workflows. A compact post-type selector at the top defaults to `help_request` and also offers `knowledge_share`. The same composer structure is retained for both types; only labels, placeholders, helper copy, and type-specific outcome/reputation behavior change.
 - **Priority:** P1
 - **State:** IDEA
 - **Acceptance Criteria:**
@@ -175,7 +175,7 @@
 - **Affected Files:** Expected: `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, plus only the services/models/routes/tests proven necessary after inspection.
 - **Test Results:** Not run; requirements capture only. No source implementation, lint, automated test, browser test, database operation, or migration is claimed.
 - **Commit/PR:** Requirements record only on `feat/simplified-help-composer-20261214`; no product-code commit or PR yet.
-- **Implementation Notes:** Device and Steps controls use selected/unselected toggle states. Multiple image previews must support per-image removal/replacement. Type switching changes copy and type-specific solution/points behavior, not the composer structure. Do not restore the previous title field, rich-text B/H toolbar, audio recording, mandatory category/device requirements, autosave, or wizard flow unless the owner explicitly revises this specification.
+- **Implementation Notes:** Owner explicitly authorizes radical architectural/UI changes within the create/publish feature. Do not preserve obsolete wizard/draft abstractions merely for backward compatibility. Remove or replace old create-flow internals where safe; retain published-post read/edit compatibility and protect historical data. Device and Steps controls use selected/unselected toggle states. Multiple image previews must support per-image removal/replacement. Type switching changes copy and type-specific solution/points behavior, not the composer structure. Do not restore the previous title field, rich-text B/H toolbar, audio recording, mandatory category/device requirements, autosave, or wizard flow unless the owner explicitly revises this specification.
 
 - Future workspace automation should generate a reconciliation manifest and checksum-verified archive before any cleanup.
 
