@@ -1,7 +1,7 @@
 <?php
 $contentType = $issue['content_type'] ?? 'help_request';
 $isHelpRequest = $contentType === 'help_request';
-$typeLabel = match ($contentType) { 'technical_post', 'discussion', 'knowledge_share' => 'معلومة فنية', default => 'طلب مساعدة' };
+$typeLabel = match ($contentType) { 'technical_post', 'discussion' => 'معلومة فنية', 'knowledge_share' => 'مشاركة معلومة', default => 'طلب مساعدة' };
 $steps = json_decode((string) ($issue['steps_json'] ?? ''), true);
 $steps = is_array($steps) ? array_values(array_filter($steps, static fn ($step): bool => is_string($step) && trim($step) !== '')) : [];
 $deviceLabel = trim((string) ($issue['manufacturer_name'] ?? '') . ' ' . (string) ($issue['model_code'] ?? $issue['model_commercial_name'] ?? $issue['device_model'] ?? ''));
