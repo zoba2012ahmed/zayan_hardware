@@ -1,3 +1,12 @@
+## 2026-12-14 — Final greenfield schema CI verification
+
+- Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
+- PHP syntax passed (run `49201991954`).
+- Graphify passed (run `49201991857`).
+- Database fresh-install integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49201991882`; all three jobs succeeded).
+- Canonical schema: 36 tables, 29 triggers; CI expected inventory matches exactly. No incremental migration files/runner/ledger, draft tables, or unused audio recording assets remain.
+- XAMPP local database, `.env`, and private media remain untouched; exact local target verification and browser acceptance are still required.
+
 ## 2026-12-14 — Retire incremental SQL and migration runner
 
 - Active branch: `feat/simplified-help-composer-20261214`; PR #8 remains draft/open/unmerged.
