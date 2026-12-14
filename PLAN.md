@@ -157,12 +157,12 @@
 ### COMPOSER-HELP-001 — Rebuild the post creation and publishing architecture
 - **Description:** Treat this as a greenfield redesign of the create/publish flow: replace the current multi-stage composer and draft-centric architecture with a direct, single-screen composer. Breaking changes to obsolete create-flow internals are allowed after dependency review; preserve published content and unrelated workflows. A compact post-type selector at the top defaults to `help_request` and also offers `knowledge_share`. The same composer structure is retained for both types; only labels, placeholders, helper copy, and type-specific outcome/reputation behavior change.
 - **Priority:** P1
-- **State:** IDEA
+- **State:** IN PROGRESS
 - **Acceptance Criteria:**
   - One unified writing surface; no visible title field, wizard stages, or mandatory device/category/steps/media fields. A short problem/explanation alone is sufficient to submit, subject to safe server-side length and abuse validation.
   - Remove draft functionality from the post-creation experience entirely: no draft creation, draft save/load/restore, autosave, synchronization, revision polling, or draft-related UI/state in the new composer. Publishing is direct from the single composer.
   - Audit all draft/synchronization code dependencies before removing shared code. Remove obsolete draft-only routes/services/assets only when confirmed unused by editing, publishing, or other workflows. Do not break existing published-post editing or secure media handling.
-  - Do not physically delete existing draft records, private files, or historical user content as part of this feature. Preserve existing data; any separately requested data-retention/deletion operation requires its own reviewed plan and explicit approval.
+  - The owner says current content is not important and authorizes a clean redesign, but published technical history, replies, repair outcomes, reputation/audit records, and referenced private media remain protected by repository policy. Draft feature code may be retired; legacy draft rows/files are not physically purged by this feature migration.
   - The type selector is visible at the top, defaults to Help Request, and can switch to Knowledge Sharing without clearing the body, selected device, steps, or images.
   - Device and Steps are toggleable composer sections: first click selects/shows the section; clicking again deselects/hides it. Both are optional and their content remains safe while the user edits the post type or other sections.
   - The image control supports multiple images. Each selected image is previewed in an organized attachment area and can be individually removed or replaced before publishing. No audio recording in this composer.
@@ -170,11 +170,11 @@
   - Placeholder and helper text adapt to Help Request versus Knowledge Sharing without changing the overall layout.
   - Help Request retains the existing correct-solution selection and associated points/reputation behavior. Knowledge Sharing does not expose a correct-solution selector and does not award points for selecting a correct solution.
   - Backend authorization, CSRF, rate limiting, upload MIME/size/path validation, private storage, safe rendering, and existing content-history/data-preservation guarantees remain enforced server-side.
-  - Existing posts, replies, attachments, drafts, edit flows, and historical records are not deleted or invalidated. No database migration is introduced unless source/schema review proves it necessary and it is separately approved.
+  - Existing posts, replies, attachments, drafts, edit flows, and historical records are not deleted or invalidated. Add a forward-only schema migration for the new `knowledge_share` content type and optional structured steps. Do not execute it against any owner database from this workflow.
 - **Dependencies:** Review current routes, IssueController validation, ContentWriteService, DraftPublishingService, upload/edit services, schema constraints, correct-solution/reputation logic, and existing composer assets. Confirm the final type-specific copy and compatibility behavior before implementation.
 - **Affected Files:** Expected: `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, plus only the services/models/routes/tests proven necessary after inspection.
-- **Test Results:** Not run; requirements capture only. No source implementation, lint, automated test, browser test, database operation, or migration is claimed.
-- **Commit/PR:** Requirements record only on `feat/simplified-help-composer-20261214`; no product-code commit or PR yet.
+- **Test Results:** Implementation started. No source-code tests, lint, browser test, database operation, or migration execution has been performed yet.
+- **Commit/PR:** Branch `feat/simplified-help-composer-20261214`; implementation commits pending.
 - **Implementation Notes:** Owner explicitly authorizes radical architectural/UI changes within the create/publish feature. Do not preserve obsolete wizard/draft abstractions merely for backward compatibility. Remove or replace old create-flow internals where safe; retain published-post read/edit compatibility and protect historical data. Device and Steps controls use selected/unselected toggle states. Multiple image previews must support per-image removal/replacement. Type switching changes copy and type-specific solution/points behavior, not the composer structure. Do not restore the previous title field, rich-text B/H toolbar, audio recording, mandatory category/device requirements, autosave, or wizard flow unless the owner explicitly revises this specification.
 
 - Future workspace automation should generate a reconciliation manifest and checksum-verified archive before any cleanup.
