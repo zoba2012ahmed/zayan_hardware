@@ -154,7 +154,26 @@
 
 ## 7. New Ideas & Feature Requests
 
-- No new product feature requests were introduced by this consolidation task.
+### COMPOSER-HELP-001 — Unified composer for help requests and knowledge sharing
+- **Description:** Replace the current multi-stage post-creation experience with one organized, single-screen composer. A compact post-type selector at the top defaults to `help_request` and also offers `knowledge_share`. The same composer structure is retained for both types; only labels, placeholders, helper copy, and type-specific outcome/reputation behavior change.
+- **Priority:** P1
+- **State:** IDEA
+- **Acceptance Criteria:**
+  - One unified writing surface; no visible title field, wizard stages, or mandatory device/category/steps/media fields. A short problem/explanation alone is sufficient to submit, subject to safe server-side length and abuse validation.
+  - The type selector is visible at the top, defaults to Help Request, and can switch to Knowledge Sharing without clearing the body, selected device, steps, or images.
+  - Device and Steps are toggleable composer sections: first click selects/shows the section; clicking again deselects/hides it. Both are optional and their content remains safe while the user edits the post type or other sections.
+  - The image control supports multiple images. Each selected image is previewed in an organized attachment area and can be individually removed or replaced before publishing. No audio recording in this composer.
+  - Steps are optional and rendered as an editable ordered list within the same composer, not as a separate wizard page or mandatory field.
+  - Placeholder and helper text adapt to Help Request versus Knowledge Sharing without changing the overall layout.
+  - Help Request retains the existing correct-solution selection and associated points/reputation behavior. Knowledge Sharing does not expose a correct-solution selector and does not award points for selecting a correct solution.
+  - Backend authorization, CSRF, rate limiting, upload MIME/size/path validation, private storage, safe rendering, and existing content-history/data-preservation guarantees remain enforced server-side.
+  - Existing posts, replies, attachments, drafts, edit flows, and historical records are not deleted or invalidated. No database migration is introduced unless source/schema review proves it necessary and it is separately approved.
+- **Dependencies:** Review current routes, IssueController validation, ContentWriteService, DraftPublishingService, upload/edit services, schema constraints, correct-solution/reputation logic, and existing composer assets. Confirm the final type-specific copy and compatibility behavior before implementation.
+- **Affected Files:** Expected: `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `app/controllers/IssueController.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, plus only the services/models/routes/tests proven necessary after inspection.
+- **Test Results:** Not run; requirements capture only. No source implementation, lint, automated test, browser test, database operation, or migration is claimed.
+- **Commit/PR:** Requirements record only on `feat/simplified-help-composer-20261214`; no product-code commit or PR yet.
+- **Implementation Notes:** Device and Steps controls use selected/unselected toggle states. Multiple image previews must support per-image removal/replacement. Type switching changes copy and type-specific solution/points behavior, not the composer structure. Do not restore the previous title field, rich-text B/H toolbar, audio recording, mandatory category/device requirements, autosave, or wizard flow unless the owner explicitly revises this specification.
+
 - Future workspace automation should generate a reconciliation manifest and checksum-verified archive before any cleanup.
 
 ## 8. Completed Tasks
