@@ -3,7 +3,7 @@
 - Removed the unused migration ledger from the canonical SQL schema and CI assertions.
 - Retired the admin diagnostic migration-file viewer and ledger/sequence preflight logic; `db status`, `db tables`, and `db preflight` remain read-only and identify non-empty targets.
 - Replaced migration lifecycle documentation with a single-schema fresh-install policy and corrected `database/FRESH_INSTALL.md` to provide the actual setup steps.
-- The next source change removes the numbered migration SQL directory, managed runner, and stale migration documentation.
+- Removed all numbered incremental SQL files, the managed migration runner and managed migration documentation. `database/fresh_install.sql` is the sole canonical schema source.
 - No XAMPP DB/filesystem access or local data deletion occurred.
 
 ## 2026-12-14 — Final greenfield schema CI verification
