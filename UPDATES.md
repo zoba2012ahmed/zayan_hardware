@@ -30,7 +30,7 @@
 - Added optional free-form device details and optional ordered steps stored in the existing issues.steps_json column.
 - Added multi-image selection, previews, per-image replace/remove, and direct submission. Audio, Markdown toolbar, wizard, draft autosave, IndexedDB persistence, and draft revision sync are no longer part of the active composer.
 - Removed the wizard details route and draft routes from config/routes.php. Legacy draft classes/tables/files remain in the repository for dependency and retention review; no draft data or private files were deleted.
-- Added knowledge_share to the fresh-install content-type enum and a managed forward migration with a JSON manifest, schema precondition/postcondition, and recovery guidance. Existing issue rows are preserved. Correct-solution/reputation actions remain restricted to help_request by existing server-side domain checks.
+- Added knowledge_share to the canonical fresh-install content-type enum. No incremental migration is required for the clean XAMPP baseline. Correct-solution/reputation actions remain restricted to help_request by server-side domain checks.
 - Updated feed, issue detail, My Posts labels, architecture map, security route matrix, JavaScript route map, project state, and feature specification.
 - Verification: node --check on a local copy of the new composer JS: exit 0. php -l on a local copy of the new create view: exit 0. php -l on isolated copies of the new controller methods and Issue::create method: exit 0. These are syntax-only checks of copied code, not a full repository lint. No automated tests, DB integration, browser/device acceptance, CI, migration execution, or deployment verification was run.
 - Branch: feat/simplified-help-composer-20261214.
