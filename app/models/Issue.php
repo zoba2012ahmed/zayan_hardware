@@ -160,7 +160,7 @@ final class Issue extends Model
         string $fromDate = '',
         string $toDate = ''
     ): array {
-        $allowedTypes = ['help_request', 'technical_post', 'discussion', 'knowledge_share'];
+        $allowedTypes = ['help_request', 'knowledge_share'];
         $allowedStatuses = ['open', 'in_progress', 'awaiting_confirmation', 'resolved', 'closed_unresolved'];
         $where = ['i.user_id = ?', 'i.deleted_at IS NULL'];
         $params = [$userId];
