@@ -1,3 +1,11 @@
+## 2026-12-14 — Final greenfield schema verification
+
+- Verified source commit: `65b0c6b7c2ae384629509ba98ea5bd864044dd56` on `feat/simplified-help-composer-20261214`.
+- PHP syntax: passed (run `49200497956`).
+- Graphify: passed (run `49200497935`).
+- Database fresh-install matrix: passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49200497890`; all three jobs successful).
+- CI databases were disposable. XAMPP local database/filesystem reset and browser acceptance remain pending; no owner-local data was changed.
+
 ## 2026-12-14 — Greenfield schema CI verification
 
 - Final verified source commit: `2f9abc57da0b29f070c358a7a5c7059d2310f05b` on `feat/simplified-help-composer-20261214`.
