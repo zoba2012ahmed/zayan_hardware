@@ -1,3 +1,10 @@
+## 2026-12-14 — Clean-start database and media environment planned
+
+- Owner confirmed that all existing application information and uploaded files may be treated as old and a clean starting state is desired.
+- Repository policy currently prohibits physically deleting published technical knowledge, replies, diagnostic history, repair outcomes, attachments, edit history, reputation, audit history, and referenced private media. The safe implementation is a separately named empty database and isolated empty active-media root, with the old database/media preserved in a checksum-verified sealed archive for rollback.
+- Added `docs/DATABASE_CLEAN_START.md` with backup/restore, fresh-schema provisioning, media isolation, admin bootstrap, verification, and rollback steps.
+- No live DB or filesystem access is available in this workflow. No backup, DB creation, migration, file deletion, storage switch, or deployment was performed.
+- Task `RESET-ENV-001` is BLOCKED pending operator access, verified DB + private-media backup/restore, and exact target/storage confirmation.
 ## 2026-12-14 — Unified direct-publish composer implementation
 
 - Rebuilt the issue creation page as one RTL composer with Help Request selected by default and Knowledge Sharing as the second type.
