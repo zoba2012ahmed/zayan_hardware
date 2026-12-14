@@ -1,3 +1,9 @@
+## 2026-12-14 — Clean-start environment request
+
+- Owner requests a complete clean application starting state, including old DB information and uploaded files.
+- Repository policy protects published technical history and referenced private media from physical deletion. Planned approach: verified archive of the old DB and media, new uniquely named empty schema from `database/fresh_install.sql`, and a separately provisioned empty active-media root. The old environment remains available for rollback.
+- Added `docs/DATABASE_CLEAN_START.md`. No database, migration, private-media directory, local `.env`, or deployment was changed; no backups were created or verified.
+- `RESET-ENV-001` is BLOCKED until the actual host, DB target, backup/restore, and storage root are verified.
 ## 2026-12-14 — Unified direct-publish composer in progress
 
 - Active branch: feat/simplified-help-composer-20261214.
