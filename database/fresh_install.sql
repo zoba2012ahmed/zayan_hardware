@@ -14,11 +14,9 @@
 --    bin/bootstrap-first-admin.php with the documented explicit confirmations.
 -- 5. All technical posts, replies, diagnostics, attachments, and audit history
 --    are protected against physical deletion; use application soft-delete flows.
--- 6. The historical incremental migrations remain for audit/upgrade history.
+-- 6. This is the only supported schema installation path; it is not an upgrade script.
 --
--- Generated from the reviewed 000–020 fresh-install schema, with duplicate
--- 013 omitted (terms_acceptances is already created in 002) and unsafe
--- oldest-user auto-promotion removed from the new-install path.
+-- Consolidated greenfield baseline. Historical incremental migration files are retired.
 SET NAMES utf8mb4;
 
 --
@@ -29,12 +27,7 @@ SET NAMES utf8mb4;
 -- Do not run on an existing database. No account is automatically promoted to admin.
 
 -- ============================================================================
--- Source: database/migrations/000_core_identity_schema.sql
 -- ============================================================================
--- Zayan Hardware: initial identity/profile schema for a brand-new installation.
--- Apply this exactly once before 001_issue_discussion.sql.
--- Existing installations must NOT apply this file; it is only the missing
--- historical baseline required by the later migrations.
 
 CREATE TABLE users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -71,7 +64,6 @@ CREATE TABLE technician_profiles (
 
 
 -- ============================================================================
--- Source: database/migrations/001_issue_discussion.sql
 -- ============================================================================
 -- Zayan Hardware: issue details and technical discussion.
 -- Run once against the database configured in .env.
@@ -191,10 +183,7 @@ CREATE TABLE IF NOT EXISTS reputation_events (
 
 
 -- ============================================================================
--- Source: database/migrations/002_final_registration_permissions.sql
 -- ============================================================================
--- Zayan Hardware: final registration, profile, authorization and assessment schema.
--- Review and back up the database before running this migration.
 -- Target: MariaDB 10.4+. Run once against the configured database.
 
 -- Expand the role enum first so the data conversion accepts the new member value.
@@ -380,7 +369,6 @@ CREATE TABLE IF NOT EXISTS security_audit_logs (
 
 
 -- ============================================================================
--- Source: database/migrations/002_registration_wizard.sql
 -- ============================================================================
 -- Keep legacy technician data when moving the registration schema forward.
 ALTER TABLE users
@@ -441,7 +429,6 @@ ALTER TABLE technician_profiles
 -- CONSOLIDATED SECTION 2
 --
 -- ============================================================================
--- Source: database/migrations/003_featured_home_issues.sql
 -- ============================================================================
 -- Admin-selected posts for the automatically rotating home-page carousel.
 CREATE TABLE IF NOT EXISTS featured_home_issues (
@@ -456,7 +443,6 @@ CREATE TABLE IF NOT EXISTS featured_home_issues (
 
 
 -- ============================================================================
--- Source: database/migrations/004_content_types.sql
 -- ============================================================================
 -- Zayan Hardware: enable the three supported post types without replacing legacy issue records.
 -- Run once against the intended application database after backing it up.
@@ -469,7 +455,6 @@ ALTER TABLE issues
 
 
 -- ============================================================================
--- Source: database/migrations/005_diagnostic_updates_and_repair_confirmation.sql
 -- ============================================================================
 -- Zayan Hardware: diagnostic timeline and explicit owner confirmation.
 -- Run once after 004_content_types.sql. Existing issue/reply/result rows are preserved.
@@ -497,10 +482,8 @@ CREATE TABLE IF NOT EXISTS issue_diagnostic_updates (
 
 
 -- ============================================================================
--- Source: database/migrations/006_notifications_and_push_subscriptions.sql
 -- ============================================================================
 -- Zayan Hardware: private in-app notifications and per-device Web Push subscriptions.
--- Run once after the preceding content/lifecycle migrations.
 CREATE TABLE IF NOT EXISTS notifications (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id BIGINT UNSIGNED NOT NULL,
@@ -548,7 +531,6 @@ CREATE TABLE IF NOT EXISTS push_subscriptions (
 -- CONSOLIDATED SECTION 3
 --
 -- ============================================================================
--- Source: database/migrations/007_threaded_replies_and_edit_history.sql
 -- ============================================================================
 -- Zayan Hardware: nested replies and edit history for technician comments.
 -- Run once after 006_notifications_and_push_subscriptions.sql.
@@ -572,7 +554,6 @@ CREATE TABLE IF NOT EXISTS issue_reply_edit_history (
 
 
 -- ============================================================================
--- Source: database/migrations/008_inline_media_tokens.sql
 -- ============================================================================
 -- Zayan Hardware: mark media used inline in safe text-token content.
 -- Run once after 007_threaded_replies_and_edit_history.sql.
@@ -582,7 +563,6 @@ ALTER TABLE issue_attachments
 
 
 -- ============================================================================
--- Source: database/migrations/009_soft_delete_posts.sql
 -- ============================================================================
 -- Zayan Hardware: soft-delete authored posts while preserving their technical history and relations.
 -- Run once after 008_inline_media_tokens.sql.
@@ -592,9 +572,7 @@ ALTER TABLE issues
 
 
 -- ============================================================================
--- Source: database/migrations/010_diagnostic_update_history.sql
 -- ============================================================================
--- Zayan Hardware: preserve edit history and allow safe owner-managed diagnostic updates.
 -- Run once after 009_soft_delete_posts.sql.
 ALTER TABLE issue_diagnostic_updates
     ADD COLUMN updated_at DATETIME NULL AFTER created_at,
@@ -620,10 +598,8 @@ CREATE TABLE IF NOT EXISTS issue_diagnostic_update_edit_history (
 -- CONSOLIDATED SECTION 4
 --
 -- ============================================================================
--- Source: database/migrations/011_profiles_personal_help_and_publication.sql
 -- ============================================================================
 -- Zayan Hardware: member avatars, personal help conversations and consent-based public sharing.
--- Apply once after migration 010 (the latest existing schema migration). Private message attachments stay outside the public web root.
 
 ALTER TABLE users
     ADD COLUMN avatar_key VARCHAR(40) NOT NULL DEFAULT 'technician-blue',
@@ -730,7 +706,6 @@ CREATE TABLE IF NOT EXISTS help_public_posts (
 
 
 -- ============================================================================
--- Source: database/migrations/012_post_composer_drafts_and_device_catalog.sql
 -- ============================================================================
 -- Zayan Hardware: unified technical-post composer, device catalog and resilient drafts.
 -- Apply once after migration 011, only after taking a database backup.
@@ -842,7 +817,6 @@ ALTER TABLE issue_attachments
 
 
 -- ============================================================================
--- Source: database/migrations/014_rate_limit_buckets.sql
 -- ============================================================================
 -- Persistent atomic rate-limit buckets, shared by all PHP workers.
 CREATE TABLE IF NOT EXISTS rate_limit_buckets (
@@ -857,7 +831,6 @@ CREATE TABLE IF NOT EXISTS rate_limit_buckets (
 
 
 -- ============================================================================
--- Source: database/migrations/015_deleted_accounts_without_contact.sql
 -- ============================================================================
 -- Permit account anonymization to clear both personal contact fields.
 -- A non-deleted account must still have at least one usable contact method.
@@ -875,7 +848,6 @@ ALTER TABLE account_deletion_requests
 -- CONSOLIDATED SECTION 5
 --
 -- ============================================================================
--- Source: database/migrations/016_protect_technical_history.sql
 -- ============================================================================
 -- Zayan Hardware: prevent physical deletion of technical knowledge and attribution.
 -- This migration changes referential actions only; it does not delete or update rows.
@@ -1070,13 +1042,11 @@ ALTER TABLE help_public_posts
 
 
 -- ============================================================================
--- Source: database/migrations/017_block_physical_content_delete.sql
 -- ============================================================================
 -- Zayan Hardware: disable physical DELETE for published technical and audit records.
 -- Normal application actions update soft-delete/status columns instead.
 -- Draft rows/media and transient notifications/push subscriptions remain outside
 -- this guard because their explicit lifecycle actions may physically remove them.
--- Apply once after migrations 000-016.
 
 CREATE TRIGGER trg_users_block_physical_delete
 BEFORE DELETE ON users
@@ -1220,11 +1190,9 @@ SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Device model catalog entries must be
 
 
 -- ============================================================================
--- Source: database/migrations/018_storage_recovery_tasks.sql
 -- ============================================================================
 -- Zayan Hardware: durable records for filesystem compensation/reconciliation failures.
 -- This table stores paths and reason codes only; it never performs file operations.
--- Apply after 017. No existing content rows are modified or removed.
 
 CREATE TABLE storage_recovery_tasks (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
@@ -1252,7 +1220,6 @@ SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Storage recovery audit tasks must be
 
 
 -- ============================================================================
--- Source: database/migrations/019_session_version_invalidation.sql
 -- ============================================================================
 -- Invalidate all previously issued PHP sessions after an administrator resets a password.
 -- Existing sessions without auth_version are required to sign in again after deployment.
@@ -1261,41 +1228,3 @@ ALTER TABLE users
 
 
 -- ============================================================================
--- Managed migration ledger baseline (fresh installs only)
--- ============================================================================
--- Existing installations must not receive a synthetic baseline marker.
-CREATE TABLE app_migration_ledger (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    migration_name VARCHAR(190) NOT NULL,
-    checksum CHAR(64) NOT NULL,
-    applied_at DATETIME(6) NULL,
-    execution_status ENUM('applying','applied','failed','interrupted') NOT NULL,
-    application_version VARCHAR(32) NOT NULL,
-    execution_duration_ms BIGINT UNSIGNED NULL,
-    failure_details TEXT NULL,
-    is_baseline TINYINT(1) NOT NULL DEFAULT 0,
-    baseline_marker VARCHAR(100) NULL,
-    created_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6),
-    updated_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6)
-        ON UPDATE CURRENT_TIMESTAMP(6),
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_app_migration_ledger_name (migration_name),
-    KEY idx_app_migration_ledger_status (execution_status, applied_at),
-    KEY idx_app_migration_ledger_baseline (is_baseline, baseline_marker)
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
-
-INSERT INTO app_migration_ledger (
-    migration_name, checksum, applied_at, execution_status,
-    application_version, execution_duration_ms, failure_details,
-    is_baseline, baseline_marker
-) VALUES (
-    '__baseline_fresh_install_1_0_0__',
-    SHA2('zayan-hardware:fresh-install:1.0.0', 256),
-    UTC_TIMESTAMP(6),
-    'applied',
-    '1.0.0',
-    0,
-    NULL,
-    1,
-    'fresh_install:1.0.0'
-);
