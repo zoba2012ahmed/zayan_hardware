@@ -7,7 +7,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 - Router routes are private by default. Only `postPublic()` is guest-accessible.
 - The public POST allow-list is deliberately limited to `/login` and `/register`.
 - Every POST handler must call `Csrf::verify()`, or explicitly delegate to a same-controller handler that does.
-- Authentication is not a substitute for object authorization. Content, draft, personal-help, admin, and private-media operations must still validate ownership, participant status, state transitions, and model/service invariants at the write boundary.
+- Authentication is not a substitute for object authorization. Content, personal-help, admin, and private-media operations must still validate ownership, participant status, state transitions, and model/service invariants at the write boundary. Draft endpoints are no longer registered.
 - The static test establishes CSRF coverage and public-route allow-list only. It does not prove all authorization rules; the focused database integration tests and manual review remain necessary.
 
 ## Current route inventory
@@ -16,12 +16,6 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 |---|---|---|---|---|
 | POST | `/settings/help-availability` | `PageController::saveHelpAvailability()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/create` | `IssueController::create()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/drafts/save` | `DraftController::save()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/drafts/{draftId}/media` | `DraftController::upload()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/drafts/{draftId}/media/{mediaUuid}/rendered` | `DraftController::uploadRendered()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/drafts/{draftId}/media/{mediaUuid}/editor` | `DraftController::updateMediaEditor()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/drafts/{draftId}/media/{mediaUuid}/delete` | `DraftController::deleteMedia()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/drafts/{draftId}/delete` | `DraftController::delete()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/devices/suggestions` | `DeviceCatalogController::suggest()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/device-model-suggestions/{id}` | `DeviceCatalogController::moderate()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/reply` | `IssueController::reply()` | Authenticated (Router default) | Direct or delegate checked by CI |
@@ -70,7 +64,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 |---|---|---|
 | Router private-by-default access | `app/core/Router.php` | `tests/php/router-public-routes.php` |
 | Technical content ownership, reply and diagnosis invariants | Controllers plus `Issue` / `ContentWriteService` | `tests/php/issue-authorization-integration.php`, `tests/php/content-write-integration.php`, `tests/php/reply-tombstone-integration.php` |
-| Draft ownership, revision lock, and media path containment | `DraftController`, `PostDraft`, `DraftPublishingService` | `tests/php/draft-publish-integration.php`, `tests/php/draft-media-recovery-integration.php` |
+| Legacy draft source/data (inactive routes) | `DraftController`, `PostDraft`, `DraftPublishingService` | Historical tests retained until retirement review; no active HTTP draft endpoints |
 | Personal-help participant and attachment ownership | `HelpRequestController`, `HelpRequest`, `HelpRequestMediaService` | `tests/php/help-request-media-integration.php` |
 | Active administrator and last-admin protections | `AdminRosterService` and the relevant models | `tests/php/admin-roster-integration.php`, `tests/php/device-catalog-integration.php` |
 | Rate limits for authenticated and public actions | `RateLimiter` | `tests/php/rate-limiter-integration.php` |
