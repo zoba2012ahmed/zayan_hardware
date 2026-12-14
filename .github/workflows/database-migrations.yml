@@ -78,6 +78,9 @@ jobs:
             test "${exists}" -eq 1 || { echo "Missing fresh-install table: ${table}"; exit 1; }
           done
 
+          legacy_draft_tables="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = '${DB_NAME}' AND table_name IN ('post_drafts','post_draft_media');")"
+          test "${legacy_draft_tables}" -eq 0 || { echo "Legacy draft tables must not exist in the clean schema"; exit 1; }
+
           legacy_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'technician_profiles' AND column_name IN ('phone','specialization','experience');")"
           test "${legacy_columns}" -eq 0
           final_profile_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'technician_profiles' AND column_name IN ('device_focus','tech_level','board_experience','level_verified','workshop_name','biography');")"
