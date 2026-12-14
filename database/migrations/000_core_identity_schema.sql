@@ -1,3 +1,0 @@
--- RETIRED: this historical incremental SQL file is intentionally inert.
--- Use database/fresh_install.sql as the only canonical schema source.
--- Do not execute or restore this file.
