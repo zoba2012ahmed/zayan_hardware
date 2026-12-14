@@ -19,7 +19,7 @@ PHP 8.2+ MVC + MySQL. Document root must be `public/`.
 8. [Three-phase completion plan](docs/COMPLETION_PLAN.md) — phase scope, acceptance criteria, and remaining release gates.
 9. [POST route security matrix](docs/SECURITY_POST_ROUTE_MATRIX.md) — CSRF, guest access, and authorization review for every POST endpoint.
 10. [Admin database diagnostics](docs/ADMIN_DATABASE_DIAGNOSTICS.md) — read-only checks and migration safety boundary.
-11. [Migration readiness and safe upgrade policy](docs/MIGRATION_READINESS.md) — legacy migration ambiguity, existing-database adoption, and forward migration rules.
+11. [Database schema lifecycle](docs/MIGRATION_READINESS.md) — the single canonical fresh-install schema and safe greenfield database setup.
 12. [Database backup and restore runbook](docs/DATABASE_BACKUP_RESTORE.md) — safe separate-database restore and read-only schema/row-count comparison.
 13. [Storage recovery triage](docs/STORAGE_RECOVERY_RUNBOOK.md) — safe handling of pending filesystem recovery records.
 14. [Brand identity and color system](docs/BRAND_IDENTITY.md) — canonical palette, semantic roles, and UI usage rules.
