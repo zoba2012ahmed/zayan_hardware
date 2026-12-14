@@ -32,5 +32,5 @@
 <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-media-input>
 <div class="post-composer__media-grid" data-media-list></div><p class="muted">حتى 8 صور، بحد أقصى 8 ميجابايت للصورة.</p>
 </section>
-<div class="post-composer__submit-row"><span class="muted">تقدر تنشر الشرح لوحده من غير جهاز أو خطوات أو صور.</span><button type="submit" class="button button--primary" data-publish-button>نشر المنشور</button></div>
+<div class="post-composer__submit-row"><span class="muted">تقدر تنشر الشرح لوحده من غير جهاز أو خطوات أو صور.</span><button type="submit" class="btn btn--primary" data-publish-button>نشر المنشور</button></div>
 </form></div>
