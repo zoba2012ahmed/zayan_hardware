@@ -1,3 +1,12 @@
+## 2026-12-14 — Final greenfield schema CI verification
+
+- Verified source commit: `65b0c6b7c2ae384629509ba98ea5bd864044dd56`.
+- PHP syntax check: passed, run `49200497956`.
+- Graphify dependency graph: passed, run `49200497935`.
+- Database fresh-install integration: passed, run `49200497890`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
+- Earlier DB run found a stale negative-case fixture; the test was corrected to create a knowledge_share and assert diagnostic updates are rejected. The final matrix passed.
+- CI used disposable synthetic databases only. No XAMPP/local DB, local filesystem, browser, or deployment was accessed. No owner-local data or media was deleted.
+
 ## 2026-12-14 — Greenfield schema verification results
 
 - The first DB integration run on `f99bcb09b2d2411b06d9345ba20ca7699de52a8b` failed in `content-write-integration.php`: after restricting the enum, the negative diagnostic test still used a help_request fixture. Updated the test to create a knowledge_share fixture and verify that diagnostic updates are rejected for it.
