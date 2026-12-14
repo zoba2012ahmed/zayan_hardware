@@ -1,3 +1,13 @@
+## 2026-12-14 — Greenfield database implementation in progress
+
+- On `feat/simplified-help-composer-20261214`, the canonical fresh-install schema has been simplified to remove draft persistence tables (`post_drafts`, `post_draft_media`) and the obsolete draft-user FK.
+- The fresh-install content type enum now exposes only `help_request` and `knowledge_share`.
+- Removed unrouted draft-only controller/model/publishing service, view, JS, and draft-specific integration tests. CI no longer runs the retired draft publishing tests or old incremental-upgrade test sequence; it asserts the clean schema has no draft tables and uses the canonical disposable schema for remaining checks.
+- Published issue/reply/diagnostic/repair, account/security, personal-help, device catalog, rate limiting, and private attachment/recovery structures remain in the baseline.
+- Historical migration SQL is retained temporarily pending a full reference audit; no migration SQL is used for a clean installation.
+- No SQL engine or local XAMPP access is available through GitHub. Changes are source-only; CI/runtime status remains unverified.
+- Next: finish the dependency audit, remove any obsolete migration/runner paths that have no remaining runtime consumers, and verify on disposable MySQL/MariaDB before local XAMPP reset.
+
 ## 2026-12-14 — Greenfield reset decision (supersedes archive-only proposal)
 
 - Owner confirms Zayan Hardware is pre-launch and contains no real user information. All old local development DB contents and uploaded files are explicitly disposable and may be deleted.
