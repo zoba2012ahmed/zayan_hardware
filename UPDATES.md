@@ -1,3 +1,11 @@
+## 2026-12-14 — Owner authorizes greenfield local reset and legacy SQL retirement
+
+- Owner clarified that Zayan Hardware is still under construction, contains no real user information, and that all old local development database contents and uploaded files may be discarded.
+- This explicitly supersedes the earlier archive-only recommendation for the XAMPP development environment. The clean-start target is a rebuilt local schema and storage root, not preservation of old local content.
+- Owner also authorizes breaking schema changes and deletion of obsolete SQL/migration files after dependency review. Keep one canonical fresh-install schema; do not delete every schema definition needed to create a new database.
+- Scope is local development only. No authorization is inferred for any future production/customer environment.
+- GitHub source/docs updated to track `RESET-ENV-001` and `DB-RESET-ARCH-001`. No XAMPP database or filesystem was accessed or modified; no SQL was executed and no files were deleted.
+
 ## 2026-12-14 — Clean-start database and media environment planned
 
 - Owner confirmed that all existing application information and uploaded files may be treated as old and a clean starting state is desired.
