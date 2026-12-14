@@ -88,28 +88,16 @@
 - **Commit/PR:** Plan maintenance remains ongoing; PR #49 was merged into `main` as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`. This audit update is isolated on `audit/verify-main-audio-20261103`.
 - **Implementation Notes:** This file is the authoritative project task ledger.
 
-### RESET-ENV-001 — Provision a clean database and isolated media environment
-- **Description:** The owner requests a completely clean application starting state, including removal of old account/content/media data. The repository's mandatory preservation policy prohibits physical deletion of published technical knowledge, replies, diagnostics, repair outcomes, attachments, edit history, reputation, audit history, and referenced private media. Deliver the clean start by archiving and verifying the old database/media, provisioning a separate empty schema from `database/fresh_install.sql`, and switching the application to a separately provisioned empty private-storage root. Keep the old state sealed for rollback; no destructive truncation/drop is authorized by the current repository policy.
+### RESET-ENV-001 — Rebuild the local development environment from a clean baseline
+- **Description:** Owner confirms the application is pre-launch, contains no real user information, and explicitly authorizes discarding all old local database contents and uploaded files. Rebuild the XAMPP database and private upload storage from a clean baseline. This authorization applies only to the confirmed local development environment, not any future production/customer environment.
 - **Priority:** P1
 - **State:** BLOCKED
-- **Acceptance Criteria:** Confirm XAMPP local DB identity and project path; inspect schema, foreign keys, triggers, storage references, and current migrations; establish one authoritative fresh-install SQL/schema source; remove obsolete migration SQL and legacy data structures only after dependency review; create a clean local schema and storage root; bootstrap the first administrator through the guarded CLI; verify registration, login, both post types, image upload, and private-media authorization. Destructive actions must be limited to the confirmed local development database/storage.
+- **Acceptance Criteria:** Confirm XAMPP local DB identity and project path; inspect schema, foreign keys, triggers, storage references, and migrations; establish one authoritative fresh-install schema; retire obsolete migration SQL and legacy structures only after dependency review; reset the confirmed local database and user-upload storage; bootstrap the first administrator through the guarded CLI; verify registration, login, both post types, image upload, and private-media authorization.
 - **Dependencies:** Read/write access to the owner's XAMPP filesystem and MySQL; confirmed project path and database identity; source-level schema/storage dependency review.
-- **Affected Files:** `docs/DATABASE_CLEAN_START.md`, `docs/DATABASE_BACKUP_RESTORE.md`, `docs/STORAGE_RECOVERY_RUNBOOK.md`, deployment `.env` (DB_NAME and supported storage setting only), and operational backup/media locations.
-- **Test Results:** GitHub source/doc review only. No live DB or filesystem access is available here. No backup, restore, DB creation, migration, storage operation, or deployment was performed.
-- **Commit/PR:** Branch `feat/simplified-help-composer-20261214`; clean-start runbook commit `ec8ae2517bba8fcf031134e2da4b1fafce910021`; PR #8 remains draft and unmerged.
-- **Implementation Notes:** User explicitly approved removing old information. The current repository rules still state never to physically delete published technical posts, replies, diagnostics, repair results, schematics, attachments, edit history, reputation, or audit history. Until those project rules are formally revised through a reviewed policy change, use an empty new environment plus a verified sealed archive rather than DROP/TRUNCATE/rm. A database dump does not include private media; back them up separately.
-
-## 5. Backlog
-### GIT-GUARD-001 — Protect main and require the quality-gate workflows
-- **Description:** Configure repository rules for `main` so direct pushes/deletions are blocked and reviewed pull requests require PHP syntax, Graphify, and database integration checks.
-- **Priority:** P1
-- **State:** PENDING
-- **Acceptance Criteria:** A repository ruleset or branch protection rule targets `main`; require pull requests and the three named status checks; block force pushes and branch deletion; verify the effective rules after saving.
-- **Dependencies:** Owner approval for repository governance settings; confirm exact required-check names and merge policy.
-- **Affected Files:** GitHub repository settings/rulesets; no application source files.
-- **Test Results:** Read-only GitHub API inspection reports `main.protected=false` and repository rulesets `[]` as of 2026-11-03. No settings were changed.
-- **Commit/PR:** None; repository settings task.
-- **Implementation Notes:** This is a governance gap, not an application test failure. Keep Actions workflows enabled; do not require a check that cannot run while Actions quota is exhausted without a documented owner-approved fallback.
+- **Affected Files:** docs/DATABASE_CLEAN_START.md, database tree, DB models/services, local .env (DB_NAME only; secrets remain private), and local private-upload storage.
+- **Test Results:** GitHub source/doc review only. No XAMPP database or filesystem operation has been performed.
+- **Commit/PR:** Branch feat/simplified-help-composer-20261214; PR #8 remains open and draft.
+- **Implementation Notes:** Old local development data and uploaded files are explicitly disposable. The clean reset must be target-guarded and must not affect source files, application assets, logs, or secrets. Keep one canonical schema source; do not blindly delete all SQL.
 
 ### CI-AUDIO-001 — Add standalone WAV policy test to PHP workflow
 - **Description:** Add `tests/php/audio-wav-policy.php` to `.github/workflows/php-lint.yml` so RIFF chunk, padding, format, size, and duration validation remains a first-class CI regression check.
@@ -286,4 +274,4 @@
 
 ## 12. Next Priority
 
-Next priority: reconcile the owner's existing local checkout with the merged `main` source without overwriting local changes. Do not run tests, backups, migrations, or database operations unless the owner changes that instruction.
+Next priority: complete the greenfield database/schema dependency audit on the feature branch, then apply the clean reset only after the XAMPP target identity and project path are confirmed.
