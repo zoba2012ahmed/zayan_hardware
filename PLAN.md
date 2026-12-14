@@ -88,6 +88,17 @@
 - **Commit/PR:** Plan maintenance remains ongoing; PR #49 was merged into `main` as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`. This audit update is isolated on `audit/verify-main-audio-20261103`.
 - **Implementation Notes:** This file is the authoritative project task ledger.
 
+### RESET-ENV-001 — Provision a clean database and isolated media environment
+- **Description:** The owner requests a completely clean application starting state, including removal of old account/content/media data. The repository's mandatory preservation policy prohibits physical deletion of published technical knowledge, replies, diagnostics, repair outcomes, attachments, edit history, reputation, audit history, and referenced private media. Deliver the clean start by archiving and verifying the old database/media, provisioning a separate empty schema from `database/fresh_install.sql`, and switching the application to a separately provisioned empty private-storage root. Keep the old state sealed for rollback; no destructive truncation/drop is authorized by the current repository policy.
+- **Priority:** P1
+- **State:** BLOCKED
+- **Acceptance Criteria:** Confirm the actual source DB identity; create full DB and separate private-media backups; verify checksums and restore both into isolated targets; provision a uniquely named empty DB and confirm schema/migration baseline; provision a new empty private-media root with verified permissions and non-public access; bootstrap the first administrator through the guarded CLI; switch only after all checks pass; verify registration, login, both post types, image upload, and private-media authorization; document rollback references. Do not delete or overwrite the old DB/media archive.
+- **Dependencies:** Operator access to the actual host and configured DB; confirmed target names; verified backup destination; reviewed active private-storage root; owner review of the repository's technical-history preservation policy if physical purge is still desired.
+- **Affected Files:** `docs/DATABASE_CLEAN_START.md`, `docs/DATABASE_BACKUP_RESTORE.md`, `docs/STORAGE_RECOVERY_RUNBOOK.md`, deployment `.env` (DB_NAME and supported storage setting only), and operational backup/media locations.
+- **Test Results:** GitHub source/doc review only. No live DB or filesystem access is available here. No backup, restore, DB creation, migration, storage operation, or deployment was performed.
+- **Commit/PR:** Branch `feat/simplified-help-composer-20261214`; clean-start runbook commit `ec8ae2517bba8fcf031134e2da4b1fafce910021`; PR #8 remains draft and unmerged.
+- **Implementation Notes:** User explicitly approved removing old information. The current repository rules still state never to physically delete published technical posts, replies, diagnostics, repair results, schematics, attachments, edit history, reputation, or audit history. Until those project rules are formally revised through a reviewed policy change, use an empty new environment plus a verified sealed archive rather than DROP/TRUNCATE/rm. A database dump does not include private media; back them up separately.
+
 ## 5. Backlog
 ### GIT-GUARD-001 — Protect main and require the quality-gate workflows
 - **Description:** Configure repository rules for `main` so direct pushes/deletions are blocked and reviewed pull requests require PHP syntax, Graphify, and database integration checks.
