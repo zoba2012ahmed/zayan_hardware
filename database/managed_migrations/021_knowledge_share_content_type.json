@@ -2,8 +2,8 @@
   "migration": "021_knowledge_share_content_type.sql",
   "backup_required": true,
   "requires": [],
-  "precondition_sql": "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='issues' AND COLUMN_NAME='content_type'",
-  "precondition_expected": "1",
+  "precondition_sql": "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='issues' AND COLUMN_NAME IN ('content_type','steps_json')",
+  "precondition_expected": "2",
   "postcondition_sql": "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='issues' AND COLUMN_NAME='content_type' AND COLUMN_TYPE LIKE '%knowledge_share%'",
   "postcondition_expected": "1",
   "recovery": "The ALTER TABLE statement changes only the issues.content_type ENUM definition and does not update or delete rows. If execution fails, inspect SHOW CREATE TABLE issues and the managed migration ledger. If the enum does not contain knowledge_share, restore the previous enum definition only after confirming the exact original definition; if it contains knowledge_share but the ledger is failed/interrupted, do not rerun blindly—review the ledger and mark/reconcile through the documented operator recovery procedure."
