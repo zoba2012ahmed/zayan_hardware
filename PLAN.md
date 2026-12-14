@@ -9,7 +9,7 @@
 - Stack: PHP 8.2+ MVC, MySQL/MariaDB, vanilla JavaScript/CSS, PWA/Web Push.
 - Public document root: `public/`.
 - Product boundaries: no CRM/customer management or mobile software-repair scope without explicit owner approval.
-- Data preservation: technical posts, replies, diagnostics, repair outcomes, schematics, attachments, edit history, reputation, and approved knowledge must not be physically deleted.
+- Development-data lifecycle (owner decision, 2026-12-14): the current XAMPP project is pre-launch and contains no real user information; the owner explicitly authorizes discarding the old local database contents and uploaded media. This authorization applies to the local development reset, not to any future production/customer data. Preserve the application schema source and recreate a clean database baseline.
 
 ## 2. Current Architecture
 
@@ -92,8 +92,8 @@
 - **Description:** The owner requests a completely clean application starting state, including removal of old account/content/media data. The repository's mandatory preservation policy prohibits physical deletion of published technical knowledge, replies, diagnostics, repair outcomes, attachments, edit history, reputation, audit history, and referenced private media. Deliver the clean start by archiving and verifying the old database/media, provisioning a separate empty schema from `database/fresh_install.sql`, and switching the application to a separately provisioned empty private-storage root. Keep the old state sealed for rollback; no destructive truncation/drop is authorized by the current repository policy.
 - **Priority:** P1
 - **State:** BLOCKED
-- **Acceptance Criteria:** Confirm the actual source DB identity; create full DB and separate private-media backups; verify checksums and restore both into isolated targets; provision a uniquely named empty DB and confirm schema/migration baseline; provision a new empty private-media root with verified permissions and non-public access; bootstrap the first administrator through the guarded CLI; switch only after all checks pass; verify registration, login, both post types, image upload, and private-media authorization; document rollback references. Do not delete or overwrite the old DB/media archive.
-- **Dependencies:** Operator access to the actual host and configured DB; confirmed target names; verified backup destination; reviewed active private-storage root; owner review of the repository's technical-history preservation policy if physical purge is still desired.
+- **Acceptance Criteria:** Confirm XAMPP local DB identity and project path; inspect schema, foreign keys, triggers, storage references, and current migrations; establish one authoritative fresh-install SQL/schema source; remove obsolete migration SQL and legacy data structures only after dependency review; create a clean local schema and storage root; bootstrap the first administrator through the guarded CLI; verify registration, login, both post types, image upload, and private-media authorization. Destructive actions must be limited to the confirmed local development database/storage.
+- **Dependencies:** Read/write access to the owner's XAMPP filesystem and MySQL; confirmed project path and database identity; source-level schema/storage dependency review.
 - **Affected Files:** `docs/DATABASE_CLEAN_START.md`, `docs/DATABASE_BACKUP_RESTORE.md`, `docs/STORAGE_RECOVERY_RUNBOOK.md`, deployment `.env` (DB_NAME and supported storage setting only), and operational backup/media locations.
 - **Test Results:** GitHub source/doc review only. No live DB or filesystem access is available here. No backup, restore, DB creation, migration, storage operation, or deployment was performed.
 - **Commit/PR:** Branch `feat/simplified-help-composer-20261214`; clean-start runbook commit `ec8ae2517bba8fcf031134e2da4b1fafce910021`; PR #8 remains draft and unmerged.
@@ -164,6 +164,19 @@
 - **Backup/media assurance:** Historical backup path/hash is not proof of current existence or successful restore; private-media backup remains unverified.
 
 ## 7. New Ideas & Feature Requests
+
+### DB-RESET-ARCH-001 — Establish a greenfield database and retire legacy SQL paths
+- **Description:** Reassess the schema as a pre-launch greenfield product. Keep one canonical fresh-install schema, identify and retire obsolete historical SQL/migration paths, and remove unused draft/audio-era schema only after tracing every runtime/test dependency. The owner authorizes breaking changes and deletion of obsolete local development data; preserve required application tables and security constraints.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Inventory every SQL file, table, trigger, FK, migration ledger, model query, test fixture, and setup reference; choose one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove only proven-dead SQL and code; update docs/CI; validate on disposable DB engines and XAMPP; no legacy migration execution is needed for the clean local baseline.
+- **Dependencies:** Read-only source/schema inventory and full source checkout; local XAMPP access for runtime verification.
+- **Affected Files:** `database/**`, `bin/managed-migrate.php`, DB models/services, setup docs, tests, CI workflows, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Not run. GitHub-only source review so far.
+- **Commit/PR:** Current work remains on `feat/simplified-help-composer-20261214`; no separate DB architecture PR yet.
+- **Implementation Notes:** Do not blindly delete all SQL: a fresh-install schema is required to create the database. Retire obsolete upgrade scripts only after the schema is consolidated and all active references are updated.
+
+
 
 ### COMPOSER-HELP-001 — Rebuild the post creation and publishing architecture
 - **Description:** Treat this as a greenfield redesign of the create/publish flow: replace the current multi-stage composer and draft-centric architecture with a direct, single-screen composer. Breaking changes to obsolete create-flow internals are allowed after dependency review; preserve published content and unrelated workflows. A compact post-type selector at the top defaults to `help_request` and also offers `knowledge_share`. The same composer structure is retained for both types; only labels, placeholders, helper copy, and type-specific outcome/reputation behavior change.
