@@ -1,3 +1,12 @@
+## 2026-12-14 — Greenfield schema CI verification
+
+- Final verified source commit: `2f9abc57da0b29f070c358a7a5c7059d2310f05b` on `feat/simplified-help-composer-20261214`.
+- PHP syntax check passed: run `49200344278`.
+- Graphify dependency graph passed: run `49200344251`.
+- Database fresh-install integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11: run `49200344325` (all three jobs successful).
+- Initial DB test run identified an outdated negative-case fixture; it was corrected to use knowledge_share, and the complete matrix passed on the subsequent commit.
+- CI databases were disposable synthetic instances. XAMPP local DB/filesystem reset and browser acceptance remain pending; no owner-local data was changed.
+
 ## 2026-12-14 — Greenfield database implementation in progress
 
 - On `feat/simplified-help-composer-20261214`, the canonical fresh-install schema has been simplified to remove draft persistence tables (`post_drafts`, `post_draft_media`) and the obsolete draft-user FK.
