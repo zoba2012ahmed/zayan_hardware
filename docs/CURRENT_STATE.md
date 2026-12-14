@@ -1,3 +1,12 @@
+## 2026-12-14 — Retire incremental SQL and migration runner
+
+- Active branch: `feat/simplified-help-composer-20261214`; PR #8 remains draft/open/unmerged.
+- Owner confirms greenfield pre-launch state and authorizes a local XAMPP reset after exact database/path/storage verification.
+- Database architecture is being consolidated to one canonical schema, `database/fresh_install.sql`; numbered migration files, migration ledger, managed runner, and browser migration viewer are retired from the active tree.
+- The fresh-install schema currently has 36 application tables after removing the unused migration ledger; draft tables are absent and issue types are help_request/knowledge_share.
+- CI passed the previous 37-table baseline at commit `65b0c6b7c2ae384629509ba98ea5bd864044dd56`. The 36-table post-retirement schema has not yet been tested; do not reuse the earlier green result as proof.
+- No local XAMPP database, `.env`, or private storage was accessed or changed.
+
 ## 2026-12-14 — Final greenfield schema verification
 
 - Verified source commit: `65b0c6b7c2ae384629509ba98ea5bd864044dd56` on `feat/simplified-help-composer-20261214`.
