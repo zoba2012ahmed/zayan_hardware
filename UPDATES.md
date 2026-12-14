@@ -10,16 +10,6 @@
 - Verification: node --check on a local copy of the new composer JS: exit 0. php -l on a local copy of the new create view: exit 0. php -l on isolated copies of the new controller methods and Issue::create method: exit 0. These are syntax-only checks of copied code, not a full repository lint. No automated tests, DB integration, browser/device acceptance, CI, migration execution, or deployment verification was run.
 - Branch: feat/simplified-help-composer-20261214.
 
-## 2026-12-14 — Unified direct-publish composer implementation
-
-- Rebuilt the issue creation page as one RTL composer with Help Request selected by default and Knowledge Sharing as the second type.
-- Removed the separate title field; the server derives the internal title from the first sentence of the body to retain existing feed and database contracts.
-- Added optional free-form device details and optional ordered steps stored in the existing issues.steps_json column.
-- Added multi-image selection, previews, per-image replace/remove, and direct submission. Audio, Markdown toolbar, wizard, draft autosave, IndexedDB persistence, and draft revision sync are no longer part of the active composer.
-- Removed the wizard details route and draft routes from config/routes.php. Legacy draft classes/tables/files remain in the repository for dependency and retention review; no historical draft data or files were deleted.
-- Added the knowledge_share type to the fresh-install schema and created a managed forward migration with pre/postconditions and recovery guidance. Correct-solution/reputation actions remain restricted to help_request by existing server-side domain checks.
-- Verification: no local checkout is mounted in this environment. PHP/JS lint, automated tests, DB integration, browser/device acceptance, migration execution, and deployment remain unverified.
-- Branch: feat/simplified-help-composer-20261214.
 ## 2026-11-04 — Merge two-stage server-rendered issue creation wizard
 
 - Reviewed all 9 changed files in PR #5 and identified a Stage 2 layout defect: tested steps were nested under the Stage 1 wrapper. Moved the section into the Stage 2 wrapper before merge (fix commit `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`).
