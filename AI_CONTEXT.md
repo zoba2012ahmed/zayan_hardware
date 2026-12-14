@@ -1,3 +1,12 @@
+## 2026-12-14 final verification handoff
+
+- Active branch: `feat/simplified-help-composer-20261214`; PR #8 open/draft/unmerged.
+- Verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e`.
+- PHP syntax passed (run `49201991954`); Graphify passed (run `49201991857`); fresh-install DB integration passed on MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11 (run `49201991882`).
+- Canonical SQL contains 36 tables and 29 triggers; CI inventories match. All incremental SQL and managed migration infrastructure were removed. The only schema source is `database/fresh_install.sql`.
+- Draft-only runtime/schema and unused audio recorder/WAV validation code were removed. Published audio playback metadata remains for compatibility.
+- Owner authorizes discarding old local XAMPP DB contents and uploaded user media only after exact local target verification and a verified backup. No local DB, `.env`, filesystem, or media was accessed or changed through GitHub.
+
 ## 2026-12-14 greenfield migration retirement update
 
 - Active branch `feat/simplified-help-composer-20261214`, PR #8 open/draft/unmerged.
