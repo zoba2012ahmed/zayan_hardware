@@ -1,3 +1,10 @@
+## 2026-12-14 — Final greenfield database and composer verification
+
+- Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
+- PHP syntax passed (run `49201991954`); Graphify passed (run `49201991857`); fresh-install database integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49201991882`; all matrix jobs succeeded).
+- Canonical SQL has 36 tables and 29 triggers; CI's expected table/trigger inventories match exactly. Removed all numbered incremental SQL, managed runner/ledger, migration-file viewer, draft persistence, and unused audio recorder/WAV policy assets.
+- `database/fresh_install.sql` is the sole schema source. Local XAMPP DB, `.env`, and media storage remain untouched pending exact target confirmation.
+
 ## 2026-12-14 — Consolidate database lifecycle to one fresh-install schema
 
 - Removed the unused migration ledger from the canonical SQL schema and CI assertions.
