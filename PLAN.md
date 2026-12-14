@@ -1,6 +1,6 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-11-04.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -23,7 +23,7 @@
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` includes the editor toolbar merge commit `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f` (PR #4). PR #3 was superseded and closed without merging. The complete source snapshot, audio/WAV behavior, drafts, and managed migration runner remain in the same repository. No database or local runtime state was changed.
+- Working repository `zoba2012ahmed/zayan_hardware` `main` includes the editor toolbar merge commit `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f` (PR #4). PR #3 was superseded and closed without merging. The complete source snapshot and managed migration runner remain in the repository. The direct-publish branch now removes draft-only runtime code and draft tables from the canonical fresh-install schema; no local database or runtime state was changed.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
@@ -157,12 +157,12 @@
 - **Description:** Reassess the schema as a pre-launch greenfield product. Keep one canonical fresh-install schema, identify and retire obsolete historical SQL/migration paths, and remove unused draft/audio-era schema only after tracing every runtime/test dependency. The owner authorizes breaking changes and deletion of obsolete local development data; preserve required application tables and security constraints.
 - **Priority:** P1
 - **State:** IN PROGRESS
-- **Acceptance Criteria:** Inventory every SQL file, table, trigger, FK, migration ledger, model query, test fixture, and setup reference; choose one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove only proven-dead SQL and code; update docs/CI; validate on disposable DB engines and XAMPP; no legacy migration execution is needed for the clean local baseline.
+- **Acceptance Criteria:** Inventory every SQL file, table, trigger, FK, migration ledger, model query, test fixture, and setup reference; choose one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove proven-dead draft schema/code and obsolete upgrade-only paths; update docs/CI; validate on disposable DB engines and XAMPP; no legacy migration execution is needed for the clean local baseline.
 - **Dependencies:** Read-only source/schema inventory and full source checkout; local XAMPP access for runtime verification.
 - **Affected Files:** `database/**`, `bin/managed-migrate.php`, DB models/services, setup docs, tests, CI workflows, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Not run. GitHub-only source review so far.
-- **Commit/PR:** Current work remains on `feat/simplified-help-composer-20261214`; no separate DB architecture PR yet.
-- **Implementation Notes:** Do not blindly delete all SQL: a fresh-install schema is required to create the database. Retire obsolete upgrade scripts only after the schema is consolidated and all active references are updated.
+- **Test Results:** Static source inventory completed for the canonical fresh-install SQL, current routes, composer spec, CI database workflow, and draft-only PHP components. SQL parsing, PHP/JS lint, MySQL/MariaDB integration, and XAMPP runtime checks have not yet run.
+- **Commit/PR:** `feat/simplified-help-composer-20261214`; changes are included in draft PR #8.
+- **Implementation Notes:** Removed `post_drafts` and `post_draft_media` from the canonical fresh-install schema; removed their retention FK and the obsolete draft publish/media recovery integration steps from the CI workflow. Deleted the now-unrouted draft controller/model/publishing service, draft view, draft JS, and three draft-specific integration tests. Historical numbered migration SQL remains temporarily for audit and is not used by the fresh-install workflow. Keep the single canonical schema source.
 
 
 
@@ -174,7 +174,7 @@
   - One unified writing surface; no visible title field, wizard stages, or mandatory device/category/steps/media fields. A short problem/explanation alone is sufficient to submit, subject to safe server-side length and abuse validation.
   - Remove draft functionality from the post-creation experience entirely: no draft creation, draft save/load/restore, autosave, synchronization, revision polling, or draft-related UI/state in the new composer. Publishing is direct from the single composer.
   - Audit all draft/synchronization code dependencies before removing shared code. Remove obsolete draft-only routes/services/assets only when confirmed unused by editing, publishing, or other workflows. Do not break existing published-post editing or secure media handling.
-  - The owner authorizes a radical create-flow redesign and says current information is not important. Published technical history, replies, repair outcomes, reputation/audit records, and referenced private media remain protected by repository policy. Active draft routes/UI are removed; legacy classes/tables/files are retained until a complete dependency/retention review. No historical rows/files are purged.
+  - The owner authorizes a radical create-flow redesign and says current information is not important. Owner explicitly authorizes deleting old local-development content and uploaded media because the project is pre-launch and has no real user information. This authorization applies only to the confirmed XAMPP development target. Draft-only runtime code and schema are being retired from the new baseline; historical incremental SQL is being reviewed separately.
   - The type selector is visible at the top, defaults to Help Request, and can switch to Knowledge Sharing without clearing the body, selected device, steps, or images.
   - Device and Steps are toggleable composer sections: first click selects/shows the section; clicking again deselects/hides it. Both are optional and their content remains safe while the user edits the post type or other sections.
   - The image control supports multiple images. Each selected image is previewed in an organized attachment area and can be individually removed or replaced before publishing. No audio recording in this composer.
@@ -274,4 +274,4 @@
 
 ## 12. Next Priority
 
-Next priority: complete the greenfield database/schema dependency audit on the feature branch, then apply the clean reset only after the XAMPP target identity and project path are confirmed.
+Next priority: finish the SQL/runtime dependency inventory and remove obsolete upgrade-only SQL paths; then verify the fresh-install schema on disposable MySQL/MariaDB before touching the confirmed XAMPP database.
