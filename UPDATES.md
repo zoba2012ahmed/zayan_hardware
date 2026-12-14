@@ -1,3 +1,10 @@
+## 2026-12-14 — Greenfield schema verification results
+
+- The first DB integration run on `f99bcb09b2d2411b06d9345ba20ca7699de52a8b` failed in `content-write-integration.php`: after restricting the enum, the negative diagnostic test still used a help_request fixture. Updated the test to create a knowledge_share fixture and verify that diagnostic updates are rejected for it.
+- Final commit tested: `2f9abc57da0b29f070c358a7a5c7059d2310f05b`.
+- PHP syntax check passed (run `49200344278`). Graphify dependency graph passed (run `49200344251`). Database fresh-install integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49200344325`; all three matrix jobs succeeded).
+- CI executed only against disposable synthetic databases. No XAMPP/local DB, local filesystem, browser, or deployment was accessed. No local data or media was deleted.
+
 ## 2026-12-14 — Greenfield schema cleanup: retire draft persistence
 
 - Reviewed the canonical fresh-install schema (39 tables) and found draft persistence still present despite the direct-publish composer removing all draft routes and autosave behavior.
