@@ -38,8 +38,8 @@ The repeatable source scanner is maintained in `tools/graphify/graphify.py`. It 
 | Route family | Entry controller | Main downstream dependencies |
 |---|---|---|
 | Home, feed, workbench, my posts | `HomeController`, `FeedController`, `WorkbenchController`, `MyPostsController` | `Issue`, `User`, view templates |
-| Technical issue lifecycle | `IssueController` | `Issue`, `ContentEditorService`, `ContentWriteService`, `RateLimiter`, `NotificationService`, `DraftPublishingService` |
-| Draft composer and media | `DraftController` | `PostDraft`, `RateLimiter`, private file storage |
+| Technical issue lifecycle and direct composer | `IssueController` | `Issue`, `ContentEditorService`, `ContentWriteService`, `RateLimiter`, `NotificationService` |
+| Legacy draft storage (retired from active routes) | No active route | Historical `PostDraft`/`DraftController` source and tables retained pending retirement review |
 | Device catalog and suggestions | `DeviceCatalogController` | `DeviceCatalog`, `RateLimiter`, admin authorization |
 | Login, registration, logout | `AuthController` | `AuthService`, `User`, `PhoneNumber` |
 | Profile and avatar | `ProfileController`, `AvatarController` | `User`, `AvatarService`, private file storage |
@@ -51,7 +51,7 @@ The repeatable source scanner is maintained in `tools/graphify/graphify.py`. It 
 
 The authoritative route declarations and guest exposure are both in `config/routes.php`: public routes use `getPublic()` or `postPublic()`; every route registered with `get()` or `post()` is private to authenticated members. This keeps the guest allowlist synchronized with the route table.
 
-The browser-to-route dependency map is maintained in [JavaScript API route map](javascript-api-route-map.md). It manually resolves dynamic URLs built from `data-*` attributes, draft IDs, media UUIDs, and HTML form actions that Graphify cannot always resolve statically.
+The browser-to-route dependency map is maintained in [JavaScript API route map](javascript-api-route-map.md). The current composer submits directly to POST /issues/create; no draft IDs, media sync URLs, or revision polling are used.
 
 ## Core feature dependency flows
 
@@ -77,26 +77,24 @@ flowchart TD
 - Notifications are emitted through `NotificationService` after successful domain actions.
 - Issue attachments are served through bounded-memory streaming in `Response::streamFile()`, after path-containment and MIME validation.
 
-### Draft composer and publishing
+### Unified direct-publish composer
 
 ```mermaid
 flowchart TD
-    JS[public/js/post-composer.js] --> DraftRoutes[DraftController routes]
-    DraftRoutes --> DraftController[DraftController]
-    DraftController --> DraftModel[PostDraft]
-    DraftController --> Limit[RateLimiter]
-    DraftModel --> DB[(PDO / database)]
-    DraftModel --> DraftFiles[storage/private/drafts]
-    Publish[DraftPublishingService] --> DraftModel
-    Publish --> Issue[Issue model / issue tables]
-    Publish --> IssueFiles[storage/private/issues]
+    Form[issues/create.php] --> Route[POST /issues/create]
+    Route --> Controller[IssueController]
+    Controller --> Auth[Auth + CSRF + rate limit]
+    Controller --> Validate[ContentEditorService]
+    Controller --> Write[ContentWriteService]
+    Write --> Issue[Issue model / issues]
+    Write --> Media[Private issue media]
 ```
 
-- The browser composer stores local/offline work and synchronizes server changes with a revision value.
-- `PostDraft` locks the draft row and checks the expected revision for server-side media mutations.
-- `DraftController` validates ownership, CSRF, type, MIME, size, dimensions, count limits, and revision before accepting media.
-- `DraftPublishingService` transfers draft media into permanent issue storage and creates the corresponding issue/attachment records in a database transaction. Its filesystem rename operations are compensated on failure.
-- Draft files may be deleted when the user explicitly deletes a draft or removes a draft attachment. This is distinct from account anonymization: the retention worker must not remove draft rows or technical files.
+- The browser submits the body, selected post type, optional free-form device, optional ordered steps, and multiple image files in one request.
+- The server derives the internal title from the first sentence, validates the content and image files, then uses the existing transactional media pipeline.
+- Device and steps are optional; steps are stored in issues.steps_json.
+- Help Request solution acceptance and reputation remain restricted to help_request in the Issue model. Knowledge Sharing cannot enter that lifecycle.
+- Draft save/load/sync and wizard routes are removed from the active route table. Legacy draft classes, tables and files are retained pending a separate dependency/retention review; this feature does not purge historical draft data.
 
 ### Registration and authentication
 
@@ -158,8 +156,8 @@ flowchart TD
 |---|---|---|
 | Users, profiles, skills, registration consent | `User`, `AuthService`, `SkillTestService` | `users`, `technician_profiles`, related skill tables, `terms_acceptances` |
 | Technical posts, replies, diagnosis, repair results, history | `Issue`, `IssueController` | `issues` and related issue tables |
-| Composer drafts and staged media | `PostDraft`, `DraftController` | `post_drafts`, `post_draft_media`, `storage/private/drafts` |
-| Permanent media and schematics | `ContentWriteService`, `ContentEditorService`, `DraftPublishingService` | `issue_attachments`, issue audio fields, `storage/private/issues`, `storage_recovery_tasks` |
+| Legacy draft data (inactive) | Retired from active routes; source pending deletion review | `post_drafts`, `post_draft_media`, `storage/private/drafts` (retained) |
+| Permanent media and schematics | `ContentWriteService`, `ContentEditorService` | `issue_attachments`, legacy issue audio fields, `storage/private/issues`, `storage_recovery_tasks` |
 | Personal help and publication | `HelpRequest`, `HelpRequestMediaService` | help-request/publication tables, `storage/private/help-requests` |
 | Notifications and push | `Notification`, `PushSubscription`, `WebPushService` | `notifications`, `push_subscriptions` |
 | Runtime and security logs | `App` | `storage/logs/{app,access,security,audit}-YYYY-MM-DD.log` |
