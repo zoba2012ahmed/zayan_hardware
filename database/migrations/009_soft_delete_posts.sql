@@ -1,5 +1,3 @@
--- Zayan Hardware: soft-delete authored posts while preserving their technical history and relations.
--- Run once after 008_inline_media_tokens.sql.
-ALTER TABLE issues
-    ADD COLUMN deleted_at DATETIME NULL AFTER updated_at,
-    ADD KEY idx_issues_deleted_created (deleted_at, created_at);
+-- RETIRED: historical incremental SQL is intentionally inert.
+-- Use database/fresh_install.sql as the only canonical schema source.
+-- Do not execute or restore this file.
