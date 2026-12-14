@@ -1,3 +1,11 @@
+## 2026-12-14 — Greenfield reset decision (supersedes archive-only proposal)
+
+- Owner confirms Zayan Hardware is pre-launch and contains no real user information. All old local development DB contents and uploaded files are explicitly disposable and may be deleted.
+- Owner authorizes radical schema changes and retirement/deletion of obsolete SQL/migration files after dependency review. The target architecture must retain one canonical fresh-install schema that can create the complete database from zero.
+- This decision applies to the local XAMPP development environment only; it is not blanket authorization for any future production/customer database.
+- The earlier `docs/DATABASE_CLEAN_START.md` archive-first recommendation is superseded and must be rewritten to describe the approved local reset. No DB or filesystem operation has yet been performed.
+- Active tasks: `RESET-ENV-001` and `DB-RESET-ARCH-001`. GitHub source review only; local XAMPP access remains unavailable through GitHub.
+
 ## 2026-12-14 — Clean-start environment request
 
 - Owner requests a complete clean application starting state, including old DB information and uploaded files.
