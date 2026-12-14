@@ -1,173 +1,87 @@
-# Architecture and dependency map
+# Migration Readiness and Safe Upgrade Policy
 
-This document is a source-derived map of the current PHP application. It records the concrete route, controller, service, model, database, and view relationships used in this repository. It is intended to make later reviews traceable; update it whenever a route or major service dependency changes.
+## Current decision
 
-> Review method: static source inspection of `public/index.php`, `config/routes.php`, and the referenced PHP classes. This is not a runtime trace, generated Graphify database, or proof that every branch has been exercised.
+The administrator console is a diagnostic surface, not a SQL execution environment. The commands `db status`, `db tables`, `db migration <filename.sql>`, and `db preflight` are read-only. No browser command accepts SQL or applies a migration.
 
-## Application request path
+The preflight checks the selected database name and server version, detects duplicate three-digit migration sequence numbers, checks whether a migration ledger exists, and reports whether the current database is empty or already contains base tables. It deliberately does not infer applied migrations.
 
-```mermaid
-flowchart TD
-    Browser[Browser / PWA] --> Front[public/index.php]
-    Front --> Boot[App::boot]
-    Boot --> Request[Request::capture]
-    Front --> Router[Router::dispatch]
-    Router --> Routes[config/routes.php]
-    Routes --> Controllers[Controllers]
-    Controllers --> Services[Application services]
-    Controllers --> Models[Models]
-    Services --> Models
-    Models --> DB[Database::connection / PDO]
-    Controllers --> Views[View::render]
-    Views --> Browser
-```
+## Why the historical migration directory is not an execution queue
 
-- `public/index.php` loads Composer autoloading (or its PSR-4 fallback), boots the application, registers `config/routes.php`, captures the request, and dispatches it.
-- `App::boot()` loads environment/configuration, installs error and shutdown logging, prunes expired application log files, and starts a browser session only for non-CLI requests.
-- `Router` applies the guest-route policy declared with each public route before invoking controllers, resolves route parameters, and returns a `Response`.
-- `getPublic()` and `postPublic()` must be used only for intentionally public endpoints. The current public surface includes home, login, registration, help/policies, member profiles, public avatars, and consent-approved help-library entries. Personal inboxes, issue discussions, attachments, account actions, and administration remain authenticated. Legacy draft storage is not exposed by active routes.
-- `Controller` is the shared base for rendering views, internal redirects, 404 responses, and flash messages.
-- `Model` delegates database access to `Database::connection()`; models use PDO prepared statements and transactions where a multi-step write must be atomic.
+The historical directory contains two different files numbered `002`:
 
-## Generated Graphify graph
+- `002_final_registration_permissions.sql`
+- `002_registration_wizard.sql`
 
-The repeatable source scanner is maintained in `tools/graphify/graphify.py`. It generates the full machine-readable dependency graph at `.graphify/graph.json` and a focused Mermaid view at `.graphify/architecture.mmd`. See [Graphify usage and accuracy boundaries](graphify.md). The JSON graph is the detailed output; this hand-written architecture map remains a navigational summary.
+The former also contains historical first-admin promotion logic that is not part of the current fresh-install path. Migration `013_terms_acceptance_audit.sql` is retained for alternate historical upgrade paths, while the consolidated fresh-install schema already creates `terms_acceptances`. Other historical files include non-transactional DDL, trigger creation, foreign-key replacement, and data updates. MySQL/MariaDB DDL may implicitly commit.
 
-## Route-to-controller map
+Therefore, sorting the directory and executing every file is unsafe. The consolidated `database/fresh_install.sql` is only for a newly created empty database and must never be run against an existing database.
 
-| Route family | Entry controller | Main downstream dependencies |
-|---|---|---|
-| Home, feed, workbench, my posts | `HomeController`, `FeedController`, `WorkbenchController`, `MyPostsController` | `Issue`, `User`, view templates |
-| Technical issue lifecycle and direct composer | `IssueController` | `Issue`, `ContentEditorService`, `ContentWriteService`, `RateLimiter`, `NotificationService` |
-| Legacy draft storage (retired from active routes) | No active route | Historical `PostDraft`/`DraftController` source and tables retained pending retirement review |
-| Device catalog and suggestions | `DeviceCatalogController` | `DeviceCatalog`, `RateLimiter`, admin authorization |
-| Login, registration, logout | `AuthController` | `AuthService`, `User`, `PhoneNumber` |
-| Profile and avatar | `ProfileController`, `AvatarController` | `User`, `AvatarService`, private file storage |
-| Personal help and public help library | `HelpRequestController` | `HelpRequest`, `HelpRequestMediaService`, `NotificationService`, `RateLimiter` |
-| Notifications and Web Push | `NotificationController`, `PushController` | `Notification`, `PushSubscription`, `NotificationService`, `WebPushService` |
-| Skill assessments | `SkillTestController`, `AdminSkillTestController` | `SkillTestService`, `User` |
-| Administration | `AdminUserController`, `AdminFeaturedPostsController`, `AdminUpdateController`, `AdminTerminalController` | user, featured-content, update, and bounded diagnostic-command handling; see [Admin terminal and SSH operations](ADMIN_TERMINAL_AND_SSH.md) |
-| Static help, policies, settings | `PageController` | `User`, views |
+## Existing database adoption
 
-The authoritative route declarations and guest exposure are both in `config/routes.php`: public routes use `getPublic()` or `postPublic()`; every route registered with `get()` or `post()` is private to authenticated members. This keeps the guest allowlist synchronized with the route table.
+If `schema_migrations` is absent and the database contains tables, applied history is UNKNOWN. Do not create a ledger by copying filenames from Git, by looking at the latest application commit, or by assuming that expected tables prove every migration ran.
 
-The browser-to-route dependency map is maintained in [JavaScript API route map](javascript-api-route-map.md). The current composer submits directly to POST /issues/create; no draft IDs, media sync URLs, or revision polling are used.
+Before adopting an existing database into a managed migration process:
 
-## Core feature dependency flows
+1. Take a full database backup and a separate private-media backup.
+2. Verify the database backup checksum and gzip integrity.
+3. Restore the backup into a newly created, separate database.
+4. Compare the source and restored schema objects and row counts; inspect critical technical records and attachment references.
+5. Capture the live schema metadata: tables, views, columns, indexes, foreign keys, checks, triggers, routines, and events.
+6. Compare that metadata with the exact schema baseline represented by the current application release.
+7. Resolve every mismatch and historical branch ambiguity before recording a baseline.
+8. Only then introduce a new managed ledger with an explicit, reviewed baseline marker. Do not mark historical SQL files as individually applied unless there is evidence for each operation.
 
-### Technical post and discussion lifecycle
+No live database is changed by these steps until a separately reviewed migration plan is approved.
 
-```mermaid
-flowchart TD
-    Route[POST /issues/*] --> IC[IssueController]
-    IC --> Limit[RateLimiter]
-    IC --> Editor[ContentEditorService]
-    IC --> Issue[Issue model]
-    IC --> Notify[NotificationService]
-    Issue --> DB[(PDO / database)]
-    Editor --> Private[storage/private/issues]
-    Editor --> Issue
-```
+## Forward migration policy
 
-- New posts and discussion actions enter through `IssueController`.
-- `ContentWriteService` owns a single PDO transaction for issue, reply and diagnostic create/edit operations. It stages private media moves, inserts attachment rows, resolves inline tokens, then commits once. Before a confirmed commit, any failure rolls back DB writes and compensates moved files.
-- If filesystem compensation fails, or the database commit outcome is ambiguous, the service preserves the moved file and records a `pending` row in `storage_recovery_tasks` (migration 018). This is audit/reconciliation metadata only; no automatic cleanup worker is started.
-- Attachments are validated and stored by `ContentEditorService`; inline tokens are resolved to persisted attachment IDs before rendering.
-- `Issue` owns issue, reply, diagnostic update, repair-result, vote, and edit-history persistence.
-- Notifications are emitted through `NotificationService` after successful domain actions.
-- Issue attachments are served through bounded-memory streaming in `Response::streamFile()`, after path-containment and MIME validation.
+New upgrades use a single, unique, monotonically increasing sequence after the historical set. Until the managed CLI runner is ready, owner-approved migrations are added to `database/migrations/` and applied manually only after verifying the database's exact schema version. Each migration must be forward-only and must not rewrite or replay historical files. Each migration must have:
 
-### Unified direct-publish composer
+- a unique filename and immutable SHA-256 checksum;
+- explicit prerequisites and expected preconditions;
+- a documented impact on existing data and technical-history retention;
+- a postcondition query or schema assertion;
+- a backup/restore and failure-recovery procedure;
+- MySQL and supported MariaDB compatibility coverage;
+- an explicit record of partial failure, because DDL is not reliably transactional.
 
-```mermaid
-flowchart TD
-    Form[issues/create.php] --> Route[POST /issues/create]
-    Route --> Controller[IssueController]
-    Controller --> Auth[Auth + CSRF + rate limit]
-    Controller --> Validate[ContentEditorService]
-    Controller --> Write[ContentWriteService]
-    Write --> Issue[Issue model / issues]
-    Write --> Media[Private issue media]
-```
+The managed runner is now implemented as `bin/managed-migrate.php` and is CLI-only. It accepts an explicitly selected database name on the configured server, uses a per-database advisory lock, verifies ledger baselines and file checksums, enforces migration manifests and increasing sequence numbers, stops on the first error, and never automatically retries a partially applied DDL migration. The web diagnostic console remains read-only. Manual SQL migrations are run only through a trusted local SQL client or CLI after confirming the target schema.
 
-- The browser submits the body, selected post type, optional free-form device, optional ordered steps, and multiple image files in one request.
-- The server derives the internal title from the first sentence, validates the content and image files, then uses the existing transactional media pipeline.
-- Device and steps are optional; steps are stored in issues.steps_json.
-- Help Request solution acceptance and reputation remain restricted to help_request in the Issue model. Knowledge Sharing cannot enter that lifecycle.
-- Draft save/load/sync and wizard routes are removed from the active route table. Legacy draft classes, tables and files are retained pending a separate dependency/retention review; this feature does not purge historical draft data.
+## Commands available
 
-### Registration and authentication
+- `db status` — database identity, server version, historical filenames, and supported ledger status.
+- `db tables` — table and view names.
+- `db migration <filename.sql>` — read one bounded SQL file for review.
+- `db preflight` — read-only safety preflight, including duplicate sequence-number detection and a hard stop for an existing database without a ledger.
 
-```mermaid
-flowchart TD
-    Form[register.js + register.php] --> AuthController
-    AuthController --> AuthService
-    AuthService --> User[User model]
-    User --> DB[(PDO transaction)]
-    User --> Terms[terms_acceptances]
-    Login[Login request] --> AuthService
-    AuthService --> Status[account_status check]
-```
+## Explicit prohibitions
 
-- `AuthService::register()` validates contact, credentials, specialization, and explicit terms acceptance.
-- `User::create()` creates the user, technician profile, device specializations, and accepted-terms record in one transaction.
-- `AuthService::user()` reloads the account from the database and rejects every non-active status; credential login also rejects non-active accounts.
+- Never run `database/fresh_install.sql` on an existing database.
+- Never replay migrations 000–019 automatically.
+- Never backfill a ledger from filenames or assumptions.
+- Never drop, truncate, overwrite, or recreate the live database as a recovery shortcut.
+- Never physically delete technical posts, replies, attachments, schematics, diagnostics, or audit history during migration work.
+- Never claim the owner's database or private media is backed up or restore-verified based on CI fixtures.
 
-### Rate limiting and streamed files
 
-- `RateLimiter::allowForUser()` is called by selected write/upload controller actions. It atomically locks account and hashed-IP buckets in `rate_limit_buckets`, created by migration 014.
-- The bucket cleanup deletes only expired rate-limit metadata; it does not touch posts, user content, or uploads.
-- `Response::streamFile()` handles bounded-memory file output. Controllers must perform authorization, real-path containment, and MIME checks before creating a stream response.
+## Managed migration ledger baseline (fresh installs only)
 
-### Account deletion request and 30-day anonymization
+The consolidated fresh-install SQL now creates `app_migration_ledger` and writes exactly one explicit marker: `__baseline_fresh_install_1_0_0__`. Its SHA-256 value fingerprints the fixed baseline identity string `zayan-hardware:fresh-install:1.0.0`; it is not presented as a checksum of the complete SQL file. The marker records application version 1.0.0, UTC applied time, zero baseline execution duration, and `is_baseline=1`.
 
-```mermaid
-flowchart TD
-    Request[POST /account/deletion-request] --> AccountController
-    AccountController --> DB[(account_deletion_requests + users + audit)]
-    AccountController --> Auth[AuthService::logout]
-    CLI[bin/anonymize-deleted-accounts.php] --> AppBoot[App::boot in CLI mode]
-    AppBoot --> Retention[AccountRetentionService]
-    Retention --> Lock[MySQL advisory lock]
-    Retention --> DB
-    Retention --> AvatarFiles[Private custom avatar files only]
-    Avatar[AvatarController] --> User[User model]
-    User --> DB
-```
+The ledger schema reserves the fields required by the managed runner: migration filename, SHA-256 checksum, applied timestamp, execution status, application version, execution duration in milliseconds, failure details, and baseline marker. It also stores applying/failed/interrupted states so a future runner can stop for explicit recovery rather than retrying DDL blindly.
 
-- The request controller sets `account_status=deletion_pending`, records a 30-day scheduled date and logs the user out.
-- The CLI worker runs in dry-run mode unless `--execute` is explicit. It re-checks due requests under row locks and anonymizes the existing `users` row in place.
-- The same numeric `users.id` is retained. Login is disabled, the public author name becomes `عضو محذوف`, and a generic avatar is served.
-- The worker does not delete database rows and does not traverse technical content directories. It only removes generated private custom-avatar image files. Public help-library author snapshots are anonymized while their technical article fields remain unchanged.
-- Migration `016_protect_technical_history.sql` changes 43 dependent-content and attribution foreign keys to `RESTRICT`. Migration `017_block_physical_content_delete.sql` adds `BEFORE DELETE` guards for standalone technical and audit rows too. These database rules backstop the existing soft-delete/anonymization services; they do not replace those workflows. Transient notifications and push subscriptions retain their separate cleanup lifecycle.
-- No cancellation endpoint is currently exposed for pending deletion requests. Do not promise self-service cancellation until that workflow is implemented and tested.
+This marker is emitted only when `database/fresh_install.sql` creates a new empty database. It must never be copied into an existing installation merely because the tables look similar. Existing databases without this ledger remain UNKNOWN/BLOCKED until the separately documented backup, isolated restore, schema/data comparison, private-media verification, and explicit baseline-adoption review are complete.
 
-### Technical content retention and reply tombstones
+The historical `database/migrations/000–019` files remain immutable evidence. Owner-approved forward migrations continue in that directory's numbered sequence while the managed runner is unfinished; the runner-specific directory is reserved for its later adoption. Migration 020 adds original-audio metadata and is included in the consolidated fresh-install schema. It must not be applied after `fresh_install.sql` has already created those columns.
 
-- `Issue::deleteIssue()`, `Issue::deleteReply()`, and diagnostic deletion paths update soft-delete metadata; they do not physically remove published knowledge.
-- A reply whose parent is soft-deleted remains in the database with its original `parent_reply_id`. `Issue::replies()` returns a tombstone when that parent still has an active child; the view hides the deleted text while retaining its place in the discussion tree.
-- Migrations 016 and 017 enforce the rule below the model layer. A direct `DELETE` against a protected technical/audit table raises a database error, including standalone posts/replies with no child rows. Migration 017 also protects skill ratings/assessment definitions, skill domains, and device manufacturer/model catalog rows. Draft deletion, vote toggles, and transient push/notification cleanup remain separate intentional lifecycles.
-- `AdminRosterService` centralizes active-administrator checks; `AdminUserController` uses it under the shared administrator-roster advisory lock and target/actor row locks before role or status changes.
-- CI verifies the new-install chain and delete guards with synthetic fixtures on MySQL 8.0, MariaDB 10.4.32 and MariaDB 10.11. This does not authorize applying these migrations to an already-running installation without schema comparison and backup.
 
-## Data and storage ownership
+## Managed runner operational notes (2026-11-03)
 
-| Concern | Code owner | Persistent location |
-|---|---|---|
-| Users, profiles, skills, registration consent | `User`, `AuthService`, `SkillTestService` | `users`, `technician_profiles`, related skill tables, `terms_acceptances` |
-| Technical posts, replies, diagnosis, repair results, history | `Issue`, `IssueController` | `issues` and related issue tables |
-| Legacy draft data (inactive) | Retired from active routes; source pending deletion review | `post_drafts`, `post_draft_media`, `storage/private/drafts` (retained) |
-| Permanent media and schematics | `ContentWriteService`, `ContentEditorService` | `issue_attachments`, legacy issue audio fields, `storage/private/issues`, `storage_recovery_tasks` |
-| Personal help and publication | `HelpRequest`, `HelpRequestMediaService` | help-request/publication tables, `storage/private/help-requests` |
-| Notifications and push | `Notification`, `PushSubscription`, `WebPushService` | `notifications`, `push_subscriptions` |
-| Runtime and security logs | `App` | `storage/logs/{app,access,security,audit}-YYYY-MM-DD.log` |
-| Filesystem compensation recovery | `ContentWriteService` | `storage_recovery_tasks` (manual/controlled reconciliation; no worker) |
-| Rate limits | `RateLimiter` | `rate_limit_buckets` |
-
-## Review and test boundaries
-
-- `php-lint.yml` verifies PHP syntax and JavaScript syntax.
-- `database-migrations.yml` replays the explicit fresh-install chain on disposable MySQL 8.0, MariaDB 10.4.32 and MariaDB 10.11 databases; it verifies baseline/profile schema, representative content writes, first-admin guards, retention constraints/triggers, reply tombstones, issue review/vote authorization, and administrator-roster invariants.
-- These workflows do not currently simulate browser sessions, parallel uploads from multiple devices, actual Web Push delivery, UI behavior on mobile Safari, or the 30-day retention worker against a representative anonymization fixture. Five dynamically assembled JavaScript API expressions remain unresolved by Graphify's static matcher; their call sites are manually mapped in `docs/javascript-api-route-map.md`.
-- A clean migration CI run is not authorization to run migrations on a live installation. Confirm the target schema history and take a backup first.
-- Treat this document as a maintained static dependency map, not as generated Graphify output or a replacement for runtime/integration tests.
+- Commands and manifest format are documented in [database/managed_migrations/README.md](../database/managed_migrations/README.md).
+- `inspect` and `status` are read-only and accept `--database=NAME`; the runner does not hard-code the application's default database name.
+- `adopt` supports a non-empty existing database without a ledger only after the operator has independently verified database and private-media backups, restored to a separate database, compared schema/data, and reviewed the exact current schema fingerprint. It records one explicit operator-reviewed baseline; it does not mark historical SQL files as applied.
+- `apply` runs only new files in `database/managed_migrations/` that have a matching JSON manifest. It never executes `database/migrations/000–020` or `database/fresh_install.sql`.
+- Both mutating commands require exact target confirmation and an operator backup-verification attestation/reference. The runner does not itself inspect or validate backup artifacts.
+- Managed SQL currently excludes `DELIMITER` and stored-program/trigger definitions. Failed DDL is recorded and requires manual recovery; no automatic retry is permitted.
+- No database has been adopted or migrated as part of this source change. No tests were run per owner instruction; deployment/runtime verification remains pending.
