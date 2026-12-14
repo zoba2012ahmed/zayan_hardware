@@ -85,7 +85,7 @@ try {
     $successTitle = 'Content write success ' . bin2hex(random_bytes(4));
     $issueId = $service->createIssue(
         $ownerId,
-        'technical_post',
+        'help_request',
         $successTitle,
         null,
         null,
@@ -119,7 +119,7 @@ try {
     try {
         $failingService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $failureTitle,
             null,
             null,
@@ -159,7 +159,7 @@ try {
     try {
         $moveReportedFailureService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $moveReportedFailureTitle,
             null,
             null,
@@ -194,7 +194,7 @@ try {
     try {
         $moveThrewService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $moveThrewTitle,
             null,
             null,
@@ -230,7 +230,7 @@ try {
     try {
         $moveFailureService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $moveFailureTitle,
             null,
             null,
@@ -257,7 +257,7 @@ try {
     try {
         $service->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $duplicateTitle,
             null,
             null,
@@ -322,7 +322,7 @@ try {
     try {
         $orphanService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $orphanTitle,
             null,
             null,
@@ -568,7 +568,7 @@ try {
     try {
         $commitRollbackService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $commitRollbackTitle,
             null,
             null,
@@ -607,7 +607,7 @@ try {
     try {
         $ambiguousCommitService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $ambiguousCommitTitle,
             null,
             null,
