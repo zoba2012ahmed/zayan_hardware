@@ -1,28 +1,30 @@
-# Unified post composer and legacy draft retirement
+# Direct-publish post composer and draft retirement
 
 ## Active create experience
 - Single-screen Arabic RTL composer; no wizard.
 - Type selector defaults to help_request and offers knowledge_share.
-- One required body field. The server derives the internal title from the first sentence for compatibility with existing schema and feed contracts; no separate title field is shown.
+- One required body field. The server derives the internal title from the first sentence for compatibility with the issue record.
 - Body-only publishing is supported. Device, steps, and images are optional.
-- Device is free-form. Steps are an optional ordered list stored in the existing issues.steps_json column.
+- Device is free-form. Steps are an optional ordered list stored in issues.steps_json.
 - Multiple images can be previewed, replaced, or removed before submit. Upload validation and atomic private storage remain server-enforced.
-- No audio recorder or Markdown toolbar in this composer.
-- Type switching changes copy/type only and leaves body, device, steps and selected images intact.
-- Help Request retains correct-reply, repair-confirmation and reputation workflows. These are server-side restricted to help_request. Knowledge Sharing cannot select or award a correct solution.
+- No audio recorder, draft editor, autosave, sync, revision polling, or IndexedDB persistence in the active create flow.
+- Type switching changes copy/type only and leaves entered content intact.
+- Help Request retains solution, repair-confirmation and reputation workflows. These are server-side restricted to help_request; Knowledge Sharing cannot select or award a correct solution.
 
-## Draft and synchronization retirement
-- The active composer performs no draft creation, save, load, restore, autosave, sync, revision polling or IndexedDB persistence.
-- Wizard and draft HTTP routes are removed from the active route table.
-- Legacy draft controller/model/service source, historical DB tables, rows and private files remain pending a separate dependency and retention review. This feature does not purge them.
-- Published posts, replies, repair outcomes, reputation events, attachments and audit history are not deleted.
+## Draft retirement
+- Draft and wizard HTTP routes are not registered.
+- The fresh-install schema no longer creates post_drafts or post_draft_media.
+- Draft-only controller/model/publishing code is not part of the active request path. Legacy migration files are historical artifacts only and are not used to provision a new installation.
+- Leaving a composer before publishing does not persist its content.
 
-## Database
-- Fresh installs include knowledge_share in issues.content_type.
-- Existing installs use database/managed_migrations/021_knowledge_share_content_type.sql and its JSON manifest. Apply only through the managed CLI after a verified backup, reviewed target schema, and disposable-engine testing. Never run fresh_install.sql against an existing database.
-- Existing steps_json is reused; no new steps table is needed.
+## Database baseline
+- database/fresh_install.sql is the single canonical schema source for a new empty database.
+- It supports only the current content types: help_request and knowledge_share.
+- It keeps the device catalog, private attachment metadata, storage recovery records, rate limits, authentication/security tables, personal-help workflows, and the existing discussion/repair lifecycle.
+- Historical database/migrations files are not an install sequence. Never replay them to create a new database.
+- No migration is required for a new local install. Existing local development databases may be recreated after confirming the exact XAMPP target.
 
 ## Security and acceptance
-- Authentication, CSRF, per-user rate limits, MIME/size/dimension validation, private storage, transactional publish and file compensation remain server-side.
-- Verify both post types, body-only posts, optional sections, multiple image upload/replace/remove, CSRF rejection, rate limiting, media rollback, and old post display/edit.
-- No migration or live data operation is performed by this feature implementation.
+- Authentication, CSRF, per-user rate limits, MIME/size/dimension validation, private storage, transactional publish and file compensation remain server-enforced.
+- Verify both post types, body-only posts, optional sections, multiple image upload/replace/remove, CSRF rejection, rate limiting, media rollback, and old published-post rendering.
+- The CI fresh-install workflow asserts that legacy draft tables are absent.
