@@ -14,14 +14,14 @@
 ## Draft retirement
 - Draft and wizard HTTP routes are not registered.
 - The fresh-install schema no longer creates post_drafts or post_draft_media.
-- Draft-only controller/model/publishing code is not part of the active request path. Legacy migration files are historical artifacts only and are not used to provision a new installation.
+- Draft-only controller/model/publishing code is not part of the active request path. Incremental migration files and runner have been removed; no migration execution path exists.
 - Leaving a composer before publishing does not persist its content.
 
 ## Database baseline
 - database/fresh_install.sql is the single canonical schema source for a new empty database.
 - It supports only the current content types: help_request and knowledge_share.
 - It keeps the device catalog, private attachment metadata, storage recovery records, rate limits, authentication/security tables, personal-help workflows, and the existing discussion/repair lifecycle.
-- Historical database/migrations files are not an install sequence. Never replay them to create a new database.
+- The numbered database/migrations directory and managed migration infrastructure are removed. Never replay historical SQL.
 - No migration is required for a new local install. Existing local development databases may be recreated after confirming the exact XAMPP target.
 
 ## Security and acceptance
