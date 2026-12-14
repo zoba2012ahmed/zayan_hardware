@@ -2,7 +2,7 @@
 
 - Active branch `feat/simplified-help-composer-20261214`, PR #8 open/draft/unmerged.
 - The owner approved a local-only greenfield reset because the project is pre-launch and contains no real user data. Confirm exact XAMPP DB/path/storage before any destructive local operation.
-- The active schema lifecycle is now intended to have one source: `database/fresh_install.sql`. Numbered incremental SQL, managed migration runner/ledger, and migration-file viewer are being retired; never delete the canonical schema.
+- The active schema lifecycle has one source: `database/fresh_install.sql`. All numbered incremental SQL files, the managed runner/ledger, and migration-file viewer have been removed from the branch.
 - CI previously passed the fresh-install matrix on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 at commit `65b0c6b7c2ae384629509ba98ea5bd864044dd56`; those results do not verify the new migration-retirement changes.
 - No XAMPP database/filesystem was accessed and no local data/media was deleted.
 
