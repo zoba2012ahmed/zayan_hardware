@@ -836,40 +836,9 @@ ALTER TABLE issue_attachments
     ADD COLUMN editor_state JSON NULL AFTER rendered_mime_type,
     ADD COLUMN sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0 AFTER editor_state;
 
-CREATE TABLE IF NOT EXISTS post_drafts (
-    id CHAR(36) NOT NULL,
-    user_id BIGINT UNSIGNED NOT NULL,
-    revision INT UNSIGNED NOT NULL DEFAULT 1,
-    payload_json JSON NOT NULL,
-    last_synced_at DATETIME NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    KEY idx_post_drafts_user_updated (user_id, updated_at, id),
-    CONSTRAINT fk_post_drafts_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE IF NOT EXISTS post_draft_media (
-    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-    draft_id CHAR(36) NOT NULL,
-    media_uuid CHAR(36) NOT NULL,
-    media_kind ENUM('image','video','audio') NOT NULL,
-    storage_path VARCHAR(255) NOT NULL,
-    rendered_path VARCHAR(255) NULL,
-    rendered_mime_type VARCHAR(100) NULL,
-    rendered_sha256 CHAR(64) NULL,
-    mime_type VARCHAR(100) NOT NULL,
-    file_size BIGINT UNSIGNED NOT NULL,
-    sha256 CHAR(64) NOT NULL,
-    editor_state JSON NULL,
-    sort_order SMALLINT UNSIGNED NOT NULL DEFAULT 0,
-    duration_ms INT UNSIGNED NULL,
-    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-    PRIMARY KEY (id),
-    UNIQUE KEY uq_post_draft_media_uuid (media_uuid),
-    KEY idx_post_draft_media_order (draft_id, sort_order, id),
-    CONSTRAINT fk_post_draft_media_draft FOREIGN KEY (draft_id) REFERENCES post_drafts(id) ON DELETE CASCADE
-) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+
 
 
 -- ============================================================================
@@ -1097,13 +1066,7 @@ ALTER TABLE help_public_posts
     ADD CONSTRAINT fk_016_help_public_posts_helper
         FOREIGN KEY (helper_user_id) REFERENCES users(id) ON DELETE RESTRICT;
 
--- A user's unfinished technical drafts are retained when an account is closed.
--- The owner may still explicitly delete an individual draft; its staged media rows
--- continue to cascade with that draft through fk_post_draft_media_draft.
-ALTER TABLE post_drafts
-    DROP FOREIGN KEY fk_post_drafts_user,
-    ADD CONSTRAINT fk_016_post_drafts_user
-        FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT;
+
 
 
 -- ============================================================================
