@@ -102,9 +102,9 @@ jobs:
             INSERT INTO terms_acceptances (user_id, terms_version, ip_hash)
               VALUES (1, 'ci-fresh-install', REPEAT('a', 64));
             INSERT INTO issues (user_id, content_type, title, device_model, category, description, measurements, status)
-              VALUES (1, 'technical_post', 'Fresh install smoke test', NULL, NULL, 'Disposable content fixture', NULL, 'open');
+              VALUES (1, 'help_request', 'Fresh install smoke test', NULL, NULL, 'Disposable content fixture', NULL, 'open');
             INSERT INTO issues (user_id, content_type, title, device_model, category, description, measurements, status)
-              VALUES (1, 'technical_post', 'Standalone delete guard fixture', NULL, NULL, 'Disposable row with no dependent content', NULL, 'open');
+              VALUES (1, 'help_request', 'Standalone delete guard fixture', NULL, NULL, 'Disposable row with no dependent content', NULL, 'open');
             INSERT INTO issue_replies (issue_id, user_id, body)
               VALUES (1, 1, 'Disposable reply fixture');
             INSERT INTO issue_replies (issue_id, user_id, body)
