@@ -239,3 +239,15 @@
     .post-composer__footer { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
     .post-composer__footer .btn { min-width: 0; width: 100%; }
 }
+
+/* Unified direct-publish composer */
+.post-composer__writing{display:grid;gap:.55rem}.post-composer__details{min-height:13rem;resize:vertical;line-height:1.9;padding:1rem}
+.post-composer__writing-footer,.post-composer__tools,.post-composer__submit-row,.post-composer__media-actions{display:flex;align-items:center;justify-content:space-between;gap:.65rem;flex-wrap:wrap}
+.post-composer__tools{justify-content:flex-start}.post-composer__tool{display:inline-flex;align-items:center;gap:.4rem;border:1px solid var(--color-border);border-radius:999px;padding:.55rem .85rem;background:var(--color-surface);color:var(--color-text);cursor:pointer;font:inherit;font-size:var(--text-sm)}
+.post-composer__tool.is-active,.post-composer__tool[aria-pressed="true"]{border-color:var(--color-primary);color:var(--color-primary);background:var(--color-primary-soft)}
+.post-composer__optional{display:grid;gap:.8rem;padding:1rem;border:1px solid var(--color-border);border-radius:var(--radius-md);background:var(--color-surface)}.post-composer__optional[hidden]{display:none}
+.post-composer__file-input{position:absolute;width:1px;height:1px;opacity:0;overflow:hidden}.post-composer__media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(8rem,1fr));gap:.7rem}
+.post-composer__media-item{min-width:0;display:grid;gap:.35rem;padding:.45rem;border:1px solid var(--color-border);border-radius:var(--radius-md)}.post-composer__media-item img{width:100%;aspect-ratio:1;object-fit:cover;border-radius:.55rem}
+.post-composer__media-item>span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:var(--text-xs)}.post-composer__media-actions{justify-content:flex-start}.post-composer__media-actions button{color:var(--color-primary);font-size:var(--text-xs)}.post-composer__media-actions button:last-child{color:var(--color-danger)}
+.post-composer__submit-row{padding-top:1rem;border-top:1px solid var(--color-border)}.post-composer__step-row{display:grid;grid-template-columns:1.8rem minmax(0,1fr) 2rem;align-items:center;gap:.55rem}
+@media(max-width:600px){.post-composer__submit-row{align-items:stretch;flex-direction:column}.post-composer__submit-row button{width:100%}.post-composer__writing-footer{align-items:flex-start;flex-direction:column}}
