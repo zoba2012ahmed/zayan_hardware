@@ -26,7 +26,8 @@ final class FeedController extends Controller
             $issue['expert'] = in_array($issue['role'] ?? '', ['admin', 'moderator'], true);
             $issue['type_label'] = match ($issue['content_type'] ?? 'help_request') {
                 'technical_post' => 'معلومة فنية',
-                'discussion', 'knowledge_share' => 'معلومة فنية',
+                'discussion' => 'معلومة فنية',
+                'knowledge_share' => 'مشاركة معلومة',
                 default => 'طلب مساعدة',
             };
             $issue['role'] = match ($issue['role'] ?? '') {
