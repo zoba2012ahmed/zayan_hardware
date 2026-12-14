@@ -1,4 +1,3 @@
--- Invalidate all previously issued PHP sessions after an administrator resets a password.
--- Existing sessions without auth_version are required to sign in again after deployment.
-ALTER TABLE users
-    ADD COLUMN auth_version INT UNSIGNED NOT NULL DEFAULT 1 AFTER password_hash;
+-- RETIRED: historical incremental SQL is intentionally inert.
+-- Use database/fresh_install.sql as the only canonical schema source.
+-- Do not execute or restore this file.
