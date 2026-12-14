@@ -1,3 +1,13 @@
+## 2026-12-14 — Greenfield schema cleanup: retire draft persistence
+
+- Reviewed the canonical fresh-install schema (39 tables) and found draft persistence still present despite the direct-publish composer removing all draft routes and autosave behavior.
+- Removed `post_drafts` and `post_draft_media` from `database/fresh_install.sql`, including the draft-account retention FK. Kept the published-content tables, attachment metadata, private storage recovery records, rate limiting, authentication/security, personal-help, and device catalog structures.
+- Restricted the fresh-install `issues.content_type` enum to the two active product types: `help_request` and `knowledge_share`.
+- Removed obsolete draft publishing/media-recovery integration steps and historical upgrade-path test steps from the fresh-install CI workflow; moved the remaining rate-limiter integration checks to the canonical fresh-install disposable database. Added an assertion that draft tables are absent.
+- Deleted the unrouted draft controller/model/publishing service, draft view/JS, and three draft-only integration tests. The old numbered SQL migration directory is retained temporarily as historical evidence pending a complete reference audit; it is not used to create new installations.
+- Static checks performed through GitHub source inspection only. No SQL engine, PHP interpreter, browser, XAMPP database, or local filesystem was available; no runtime tests or database reset were performed.
+- Commits: `111397e` (schema), `6bc0a0b` (CI alignment), `2dbe8bc` (composer docs), `fe9fd13` (CI absence assertion), plus draft-code removals.
+
 ## 2026-12-14 — Owner authorizes greenfield local reset and legacy SQL retirement
 
 - Owner clarified that Zayan Hardware is still under construction, contains no real user information, and that all old local development database contents and uploaded files may be discarded.
