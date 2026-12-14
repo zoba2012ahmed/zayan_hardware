@@ -5,7 +5,6 @@ use App\Controllers\AuthController;
 use App\Controllers\AccountController;
 use App\Controllers\AvatarController;
 use App\Controllers\HelpRequestController;
-use App\Controllers\DraftController;
 use App\Controllers\DeviceCatalogController;
 use App\Controllers\AdminUserController;
 use App\Controllers\AdminFeaturedPostsController;
@@ -34,18 +33,7 @@ return static function (Router $router): void {
     $router->get('/workbench', [WorkbenchController::class, 'index']);
     $router->get('/my-posts', [MyPostsController::class, 'index']);
     $router->get('/issues/create', [IssueController::class, 'create']);
-    $router->get('/issues/create/details', [IssueController::class, 'createDetails']);
     $router->post('/issues/create', [IssueController::class, 'create']);
-
-    $router->get('/drafts', [DraftController::class, 'index']);
-    $router->post('/drafts/save', [DraftController::class, 'save']);
-    $router->get('/drafts/{draftId}/data', [DraftController::class, 'data']);
-    $router->post('/drafts/{draftId}/media', [DraftController::class, 'upload']);
-    $router->post('/drafts/{draftId}/media/{mediaUuid}/rendered', [DraftController::class, 'uploadRendered']);
-    $router->post('/drafts/{draftId}/media/{mediaUuid}/editor', [DraftController::class, 'updateMediaEditor']);
-    $router->post('/drafts/{draftId}/media/{mediaUuid}/delete', [DraftController::class, 'deleteMedia']);
-    $router->get('/drafts/{draftId}/media/{mediaUuid}', [DraftController::class, 'media']);
-    $router->post('/drafts/{draftId}/delete', [DraftController::class, 'delete']);
 
     $router->get('/devices/manufacturers', [DeviceCatalogController::class, 'manufacturers']);
     $router->get('/devices/models', [DeviceCatalogController::class, 'models']);
