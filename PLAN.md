@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
+> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -18,21 +19,21 @@
 - Runtime configuration: `config/database.php` reads `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` through `App::env()`.
 - Canonical intended database name: `zayanhardware_db`.
 - Environment template: `.env.example`; real `.env` is local/private and must never be committed or exposed.
-- Private uploads/logs remain outside `public/`; database migrations are not automatically applied by the application.
+- Private uploads/logs remain outside `public/`; the repository has no incremental migration runner or upgrade SQL. The canonical fresh-install schema is imported manually into a new empty database.
 - Fresh install: `database/fresh_install.sql` only against a newly created empty database. Existing-database adoption requires backup, isolated restore, schema comparison, and explicit reviewed plan.
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` includes the editor toolbar merge commit `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f` (PR #4). PR #3 was superseded and closed without merging. The direct-publish branch removes draft-only runtime code and tables; the greenfield cleanup retires incremental SQL and managed-migration infrastructure. No local database or runtime state was changed.
+- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
-- No live database was queried or changed. No tests or GitHub Actions were run for this consolidation.
+- No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
 
 ### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
-- **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
+- **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.
 - **Priority:** P1
 - **State:** CANCELLED
 - **Acceptance Criteria:** Superseded. The project uses one canonical fresh-install schema; no incremental migration runner or ledger is retained.
@@ -156,13 +157,13 @@
 ### DB-RESET-ARCH-001 — Establish a greenfield database and retire legacy SQL paths
 - **Description:** Reassess the schema as a pre-launch greenfield product. Keep one canonical fresh-install schema, identify and retire obsolete historical SQL/migration paths, and remove unused draft/audio-era schema only after tracing every runtime/test dependency. The owner authorizes breaking changes and deletion of obsolete local development data; preserve required application tables and security constraints.
 - **Priority:** P1
-- **State:** IN PROGRESS
-- **Acceptance Criteria:** Inventory SQL files, tables, triggers, FKs, migration ledger, model queries, test fixtures, and setup references; retain one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove proven-dead draft schema/code and all incremental migration paths; update docs/CI; validate on disposable DB engines and XAMPP; no legacy migration execution is needed for the clean local baseline.
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Inventory SQL files, tables, triggers, FKs, migration ledger, model queries, test fixtures, and setup references; retain one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove proven-dead draft schema/code and all incremental migration paths; update docs/CI; validate on disposable DB engines. XAMPP runtime acceptance remains a separate blocked operator step.
 - **Dependencies:** Read-only source/schema inventory and full source checkout; local XAMPP access for runtime verification.
 - **Affected Files:** `database/**`, `bin/managed-migrate.php`, DB models/services, setup docs, tests, CI workflows, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** GitHub source inspection confirms 37 CREATE TABLE statements in the canonical schema, no draft persistence tables, and the content_type enum limited to help_request/knowledge_share. The database workflow no longer runs draft publishing or historical incremental-upgrade steps and its fixtures use supported post types. PHP syntax, Graphify, and database fresh-install integration all passed on source commit `65b0c6b7c2ae384629509ba98ea5bd864044dd56`: PHP run `49200497956`, Graphify run `49200497935`, and DB matrix run `49200497890` (MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11; all jobs successful). An earlier DB run exposed an outdated negative-case fixture; it was corrected to use knowledge_share before the final passing matrix. XAMPP runtime/reset remains unverified.
-- **Commit/PR:** `feat/simplified-help-composer-20261214`; changes are included in draft PR #8.
-- **Implementation Notes:** Removed `post_drafts` and `post_draft_media` from the canonical fresh-install schema; removed their retention FK and the obsolete draft publish/media recovery integration steps from the CI workflow. Deleted the now-unrouted draft controller/model/publishing service, draft view, draft JS, and three draft-specific integration tests. All numbered migration SQL, managed migration infrastructure, and the migration ledger are retired from the active tree. `database/fresh_install.sql` is the sole canonical schema source.
+- **Test Results:** Final verified source commit `39325d680bd3de5fdd565940d9f93d3d25b1e04e`: PHP syntax passed (run `49201991954`); Graphify passed (run `49201991857`); fresh-install database integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49201991882`, all three matrix jobs successful). Static inventory: 36 SQL tables match 36 CI expected tables; 29 triggers match 29 CI expected triggers; no numbered migration SQL, managed runner, migration ledger, draft schema, or unused audio recorder/WAV policy assets remain. XAMPP runtime/reset remains unverified.
+- **Commit/PR:** `feat/simplified-help-composer-20261214`, final verified source commit `39325d680bd3de5fdd565940d9f93d3d25b1e04e`; draft PR #8 remains open and unmerged.
+- **Implementation Notes:** Removed `post_drafts` and `post_draft_media` from the canonical fresh-install schema; removed their retention FK and the obsolete draft publish/media recovery integration steps from the CI workflow. Deleted the now-unrouted draft controller/model/publishing service, draft view, draft JS, and draft-specific integration tests. Removed all 22 numbered migration SQL files, managed migration directory, migration runner, migration ledger, migration-file viewer, and stale migration docs. Removed unused audio recorder JS, WAV policy service, and standalone WAV test; legacy published audio playback remains read-only. `database/fresh_install.sql` is the sole canonical schema source.
 
 
 
@@ -255,10 +256,13 @@
 
 ## 10. Testing & Verification
 
-- GitHub source changes were committed through the GitHub API on the feature branch.
-- No PHP lint, automated tests, database integration tests, local runtime checks, or GitHub Actions were executed for this task.
-- Required before merge: inspect complete branch diff; run targeted source checks when available; verify every active DB config reference; owner-local read-only DB identity/schema check.
-- CI usage policy: read `docs/github-actions-policy.md` and verify current billing budget before triggering Actions. Do not assume the historical reset or spending budget is current.
+- Final verified source commit for the greenfield schema retirement: `39325d680bd3de5fdd565940d9f93d3d25b1e04e`.
+- PHP syntax check passed: GitHub Actions run `49201991954`.
+- Graphify dependency graph passed: GitHub Actions run `49201991857`.
+- Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
+- Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
+- XAMPP database identity, local `.env`, upload root, browser behavior, and local reset have not been verified or changed.
+- CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
 
@@ -274,4 +278,4 @@
 
 ## 12. Next Priority
 
-Next priority: run final PHP and disposable MySQL/MariaDB CI checks for the 36-table baseline; then verify exact XAMPP DB/path/storage before the approved local reset.
+Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
