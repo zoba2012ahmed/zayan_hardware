@@ -1,87 +1,43 @@
-# Migration Readiness and Safe Upgrade Policy
+# Architecture and dependency map
 
-## Current decision
+## Runtime architecture
 
-The administrator console is a diagnostic surface, not a SQL execution environment. The commands `db status`, `db tables`, `db migration <filename.sql>`, and `db preflight` are read-only. No browser command accepts SQL or applies a migration.
+Zayan Hardware is an Arabic-first RTL PHP MVC application. The public document root is `public/`; the request path is `public/index.php` → Core bootstrap/router → route table → controller → service/model → PDO database → PHP view/JSON response.
 
-The preflight checks the selected database name and server version, detects duplicate three-digit migration sequence numbers, checks whether a migration ledger exists, and reports whether the current database is empty or already contains base tables. It deliberately does not infer applied migrations.
+- Routes: `config/routes.php`.
+- Core infrastructure: `app/core/` (bootstrap, routing, request/response, CSRF, sessions, logging).
+- Controllers: `app/controllers/`.
+- Domain services: `app/services/`.
+- Persistence: `app/models/` and MySQL/MariaDB.
+- Views: `app/views/`; frontend assets: `public/js/` and `public/css/`.
+- Private uploads and logs are outside `public/`.
 
-## Why the historical migration directory is not an execution queue
+## Post composer
 
-The historical directory contains two different files numbered `002`:
+The create flow is a single direct-publish composer:
 
-- `002_final_registration_permissions.sql`
-- `002_registration_wizard.sql`
+1. `app/views/issues/create.php` renders the RTL composer.
+2. `public/js/post-composer.js` manages type selection, optional device/steps sections, and multiple image previews.
+3. `POST /issues/create` is handled by `IssueController` with authentication, CSRF, rate limiting, server-side validation, and the existing private-media pipeline.
+4. `ContentWriteService` coordinates transactional issue creation and attachment persistence.
+5. `Issue` persists the post and related discussion/repair lifecycle.
 
-The former also contains historical first-admin promotion logic that is not part of the current fresh-install path. Migration `013_terms_acceptance_audit.sql` is retained for alternate historical upgrade paths, while the consolidated fresh-install schema already creates `terms_acceptances`. Other historical files include non-transactional DDL, trigger creation, foreign-key replacement, and data updates. MySQL/MariaDB DDL may implicitly commit.
+Help Request is the default type; Knowledge Sharing is the second type. The server derives the internal title. Device, ordered steps, and images are optional. The composer does not save drafts, synchronize state, or record audio. Published-post audio playback remains a compatibility-only read path.
 
-Therefore, sorting the directory and executing every file is unsafe. The consolidated `database/fresh_install.sql` is only for a newly created empty database and must never be run against an existing database.
+## Database lifecycle
 
-## Existing database adoption
+`database/fresh_install.sql` is the only canonical schema source. The numbered incremental SQL directory, managed migration runner/ledger, and browser migration-file viewer are removed. A schema change updates the canonical SQL and disposable-database CI tests; import it only into a newly created empty database.
 
-If `schema_migrations` is absent and the database contains tables, applied history is UNKNOWN. Do not create a ledger by copying filenames from Git, by looking at the latest application commit, or by assuming that expected tables prove every migration ran.
+The CI workflow `.github/workflows/database-migrations.yml` retains its historical filename but tests the canonical fresh-install schema on disposable MySQL/MariaDB services. It does not replay incremental migrations.
 
-Before adopting an existing database into a managed migration process:
+## Security boundaries
 
-1. Take a full database backup and a separate private-media backup.
-2. Verify the database backup checksum and gzip integrity.
-3. Restore the backup into a newly created, separate database.
-4. Compare the source and restored schema objects and row counts; inspect critical technical records and attachment references.
-5. Capture the live schema metadata: tables, views, columns, indexes, foreign keys, checks, triggers, routines, and events.
-6. Compare that metadata with the exact schema baseline represented by the current application release.
-7. Resolve every mismatch and historical branch ambiguity before recording a baseline.
-8. Only then introduce a new managed ledger with an explicit, reviewed baseline marker. Do not mark historical SQL files as individually applied unless there is evidence for each operation.
+- Mutations require authentication, CSRF, server-side validation, and rate limiting where appropriate.
+- Object ownership and administrator status are checked server-side at the model/service boundary.
+- Private media is served only after authorization, canonical path containment, MIME checks, and safe streaming headers.
+- Database diagnostics in the admin terminal are read-only (`db status`, `db tables`, `db preflight`). No SQL or migration execution is exposed through HTTP.
+- Technical posts, replies, diagnostics, repair outcomes, attachments, edit history, reputation, and audit history retain their physical-delete protections.
 
-No live database is changed by these steps until a separately reviewed migration plan is approved.
+## Verification boundaries
 
-## Forward migration policy
-
-New upgrades use a single, unique, monotonically increasing sequence after the historical set. Until the managed CLI runner is ready, owner-approved migrations are added to `database/migrations/` and applied manually only after verifying the database's exact schema version. Each migration must be forward-only and must not rewrite or replay historical files. Each migration must have:
-
-- a unique filename and immutable SHA-256 checksum;
-- explicit prerequisites and expected preconditions;
-- a documented impact on existing data and technical-history retention;
-- a postcondition query or schema assertion;
-- a backup/restore and failure-recovery procedure;
-- MySQL and supported MariaDB compatibility coverage;
-- an explicit record of partial failure, because DDL is not reliably transactional.
-
-The managed runner is now implemented as `bin/managed-migrate.php` and is CLI-only. It accepts an explicitly selected database name on the configured server, uses a per-database advisory lock, verifies ledger baselines and file checksums, enforces migration manifests and increasing sequence numbers, stops on the first error, and never automatically retries a partially applied DDL migration. The web diagnostic console remains read-only. Manual SQL migrations are run only through a trusted local SQL client or CLI after confirming the target schema.
-
-## Commands available
-
-- `db status` — database identity, server version, historical filenames, and supported ledger status.
-- `db tables` — table and view names.
-- `db migration <filename.sql>` — read one bounded SQL file for review.
-- `db preflight` — read-only safety preflight, including duplicate sequence-number detection and a hard stop for an existing database without a ledger.
-
-## Explicit prohibitions
-
-- Never run `database/fresh_install.sql` on an existing database.
-- Never replay migrations 000–019 automatically.
-- Never backfill a ledger from filenames or assumptions.
-- Never drop, truncate, overwrite, or recreate the live database as a recovery shortcut.
-- Never physically delete technical posts, replies, attachments, schematics, diagnostics, or audit history during migration work.
-- Never claim the owner's database or private media is backed up or restore-verified based on CI fixtures.
-
-
-## Managed migration ledger baseline (fresh installs only)
-
-The consolidated fresh-install SQL now creates `app_migration_ledger` and writes exactly one explicit marker: `__baseline_fresh_install_1_0_0__`. Its SHA-256 value fingerprints the fixed baseline identity string `zayan-hardware:fresh-install:1.0.0`; it is not presented as a checksum of the complete SQL file. The marker records application version 1.0.0, UTC applied time, zero baseline execution duration, and `is_baseline=1`.
-
-The ledger schema reserves the fields required by the managed runner: migration filename, SHA-256 checksum, applied timestamp, execution status, application version, execution duration in milliseconds, failure details, and baseline marker. It also stores applying/failed/interrupted states so a future runner can stop for explicit recovery rather than retrying DDL blindly.
-
-This marker is emitted only when `database/fresh_install.sql` creates a new empty database. It must never be copied into an existing installation merely because the tables look similar. Existing databases without this ledger remain UNKNOWN/BLOCKED until the separately documented backup, isolated restore, schema/data comparison, private-media verification, and explicit baseline-adoption review are complete.
-
-The historical `database/migrations/000–019` files remain immutable evidence. Owner-approved forward migrations continue in that directory's numbered sequence while the managed runner is unfinished; the runner-specific directory is reserved for its later adoption. Migration 020 adds original-audio metadata and is included in the consolidated fresh-install schema. It must not be applied after `fresh_install.sql` has already created those columns.
-
-
-## Managed runner operational notes (2026-11-03)
-
-- Commands and manifest format are documented in [database/managed_migrations/README.md](../database/managed_migrations/README.md).
-- `inspect` and `status` are read-only and accept `--database=NAME`; the runner does not hard-code the application's default database name.
-- `adopt` supports a non-empty existing database without a ledger only after the operator has independently verified database and private-media backups, restored to a separate database, compared schema/data, and reviewed the exact current schema fingerprint. It records one explicit operator-reviewed baseline; it does not mark historical SQL files as applied.
-- `apply` runs only new files in `database/managed_migrations/` that have a matching JSON manifest. It never executes `database/migrations/000–020` or `database/fresh_install.sql`.
-- Both mutating commands require exact target confirmation and an operator backup-verification attestation/reference. The runner does not itself inspect or validate backup artifacts.
-- Managed SQL currently excludes `DELIMITER` and stored-program/trigger definitions. Failed DDL is recorded and requires manual recovery; no automatic retry is permitted.
-- No database has been adopted or migrated as part of this source change. No tests were run per owner instruction; deployment/runtime verification remains pending.
+Static source maps and GitHub CI do not prove the owner's XAMPP database, local `.env`, filesystem, browser behavior, or deployment. Record those states separately.
