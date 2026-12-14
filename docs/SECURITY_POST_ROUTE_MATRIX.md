@@ -15,7 +15,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | Method | Route | Handler | Access | CSRF |
 |---|---|---|---|---|
 | POST | `/settings/help-availability` | `PageController::saveHelpAvailability()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/create` | `IssueController::create()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/issues/create` | `IssueController::create()` | Authenticated (Router default) | CSRF + per-user rate limit + body/type/steps validation + image MIME/size/dimension validation + transactional private storage |
 | POST | `/devices/suggestions` | `DeviceCatalogController::suggest()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/device-model-suggestions/{id}` | `DeviceCatalogController::moderate()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/reply` | `IssueController::reply()` | Authenticated (Router default) | Direct or delegate checked by CI |
