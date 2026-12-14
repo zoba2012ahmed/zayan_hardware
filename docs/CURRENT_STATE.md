@@ -1,6 +1,16 @@
 ## 2026-12-14 — Unified direct-publish composer in progress
 
 - Active branch: feat/simplified-help-composer-20261214.
+- The create screen is a single RTL composer with Help Request default and Knowledge Sharing, one body field, optional device and steps, multi-image preview/replace/remove, and direct publishing.
+- The server derives an internal title from the body, stores optional steps in issues.steps_json, accepts free-form device text, and uses the existing transactional private-media pipeline.
+- Draft save/load/sync and wizard routes are removed from the active route table; the new composer JavaScript does not use IndexedDB or autosave. Legacy draft classes, tables, historical rows and private files remain untouched pending retirement review.
+- Added knowledge_share to fresh-install schema and managed migration 021 with manifest. No migration has been executed and no database was modified.
+- Feed, issue detail, and My Posts labels now recognize Knowledge Sharing. Help Request repair acceptance and reputation remain type-restricted server-side.
+- Verification: node --check on a copy of the composer JS exited 0; php -l on a copy of the view and isolated copies of changed PHP methods exited 0. No full repository lint, automated tests, DB integration, browser/device testing, CI, or deployment verification has been run.
+- Next: full-checkout verification and dependency audit of legacy draft classes/files; then owner review of the draft PR before merge.
+## 2026-12-14 — Unified direct-publish composer in progress
+
+- Active branch: feat/simplified-help-composer-20261214.
 - The create screen is now a single RTL composer with Help Request default and Knowledge Sharing, one body field, optional device and steps, multi-image preview/replace/remove, and direct publishing.
 - The server derives an internal title from the body, stores optional steps in issues.steps_json, accepts free-form device text, and uses the existing transactional private-media pipeline.
 - Draft save/load/sync and wizard routes are removed from the active route table; the new composer JavaScript does not use IndexedDB or autosave. Legacy draft classes, tables, historical rows and private files remain untouched pending retirement review.
