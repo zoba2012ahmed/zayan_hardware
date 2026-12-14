@@ -1,3 +1,13 @@
+## 2026-12-14 greenfield schema handoff
+
+- Active implementation branch: `feat/simplified-help-composer-20261214`; draft PR #8 is open and unmerged.
+- Owner confirms the app is pre-launch with no real user information and authorizes discarding the old local XAMPP database contents and uploaded user media after exact target verification. This is local-development-only authorization; never infer it applies to a future production/customer database.
+- The canonical `database/fresh_install.sql` now has 37 application tables, no `post_drafts` or `post_draft_media`, and an `issues.content_type` enum limited to `help_request` and `knowledge_share`.
+- Draft-only controller/model/publishing service, draft view/JS, and draft-specific tests were removed. Draft routes had already been removed from `config/routes.php`.
+- The temporary managed migration 021 for knowledge_share was removed; clean installs receive the current schema directly from `fresh_install.sql`. Historical numbered migrations remain temporarily as audit artifacts and are not a clean-install sequence.
+- CI workflow was adjusted to test the canonical fresh schema, assert draft tables are absent, and remove obsolete draft-publish and incremental-upgrade integration steps. Remaining PHP/JS and DB workflow results are not verified on the new branch head.
+- No local XAMPP filesystem/database access is available through GitHub. No SQL was executed, no DB reset or media deletion occurred, and no full lint/CI/browser/runtime result is claimed.
+
 # Zayan Hardware — AI Context and Handoff
 
 > **Start here in every new AI conversation.** Read [Contributor Rules](AGENTS.md), [Current Project State](docs/CURRENT_STATE.md), and [Update Log](UPDATES.md) first. This file is the durable project handoff. For the actual source architecture, open [Architecture and dependency map](docs/architecture-code-map.md). For the automated source graph, read [Graphify](docs/graphify.md). The short reusable prompt is [here](docs/AI_START_PROMPT.md).
