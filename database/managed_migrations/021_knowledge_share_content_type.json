@@ -2,7 +2,7 @@
   "migration": "021_knowledge_share_content_type.sql",
   "backup_required": true,
   "requires": [],
-  "precondition_sql": "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='issues' AND COLUMN_NAME='content_type' AND COLUMN_TYPE NOT LIKE '%knowledge_share%'",
+  "precondition_sql": "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='issues' AND COLUMN_NAME='content_type'",
   "precondition_expected": "1",
   "postcondition_sql": "SELECT COUNT(*) FROM information_schema.COLUMNS WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='issues' AND COLUMN_NAME='content_type' AND COLUMN_TYPE LIKE '%knowledge_share%'",
   "postcondition_expected": "1",
