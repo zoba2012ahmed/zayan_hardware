@@ -44,15 +44,15 @@
 
 
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
-- **Description:** Bring PR #48's audio recorder, real mono 16 kHz PCM16 WAV trimming, private original/rendered media separation, draft persistence, server validation, and publish rollback into the current main baseline.
+- **Description:** Historical audio-recording composer work, superseded by the approved single-composer design that does not record or upload new audio.
 - **Priority:** P1
-- **State:** IN PROGRESS
-- **Acceptance Criteria:** Audio source and schema changes are present on `main`; canonical DB defaults from PR #49 remain intact; duplicate lowercase `plan.md` is excluded; migration 020 follows the documented historical-migration policy; PHP/JS and disposable-DB tests pass on the exact current main SHA; browser/device acceptance is recorded before release.
-- **Dependencies:** Browser/device acceptance; restore-tested disposable DB; review of migration policy and Actions budget.
-- **Affected Files:** `.github/workflows/database-migrations.yml`, `app/controllers/DraftController.php`, `app/controllers/IssueController.php`, `app/models/PostDraft.php`, `app/services/AudioWavPolicy.php`, `app/services/DraftPublishingService.php`, `app/views/issues/create.php`, `database/fresh_install.sql`, `database/migrations/020_audio_original_and_rendered_files.sql`, `public/css/post-composer.css`, `public/js/audio-recorder.js`, `public/js/post-composer.js`, and focused PHP tests/docs.
+- **State:** CANCELLED
+- **Acceptance Criteria:** No audio recorder, WAV upload policy, or audio recording UI exists in the active composer. Existing published audio playback is retained only for compatibility.
+- **Dependencies:** None; the composer requirements explicitly exclude audio recording.
+- **Affected Files:** Removed `app/services/AudioWavPolicy.php`, `public/js/audio-recorder.js`, and `tests/php/audio-wav-policy.php`; `app/views/issues/show.php` and legacy issue audio metadata retained for published playback.
 - **Test Results (verified 2026-11-03):** Exact current `main` SHA `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` passed all three GitHub Actions workflows: PHP syntax check (run `41577446468`), Graphify dependency graph (run `41577446626`), and database fresh-install integration (run `41577446614`). All three database matrix jobs passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11; each ran `draft-audio-publish-integration.php` successfully, including audio publish metadata and rollback. PHP lint, all configured PHP regression steps, JS syntax, Graphify unit/generation/determinism checks also passed. The standalone `tests/php/audio-wav-policy.php` was not included in either workflow; its validation coverage was separately reviewed and exercised in an isolated local harness. Browser/device, real microphone permissions, and live-database behavior remain unverified.
 - **Commit/PR:** Integration merge commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`; PR #51 merged into `main` as `7437b190335dc4bffba3d6a542b0372a4e85dbca`; source PR #48 also marked merged.
-- **Implementation Notes:** The GitHub merge API rejected PR #48 because of conflicts. A merge commit was assembled on a dedicated branch with current main as first parent and the audio feature head as second parent. Feature code/schema/docs were overlaid while preserving PR #49's canonical DB config and docs; the duplicate lowercase `plan.md` was not carried over. Migration 020 was reviewed against `database/managed_migrations/README.md` and `docs/MIGRATION_READINESS.md`: its current location in `database/migrations/` is correct until the managed CLI runner is ready. It mirrors columns already present in `database/fresh_install.sql` for fresh installs and is intended only for a verified schema-at-019 upgrade. It has not been applied to any owner database.
+- **Implementation Notes:** The direct-publish composer does not load audio recording assets. Removed the now-unreferenced WAV validation service, recorder JavaScript, and standalone WAV policy test. Legacy audio playback and metadata remain for already-published content compatibility; no new audio is accepted by the composer.
 
 
 ### CONS-DB-001 — Canonicalize database name in tracked configuration
@@ -274,4 +274,4 @@
 
 ## 12. Next Priority
 
-Next priority: finish the SQL/runtime dependency inventory and remove obsolete upgrade-only SQL paths; then verify the fresh-install schema on disposable MySQL/MariaDB before touching the confirmed XAMPP database.
+Next priority: run final PHP and disposable MySQL/MariaDB CI checks for the 36-table baseline; then verify exact XAMPP DB/path/storage before the approved local reset.
