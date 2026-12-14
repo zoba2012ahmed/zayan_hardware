@@ -23,7 +23,7 @@
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` includes the editor toolbar merge commit `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f` (PR #4). PR #3 was superseded and closed without merging. The complete source snapshot and managed migration runner remain in the repository. The direct-publish branch now removes draft-only runtime code and draft tables from the canonical fresh-install schema; no local database or runtime state was changed.
+- Working repository `zoba2012ahmed/zayan_hardware` `main` includes the editor toolbar merge commit `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f` (PR #4). PR #3 was superseded and closed without merging. The direct-publish branch removes draft-only runtime code and tables; the greenfield cleanup retires incremental SQL and managed-migration infrastructure. No local database or runtime state was changed.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
@@ -31,16 +31,16 @@
 
 ## 4. Active Tasks
 
-### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
+### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
 - **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
 - **Priority:** P1
-- **State:** IN REVIEW
-- **Acceptance Criteria:** The target database identity is printed and must be explicitly confirmed; supported MySQL/MariaDB versions are checked; fresh empty databases use only the consolidated fresh-install path; existing databases are schema-fingerprinted and can be adopted only after exact compatibility and backup/recovery prerequisites are satisfied; migration files are immutable and checksum-verified; execution is serialized, ordered, auditable, and stops on partial failure; historical migrations 000–019 are never blindly replayed; no browser SQL execution or automatic live-database mutation is introduced.
-- **Dependencies:** Inspect the complete ledger schema, migration files, supported DB versions, backup/restore procedure, and local target configuration. Owner must identify/confirm the intended database before any actual migration is executed.
-- **Affected Files:** `bin/managed-migrate.php`, `database/managed_migrations/README.md`, `docs/MIGRATION_READINESS.md`, `docs/ADMIN_DATABASE_DIAGNOSTICS.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Per owner instruction, no tests were run. No PHP lint, integration, database, browser, or runtime result is claimed. Production/database execution remains pending.
-- **Commit/PR:** Direct commits to `main`: runner `5a8b92f`; hardening `bc6cfd0`, `08998de`, `b84c189`, `f69cb4c`; docs `9b7a021`, `e081a3f`, `2572cc9`. No PR opened, per owner request.
-- **Implementation Notes:** Added CLI-only `status`, `inspect`, `adopt`, and `apply`; explicit database selection; schema fingerprint; operator-confirmed existing-database baseline adoption; per-database advisory lock; JSON migration manifests with prerequisites/pre/postcondition scalar checks and recovery notes; SHA-256 pinning; monotonic sequence enforcement; applying/applied/failed ledger states; persistent operation audit. Historical 000–020 and fresh-install SQL are never replayed by the runner. Adoption records a human-reviewed fingerprint; it does not independently prove historical schema equivalence. Backup flags are operator attestations, not backup-file verification. No database has been created or modified and no migration has been executed.
+- **State:** CANCELLED
+- **Acceptance Criteria:** Superseded. The project uses one canonical fresh-install schema; no incremental migration runner or ledger is retained.
+- **Dependencies:** None; superseded by the owner's greenfield schema decision.
+- **Affected Files:** Historical implementation retained in Git history; active schema lifecycle docs.
+- **Test Results:** Retired by source review; no migration runner remains in the active tree.
+- **Commit/PR:** Superseded on `feat/simplified-help-composer-20261214`, PR #8.
+- **Implementation Notes:** The runner, ledger, manifests, and incremental SQL files were removed from the active branch after confirming fresh installs use only `database/fresh_install.sql`. The old implementation remains recoverable in Git history.
 
 
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
@@ -157,12 +157,12 @@
 - **Description:** Reassess the schema as a pre-launch greenfield product. Keep one canonical fresh-install schema, identify and retire obsolete historical SQL/migration paths, and remove unused draft/audio-era schema only after tracing every runtime/test dependency. The owner authorizes breaking changes and deletion of obsolete local development data; preserve required application tables and security constraints.
 - **Priority:** P1
 - **State:** IN PROGRESS
-- **Acceptance Criteria:** Inventory every SQL file, table, trigger, FK, migration ledger, model query, test fixture, and setup reference; choose one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove proven-dead draft schema/code and obsolete upgrade-only paths; update docs/CI; validate on disposable DB engines and XAMPP; no legacy migration execution is needed for the clean local baseline.
+- **Acceptance Criteria:** Inventory SQL files, tables, triggers, FKs, migration ledger, model queries, test fixtures, and setup references; retain one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove proven-dead draft schema/code and all incremental migration paths; update docs/CI; validate on disposable DB engines and XAMPP; no legacy migration execution is needed for the clean local baseline.
 - **Dependencies:** Read-only source/schema inventory and full source checkout; local XAMPP access for runtime verification.
 - **Affected Files:** `database/**`, `bin/managed-migrate.php`, DB models/services, setup docs, tests, CI workflows, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
 - **Test Results:** GitHub source inspection confirms 37 CREATE TABLE statements in the canonical schema, no draft persistence tables, and the content_type enum limited to help_request/knowledge_share. The database workflow no longer runs draft publishing or historical incremental-upgrade steps and its fixtures use supported post types. PHP syntax, Graphify, and database fresh-install integration all passed on source commit `65b0c6b7c2ae384629509ba98ea5bd864044dd56`: PHP run `49200497956`, Graphify run `49200497935`, and DB matrix run `49200497890` (MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11; all jobs successful). An earlier DB run exposed an outdated negative-case fixture; it was corrected to use knowledge_share before the final passing matrix. XAMPP runtime/reset remains unverified.
 - **Commit/PR:** `feat/simplified-help-composer-20261214`; changes are included in draft PR #8.
-- **Implementation Notes:** Removed `post_drafts` and `post_draft_media` from the canonical fresh-install schema; removed their retention FK and the obsolete draft publish/media recovery integration steps from the CI workflow. Deleted the now-unrouted draft controller/model/publishing service, draft view, draft JS, and three draft-specific integration tests. Historical numbered migration SQL remains temporarily for audit and is not used by the fresh-install workflow. Keep the single canonical schema source.
+- **Implementation Notes:** Removed `post_drafts` and `post_draft_media` from the canonical fresh-install schema; removed their retention FK and the obsolete draft publish/media recovery integration steps from the CI workflow. Deleted the now-unrouted draft controller/model/publishing service, draft view, draft JS, and three draft-specific integration tests. All numbered migration SQL, managed migration infrastructure, and the migration ledger are retired from the active tree. `database/fresh_install.sql` is the sole canonical schema source.
 
 
 
