@@ -12,6 +12,26 @@ if (PHP_SAPI !== 'cli') {
 
 $root = dirname(__DIR__);
 require $root . '/app/core/App.php';
+$autoload = $root . '/vendor/autoload.php';
+if (is_file($autoload)) {
+    require $autoload;
+} else {
+    spl_autoload_register(static function (string $class) use ($root): void {
+        $map = [
+            'App\\Core\\' => '/app/core/',
+            'App\\Controllers\\' => '/app/controllers/',
+            'App\\Models\\' => '/app/models/',
+            'App\\Services\\' => '/app/services/',
+            'App\\Middleware\\' => '/app/middleware/',
+        ];
+        foreach ($map as $prefix => $directory) {
+            if (!str_starts_with($class, $prefix)) continue;
+            $file = $root . $directory . str_replace('\\\\', '/', substr($class, strlen($prefix))) . '.php';
+            if (is_file($file)) require $file;
+            return;
+        }
+    });
+}
 App::boot($root);
 $pdo = Database::connection();
 $lockName = 'zayan_overdue_profile_responses_v1';
