@@ -466,12 +466,14 @@ final class Issue extends Model
                 $pending->execute([$issueId]);
                 $waitingUserId = $pending->fetchColumn();
                 if ($waitingUserId !== false) {
+                    $followUpCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'owner_follow_up' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+                    $followUpCap->execute([$userId, $issueId]);
                     $pdo->prepare(
                         'UPDATE issue_replies SET requires_owner_response = 0
                          WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL'
                     )->execute([$issueId]);
-                    InteractionRating::record(
-                        $pdo, $userId, (int) $waitingUserId, 'owner_follow_up', 'issue_reply', $replyId,
+                    if ((int) $followUpCap->fetchColumn() === 0) InteractionRating::record(
+                        $pdo, $userId, (int) $waitingUserId, 'owner_follow_up', 'issue', $issueId,
                         'issue-reply:' . $replyId . ':owner-follow-up', 0.050,
                         'متابعة صاحب المنشور للردود المنتظرة'
                     );
@@ -484,9 +486,11 @@ final class Issue extends Model
                 $lastOwnerAt = $lastOwnerReply->fetchColumn() ?: $issue['created_at'];
                 $elapsed = $pdo->prepare('SELECT TIMESTAMPDIFF(MINUTE, ?, UTC_TIMESTAMP())');
                 $elapsed->execute([$lastOwnerAt]);
-                if ((int) $elapsed->fetchColumn() <= 60) {
+                $timelyCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'timely_reply' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+                $timelyCap->execute([$userId, $issueId]);
+                if ((int) $elapsed->fetchColumn() <= 60 && (int) $timelyCap->fetchColumn() === 0) {
                     InteractionRating::record(
-                        $pdo, $userId, $ownerId, 'timely_reply', 'issue_reply', $replyId,
+                        $pdo, $userId, $ownerId, 'timely_reply', 'issue', $issueId,
                         'issue-reply:' . $replyId . ':timely', 0.050,
                         'رد فني سريع على طلب المساعدة'
                     );

@@ -22,7 +22,7 @@ final class InteractionRating
         string $eventKey,
         float $delta,
         string $reason
-    ): void {
+    ): bool {
         if ($userId < 1 || !in_array($eventType, self::EVENT_TYPES, true)
             || $sourceType === '' || strlen($sourceType) > 40
             || $eventKey === '' || strlen($eventKey) > 190
@@ -30,7 +30,7 @@ final class InteractionRating
             || mb_strlen($reason) > 255) {
             throw new \InvalidArgumentException('Invalid interaction-rating event.');
         }
-        $pdo->prepare(
+        $stmt = $pdo->prepare(
             'INSERT IGNORE INTO interaction_rating_events
                 (user_id, source_user_id, event_type, source_type, source_id, source_event_key, score_delta, reason)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
@@ -44,6 +44,7 @@ final class InteractionRating
             number_format($delta, 3, '.', ''),
             $reason,
         ]);
+        return $stmt->rowCount() === 1;
     }
 
     /** Award both sides of a like once, with pair cooldown and daily anti-farming caps. */
