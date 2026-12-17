@@ -48,7 +48,7 @@ $checks = [
         && str_contains($source['schema'], 'trg_interaction_rating_events_no_delete'),
     'upgrade requires explicit database confirmation and CLI' =>
         str_contains($source['upgrade'], "PHP_SAPI !== 'cli'")
-        && str_contains($source['upgrade'], '--confirm-database:')
+        && str_contains($source['upgrade'], 'confirm-database:')
         && str_contains($source['upgrade'], 'hash_equals($configuredDatabase, $confirmedDatabase)'),
     'upgrade creates and verifies private backup before DDL' =>
         str_contains($source['upgrade'], 'storage/private/backups')
@@ -97,8 +97,8 @@ $checks = [
         && str_contains($source['settings'], 'name="devices[]"')
         && str_contains($source['page_controller'], 'public function saveTechnicalProfile')
         && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
-        && str_contains($source['model'], 'public static function saveTechnicalSettings')
-        && str_contains($source['model'], 'INSERT IGNORE INTO user_skill_ratings'),
+        && str_contains($source['user'], 'public static function saveTechnicalSettings')
+        && str_contains($source['user'], 'INSERT IGNORE INTO user_skill_ratings'),
     'privacy settings are owner-controlled POST actions' =>
         str_contains($source['settings'], 'settings-privacy-form')
         && str_contains($source['routes'], '/settings/profile-privacy')
