@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
-> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-17.
+> Official branch: `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`. PR #8 was merged on 2026-12-17; follow-up reliability work is tracked separately on a short-lived feature branch.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -31,6 +31,18 @@
 - No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### COMPOSER-RELIABILITY-001 — Harden direct post publishing
+- **Description:** Repair the existing single-screen direct-publish composer without changing its layout or adding drafts, autosave, audio, parallel persistence, or a new schema. Preserve the two post types, one writing area, optional device and steps sections, image preview/replace/remove, and direct publishing.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Validation failures preserve safe submitted text and optional fields; server rejects more than 30 steps rather than silently truncating; client and server consistently enforce up to 8 images and 8 MB per image, supported image MIME/type, duplicate prevention, and replacement/removal behavior; server prevents duplicate concurrent publishing without relying on disabled UI; publishing remains transactional with media cleanup on failure; existing design and published-post workflows remain unchanged.
+- **Dependencies:** Focused inventory of existing tests, routes, CSRF/auth/rate limits, upload policy, transaction/cleanup, and session flash behavior.
+- **Affected Files:** `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `app/controllers/IssueController.php`, `app/services/ContentWriteService.php`, `app/services/ContentEditorService.php`, `app/services/ImageUploadPolicy.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, and focused tests; exact set to be confirmed by implementation.
+- **Test Results:** Source review only so far. No tests or runtime/browser checks have been executed for this task. Existing test inventory is being collected.
+- **Commit/PR:** None yet. Base: `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`; short-lived branch planned.
+- **Implementation Notes:** No database change is planned. Retain `database/fresh_install.sql` as the sole schema source. No PR merge without owner approval.
+
 
 ### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
 - **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.
