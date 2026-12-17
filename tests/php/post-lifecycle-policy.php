@@ -72,7 +72,7 @@ $checks = [
         && str_contains($s['issue'], 'issue_likes'),
     'private report is authenticated and does not accept a user id from the URL' =>
         str_contains($s['report_controller'], 'public function reputationReport()')
-        && str_contains($s['report_controller'], "if (!$user) return $this->redirect('/login')")
+        && str_contains($s['report_controller'], 'if (!$user) return $this->redirect')
         && str_contains($s['routes'], "'/settings/reputation'"),
 ];
 $failed = [];

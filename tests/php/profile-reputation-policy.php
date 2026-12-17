@@ -29,7 +29,8 @@ $checks = [
         && str_contains($source['schema'], 'CREATE TABLE workbench_item_likes')
         && str_contains($source['schema'], 'CREATE TABLE workbench_item_comments')
         && str_contains($source['schema'], 'CREATE TABLE interaction_rating_events')
-        && str_contains($source['schema'], 'CREATE TABLE issue_likes'),
+        && str_contains($source['schema'], 'CREATE TABLE issue_likes')
+        && str_contains($source['schema'], 'qualifying_comment'),
     'schema separates privacy and reply lifecycle fields' =>
         str_contains($source['schema'], 'community_rank_hidden')
         && str_contains($source['schema'], 'show_last_activity')
@@ -70,6 +71,9 @@ $checks = [
         str_contains($source['controller'], 'storage/private/workbench')
         && str_contains($source['model'], 'SET deleted_at = UTC_TIMESTAMP()')
         && str_contains($source['model'], 'visibility = ?'),
+    'rating model uses the shared database connection for private history' =>
+        str_contains($source['user'], 'interaction_rating')
+        && str_contains(file_get_contents($root . '/app/models/InteractionRating.php'), 'extends Model'),
     'interaction rating is bounded to five and time-decayed' =>
         str_contains($source['user'], 'LEAST(5.0, GREATEST(0.0, 5.0')
         && str_contains($source['user'], 'EXP(-GREATEST(TIMESTAMPDIFF(DAY'),
