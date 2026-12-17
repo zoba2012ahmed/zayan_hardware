@@ -83,7 +83,6 @@
                         files[index] = previous;
                         syncFiles();
                         renderPreviews();
-                        renderLivePreview();
                     });
                     actions.appendChild(up);
                 }
@@ -99,7 +98,6 @@
                         files[index] = next;
                         syncFiles();
                         renderPreviews();
-                        renderLivePreview();
                     });
                     actions.appendChild(down);
                 }
@@ -113,8 +111,7 @@
                     files = files.filter((entry) => entry.token !== item.token);
                     syncFiles();
                     renderPreviews();
-                    renderLivePreview();
-                });
+                        });
                 actions.appendChild(remove);
                 card.appendChild(actions);
                 previews.appendChild(card);
@@ -155,7 +152,6 @@
             }
             syncFiles();
             renderPreviews();
-            renderLivePreview();
         });
     });
 })();
