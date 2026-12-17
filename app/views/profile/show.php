@@ -23,30 +23,6 @@
         <?php if ($profile['biography'] !== '') : ?><p class="public-profile__bio"><?= $e($profile['biography']) ?></p><?php endif; ?>
         </div>
 
-        <?php if ($profile['technical_visible']) : ?>
-        <section class="profile-details" aria-labelledby="profile-details-title">
-            <h2 id="profile-details-title" class="profile-section-title">المعلومات الفنية</h2>
-        <dl class="profile__list">
-            <?php if ($profile['device'] !== '') : ?><div><dt>مجال التخصص</dt><dd><?= $e($profile['device']) ?></dd></div><?php endif; ?>
-            <?php if ($profile['level'] !== '') : ?>
-                <div><dt>المستوى</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div>
-            <?php endif; ?>
-            <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
-            <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
-            <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
-        </dl>
-        </section>
-
-        <?php if ($profile['technical_visible'] && $skillRatings) : ?>
-            <section class="profile-skills" aria-labelledby="profile-skills-title">
-                <h2 id="profile-skills-title" class="profile-section-title">تقييم المهارات</h2>
-                <?php foreach ($skillRatings as $skillRating) : ?>
-                    <div class="profile-skills__row"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small class="muted"><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div>
-                <?php endforeach; ?>
-            </section>
-        <?php endif; ?>
-        <?php endif; ?>
-
         <?php if ($profile['is_owner']) : ?>
             <div class="profile__actions">
             <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/settings">إعدادات الحساب والملف الشخصي</a>
@@ -202,6 +178,37 @@
             <?php endforeach; ?>
         <?php endif; ?>
     </section>
+    <?php if ($profile['technical_visible']) : ?>
+        <section class="profile-activity profile-technical" id="technical-profile" aria-labelledby="technical-profile-title">
+            <h2 id="technical-profile-title" class="profile-section-title">الملف الفني</h2>
+        <?php if ($profile['technical_visible']) : ?>
+        <section class="profile-details" aria-labelledby="profile-details-title">
+            <h2 id="profile-details-title" class="profile-section-title">المعلومات الفنية</h2>
+        <dl class="profile__list">
+            <?php if ($profile['device'] !== '') : ?><div><dt>مجال التخصص</dt><dd><?= $e($profile['device']) ?></dd></div><?php endif; ?>
+            <?php if ($profile['level'] !== '') : ?>
+                <div><dt>المستوى</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div>
+            <?php endif; ?>
+            <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
+            <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
+            <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
+        </dl>
+        </section>
+
+        <?php if ($profile['technical_visible'] && $skillRatings) : ?>
+            <section class="profile-skills" aria-labelledby="profile-skills-title">
+                <h2 id="profile-skills-title" class="profile-section-title">تقييم المهارات</h2>
+                <?php foreach ($skillRatings as $skillRating) : ?>
+                    <div class="profile-skills__row"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small class="muted"><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
+        <?php endif; ?>
+
+
+        </section>
+    <?php endif; ?>
+
 
     <section class="profile-activity">
         <div class="profile-activity__head"><h2>مساعدات منشورة</h2><a class="text-action text-action--primary" href="<?= $e($baseUrl) ?>/help-library">مكتبة المساعدات</a></div>
