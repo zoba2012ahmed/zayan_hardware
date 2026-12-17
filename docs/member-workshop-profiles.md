@@ -3,7 +3,7 @@
 ## Product behavior
 
 - The public profile identifies the technician's technical specialization and keeps verified skill assessments distinct from community reputation.
-- The profile's overall community reputation uses a system-calculated five-star scale, defaults to 5/5, and is displayed publicly. It is driven by verified positive and negative events, not peer-submitted star reviews.
+- The profile's overall community reputation uses a system-calculated five-star scale, defaults to 0/5, and is displayed publicly. It is driven by verified positive and negative events, not peer-submitted star reviews.
 - Only verified system events may change the score. Positive events can restore a score reduced by penalties; the score is capped at 5 and cannot exceed the maximum.
 - The profile's contribution summary focuses on accepted/approved repair solutions. Ordinary replies, unresolved suggestions, and self-reported claims are not counted as confirmed solutions.
 - Reputation points remain backed by the append-only reputation event ledger. Profile display must not rewrite or delete historic events.
@@ -19,9 +19,10 @@
 
 ## Five-star reputation policy
 
-- The default score is 5/5 and the public display always uses five stars.
-- The score is system-calculated from verified positive and negative reputation events, with a hard range of 0–5.
-- The owner has not yet approved the exact weight of each positive/negative event. Keep the weighting explicit and centrally defined; do not silently invent weights.
+- The default score is 0/5 and the public display always uses five stars with a numeric value.
+- Each moderator/admin-confirmed approved repair solution adds +0.1; each moderator/admin-confirmed violation subtracts 0.5. The score is clamped to 0–5.
+- Unconfirmed reports do not affect reputation. A violation requires an authenticated active moderator/admin, CSRF protection, rate limiting, a 10–255 character reason, and an append-only audit record.
+- The append-only `reputation_events.score_delta` ledger is the sole source of the star score; the existing integer `points` ledger remains separate.
 - Skill assessment scores (currently represented on a 0–100 scale) remain a separate verified-skill metric and must not be converted into community stars.
 
 ## Data and security
@@ -34,5 +35,5 @@
 ## Acceptance and verification
 
 - Verify image-only portfolio publishing, multiple images, optional caption, per-entry comments and likes, duplicate-like prevention, self-like rejection, profile visibility, and owner-only controls.
-- Verify accepted-solution counts and reputation aggregation against synthetic fixtures.
+- Verify accepted-solution counts, zero baseline, +0.1 approved-solution increments, −0.5 confirmed violations, unauthorized-actor rejection, audit logging, and 0–5 clamping against synthetic fixtures.
 - Run PHP syntax checks, focused PHP integration tests, and the disposable fresh-install DB matrix. Mobile/browser acceptance on the owner's XAMPP instance remains a separate gate.
