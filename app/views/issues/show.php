@@ -219,6 +219,9 @@ foreach ($replies as $reply) {
         <?php foreach ($replies as $reply) : if ((int) $reply['id'] !== (int) $issue['accepted_reply_id']) continue; ?>
             <section class="card accepted-solution">
                 <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong>الحل المعتمد</strong></div>
+                    <?php if ($isHelpRequest && !empty($reply['outcome_status'])) : ?>
+                        <span class="reply-outcome reply-outcome--<?= $e($reply['outcome_status']) ?>"><?= ['error_found' => 'يوجد خطأ', 'not_solved' => 'لم ينجح', 'solution_worked' => 'نجح الحل', 'not_tested' => 'لم تتم التجربة'][$reply['outcome_status']] ?? 'لم تتم التجربة' ?></span>
+                    <?php endif; ?>
                 <div class="accepted-solution__body"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
                 <span class="muted"><?= $e($reply['display_name']) ?> · <?= $e($reply['created_at']) ?></span><?php if ((int) ($issue['accepted_reply_user_id'] ?? 0) === (int) ($currentUser['id'] ?? 0) && (int) ($issue['accepted_solution_points'] ?? 0) === 1) : ?><strong class="accepted-solution__reward">حصلت على نقطة واحدة لاعتماد إجابتك</strong><?php endif; ?>
             </section>
@@ -331,6 +334,9 @@ foreach ($replies as $reply) {
                                         <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $child['username'])) ?>"><img class="avatar avatar-image" src="<?= $e($baseUrl . (!empty($child['avatar_path']) ? '/avatar/' . (int) $child['user_id'] : '/assets/avatars/' . rawurlencode((string) ($child['avatar_key'] ?? 'technician-blue')) . '.svg')) ?>" alt="" width="36" height="36" loading="lazy"></a>
                                         <div class="reply-card__identity"><strong><a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $child['username'])) ?>"><?= $e($child['display_name']) ?></a></strong><span class="muted"><?= $e($child['created_at']) ?><?php if (!empty($child['parent_deleted_at'])) : ?> · رد على تعليق محذوف<?php elseif (!empty($child['parent_author_name'])) : ?> · رد على <?= $e($child['parent_author_name']) ?><?php endif; ?></span></div>
                                     </header>
+                                    <?php if ($isHelpRequest && !empty($child['outcome_status'])) : ?>
+                                        <span class="reply-outcome reply-outcome--<?= $e($child['outcome_status']) ?>"><?= ['error_found' => 'يوجد خطأ', 'not_solved' => 'لم ينجح', 'solution_worked' => 'نجح الحل', 'not_tested' => 'لم تتم التجربة'][$child['outcome_status']] ?? 'لم تتم التجربة' ?></span>
+                                    <?php endif; ?>
                                     <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $child['body'], $attachments, $baseUrl) ?></div>
                                     <footer class="reply-card__actions">
                                         <?php if ($canAcceptSolution && (int) $child['id'] !== (int) $issue['accepted_reply_id']) : ?>
