@@ -181,7 +181,6 @@
     <?php if ($profile['technical_visible']) : ?>
         <section class="profile-activity profile-technical" id="technical-profile" aria-labelledby="technical-profile-title">
             <h2 id="technical-profile-title" class="profile-section-title">الملف الفني</h2>
-        <?php if ($profile['technical_visible']) : ?>
         <section class="profile-details" aria-labelledby="profile-details-title">
             <h2 id="profile-details-title" class="profile-section-title">المعلومات الفنية</h2>
         <dl class="profile__list">
@@ -203,9 +202,7 @@
                 <?php endforeach; ?>
             </section>
         <?php endif; ?>
-        <?php endif; ?>
-
-
+        </section>
         </section>
     <?php endif; ?>
 
