@@ -7,7 +7,9 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Response;
 use App\Models\Database;
+use App\Models\User;
 use App\Services\AuthService;
+use App\Services\RateLimiter;
 
 final class AccountController extends Controller
 {
