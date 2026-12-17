@@ -46,3 +46,7 @@ The local pre-launch XAMPP database is not assumed disposable. Any additive upgr
 
 ## Existing-schema upgrade integration fixture
 The database CI matrix creates a synthetic pre-feature schema using tests/database/pre_profile_reputation_schema.sql, runs the upgrader twice to verify idempotency, asserts all eight new columns and five new tables, then restores the generated backup into a second disposable database. This exercises the actual additive DDL path rather than only running the upgrader against a fresh schema that already contains the new objects.
+
+
+## Social identity separation
+The profile migration adds nullable `users.social_bio VARCHAR(500)`. The public profile reads this field for the social biography; `technician_profiles.biography` remains technical-only and is shown only when technical-profile visibility permits it. Existing records are not copied automatically because the old biography's intended audience is ambiguous; owners can review and enter a social biography separately in settings.

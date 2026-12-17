@@ -472,3 +472,10 @@ Use this format for future updates:
 - Extended `tests/php/issue-authorization-integration.php` to reject cross-user edits and soft-deletes of technical posts, edits/deletes of another author's replies, unauthorized diagnostic creation/edit/delete, and accepting a solution on another member's help request. Existing moderator/admin result-review and self-vote protections remain covered.
 - Extended `tests/php/help-request-media-integration.php` to verify requester/helper access to private request and attachment metadata, reject a nonparticipant, and reject a nonparticipant attachment write.
 - These are focused model/service integration cases, not a claim that every POST route has exhaustive end-to-end authorization coverage. The remaining route-by-route authorization review stays open until all handlers and state transitions are reconciled.
+
+
+## 2026-12-17 — Separate social identity from technical profile
+- Added a dedicated `users.social_bio` field in the canonical schema and idempotent existing-database upgrader.
+- Profile identity now reads only the social biography; `technician_profiles.biography` remains technical-only and is shown only when technical-profile visibility permits it.
+- Added owner-only settings forms for social display name/biography and technical devices, skill domains, experience, workshop, and technical biography.
+- Added CSRF-protected, rate-limited save routes and regression-policy assertions. Automated execution is pending CI; no live database was changed.

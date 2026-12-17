@@ -126,6 +126,7 @@ try {
     $addColumn('users', 'community_rank_hidden', 'TINYINT(1) NOT NULL DEFAULT 0');
     $addColumn('users', 'show_last_activity', 'TINYINT(1) NOT NULL DEFAULT 1');
     $addColumn('users', 'technical_profile_public', 'TINYINT(1) NOT NULL DEFAULT 1');
+    $addColumn('users', 'social_bio', 'VARCHAR(500) NULL');
     $addColumn('issues', 'paused_at', 'DATETIME NULL');
     $addColumn('issues', 'paused_by', 'BIGINT UNSIGNED NULL');
     $addColumn('issue_replies', 'outcome_status', "ENUM('error_found','not_solved','solution_worked','not_tested') NULL");

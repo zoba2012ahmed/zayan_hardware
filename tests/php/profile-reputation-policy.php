@@ -37,6 +37,7 @@ $checks = [
         str_contains($source['schema'], 'community_rank_hidden')
         && str_contains($source['schema'], 'show_last_activity')
         && str_contains($source['schema'], 'technical_profile_public')
+        && str_contains($source['schema'], 'social_bio')
         && str_contains($source['schema'], 'outcome_status')
         && str_contains($source['schema'], 'requires_owner_response')
         && str_contains($source['schema'], 'owner_response_started_at')
@@ -82,6 +83,15 @@ $checks = [
     'technical ratings are separated from interaction stars' =>
         str_contains($source['profile_view'], 'technical_visible')
         && str_contains($source['profile_view'], 'profile-interaction-rating'),
+    'social identity biography is stored separately from technical biography' =>
+        str_contains($source['user'], 'social_bio')
+        && str_contains($source['user'], 'AS technical_biography')
+        && str_contains($source['profile_view'], 'technical_biography')
+        && str_contains($source['settings'], 'settings/social-profile'),
+    'social identity settings use an authenticated rate-limited POST' =>
+        str_contains($source['page_controller'], 'public function saveSocialProfile')
+        && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
+        && str_contains($source['routes'], 'saveSocialProfile'),
     'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>
         str_contains($source['settings'], 'settings/technical-profile')
         && str_contains($source['settings'], 'name=\"devices[]\"')
