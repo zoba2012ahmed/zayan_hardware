@@ -684,6 +684,8 @@ try {
         && (int) $portfolioEntry['viewer_liked'] === 1, 'Portfolio listing must expose image IDs, like count and viewer like state.');
     $stats = Issue::profileCommunityStats($ownerId);
     expectContentWrite($stats['likes_received'] >= 1 && $stats['likes_given'] === 0, 'Profile stats must count received and given likes separately.');
+    $viewerStats = Issue::profileCommunityStats($viewerId);
+    expectContentWrite($viewerStats['likes_given'] === 1 && $viewerStats['likes_received'] === 0, 'A viewer profile must count the likes they have given.');
 
     $unliked = Issue::toggleWorkshopLike($portfolioId, $viewerId);
     expectContentWrite($unliked === false, 'A second like action must toggle the existing like off without duplicating it.');
