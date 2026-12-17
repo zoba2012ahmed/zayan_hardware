@@ -262,7 +262,7 @@ final class User extends Model
                 $ratingInsert->execute([$userId, $skill]);
             }
             $pdo->commit();
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }

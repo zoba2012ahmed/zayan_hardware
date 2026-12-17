@@ -11,6 +11,7 @@ use App\Models\Issue;
 use App\Models\InteractionRating;
 use App\Models\CommunityRank;
 use App\Core\Csrf;
+use App\Services\RateLimiter;
 
 final class PageController extends Controller
 {

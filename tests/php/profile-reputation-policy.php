@@ -19,7 +19,8 @@ $source = [];
 foreach ($files as $name => $path) {
     $content = file_get_contents($path);
     if (!is_string($content)) {
-        fwrite(STDERR, "Unable to read {$name} source.\n");
+        fwrite(STDERR, "Unable to read {$name} source.
+");
         exit(1);
     }
     $source[$name] = $content;
@@ -81,7 +82,14 @@ $checks = [
     'technical ratings are separated from interaction stars' =>
         str_contains($source['profile_view'], 'technical_visible')
         && str_contains($source['profile_view'], 'profile-interaction-rating'),
-    'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>\n        str_contains($source['settings'], 'settings/technical-profile')\n        && str_contains($source['settings'], 'name=\"devices[]\"')\n        && str_contains($source['page_controller'], 'public function saveTechnicalProfile')\n        && str_contains($source['controller'], 'RateLimiter::allowForUser')\n        && str_contains($source['model'], 'public static function saveTechnicalSettings')\n        && str_contains($source['model'], 'INSERT IGNORE INTO user_skill_ratings'),\n    'privacy settings are owner-controlled POST actions' =>
+    'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>
+        str_contains($source['settings'], 'settings/technical-profile')
+        && str_contains($source['settings'], 'name=\"devices[]\"')
+        && str_contains($source['page_controller'], 'public function saveTechnicalProfile')
+        && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
+        && str_contains($source['model'], 'public static function saveTechnicalSettings')
+        && str_contains($source['model'], 'INSERT IGNORE INTO user_skill_ratings'),
+    'privacy settings are owner-controlled POST actions' =>
         str_contains($source['settings'], 'settings-privacy-form')
         && str_contains($source['routes'], '/settings/profile-privacy')
         && str_contains($source['routes'], 'saveProfilePrivacy'),
@@ -94,7 +102,11 @@ $checks = [
 $failed = [];
 foreach ($checks as $label => $passed) if (!$passed) $failed[] = $label;
 if ($failed !== []) {
-    fwrite(STDERR, "Profile/reputation policy failed:\n- " . implode("\n- ", $failed) . "\n");
+    fwrite(STDERR, "Profile/reputation policy failed:
+- " . implode("
+- ", $failed) . "
+");
     exit(1);
 }
-printf("Profile/reputation policy passed: %d focused checks.\n", count($checks));
+printf("Profile/reputation policy passed: %d focused checks.
+", count($checks));
