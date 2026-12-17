@@ -52,6 +52,7 @@ final class IssueController extends Controller
         if (!$user) return $this->redirect('/login');
         if (!$this->request->isPost()) return $this->renderComposer($user);
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!$this->consumeComposerToken()) return $this->fail('/issues/create', 'تم استلام طلب النشر بالفعل أو انتهت صلاحيته. راجع المنشورات قبل إعادة المحاولة.');
         if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) return $this->fail('/issues/create', 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
 
         $type = $this->string('content_type');
@@ -61,8 +62,9 @@ final class IssueController extends Controller
         if (mb_strlen($description) < 10 || mb_strlen($description) > 10000 || mb_strlen($deviceModel) > 120) return $this->fail('/issues/create', 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
 
         $steps = $this->request->input('steps', []);
-        if (!is_array($steps)) $steps = [];
-        $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', array_slice($steps, 0, 30)), static fn (string $step): bool => $step !== ''));
+        if (!is_array($steps)) return $this->fail('/issues/create', 'بيانات الخطوات غير صحيحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (count($steps) > 30) return $this->fail('/issues/create', 'الحد الأقصى 30 خطوة أو فحصًا.');
+        $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', $steps), static fn (string $step): bool => $step !== ''));
         foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail('/issues/create', 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
 
         try {
@@ -101,7 +103,34 @@ final class IssueController extends Controller
 
     private function renderComposer(array $user): Response
     {
-        return $this->view('issues/create', ['title' => 'إنشاء منشور', 'active' => 'add', 'currentUser' => $user]);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION['post_composer_token'] = bin2hex(random_bytes(32));
+            $oldInput = $_SESSION['_old_post_composer'] ?? [];
+            unset($_SESSION['_old_post_composer']);
+        } else {
+            $oldInput = [];
+        }
+        if (!is_array($oldInput)) $oldInput = [];
+
+        return $this->view('issues/create', [
+            'title' => 'إنشاء منشور',
+            'active' => 'add',
+            'currentUser' => $user,
+            'oldInput' => $oldInput,
+            'composerToken' => (string) ($_SESSION['post_composer_token'] ?? ''),
+        ]);
+    }
+
+    private function consumeComposerToken(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) return false;
+        $expected = $_SESSION['post_composer_token'] ?? '';
+        $provided = $this->string('composer_token');
+        unset($_SESSION['post_composer_token']);
+
+        return is_string($expected) && $expected !== ''
+            && $provided !== ''
+            && hash_equals($expected, $provided);
     }
 
     public function deleteIssue(int $id): Response
@@ -710,6 +739,20 @@ final class IssueController extends Controller
 
     private function fail(string $path, string $message): Response
     {
+        if ($path === '/issues/create' && session_status() === PHP_SESSION_ACTIVE) {
+            $type = $this->string('content_type');
+            $description = $this->string('description');
+            $deviceModel = $this->string('device_model');
+            $steps = $this->request->input('steps', []);
+            $_SESSION['_old_post_composer'] = [
+                'content_type' => in_array($type, ['help_request', 'knowledge_share'], true) ? $type : 'help_request',
+                'description' => mb_substr($description, 0, 10000),
+                'device_model' => mb_substr($deviceModel, 0, 120),
+                'steps' => is_array($steps)
+                    ? array_slice(array_values(array_map(static fn ($step): string => is_string($step) ? mb_substr($step, 0, 2000) : '', $steps)), 0, 30)
+                    : [],
+            ];
+        }
         $this->flash('error', $message);
         return $this->redirect($path);
     }
