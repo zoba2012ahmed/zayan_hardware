@@ -51,7 +51,7 @@ final class IssueController extends Controller
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
         if (!$this->request->isPost()) return $this->renderComposer($user);
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.', false);
         if (!$this->consumeComposerToken()) return $this->fail('/issues/create', 'تم استلام طلب النشر بالفعل أو انتهت صلاحيته. راجع المنشورات قبل إعادة المحاولة.');
         if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) return $this->fail('/issues/create', 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
 
@@ -738,9 +738,9 @@ final class IssueController extends Controller
         return is_string($value) ? $value : '';
     }
 
-    private function fail(string $path, string $message): Response
+    private function fail(string $path, string $message, bool $preserveComposerInput = true): Response
     {
-        if ($path === '/issues/create' && session_status() === PHP_SESSION_ACTIVE) {
+        if ($preserveComposerInput && $path === '/issues/create' && session_status() === PHP_SESSION_ACTIVE) {
             $type = $this->string('content_type');
             $description = $this->string('description');
             $deviceModel = $this->string('device_model');
