@@ -94,7 +94,7 @@ $checks = [
         && str_contains($source['routes'], 'saveSocialProfile'),
     'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>
         str_contains($source['settings'], 'settings/technical-profile')
-        && str_contains($source['settings'], 'name=\"devices[]\"')
+        && str_contains($source['settings'], 'name="devices[]"')
         && str_contains($source['page_controller'], 'public function saveTechnicalProfile')
         && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
         && str_contains($source['model'], 'public static function saveTechnicalSettings')
