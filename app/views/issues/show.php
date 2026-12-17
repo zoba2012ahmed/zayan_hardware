@@ -268,7 +268,7 @@ foreach ($replies as $reply) {
                                 <button class="text-action text-action--primary" type="submit">اعتماد الحل</button>
                             </form>
                         <?php elseif ((int) $reply['id'] === (int) $issue['accepted_reply_id']) : ?><span class="accepted-inline">✓ الحل المعتمد</span><?php endif; ?>
-                        <?php if (in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $reply['user_id']) : ?>
+                        <?php if (in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $reply['user_id'] && (int) $reply['id'] !== (int) $issue['accepted_reply_id']) : ?>
                             <details class="reply-edit"><summary class="text-action">تعديل</summary>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
                                     <?= $csrf() ?><?php
@@ -304,7 +304,7 @@ foreach ($replies as $reply) {
                     <?php if (!empty($childrenByParent[(int) $reply['id']])) : ?>
                         <div class="reply-card__children" aria-label="الردود على التعليق">
                             <?php foreach ($childrenByParent[(int) $reply['id']] as $child) : ?>
-                                <article id="reply-<?= (int) $child['id'] ?>" class="reply-card reply-card--nested <?= (int) $child['id'] === (int) $issue['accepted_reply_id'] ? 'reply-card--accepted' : '' ?>">
+                                <article id="reply-<?= (int) $child['id'] ?>" class="reply-card reply-card--nested <?= !$isHelpRequest ? 'reply-card--knowledge' : 'reply-card--help' ?> <?= (int) $child['id'] === (int) $issue['accepted_reply_id'] ? 'reply-card--accepted' : '' ?>">
                                     <header class="reply-card__head">
                                         <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $child['username'])) ?>"><img class="avatar avatar-image" src="<?= $e($baseUrl . (!empty($child['avatar_path']) ? '/avatar/' . (int) $child['user_id'] : '/assets/avatars/' . rawurlencode((string) ($child['avatar_key'] ?? 'technician-blue')) . '.svg')) ?>" alt="" width="36" height="36" loading="lazy"></a>
                                         <div class="reply-card__identity"><strong><a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $child['username'])) ?>"><?= $e($child['display_name']) ?></a></strong><span class="muted"><?= $e($child['created_at']) ?><?php if (!empty($child['parent_deleted_at'])) : ?> · رد على تعليق محذوف<?php elseif (!empty($child['parent_author_name'])) : ?> · رد على <?= $e($child['parent_author_name']) ?><?php endif; ?></span></div>
@@ -317,7 +317,7 @@ foreach ($replies as $reply) {
                                                 <button class="text-action text-action--primary" type="submit">اعتماد الحل</button>
                                             </form>
                                         <?php elseif ((int) $child['id'] === (int) $issue['accepted_reply_id']) : ?><span class="accepted-inline">✓ الحل المعتمد</span><?php endif; ?>
-                                        <?php if (in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $child['user_id']) : ?>
+                                        <?php if (in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $child['user_id'] && (int) $child['id'] !== (int) $issue['accepted_reply_id']) : ?>
                                             <details class="reply-edit"><summary class="text-action">تعديل</summary>
                                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $child['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
                                                     <?= $csrf() ?><?php
