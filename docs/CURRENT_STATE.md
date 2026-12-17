@@ -1,3 +1,11 @@
+## 2026-12-18 — Member workshop profile feature started
+
+- PR #8 is confirmed merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`; the prior handoff's “open/draft” status was stale.
+- Created feature branch `feat/member-workshop-profiles-20261218` from `main`.
+- Added `PROFILE-WORKSHOP-001` to `PLAN.md` and created `docs/member-workshop-profiles.md` covering the photo-first “طاولتي” portfolio, comments/likes, public five-star rating, accepted-solution contributions, and append-only reputation display.
+- This is planning/documentation only so far. No application source, database schema, local XAMPP environment, or private media has been changed. No tests have been run for this feature.
+- Next: implement the feature in the existing PHP MVC and private-media architecture, then add focused integration coverage and update the canonical fresh-install CI inventory.
+
 ## 2026-12-14 — Final greenfield schema CI verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
