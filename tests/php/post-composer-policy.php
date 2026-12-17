@@ -30,6 +30,8 @@ $checks = [
         str_contains($service, '$actualSize !== $size') && str_contains($service, "hash_file('sha256', \$tmp)") && str_contains($service, "'duplicate_upload'"),
     'client enforces 8 MiB and duplicate checks on add and replace' =>
         str_contains($script, '8*1024*1024') && str_contains($script, 'duplicateFile(replacement,i)') && str_contains($script, 'duplicateFile(file)'),
+    'restored optional sections synchronize toggle accessibility state' =>
+        str_contains($script, 'const active=!!s&&!s.hidden') && str_contains($script, "setAttribute('aria-pressed',String(active))"),
 ];
 
 $failed = [];
