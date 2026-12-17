@@ -10,6 +10,7 @@
 <legend class="field__label">هتنشر إيه؟</legend>
 <label class="post-composer__type is-selected" data-type-card><input type="radio" name="content_type" value="help_request" checked><span class="post-composer__type-icon">؟</span><span><strong>طلب مساعدة</strong><small>عندي مشكلة وعايز مساعدة الفنيين.</small></span></label>
 <label class="post-composer__type" data-type-card><input type="radio" name="content_type" value="knowledge_share"><span class="post-composer__type-icon">✦</span><span><strong>مشاركة معلومة</strong><small>عندي معلومة أو تجربة مفيدة للمجتمع.</small></span></label>
+<label class="post-composer__type" data-type-card><input type="radio" name="content_type" value="work_showcase"><span class="post-composer__type-icon">▧</span><span><strong>صورة من شغلي</strong><small>اعرض شغلك في طاولتك بالصور، والشرح اختياري.</small></span></label>
 </fieldset>
 <section class="post-composer__writing">
 <label class="field" for="composer-description"><span class="field__label">اكتب هنا</span>
@@ -30,7 +31,7 @@
 </section>
 <section class="post-composer__attachments" aria-label="الصور المرفقة">
 <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-media-input>
-<div class="post-composer__media-grid" data-media-list></div><p class="muted">حتى 8 صور، بحد أقصى 8 ميجابايت للصورة.</p>
+<div class="post-composer__media-grid" data-media-list></div><p class="muted">حتى 8 صور، بحد أقصى 8 ميجابايت للصورة. في «صورة من شغلي» لازم صورة واحدة على الأقل، والشرح اختياري.</p>
 </section>
 <div class="post-composer__submit-row"><span class="muted">تقدر تنشر الشرح لوحده من غير جهاز أو خطوات أو صور.</span><button type="submit" class="btn btn--primary" data-publish-button>نشر المنشور</button></div>
 </form></div>
