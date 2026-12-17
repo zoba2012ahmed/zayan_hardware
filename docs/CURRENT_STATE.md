@@ -3,8 +3,10 @@
 - PR #8 is confirmed merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`; the prior handoff's “open/draft” status was stale.
 - Created feature branch `feat/member-workshop-profiles-20261218` from `main`.
 - Added `PROFILE-WORKSHOP-001` to `PLAN.md` and created `docs/member-workshop-profiles.md` covering the photo-first “طاولتي” portfolio, comments/likes, public five-star rating, accepted-solution contributions, and append-only reputation display.
-- This is planning/documentation only so far. No application source, database schema, local XAMPP environment, or private media has been changed. No tests have been run for this feature.
-- Next: implement the feature in the existing PHP MVC and private-media architecture, then add focused integration coverage and update the canonical fresh-install CI inventory.
+- Implemented the first source slice: `work_showcase` is an image-first post type with optional caption, reuses the existing atomic private-media pipeline and discussion comments, is excluded from the general feed, and appears in a separate profile “طاولتي” gallery. Added per-member likes with self-like rejection, public image access limited to showcase attachments, public technical specializations, approved-solution/points/like statistics, and the new `issue_likes` table in `database/fresh_install.sql` plus CI table inventory.
+- Added regression cases to `tests/php/content-write-integration.php`; they are not yet executed. No Actions run was triggered because current Actions usage and spending-budget status could not be verified. Local XAMPP/mobile runtime remains inaccessible.
+- The public five-star reputation score is still pending its exact positive/negative event weights; no peer-review rating system was added. Existing skill-assessment percentages remain separate.
+- Next: finish the five-star score policy and remaining focused tests, review the complete branch diff, then run CI only after Actions budget status is verified.
 
 ## 2026-12-14 — Final greenfield schema CI verification
 
