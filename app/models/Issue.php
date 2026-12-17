@@ -585,11 +585,12 @@ final class Issue extends Model
             );
             $reward->execute([(int) $reply['user_id'], 'issue_solution:' . $issueId . ':accepted']);
             if ($reward->rowCount() !== 1) throw new \DomainException('solution_reward_already_recorded');
-            $pdo->prepare(
+            $update = $pdo->prepare(
                 "UPDATE issues SET accepted_reply_id = ?, status = 'awaiting_confirmation',
                     updated_at = UTC_TIMESTAMP() WHERE id = ? AND accepted_reply_id IS NULL"
-            )->execute([$replyId, $issueId]);
-            if ($pdo->rowCount() !== 1) throw new \DomainException('solution_already_accepted');
+            );
+            $update->execute([$replyId, $issueId]);
+            if ($update->rowCount() !== 1) throw new \DomainException('solution_already_accepted');
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
