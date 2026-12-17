@@ -41,20 +41,21 @@ final class AdminUserController extends Controller
         if (!RateLimiter::allowForUser('reputation.violation', (int) $actor['id'], 5, 3600, 10)) {
             return $this->fail('/admin/users', 'تجاوزت الحد المسموح لتسجيل المخالفات. حاول لاحقًا.');
         }
+        $stmt = Database::connection()->prepare('SELECT username FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        $username = $stmt->fetchColumn();
+        $returnPath = $username ? '/profile/' . rawurlencode((string) $username) : '/admin/users';
         $reason = $this->text('reason');
         try {
             \App\Models\Issue::recordConfirmedReputationViolation($id, (int) $actor['id'], $reason);
         } catch (\DomainException $e) {
-            return $this->fail('/admin/users', match ($e->getMessage()) {
+            return $this->fail($returnPath, match ($e->getMessage()) {
                 'reputation_actor_not_authorized' => 'لا تملك صلاحية تسجيل مخالفة مؤكدة.',
                 'reputation_target_not_found' => 'العضو غير موجود أو محذوف.',
                 default => 'اكتب سببًا واضحًا من 10 إلى 255 حرفًا، ولا يمكنك تسجيل مخالفة على حسابك.',
             });
         }
-        $stmt = Database::connection()->prepare('SELECT username FROM users WHERE id = ?');
-        $stmt->execute([$id]);
-        $username = $stmt->fetchColumn();
-        return $this->redirect($username ? '/profile/' . rawurlencode((string) $username) : '/admin/users');
+        return $this->redirect($returnPath);
     }
 
     public function resetPassword(int $id): Response
