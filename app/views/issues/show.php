@@ -52,6 +52,9 @@ foreach ($replies as $reply) {
     <section class="card issue-original <?= $isHelpRequest ? 'issue-original--help' : 'issue-original--knowledge' ?>">
         <?php if ($isOwner && !$closed) : ?>
             <details class="issue-owner-menu"><summary aria-label="إجراءات المنشور">⋮</summary>
+                <?php if (!$paused && in_array($issue['status'], ['open', 'in_progress'], true)) : ?><a class="text-action" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit">تعديل المنشور</a><?php endif; ?>
+                <a class="text-action" href="#delete-post">حذف المنشور</a>
+                <?php if (!$paused && $isHelpRequest && in_array($issue['status'], ['open', 'in_progress'], true)) : ?><a class="text-action" href="#close-issue">تغيير الحالة</a><?php endif; ?>
                 <?php if ($paused) : ?>
                     <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/resume"><?= $csrf() ?><button class="text-action" type="submit">إعادة تنشيط المنشور</button></form>
                 <?php else : ?>
@@ -137,7 +140,7 @@ foreach ($replies as $reply) {
             </div>
         <?php endif; ?>
 
-        <?php if ($isOwner && in_array($issue['status'], ['open', 'in_progress'], true)) : ?>
+        <?php if ($isOwner && !$paused && in_array($issue['status'], ['open', 'in_progress'], true)) : ?>
             <a class="btn btn--secondary issue-edit-link" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit">تعديل المنشور</a>
             <?php if ($history) : ?>
                 <details class="issue-history"><summary>سجل التعديلات (<?= count($history) ?>)</summary>
@@ -162,7 +165,7 @@ foreach ($replies as $reply) {
                         <li class="diagnostic-updates__item">
                             <div><strong><?= $e($update['display_name']) ?></strong><span class="muted"><?= $e($update['created_at']) ?><?= !empty($update['updated_at']) ? ' · تم التعديل' : '' ?></span></div>
                             <div class="diagnostic-updates__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $update['body'], $attachments, $baseUrl) ?></div>
-                            <?php if ($isOwner && in_array($issue['status'], ['open', 'in_progress', 'awaiting_confirmation'], true)) : ?>
+                            <?php if ($isOwner && !$paused && in_array($issue['status'], ['open', 'in_progress', 'awaiting_confirmation'], true)) : ?>
                                 <div class="diagnostic-updates__actions">
                                     <details><summary class="text-action">تعديل التحديث</summary>
                                         <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/diagnostic-updates/<?= (int) $update['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
@@ -306,7 +309,7 @@ foreach ($replies as $reply) {
                     </header>
                     <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
                     <footer class="reply-card__actions">
-                        <?php if ($isHelpRequest) : ?><form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote">
+                        <?php if ($isHelpRequest && !$paused) : ?><form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote">
                             <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
                             <?php if ($isHelpRequest) : ?><button class="text-action" type="submit" <?= !$currentUser || (int) $currentUser['id'] === (int) $reply['user_id'] ? 'disabled title="سجّل الدخول لتقييم رد فني آخر"' : '' ?>>♡ مفيد (<?= (int) $reply['helpful_count'] ?>)</button><?php endif; ?>
                         </form>
@@ -316,7 +319,7 @@ foreach ($replies as $reply) {
                                 <button class="text-action text-action--primary" type="submit">اعتماد الحل</button>
                             </form>
                         <?php elseif ((int) $reply['id'] === (int) $issue['accepted_reply_id']) : ?><span class="accepted-inline">✓ الحل المعتمد</span><?php endif; ?>
-                        <?php if (in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $reply['user_id'] && (int) $reply['id'] !== (int) $issue['accepted_reply_id']) : ?>
+                        <?php if (!$paused && in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $reply['user_id'] && (int) $reply['id'] !== (int) $issue['accepted_reply_id']) : ?>
                             <details class="reply-edit"><summary class="text-action">تعديل</summary>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
                                     <?= $csrf() ?><?php
@@ -368,7 +371,7 @@ foreach ($replies as $reply) {
                                                 <button class="text-action text-action--primary" type="submit">اعتماد الحل</button>
                                             </form>
                                         <?php elseif ((int) $child['id'] === (int) $issue['accepted_reply_id']) : ?><span class="accepted-inline">✓ الحل المعتمد</span><?php endif; ?>
-                                        <?php if (in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $child['user_id'] && (int) $child['id'] !== (int) $issue['accepted_reply_id']) : ?>
+                                        <?php if (!$paused && in_array($issue['status'], ['open', 'in_progress'], true) && (int) $currentUser['id'] === (int) $child['user_id'] && (int) $child['id'] !== (int) $issue['accepted_reply_id']) : ?>
                                             <details class="reply-edit"><summary class="text-action">تعديل</summary>
                                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $child['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
                                                     <?= $csrf() ?><?php
@@ -419,7 +422,7 @@ foreach ($replies as $reply) {
 
 
     <?php if ($isOwner) : ?>
-        <details class="card content-delete">
+        <details class="card content-delete" id="delete-post">
             <summary>حذف المنشور</summary>
             <p class="muted">سيختفي المنشور من الـ Feed ومن أرشيفك، لكن لن يتم حذف سجل الردود والنتائج نهائيًا حتى لا تتكسر المراجعات الفنية.</p>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/delete">
@@ -437,8 +440,8 @@ foreach ($replies as $reply) {
         </form>
     <?php endif; ?>
 
-    <?php if ($isHelpRequest && $isOwner && in_array($issue['status'], ['open', 'in_progress'], true)) : ?>
-        <details class="card close-issue">
+    <?php if ($isHelpRequest && $isOwner && !$paused && in_array($issue['status'], ['open', 'in_progress'], true)) : ?>
+        <details class="card close-issue" id="close-issue">
             <summary>إنهاء النقاش وتقديم النتيجة</summary>
             <p class="muted">لو لم يتم إصلاح العطل، وثّق سبب التعثر ليستفيد الفنيون الآخرون. تأكيد نجاح الإصلاح متاح بعد اعتماد رد فني.</p>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/close" class="issue-form">
