@@ -652,7 +652,54 @@ try {
     $ambiguousTaskRow = $ambiguousTask->fetch(\PDO::FETCH_ASSOC);
     expectContentWrite(is_array($ambiguousTaskRow) && $ambiguousTaskRow['status'] === 'pending', 'Ambiguous commit must create a pending reconciliation task.');
 
-    echo "Atomic issue/reply/diagnostic write integration passed: commit, rollback, media compensation and durable recovery.\n";
+    // Image-first workshop portfolio entries use the same atomic private-media pipeline.
+    $portfolioSource = makeUploadFile($sourceRoot, 'portfolio-showcase.jpg');
+    $portfolioTitle = 'عرض عمل';
+    $portfolioId = $service->createIssue(
+        $ownerId,
+        'work_showcase',
+        $portfolioTitle,
+        null,
+        null,
+        '',
+        '',
+        [['tmp' => $portfolioSource, 'size' => filesize($portfolioSource), 'mime' => 'image/jpeg', 'ext' => 'jpg', 'token' => 'portfolio-0']]
+    );
+    $createdIssueIds[] = $portfolioId;
+    $portfolioType = $pdo->prepare('SELECT content_type, description FROM issues WHERE id = ?');
+    $portfolioType->execute([$portfolioId]);
+    $portfolioRow = $portfolioType->fetch(\PDO::FETCH_ASSOC);
+    expectContentWrite($portfolioRow['content_type'] === 'work_showcase' && $portfolioRow['description'] === '', 'A workshop entry must allow an image with no explanatory text.');
+
+    $raterName = 'portfolio_viewer_' . bin2hex(random_bytes(4));
+    $pdo->prepare('INSERT INTO users (username, display_name, email, password_hash) VALUES (?, ?, ?, ?)')
+        ->execute([$raterName, 'Portfolio Viewer', $raterName . '@fresh.test', 'synthetic-test-hash']);
+    $viewerId = (int) $pdo->lastInsertId();
+
+    $liked = Issue::toggleWorkshopLike($portfolioId, $viewerId);
+    expectContentWrite($liked === true, 'A different member must be able to like a workshop entry.');
+    $portfolioPosts = Issue::workshopPosts($ownerId, $viewerId);
+    $portfolioEntry = array_values(array_filter($portfolioPosts, static fn (array $row): bool => (int) $row['id'] === $portfolioId))[0] ?? null;
+    expectContentWrite(is_array($portfolioEntry) && (int) $portfolioEntry['like_count'] === 1
+        && (int) $portfolioEntry['viewer_liked'] === 1, 'Portfolio listing must expose image IDs, like count and viewer like state.');
+    $stats = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($stats['likes_received'] >= 1 && $stats['likes_given'] === 0, 'Profile stats must count received and given likes separately.');
+
+    $unliked = Issue::toggleWorkshopLike($portfolioId, $viewerId);
+    expectContentWrite($unliked === false, 'A second like action must toggle the existing like off without duplicating it.');
+    $selfLikeRejected = false;
+    try {
+        Issue::toggleWorkshopLike($portfolioId, $ownerId);
+    } catch (DomainException $error) {
+        $selfLikeRejected = $error->getMessage() === 'cannot_like_own_work';
+    }
+    expectContentWrite($selfLikeRejected, 'The workshop owner must not be able to like their own entry.');
+
+    $feedRows = Issue::feed(100);
+    expectContentWrite(!in_array($portfolioId, array_map(static fn (array $row): int => (int) $row['id'], $feedRows), true),
+        'Workshop entries must remain separate from the general feed.');
+
+    echo "Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, "Content-write integration failed: " . $error::class . ' ' . $error->getMessage() . PHP_EOL);
     exit(1);
