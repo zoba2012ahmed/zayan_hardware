@@ -203,7 +203,7 @@ foreach ($replies as $reply) {
         <?php endforeach; ?>
     <?php endif; ?>
 
-    <?php if ($isHelpRequest && $isOwner && $awaitingConfirmation) : ?>
+    <?php if ($isHelpRequest && $isOwner && !empty($issue['accepted_reply_id']) && !in_array($issue['status'], ['resolved', 'closed_unresolved'], true)) : ?>
         <section class="card repair-confirmation">
             <h2>هل الإصلاح نجح فعلًا؟</h2>
             <p class="muted">تم اعتماد رد فني. لن يظهر الطلب كـ «تم الحل» إلا بعد تأكيدك نجاح الإصلاح وتوثيق السبب والإجراء.</p>
