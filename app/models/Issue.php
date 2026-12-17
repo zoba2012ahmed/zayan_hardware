@@ -338,7 +338,7 @@ final class Issue extends Model
                  WHERE d.id = ? AND d.issue_id = ? AND d.user_id = ? AND i.user_id = ?
                    AND i.content_type = 'help_request'
                    AND i.status IN ('open','in_progress','awaiting_confirmation')
-                   AND i.deleted_at IS NULL AND d.deleted_at IS NULL FOR UPDATE"
+                   AND i.paused_at IS NULL AND i.deleted_at IS NULL AND d.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$updateId, $issueId, $userId, $userId]);
             $oldBody = $stmt->fetchColumn();
@@ -364,7 +364,7 @@ final class Issue extends Model
              SET d.deleted_at = UTC_TIMESTAMP(), d.updated_at = UTC_TIMESTAMP()
              WHERE d.id = ? AND d.issue_id = ? AND d.user_id = ? AND i.user_id = ?
                AND i.status IN ('open','in_progress','awaiting_confirmation')
-               AND i.deleted_at IS NULL AND d.deleted_at IS NULL"
+               AND i.paused_at IS NULL AND i.deleted_at IS NULL AND d.deleted_at IS NULL"
         );
         $stmt->execute([$updateId, $issueId, $userId, $userId]);
         if ($stmt->rowCount() !== 1) throw new \DomainException('diagnostic_update_not_deletable');
@@ -378,7 +378,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare(
                 "SELECT status, content_type FROM issues WHERE id = ? AND user_id = ?
-                 AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE"
+                 AND status IN ('open','in_progress','awaiting_confirmation') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $userId]);
             $issue = $stmt->fetch();
@@ -546,7 +546,7 @@ final class Issue extends Model
                 "SELECT r.issue_id, i.accepted_reply_id FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
-                   AND i.status IN ('open','in_progress','awaiting_confirmation') AND i.deleted_at IS NULL FOR UPDATE"
+                   AND i.status IN ('open','in_progress','awaiting_confirmation') AND i.paused_at IS NULL AND i.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$replyId, $userId]);
             $row = $stmt->fetch();
@@ -587,7 +587,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT title, description, measurements FROM issues
                  WHERE id = ? AND user_id = ? AND status IN ('open','in_progress')
-                   AND deleted_at IS NULL FOR UPDATE"
+                   AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $userId]);
             $old = $stmt->fetch();
@@ -836,7 +836,7 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
             if ($helpfulReplyId !== null) {
