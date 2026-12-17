@@ -45,7 +45,7 @@ $checks = [
     'edit preserves existing attachments and enforces combined limit' =>
         str_contains($view, 'data-existing-count') && str_contains($script, 'existingCount+files.length+incoming.length>8') && str_contains($controller, 'count(Issue::attachments($id)) + count($uploads) > 8'),
     'solution acceptance awards one point through the unique existing ledger' =>
-        str_contains($issueModel, "'issue_solution:' . $issueId . ':accepted") && str_contains($issueModel, "VALUES (?, ?, 1, 'Accepted help-request solution')") && str_contains($issueModel, 'solution_reward_already_recorded'),
+        str_contains($issueModel, '\'issue_solution:\' . $issueId . \':accepted\'') && str_contains($issueModel, "VALUES (?, ?, 1, 'Accepted help-request solution')") && str_contains($issueModel, 'solution_reward_already_recorded'),
     'accepted replies are immutable and cannot be re-awarded' =>
         str_contains($issueModel, 'solution_already_accepted') && str_contains($issueModel, 'accepted_reply_immutable'),
     'help and knowledge detail views use distinct layouts' =>
