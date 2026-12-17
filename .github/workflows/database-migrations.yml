@@ -64,6 +64,14 @@ jobs:
           mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot "${DB_NAME}" < database/fresh_install.sql
           echo "Verifying the guarded, backup-first profile/reputation upgrader is idempotent on the canonical schema"
           DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME="${DB_NAME}" DB_USER=root DB_PASS=root php bin/upgrade-profile-reputation.php --confirm-database="${DB_NAME}" --apply-profile-reputation-v1
+          backup_file="$(find storage/private/backups -type f -name 'pre-profile-reputation-v1-*.sql' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          test -n "${backup_file}" && test -s "${backup_file}"
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE zayan_profile_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -uroot -proot zayan_profile_restore_test < "${backup_file}"
+          restored_tables="$(mysql -N -h 127.0.0.1 -uroot -proot zayan_profile_restore_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'zayan_profile_restore_test' AND table_type = 'BASE TABLE';")"
+          test "${restored_tables}" -eq 41
+          mysql -h 127.0.0.1 -uroot -proot -e "DROP DATABASE zayan_profile_restore_test;"
+          echo "BACKUP_RESTORE_OK tables=${restored_tables}"
 
           expected_tables=(
             users technician_profiles technician_profile_specialization_history storage_recovery_tasks
