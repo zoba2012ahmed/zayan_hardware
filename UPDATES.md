@@ -1,3 +1,9 @@
+## 2026-12-18 — Owner authorization: replace the local experimental database
+
+- The owner explicitly reconfirmed that the current pre-launch local experimental database may be dropped/replaced and recreated from `database/fresh_install.sql`; preserving its old experimental rows is not required.
+- Mandatory execution guard: immediately before any destructive command, verify the exact local project path, DB host/port, and active `DB_NAME`; proceed only when it is confirmed to be the intended local experimental database. Stop on ambiguity or any hosted/shared/production target.
+- Updated `AGENTS.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, and `PLAN.md`. No database has been dropped or created by this documentation change.
+
 ### 2026-12-18 — Implement zero-based five-star community reputation
 
 - **Type:** Feature / Security / Tests / Documentation
