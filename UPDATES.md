@@ -1,3 +1,10 @@
+## 2026-12-17 — Profile, reputation, and Workbench redesign audit started
+- Confirmed Workbench privacy: public by default, with per-item hide/show, edit, and delete controls.
+- Source audit found `/workbench` is currently a help-request tracking dashboard; the new image gallery must be additive and must not replace that workflow.
+- Public profile currently combines social identity with technical profile/skill assessment. The redesign will separate these concepts while retaining technical assessment history.
+- `reputation_events` is the existing immutable points ledger; `reply_votes` are helpful votes on replies, not general likes. A distinct, explainable 0–5 interaction-rating design is required and must not erase historical points.
+- No source implementation or tests have been performed yet. Audit is on `feat/profile-reputation-workbench-20261217`, based on PR #9 head `e9eb486cc75a6bf664cb271b7b73a2c271c716a0`.
+
 ## 2026-12-17 — Post details and shared composer edit work
 - Added distinct help-request and knowledge-share presentation, including simpler knowledge-share comments and no diagnostic-only details for knowledge posts.
 - Made accepted solutions final: owner-only selection of a reply from the same help request, one point through the existing unique reputation ledger, and immutable accepted replies. Repair rejection and reopening no longer clear the accepted reply.
