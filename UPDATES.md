@@ -1,3 +1,14 @@
+### 2026-12-18 — Start member workshop profile and five-star reputation work
+
+- **Type:** Feature / Planning / Documentation
+- **Summary:** Confirmed PR #8 is merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b` and opened a focused follow-up branch for member profiles, the image-first “طاولتي” workshop portfolio, comments/likes, public five-star member ratings, accepted-solution contributions, and reputation display.
+- **Code areas:** `PLAN.md`, `docs/CURRENT_STATE.md`, new `docs/member-workshop-profiles.md`. Application code is not changed yet.
+- **Database:** None; schema design and disposable CI updates are pending.
+- **Safety:** No local XAMPP database, `.env`, filesystem, private uploads, or deployment was accessed or changed. Existing posts, replies, attachments, skill assessments and reputation ledger remain untouched.
+- **Verification:** GitHub confirms PR #8 is merged. No application tests or runtime checks have been run for this new task.
+- **Documentation:** `docs/member-workshop-profiles.md`, `PLAN.md`, `docs/CURRENT_STATE.md`.
+- **Status:** Planning/documentation committed on `feat/member-workshop-profiles-20261218`; implementation and verification remain pending.
+
 ## 2026-12-14 — Final greenfield database and composer verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
