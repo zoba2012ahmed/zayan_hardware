@@ -31,7 +31,7 @@ $checks = [
         str_contains($s['issue'], 'outcome_status, requires_owner_response')
         && str_contains($s['issue'], 'string $outcomeStatus ='),
     'only top-level non-owner replies require owner follow-up' =>
-        str_contains($s['issue'], '$requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null) ? 1 : 0')
+        str_contains($s['issue'], '$requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null && $requiresOwnerResponseRequested) ? 1 : 0')
         && str_contains($s['issue'], 'owner_response_started_at'),
     'only explicitly response-required top-level replies start an owner timer' =>
         str_contains($s['issue'], '$parentReplyId === null && $requiresOwnerResponseRequested')
