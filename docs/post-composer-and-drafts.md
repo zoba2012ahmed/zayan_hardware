@@ -4,7 +4,7 @@
 - Single-screen Arabic RTL composer; no wizard.
 - Type selector defaults to help_request and offers knowledge_share plus work_showcase (the image-first “طاولتي” portfolio type).
 - Help Request and Knowledge Sharing require a body. Work Showcase requires at least one image and allows an optional caption (up to 1000 characters); the server derives a safe internal title when the caption is empty.
-- Body-only publishing is supported. Device, steps, and images are optional.
+- Body-only publishing is supported for Help Request and Knowledge Sharing. Device, steps, and images are optional for those types; Work Showcase requires images and makes its caption optional.
 - Device is free-form. Steps are an optional ordered list stored in issues.steps_json.
 - Multiple images can be previewed, replaced, or removed before submit. Upload validation and atomic private storage remain server-enforced.
 - No audio recorder, draft editor, autosave, sync, revision polling, or IndexedDB persistence in the active create flow.
