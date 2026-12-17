@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Models\Database;
 use App\Services\AuthService;
 use App\Services\AdminRosterService;
+use App\Services\RateLimiter;
 
 final class AdminUserController extends Controller
 {
