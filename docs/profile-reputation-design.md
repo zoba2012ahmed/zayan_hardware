@@ -87,3 +87,8 @@ Show points gained/lost with reasons, qualifying overdue posts, rating trend, cu
 - Closing/resolving a post clears its pending-response flags. Nested discussion replies do not require a separate owner response; only qualifying top-level replies do.
 - Original help posts have their own issue_likes records. Workbench items have their own likes/comments. Both like surfaces feed the same low-weight given/received rating events with reciprocal-pair cooldown, daily caps, and compensating events when a like is removed.
 - A new reply/comment contributes at most one qualifying-comment event per member per original issue or Workbench item. Repeated comments remain allowed but do not multiply rating credit.
+
+## Response-required comment policy
+- A top-level help-request reply can explicitly indicate whether it needs a response from the post owner. The checkbox is checked by default for help-request replies; the author may uncheck it for informational-only contributions.
+- Nested discussion replies do not start owner-response timers. The system never penalizes an owner for a reply that was not marked as requiring a response.
+- The qualifying-comment score event is still limited to one per member per original post, even if the member posts repeatedly or chooses not to request a response.
