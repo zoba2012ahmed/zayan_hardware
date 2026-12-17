@@ -66,6 +66,7 @@ final class WorkbenchController extends Controller
         if (!$user) return $this->redirect('/login');
         $path = $this->itemProfilePath($id);
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail($path, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('workbench.edit', (int) $user['id'], 12, 600, 30)) return $this->fail($path, 'عدد تعديلات الأعمال تجاوز الحد المسموح.');
         $caption = trim($this->string('caption'));
         $description = trim($this->string('description'));
         if (mb_strlen($caption) > 180 || mb_strlen($description) > 2000) return $this->fail($path, 'راجع عنوان العمل والوصف.');
@@ -84,6 +85,7 @@ final class WorkbenchController extends Controller
         if (!$user) return $this->redirect('/login');
         $path = $this->itemProfilePath($id);
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail($path, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('workbench.visibility', (int) $user['id'], 20, 600, 40)) return $this->fail($path, 'عدد تغييرات الخصوصية تجاوز الحد المسموح.');
         try {
             $visibility = $this->string('visibility');
             WorkbenchItem::setVisibility($id, (int) $user['id'], $visibility);
@@ -100,6 +102,7 @@ final class WorkbenchController extends Controller
         if (!$user) return $this->redirect('/login');
         $path = $this->itemProfilePath($id);
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail($path, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('workbench.delete', (int) $user['id'], 10, 600, 20)) return $this->fail($path, 'عدد عمليات الحذف تجاوز الحد المسموح.');
         try {
             WorkbenchItem::softDelete($id, (int) $user['id']);
             $this->flash('success', 'تم حذف العمل من معرضك.');
@@ -115,6 +118,7 @@ final class WorkbenchController extends Controller
         if (!$user) return $this->redirect('/login');
         $path = $this->itemProfilePath($id);
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail($path, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('workbench.like', (int) $user['id'], 30, 300, 100)) return $this->fail($path, 'عدد الإعجابات في فترة قصيرة تجاوز الحد المسموح.');
         try { WorkbenchItem::toggleLike($id, (int) $user['id']); }
         catch (\DomainException) { $this->flash('error', 'لا يمكن الإعجاب بهذا العمل.'); }
         return $this->redirect($path);
@@ -139,9 +143,11 @@ final class WorkbenchController extends Controller
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/feed', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('workbench.comment-delete', (int) $user['id'], 20, 300, 60)) return $this->fail('/profile/' . rawurlencode((string) ($user['username'] ?? '')), 'عدد عمليات حذف التعليقات تجاوز الحد المسموح.');
+        $ownerUsername = WorkbenchItem::commentOwnerUsername($commentId);
         try { WorkbenchItem::deleteComment($commentId, (int) $user['id']); $this->flash('success', 'تم إخفاء التعليق.'); }
         catch (\DomainException) { $this->flash('error', 'لا تملك صلاحية حذف هذا التعليق.'); }
-        return $this->redirect('/profile/' . rawurlencode((string) ($user['username'] ?? '')));
+        return $this->redirect($ownerUsername !== null ? '/profile/' . rawurlencode($ownerUsername) . '#workbench' : '/profile/' . rawurlencode((string) ($user['username'] ?? '')));
     }
 
     public function image(int $id): Response

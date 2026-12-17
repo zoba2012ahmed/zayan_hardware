@@ -28,8 +28,8 @@ final class WorkbenchItem extends Model
         if (!$itemIds) return [];
         $placeholders = implode(',', array_fill(0, count($itemIds), '?'));
         $stmt = self::db()->prepare(
-            "SELECT c.id, c.item_id, c.user_id, c.body, c.created_at, u.username, u.display_name
-             FROM workbench_item_comments c JOIN users u ON u.id = c.user_id
+            "SELECT c.id, c.item_id, c.user_id, c.body, c.created_at, u.username, u.display_name, wi.user_id AS item_owner_id
+             FROM workbench_item_comments c JOIN users u ON u.id = c.user_id JOIN workbench_items wi ON wi.id = c.item_id
              WHERE c.item_id IN ({$placeholders}) AND c.deleted_at IS NULL
              ORDER BY c.created_at ASC, c.id ASC"
         );
@@ -146,6 +146,14 @@ final class WorkbenchItem extends Model
         );
         $stmt->execute([$commentId, $actorId, $actorId]);
         if ($stmt->rowCount() !== 1) throw new \DomainException('workbench_comment_not_deletable');
+    }
+
+    public static function commentOwnerUsername(int $commentId): ?string
+    {
+        $stmt = self::db()->prepare('SELECT owner.username FROM workbench_item_comments c JOIN workbench_items wi ON wi.id = c.item_id JOIN users owner ON owner.id = wi.user_id WHERE c.id = ? LIMIT 1');
+        $stmt->execute([$commentId]);
+        $value = $stmt->fetchColumn();
+        return $value === false ? null : (string) $value;
     }
 
     public static function ownerUsername(int $itemId): ?string

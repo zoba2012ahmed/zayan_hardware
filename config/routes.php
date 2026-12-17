@@ -30,7 +30,15 @@ return static function (Router $router): void {
     $router->get('/settings', [PageController::class, 'settings']);
     $router->post('/settings/help-availability', [PageController::class, 'saveHelpAvailability']);
     $router->get('/feed', [FeedController::class, 'index']);
-    $router->get('/workbench', [WorkbenchController::class, 'index']);\n    $router->post('/workbench/items', [WorkbenchController::class, 'createItem']);\n    $router->post('/workbench/items/{id}/edit', [WorkbenchController::class, 'editItem']);\n    $router->post('/workbench/items/{id}/visibility', [WorkbenchController::class, 'setVisibility']);\n    $router->post('/workbench/items/{id}/delete', [WorkbenchController::class, 'deleteItem']);\n    $router->post('/workbench/items/{id}/like', [WorkbenchController::class, 'likeItem']);\n    $router->post('/workbench/items/{id}/comments', [WorkbenchController::class, 'addComment']);\n    $router->post('/workbench/comments/{commentId}/delete', [WorkbenchController::class, 'deleteComment']);\n    $router->getPublic('/workbench/items/{id}/image', [WorkbenchController::class, 'image']);
+    $router->get('/workbench', [WorkbenchController::class, 'index']);
+    $router->post('/workbench/items', [WorkbenchController::class, 'createItem']);
+    $router->post('/workbench/items/{id}/edit', [WorkbenchController::class, 'editItem']);
+    $router->post('/workbench/items/{id}/visibility', [WorkbenchController::class, 'setVisibility']);
+    $router->post('/workbench/items/{id}/delete', [WorkbenchController::class, 'deleteItem']);
+    $router->post('/workbench/items/{id}/like', [WorkbenchController::class, 'likeItem']);
+    $router->post('/workbench/items/{id}/comments', [WorkbenchController::class, 'addComment']);
+    $router->post('/workbench/comments/{commentId}/delete', [WorkbenchController::class, 'deleteComment']);
+    $router->getPublic('/workbench/items/{id}/image', [WorkbenchController::class, 'image']);
     $router->get('/my-posts', [MyPostsController::class, 'index']);
     $router->get('/issues/create', [IssueController::class, 'create']);
     $router->post('/issues/create', [IssueController::class, 'create']);
