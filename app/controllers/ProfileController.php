@@ -6,6 +6,7 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Response;
 use App\Models\User;
+use App\Models\CommunityRank;
 use App\Models\Issue;
 use App\Models\HelpRequest;
 use App\Models\WorkbenchItem;

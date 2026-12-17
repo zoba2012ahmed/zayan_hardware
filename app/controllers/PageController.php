@@ -7,6 +7,9 @@ use App\Core\Controller;
 use App\Core\Response;
 use App\Services\AuthService;
 use App\Models\User;
+use App\Models\Issue;
+use App\Models\InteractionRating;
+use App\Models\CommunityRank;
 use App\Core\Csrf;
 
 final class PageController extends Controller
