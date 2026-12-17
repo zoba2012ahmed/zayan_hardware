@@ -1,3 +1,11 @@
+## 2026-12-17 — Post details and shared composer edit work
+- Added distinct help-request and knowledge-share presentation, including simpler knowledge-share comments and no diagnostic-only details for knowledge posts.
+- Made accepted solutions final: owner-only selection of a reply from the same help request, one point through the existing unique reputation ledger, and immutable accepted replies. Repair rejection and reopening no longer clear the accepted reply.
+- Added an edit GET route that renders the same direct-publish composer used for creation. Existing attachments are preserved and new images share the 8-item limit.
+- Removed the live text-with-inline-images preview only; attachment previews and published image viewing remain.
+- No database schema change; existing `accepted_reply_id` and `reputation_events` are reused.
+- Verification on the latest commit is pending CI and owner mobile/desktop checks. Existing published attachments can be retained and supplemented; removing existing files is not yet implemented.
+
 ## 2026-12-14 — Final greenfield database and composer verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
