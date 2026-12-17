@@ -24,7 +24,7 @@
 
 ## 3. Current Project Status
 
-- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
+- `main` is the official branch; PR #8 was merged on 2026-12-17. Follow-up direct-publish reliability work is isolated on `fix/post-composer-reliability-20261217`, based on main SHA `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The existing single-screen direct-publish composer remains the only publishing path.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
@@ -39,8 +39,8 @@
 - **Acceptance Criteria:** Validation failures preserve safe submitted text and optional fields; server rejects more than 30 steps rather than silently truncating; client and server consistently enforce up to 8 images and 8 MB per image, supported image MIME/type, duplicate prevention, and replacement/removal behavior; server prevents duplicate concurrent publishing without relying on disabled UI; publishing remains transactional with media cleanup on failure; existing design and published-post workflows remain unchanged.
 - **Dependencies:** Focused inventory of existing tests, routes, CSRF/auth/rate limits, upload policy, transaction/cleanup, and session flash behavior.
 - **Affected Files:** `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `app/controllers/IssueController.php`, `app/services/ContentWriteService.php`, `app/services/ContentEditorService.php`, `app/services/ImageUploadPolicy.php`, `app/views/issues/create.php`, `public/js/post-composer.js`, and focused tests; exact set to be confirmed by implementation.
-- **Test Results:** Source review only so far. No tests or runtime/browser checks have been executed for this task. Existing test inventory is being collected.
-- **Commit/PR:** None yet. Base: `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`; short-lived branch planned.
+- **Test Results:** Added `tests/php/post-composer-policy.php` and wired it into `.github/workflows/php-lint.yml`. Existing focused tests cover upload policy, CSRF, authorization, and content transaction/compensation. CI has not run yet; no PHP/JS runtime or browser test has been executed in this task.
+- **Commit/PR:** Short-lived branch `fix/post-composer-reliability-20261217`; base `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`. Draft PR to be opened after diff review.
 - **Implementation Notes:** No database change is planned. Retain `database/fresh_install.sql` as the sole schema source. No PR merge without owner approval.
 
 
