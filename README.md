@@ -62,7 +62,7 @@ In production, set `APP_DEBUG=false` so visitors never receive internal exceptio
 
 
 ## Profile, reputation, and Workbench
-The profile keeps social interaction stars (0–5) separate from technical skill assessments and community points/rank. Social biography/display name are edited independently from the privacy-controlled technical biography, specialization, devices, experience, and workshop in the single account settings page. The detailed points/rating report is private at `/settings/reputation`. The image Workbench gallery is separate from the help-request tracking page at `/workbench`.
+The profile keeps social interaction stars (0–5) separate from technical skill assessments and community points/rank. Social biography/display name are edited independently from the privacy-controlled technical biography, specialization, devices, experience, and workshop in the single account settings page. Password changes verify the current password and revoke existing sessions; members can also revoke all sessions explicitly. The detailed points/rating report is private at `/settings/reputation`. The image Workbench gallery is separate from the help-request tracking page at `/workbench`.
 
 For an existing database, `php bin/upgrade-profile-reputation.php --confirm-database=DB_NAME --apply-profile-reputation-v1` performs a guarded additive upgrade after creating and verifying a private `mysqldump` backup. Never run `database/fresh_install.sql` against an existing database.
 

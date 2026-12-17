@@ -485,3 +485,12 @@ Use this format for future updates:
 - Restored all 18 prior project task records, including completed and cancelled tasks, into their appropriate PLAN sections rather than dropping historical execution records.
 - Opened Draft PR #10 stacked on PR #9 to run CI; neither PR was merged and main remains unchanged.
 - Updated migration inventory for the fourth new user column, `social_bio`, and corrected the existing-schema integration test to assert nine added columns.
+
+
+## 2026-12-17 — CI verification and account security
+- Latest tested feature SHA: `dc7536105733b93a22b0aed41da88af5ea22f8fc`.
+- PHP workflow run `50034440078`: success; 19 profile/reputation policy checks, 18 post-lifecycle policy checks, and scheduler installer `bash -n` passed.
+- Graphify run `50034440327`: success.
+- Database workflow run `50034440010`: success on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Each engine passed fresh-install smoke tests, 41-table backup restore, and legacy additive-upgrade restore (10 tables / 9 columns).
+- Added current-password-verified password changes and explicit all-session revocation through `auth_version`; local/browser acceptance remains pending.
+- PR #10 remains Draft and stacked on PR #9. No merge and no local database changes.

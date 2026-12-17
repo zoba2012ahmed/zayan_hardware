@@ -43,8 +43,8 @@
 - Acceptance Criteria: Social biography is stored on users and never leaks from the technical profile; account name/social biography and technical profile are editable independently. Public 0–5 interaction stars start at 5.0 and are always visible; detailed event history/report is private to the account owner. Automatic community rank is based only on community points, can be hidden, and is not a technical-skill score. Last activity can be disabled; technical profile visibility can be toggled without hiding the social biography. My Posts contains only original authored posts; My Contributions contains only owner-confirmed resolved solutions; My Workbench is a distinct gallery. Workbench items are public by default and individually support hide/show, caption/description edit, soft delete, likes, and comments. Private media is authorized server-side. Existing /workbench request tracking remains unchanged. One account settings destination contains profile privacy controls and a private link to the reputation report.
 - Dependencies: PROFILE_REPUTATION_V1 schema and safe existing-database upgrade; PR #9 baseline.
 - Affected Files: app/models/User.php, CommunityRank.php, InteractionRating.php, WorkbenchItem.php, ProfileController.php, PageController.php, WorkbenchController.php, profile/settings/report views, routes, CSS, canonical SQL, CLI upgrader, tests, and documentation.
-- Test Results: Static regression coverage expanded for separate social/technical editing and schema upgrade; PHP lint, DB integration, browser, and mobile tests not yet run.
-- Commit/PR: Branch feat/profile-reputation-workbench-20261217; PR not opened.
+- Test Results: Static regression coverage expanded for separate social/technical editing and schema upgrade; CI passed on `dc7536105733b93a22b0aed41da88af5ea22f8fc`: PHP lint + 19 profile/reputation checks; MySQL 8.0 and MariaDB 10.4.32/10.11 DB integration + backup restore. Browser/mobile E2E remains pending.
+- Commit/PR: Branch feat/profile-reputation-workbench-20261217; Draft PR #10: https://github.com/zoba2012ahmed/zayan_hardware/pull/10.
 - Implementation Notes: Rank thresholds currently configured at 0/10/30/75/150 points and remain provisional pending product sign-off. Interaction score uses a 90-day exponential decay and bounded event deltas.
 
 ### POST-LIFECYCLE-001 — Add reply outcomes, owner controls, and response activity indicators
@@ -54,8 +54,8 @@
 - Acceptance Criteria: New replies start as «لم تتم التجربة». Only the original post owner can change a reply outcome. «نجح الحل» is available only for the accepted reply. The label alone does not resolve the issue or award a solution rating; the owner must complete the existing repair-confirmation action. Owner menu supports pause/resume; pause blocks new replies, diagnostics, votes, likes, outcome changes, and repair confirmation while retaining history. The response indicator is green with no actionable pending reply or before 1 hour, yellow from 1 hour, and red from 24 hours. Only qualifying top-level replies require an owner response. Paused time is excluded from response timers; resume shifts pending timers by the pause duration. Closed/resolved posts clear pending response flags. Timely reply, owner follow-up, and overdue penalties are idempotent and rate/cap protected.
 - Dependencies: Existing issue lifecycle, owner-confirmed repair workflow, PROFILE_REPUTATION_V1 columns and rating ledger.
 - Affected Files: app/models/Issue.php, IssueController.php, ContentWriteService.php, issues/show.php, routes, CSS, bin/record-overdue-profile-responses.php, schema/upgrader, tests, docs.
-- Test Results: Static lifecycle policy test added; PHP/DB/browser/mobile tests pending.
-- Commit/PR: Same feature branch; PR not opened.
+- Test Results: CI passed: 18 post-lifecycle policy checks; three-engine DB matrix and backup restore passed. Browser/mobile E2E remains pending.
+- Commit/PR: Same feature branch; Draft PR #10: https://github.com/zoba2012ahmed/zayan_hardware/pull/10.
 - Implementation Notes: The scheduled CLI job must run daily on the host to record 24-hour overdue events. No timer/cron has been installed on the user's machine by this branch.
 
 ### PROFILE-REPUTATION-MIGRATION-001 — Upgrade existing local schema safely
@@ -65,19 +65,19 @@
 - Acceptance Criteria: Exact DB-name confirmation; advisory lock; full private mysqldump before DDL; successful exit, non-trivial size, and SHA-256; idempotent column/table/trigger checks; no destructive statements; DB CI restores the dump in a disposable database.
 - Dependencies: Supported local DB engine and mysqldump executable.
 - Affected Files: bin/upgrade-profile-reputation.php, database/fresh_install.sql, docs/MIGRATION_READINESS.md, DB workflow, tests.
-- Test Results: Static policy added. CI restore verification pending. No local backup or migration has been run.
-- Commit/PR: Same feature branch; PR not opened.
+- Test Results: CI passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Verified 41-table fresh-schema backup restore and legacy-schema upgrade twice; additive restore reported 10 tables / 9 columns. No local backup or migration has been run.
+- Commit/PR: Same feature branch; Draft PR #10: https://github.com/zoba2012ahmed/zayan_hardware/pull/10.
 - Implementation Notes: Never execute fresh_install.sql against the existing local DB. The user receives one consolidated update command only after verification.
 
 ### RELEASE-VERIFY-001 — Verify stacked feature branch
 - Description: Run CI on a stacked PR against PR #9's branch, inspect all diffs, then obtain mobile acceptance before providing the single update command.
 - Priority: P1
-- State: PENDING
-- Acceptance Criteria: PHP lint and policy tests green; MySQL/MariaDB matrix green; backup restore green; manual mobile smoke test completed; no unrelated diff; PR remains unmerged until explicit approval.
+- State: IN PROGRESS
+- Acceptance Criteria: PHP lint, 19 profile/reputation checks, 18 lifecycle checks, Graphify, MySQL 8.0 + MariaDB 10.4.32/10.11 matrix, fresh-install backup restore, and legacy additive-upgrade backup restore green on tested SHA dc753610. Manual mobile smoke test remains pending; PR stays draft/unmerged.
 - Dependencies: PROFILE-REPUTATION-001, POST-LIFECYCLE-001, PROFILE-REPUTATION-MIGRATION-001.
 - Affected Files: CI workflows, tests, all feature files.
-- Test Results: Not run.
-- Commit/PR: PR not opened.
+- Test Results: PHP lint run 50034440078 success; Graphify run 50034440327 success; DB matrix run 50034440010 success (three engines).
+- Commit/PR: Draft PR #10: https://github.com/zoba2012ahmed/zayan_hardware/pull/10.
 - Implementation Notes: Do not target main while PR #9 is unmerged, or the PR would include PR #9's commits. Open a stacked PR against fix/post-composer-reliability-20261217.
 
 ### POST-DETAILS-001 — Improve post details, final solution rewards, and shared edit flow
@@ -214,9 +214,9 @@
 - Acceptance Criteria: Existing security flows retained, server-side authorization, CSRF, audit logging.
 - Dependencies: Existing authentication/session services.
 - Affected Files: Settings views, account controllers/services, routes, tests.
-- Test Results: Not run.
-- Commit/PR: None.
-- Implementation Notes: Password changes verify the current hash, enforce a 12-character minimum, and increment auth_version to revoke all sessions; explicit all-session revocation is available. Local/browser acceptance remains pending. Current change adds privacy controls and the private reputation report link only.
+- Test Results: PHP lint and profile/reputation policy suite passed in CI; session/password route CSRF policy included. Browser/manual account acceptance remains pending.
+- Commit/PR: Draft PR #10: https://github.com/zoba2012ahmed/zayan_hardware/pull/10.
+- Implementation Notes: Password changes verify the current hash, enforce a 12-character minimum, and increment auth_version to revoke all sessions; explicit all-session revocation is available. Local/browser acceptance remains pending. Settings now includes current-password verification, 12-character minimum, auth_version session revocation, and an explicit all-session logout action. No per-device session registry exists.
 
 ### MOBILE-ACCEPTANCE-001 — Verify all new flows on mobile
 - Description: Test gallery upload, visibility changes, comments/likes, profile tabs, rating report, reply outcomes, pause/resume, and response indicators on a real phone.
@@ -255,13 +255,13 @@
 ## 6. Bugs & Technical Debt
 
 ### RATING-SCHEDULE-001 — Install daily overdue-response scheduler
-- Description: The CLI job exists, but no cron/systemd timer is installed on the host.
+- Description: Added a root-only systemd service/timer template and installer. Host installation remains pending.
 - Priority: P1
-- State: PENDING
+- State: IN PROGRESS
 - Acceptance Criteria: Daily execution, lock protection, logged exit status, no duplicate overdue events.
 - Dependencies: Deployment environment and explicit host scheduling approval.
-- Affected Files: Host scheduler configuration and bin/record-overdue-profile-responses.php.
-- Test Results: CLI job not executed.
+- Affected Files: deploy/systemd/zayan-overdue-profile-responses.service, deploy/systemd/zayan-overdue-profile-responses.timer, bin/install-overdue-profile-response-timer.sh, and bin/record-overdue-profile-responses.php.
+- Test Results: Installer passed `bash -n` in CI; the scheduled CLI has not been run on the local host.
 - Commit/PR: None.
 - Implementation Notes: Paused and closed posts are excluded.
 
@@ -427,7 +427,7 @@
 - PHP lint workflow includes both policy tests.
 - Database workflow includes new table/column/trigger assertions, issue-like uniqueness, Workbench/rating constraints, and the backup-first upgrader.
 - Executed locally: None in this session.
-- CI: Draft PR #10 opened against the PR #9 feature branch; PHP lint, Graphify, and three-engine DB integration are being iterated. Latest-head final result pending.
+- CI: Tested SHA `dc7536105733b93a22b0aed41da88af5ea22f8fc` is green: PHP lint/policy, Graphify, and three-engine DB integration with backup restore. Draft PR #10 remains open and unmerged.
 - Mobile/browser E2E: Not run.
 - Database: No local or production database was changed.
 

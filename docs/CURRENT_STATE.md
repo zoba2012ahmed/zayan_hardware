@@ -17,7 +17,8 @@ Updated: 2026-12-17
 - Added 0–5 public interaction stars, automatic community rank, last-activity and technical-profile privacy settings, and a private rating/points report.
 - Added separate social display-name/biography editing; `users.social_bio` is distinct from the technical biography and is included in the additive upgrade.
 - Added owner-only reply outcome changes, accepted-solution confirmation gating, pause/resume, active-time response timers, and 1h/24h response indicators.
-- Added daily CLI job for idempotent 24-hour overdue-response events.
+- Added daily CLI job for idempotent 24-hour overdue-response events, plus a systemd timer and explicit installer (not installed on the local host yet).
+- Added settings controls for password change and all-session revocation; both increment `auth_version` and require re-login.
 
 ## Database
 - Canonical schema now includes five new tables: workbench_items, workbench_item_likes, workbench_item_comments, interaction_rating_events, and issue_likes.
@@ -26,8 +27,9 @@ Updated: 2026-12-17
 - No local database was modified. Never replay database/fresh_install.sql against the existing database; use the CLI upgrader after a restorable backup.
 
 ## Verification
-- GitHub Actions are running through Draft PR #10; previous attempts exposed and corrected PHP syntax/policy assertions. The current head's complete results are pending.
-- PHP lint, DB integration, backup restore, browser/mobile E2E must be verified on the latest PR head before release.
+- CI passed on SHA `dc7536105733b93a22b0aed41da88af5ea22f8fc`: PHP lint + 19 profile/reputation checks + 18 post-lifecycle checks; Graphify; DB integration on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11.
+- DB CI verified a 41-table backup restore and legacy additive upgrade restore (10 tables / 9 columns). No local DB was changed.
+- Browser/mobile E2E and local systemd timer installation remain pending.
 - The local daily scheduler has not been installed.
 
 ## Product decisions pending
