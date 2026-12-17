@@ -1,13 +1,13 @@
 ### 2026-12-18 — Start member workshop profile and five-star reputation work
 
 - **Type:** Feature / Planning / Documentation
-- **Summary:** Confirmed PR #8 is merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b` and opened a focused follow-up branch for member profiles, the image-first “طاولتي” workshop portfolio, comments/likes, public five-star member ratings, accepted-solution contributions, and reputation display.
-- **Code areas:** `PLAN.md`, `docs/CURRENT_STATE.md`, new `docs/member-workshop-profiles.md`. Application code is not changed yet.
-- **Database:** None; schema design and disposable CI updates are pending.
-- **Safety:** No local XAMPP database, `.env`, filesystem, private uploads, or deployment was accessed or changed. Existing posts, replies, attachments, skill assessments and reputation ledger remain untouched.
-- **Verification:** GitHub confirms PR #8 is merged. No application tests or runtime checks have been run for this new task.
-- **Documentation:** `docs/member-workshop-profiles.md`, `PLAN.md`, `docs/CURRENT_STATE.md`.
-- **Status:** Planning/documentation committed on `feat/member-workshop-profiles-20261218`; implementation and verification remain pending.
+- **Summary:** Confirmed PR #8 is merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b` and started the follow-up profile/workshop feature. Implemented the image-first `work_showcase` type, optional caption, separate “طاولتي” profile gallery, comments through existing discussions, likes, public specialization labels, and profile contribution/points/like statistics.
+- **Code areas:** `config/routes.php`, `app/controllers/IssueController.php`, `app/controllers/ProfileController.php`, `app/models/Issue.php`, `app/models/User.php`, `app/views/issues/create.php`, `app/views/issues/show.php`, `app/views/profile/show.php`, `app/views/my-posts/index.php`, `public/js/post-composer.js`, `public/css/pages.css`, `database/fresh_install.sql`, `.github/workflows/database-migrations.yml`, `tests/php/content-write-integration.php`, security/profile docs and `PLAN.md`.
+- **Database:** Added `issue_likes` and `work_showcase` to the canonical fresh-install schema; updated the disposable CI table inventory. No live database was changed.
+- **Safety:** Workshop images reuse the validated transactional private-media pipeline. Guest media access is limited to image attachments belonging to `work_showcase` entries. Likes require authentication, CSRF, rate limiting, and reject self-likes. No local XAMPP database, `.env`, filesystem, private uploads, or deployment was accessed or changed.
+- **Verification:** Regression cases were added but not executed. No Actions run was triggered because current Actions usage/spending-budget status could not be verified. Local browser/mobile behavior remains unverified.
+- **Documentation:** `docs/member-workshop-profiles.md`, `docs/profiles-personal-help.md`, `docs/SECURITY_POST_ROUTE_MATRIX.md`, `PLAN.md`, `docs/CURRENT_STATE.md`.
+- **Status:** Source implementation is in progress on `feat/member-workshop-profiles-20261218`. The public calculated five-star score is still pending owner confirmation of positive/negative event weights; no peer-rating system was introduced.
 
 ## 2026-12-14 — Final greenfield database and composer verification
 
