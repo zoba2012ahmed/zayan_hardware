@@ -340,4 +340,4 @@
 
 ## 12. Next Priority
 
-Next priority: implement the additive profile/reputation data model and safe local upgrade path after completing the source audit. Keep POST-LIFECYCLE-001 queued for reply outcomes, pause/resume, and response-activity work. PR #9 remains a separate draft release gate.
+Next priority: implement the Workbench gallery model/controller/upload authorization and profile/settings UI on top of PROFILE_REPUTATION_V1 schema. Keep POST-LIFECYCLE-001 queued for reply outcomes, pause/resume, and response-activity work. PR #9 remains a separate draft release gate.

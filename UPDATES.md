@@ -1,3 +1,9 @@
+## 2026-12-17 — Profile/reputation schema foundation
+- Extended the canonical fresh-install schema with profile privacy preferences, pause/reply-outcome metadata, Workbench gallery/likes/comments tables, and an immutable interaction-rating event ledger.
+- Added `bin/upgrade-profile-reputation.php`, a CLI-only, explicitly confirmed, advisory-lock-protected, additive and rerunnable upgrader for existing local schemas. It checks required tables and each column/table/trigger before creation; it does not delete or rewrite existing records.
+- Updated the database lifecycle policy: a verified backup is mandatory before the manual CLI upgrade because MySQL/MariaDB DDL implicitly commits.
+- No live database was changed and no runtime tests were run in this GitHub-only session. The gallery endpoints/UI and rating calculation/event writers remain pending.
+
 ## 2026-12-17 — Profile and post-lifecycle source audit expanded
 - Verified the current profile query and template: social identity, role label, technical specialization/experience/workshop, and skill-assessment percentages are currently combined. The redesign separates them without deleting skill history.
 - Verified /settings is currently an avatar/help-availability settings page with navigation shortcuts, not a unified account-settings center.

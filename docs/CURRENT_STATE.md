@@ -1,3 +1,10 @@
+## 2026-12-17 — Profile/reputation schema foundation
+- Working branch: `feat/profile-reputation-workbench-20261217`.
+- Added PROFILE_REPUTATION_V1 schema objects to the canonical fresh-install SQL and a guarded CLI-only additive upgrader for existing schemas.
+- New data foundations: per-account profile visibility preferences; paused issue metadata; reply outcome and owner-response metadata; Workbench items, likes, and comments; immutable interaction-rating events.
+- Existing `reputation_events`, `reply_votes`, technical skill ratings, issues, replies, and attachments are retained. No live DB changes, no app UI changes, and no tests have been executed yet.
+- Before using the upgrader, take and verify a backup. Fresh-install SQL is not an upgrade path.
+
 ## 2026-12-17 — Profile and post-lifecycle audit expanded
 - Working branch: feat/profile-reputation-workbench-20261217; documentation checkpoint builds on f86256df7979268297c903e2389cd2fc7657617c.
 - Confirmed existing profile and settings behavior is not yet the requested design. Technical skill ratings must remain separate from public interaction stars.
