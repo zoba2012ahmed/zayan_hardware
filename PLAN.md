@@ -35,7 +35,7 @@
 ### PROFILE-REPUTATION-001 — Redesign member profiles, reputation, and Workbench
 - **Description:** Reorganize member profiles into a social identity, authored posts, useful contributions, a public-by-default Workbench gallery, and an optional technical profile. Add unified account settings and a transparent interaction rating/reputation model while preserving the existing reputation ledger and technical skill data.
 - **Priority:** P1
-- **State:** PENDING
+- **State:** IN PROGRESS
 - **Acceptance Criteria:**
   - Profile identity shows avatar, display name, @username, biography, automatically assigned community rank (member may hide it), public interaction rating from 0–5 stars, and last activity that can be disabled in settings.
   - “My Posts” contains only posts authored by the member (help requests and knowledge shares); “My Contributions” contains accepted solutions/useful contributions only, separate from original posts.
@@ -48,9 +48,9 @@
   - All new/changed data access enforces server-side authentication, authorization, CSRF, validation, safe media handling, and rate limits. Any schema change requires reviewed fresh-install schema updates, safe data-preservation strategy, and tests; no production data or live DB changes.
 - **Dependencies:** Complete review of profile/account routes, controllers, models, views, existing reputation_events behavior, reply_votes, technician_profiles, user skill tables, and media storage/security. Define rating formula and event semantics before implementation. Review PR #9 base work and keep it separate.
 - **Affected Files:** Initially PLAN.md and design/architecture documentation; implementation paths to be confirmed after source audit (likely profile/account controllers, models/services/views, routes, public assets, database/fresh_install.sql, and focused tests).
-- **Test Results:** Planning stage only; no implementation or tests run.
+- **Test Results:** Source audit in progress; no implementation or tests run yet. GitHub source inspection only; local PHP/MySQL/mobile runtime is not available through this connection.
 - **Commit/PR:** Branch `feat/profile-reputation-workbench-20261217`, created from PR #9 head `e9eb486cc75a6bf664cb271b7b73a2c271c716a0`; no PR opened.
-- **Implementation Notes:** WorkBench visibility decision confirmed: public by default, with per-item hide/show and delete controls. Do not modify or merge PR #9 as part of this task. Preserve owner-local changes; no local checkout or database was accessed.
+- **Implementation Notes:** WorkBench visibility decision confirmed: public by default, with per-item hide/show and delete controls. Existing `/workbench` is currently the member's help-request tracking dashboard (`Issue::workbench`), not a gallery; preserve it and add a distinct gallery area. Existing public profile currently mixes technical fields and skill assessment with social identity. Existing `reputation_events` is a points ledger and `reply_votes` are helpful votes, not general post likes; do not repurpose either. The canonical schema is fresh-install-only, with no incremental migration runner, so any required schema change needs an explicit safe local update path before the one-command deployment handoff. Do not modify or merge PR #9 as part of this task. Preserve owner-local changes; no local checkout or database was accessed.
 
 ### POST-DETAILS-001 — Improve post details, final solution rewards, and shared edit flow
 - **Description:** Organize help requests and knowledge shares differently, make solution acceptance final and award one point through the existing reputation ledger, and reuse the direct-publish composer for editing.
