@@ -10,6 +10,7 @@ $awaitingConfirmation = $issue['status'] === 'awaiting_confirmation';
 $closed = in_array($issue['status'], ['resolved', 'closed_unresolved'], true);
 $issueAvatarSrc = !empty($issue['author_avatar_path']) ? '/avatar/' . (int) $issue['user_id'] : '/assets/avatars/' . rawurlencode((string) ($issue['author_avatar_key'] ?? 'technician-blue')) . '.svg';
 $canReply = $currentUser !== null && in_array($issue['status'], ['open', 'in_progress'], true);
+$canAcceptSolution = $isHelpRequest && $isOwner && empty($issue['accepted_reply_id']) && in_array($issue['status'], ['open', 'in_progress'], true);
 $specializations = [
     'power' => 'Power', 'charging' => 'Charging', 'network' => 'Network',
     'display' => 'Display', 'schematics' => 'Schematics', 'audio' => 'Audio',
@@ -32,8 +33,8 @@ foreach ($replies as $reply) {
     </span>
 </div>
 
-<div class="container issue-page">
-    <section class="card issue-original">
+<div class="container issue-page <?= $isHelpRequest ? 'issue-page--help' : 'issue-page--knowledge' ?>">
+    <section class="card issue-original <?= $isHelpRequest ? 'issue-original--help' : 'issue-original--knowledge' ?>">
         <div class="issue-original__author">
             <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $issue['username'])) ?>"><img class="avatar avatar-image" src="<?= $e($baseUrl . $issueAvatarSrc) ?>" alt="" width="48" height="48"></a>
             <div class="issue-original__identity">
@@ -60,7 +61,7 @@ foreach ($replies as $reply) {
         <?php elseif (!empty($issue['description'])) : ?>
             <div class="issue-description" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $issue['description'], $attachments, $baseUrl) ?></div>
         <?php endif; ?>
-        <?php if ($steps) : ?>
+        <?php if ($isHelpRequest && $steps) : ?>
             <section class="issue-tested-steps">
                 <h2>الخطوات والفحوصات المجربة</h2>
                 <ol>
@@ -70,7 +71,7 @@ foreach ($replies as $reply) {
                 </ol>
             </section>
         <?php endif; ?>
-        <?php if (!empty($issue['measurements'])) : ?>
+        <?php if ($isHelpRequest && !empty($issue['measurements'])) : ?>
             <div class="issue-measurements"><strong>القياسات والملاحظات</strong><p dir="auto"><?= nl2br($e($issue['measurements'])) ?></p></div>
         <?php endif; ?>
         <?php if ($attachments) : ?>
@@ -191,7 +192,7 @@ foreach ($replies as $reply) {
         </section>
     <?php endif; ?>
 
-    <?php if ($issue['latest_result_id'] !== null) : ?>
+    <?php if ($isHelpRequest && $issue['latest_result_id'] !== null) : ?>
         <section class="card issue-result">
             <h2>النتيجة النهائية</h2>
             <span class="issue-result__status"><?= $e(match ($issue['latest_result_review']) { 'pending' => 'بانتظار مراجعة الإدارة', 'approved' => 'تم اعتماد النتيجة', 'rejected' => 'لم يتم اعتماد النتيجة', default => 'نتيجة مسجلة' }) ?></span>
@@ -210,7 +211,7 @@ foreach ($replies as $reply) {
         </section>
     <?php endif; ?>
 
-    <?php if ($issue['accepted_reply_id']) : ?>
+    <?php if ($isHelpRequest && $issue['accepted_reply_id']) : ?>
         <?php foreach ($replies as $reply) : if ((int) $reply['id'] !== (int) $issue['accepted_reply_id']) continue; ?>
             <section class="card accepted-solution">
                 <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong>الحل المعتمد</strong></div>
