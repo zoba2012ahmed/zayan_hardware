@@ -1,3 +1,8 @@
+## 2026-12-17 — Post lifecycle and database policy coverage
+- Added a static policy test for reply outcomes, pause/resume, response indicators, rating event protections, and private report access.
+- Added `issue_likes` to canonical schema, upgrade tooling, and fresh-install matrix assertions.
+- CI has not been triggered; no runtime/mobile tests have been executed locally.
+
 ## 2026-12-17 — Interaction rating mechanics and private report
 - Added original-post likes and Workbench likes with reversible, capped reputation events; added one qualifying comment event per member per original post.
 - Added event scoring for timely replies, owner follow-up, owner-confirmed solutions, and 24-hour overdue response follow-up.

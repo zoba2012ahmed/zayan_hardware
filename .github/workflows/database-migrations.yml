@@ -128,6 +128,7 @@ jobs:
             UPDATE users SET email = NULL, phone = NULL, account_status = 'deleted' WHERE id = 2;
             INSERT INTO users (username, display_name, email, password_hash)
               VALUES ('fixture_second', 'Fixture Second', 'second@fresh.test', 'not-a-real-hash');
+            INSERT INTO issue_likes (issue_id, user_id) VALUES (1, 3);
             INSERT INTO workbench_items (user_id, image_path, mime_type, file_size)
               VALUES (1, 'workbench/1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg', 'image/jpeg', 128);
             INSERT INTO workbench_item_likes (item_id, user_id) VALUES (1, 3);
@@ -231,6 +232,12 @@ jobs:
           fi
           if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "INSERT INTO interaction_rating_events (user_id, source_user_id, event_type, source_type, source_id, source_event_key, score_delta, reason) VALUES (1, 3, 'like_received', 'workbench_item', 1, 'ci:workbench:like:1:3', 0.015, 'duplicate');" 2>/dev/null; then
             echo "ERROR: duplicate rating source event key unexpectedly succeeded"
+            exit 1
+          fi
+          issue_like_count="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM issue_likes WHERE issue_id = 1 AND user_id = 3;")"
+          test "${issue_like_count}" -eq 1
+          if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "INSERT INTO issue_likes (issue_id, user_id) VALUES (1, 3);" 2>/dev/null; then
+            echo "ERROR: duplicate issue like unexpectedly succeeded"
             exit 1
           fi
           echo "Full fresh-install schema and content smoke test passed on ${{ matrix.database.label }} (FKs: ${fk_count})"

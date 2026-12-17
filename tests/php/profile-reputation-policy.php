@@ -28,7 +28,8 @@ $checks = [
         str_contains($source['schema'], 'CREATE TABLE workbench_items')
         && str_contains($source['schema'], 'CREATE TABLE workbench_item_likes')
         && str_contains($source['schema'], 'CREATE TABLE workbench_item_comments')
-        && str_contains($source['schema'], 'CREATE TABLE interaction_rating_events'),
+        && str_contains($source['schema'], 'CREATE TABLE interaction_rating_events')
+        && str_contains($source['schema'], 'CREATE TABLE issue_likes'),
     'schema separates privacy and reply lifecycle fields' =>
         str_contains($source['schema'], 'community_rank_hidden')
         && str_contains($source['schema'], 'show_last_activity')
@@ -52,6 +53,7 @@ $checks = [
     'upgrade is additive and serialized' =>
         str_contains($source['upgrade'], 'GET_LOCK')
         && str_contains($source['upgrade'], 'CREATE TABLE workbench_items')
+        && str_contains($source['upgrade'], "'issue_likes' =>")
         && !str_contains($source['upgrade'], 'DROP TABLE')
         && !str_contains($source['upgrade'], 'TRUNCATE TABLE')
         && !str_contains($source['upgrade'], 'DELETE FROM'),

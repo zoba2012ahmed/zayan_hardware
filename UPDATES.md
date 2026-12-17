@@ -1,3 +1,8 @@
+## 2026-12-17 — Post lifecycle and database policy coverage
+- Added a focused post-lifecycle policy test for reply outcomes, owner-response flags, pause/resume authorization, response thresholds, rating caps, and the private report.
+- Extended the database matrix to assert the new `issue_likes` table and uniqueness behavior.
+- The PHP lint workflow now includes the new lifecycle policy test. No Actions run has been triggered yet; PR CI remains the verification gate.
+
 ## 2026-12-17 — Interaction rating mechanics and private report
 - Added issue likes alongside Workbench likes; both give small, differentiated like-given/like-received events, and unlike reverses only bonuses that were actually recorded.
 - Added one qualifying comment event per member per original issue/Workbench item, regardless of comment volume. Added anti-farming pair cooldown and daily like cap.
