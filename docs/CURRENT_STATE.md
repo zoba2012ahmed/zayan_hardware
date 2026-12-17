@@ -1,3 +1,8 @@
+## 2026-12-17 — Profile and Workbench regression coverage
+- Added a static regression test for PROFILE_REPUTATION_V1 schema/upgrader, gallery authorization, profile rating, and privacy controls.
+- Profile now separates original posts, owner-confirmed solution contributions, and Workbench gallery content.
+- Local PHP/MySQL/mobile runtime has not been accessed. CI has not yet been triggered; no PR opened.
+
 ## 2026-12-17 — Profile/reputation schema foundation
 - Working branch: `feat/profile-reputation-workbench-20261217`.
 - Added PROFILE_REPUTATION_V1 schema objects to the canonical fresh-install SQL and a guarded CLI-only additive upgrader for existing schemas.

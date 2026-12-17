@@ -53,8 +53,6 @@ final class ProfileController extends Controller
         $communityRank = self::RANKS[0]['label'];
         foreach (self::RANKS as $rank) if ($communityPoints >= $rank['min']) $communityRank = $rank['label'];
         $technicalVisible = $isOwner || (int) ($profile['technical_profile_public'] ?? 1) === 1;
-        $workbenchItems = WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null);
-        $workbenchComments = WorkbenchItem::commentsForItems(array_map(static fn (array $item): int => (int) $item['id'], $workbenchItems));
 
         return $this->view('profile/show', [
             'title' => $profile['display_name'],

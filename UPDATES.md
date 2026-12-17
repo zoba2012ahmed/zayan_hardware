@@ -1,3 +1,8 @@
+## 2026-12-17 — Profile and Workbench regression coverage
+- Added a focused PHP policy test for schema/upgrader safeguards, private media authorization, gallery CSRF/rate limits, privacy settings, and rating bounds.
+- Profile contributions now show only owner-confirmed resolved solutions, separately from original posts and the Workbench image gallery.
+- Runtime PHP/MySQL/mobile tests have not been run in this session; CI will execute when a PR is opened. The working branch remains unmerged.
+
 ## 2026-12-17 — Profile/reputation schema foundation
 - Extended the canonical fresh-install schema with profile privacy preferences, pause/reply-outcome metadata, Workbench gallery/likes/comments tables, and an immutable interaction-rating event ledger.
 - Added `bin/upgrade-profile-reputation.php`, a CLI-only, explicitly confirmed, advisory-lock-protected, additive and rerunnable upgrader for existing local schemas. It checks required tables and each column/table/trigger before creation; it does not delete or rewrite existing records.
