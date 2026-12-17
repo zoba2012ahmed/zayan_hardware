@@ -699,9 +699,9 @@ try {
     Issue::reviewResult($issueId, $approvedResultId, $moderatorId, true);
     $approvedEvent = $pdo->prepare("SELECT score_delta FROM reputation_events WHERE event_key = ?");
     $approvedEvent->execute(['issue_result:' . $approvedResultId . ':approved']);
-    expectContentWrite((float) $approvedEvent->fetchColumn() === 0.1, 'Approving a confirmed repair solution must award +0.1 stars to its helper.');
+    expectContentWrite(abs((float) $approvedEvent->fetchColumn() - 0.10) < 0.001, 'Approving a confirmed repair solution must award +0.1 stars to its helper.');
     $afterApprovedSolution = Issue::profileCommunityStats($viewerId);
-    expectContentWrite($afterApprovedSolution['reputation_score'] === 0.1, 'An approved repair helper must gain 0.1 reputation stars.');
+    expectContentWrite(abs($afterApprovedSolution['reputation_score'] - 0.10) < 0.001, 'An approved repair helper must gain 0.1 reputation stars.');
     Issue::recordConfirmedReputationViolation($ownerId, $moderatorId, 'Confirmed abusive conduct in the test fixture.');
     $afterViolation = Issue::profileCommunityStats($ownerId);
     expectContentWrite($afterViolation['reputation_score'] === 0.0, 'A negative event must not reduce the score below zero.');
@@ -734,7 +734,7 @@ try {
         $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
     }
     $afterPositive = Issue::profileCommunityStats($ownerId);
-    expectContentWrite($afterPositive['reputation_score'] === 0.7, 'Approved-solution score increments must recover reputation by 0.1 each.');
+    expectContentWrite(abs($afterPositive['reputation_score'] - 0.70) < 0.001, 'Approved-solution score increments must recover reputation by 0.1 each.');
     for ($scoreEvent = 12; $scoreEvent < 70; $scoreEvent++) {
         $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
     }
