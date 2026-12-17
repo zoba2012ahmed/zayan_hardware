@@ -22,7 +22,7 @@ The create flow is a single direct-publish composer:
 4. `ContentWriteService` coordinates transactional issue creation and attachment persistence.
 5. `Issue` persists the post and related discussion/repair lifecycle.
 
-Help Request is the default type; Knowledge Sharing is the second type. The server derives the internal title. Device, ordered steps, and images are optional. The composer does not save drafts, synchronize state, or record audio. Published-post audio playback remains a compatibility-only read path.
+Help Request is the default type; Knowledge Sharing is the second type. The server derives the internal title. Device, ordered steps, and images are optional for help/knowledge posts. Workshop entries are excluded from the general feed and appear in the profile “طاولتي” gallery with likes and the existing discussion comments. The composer does not save drafts, synchronize state, or record audio. Published-post audio playback remains a compatibility-only read path.
 
 ## Database lifecycle
 
