@@ -8,6 +8,7 @@ $files = [
     'upgrade' => $root . '/bin/upgrade-profile-reputation.php',
     'model' => $root . '/app/models/WorkbenchItem.php',
     'controller' => $root . '/app/controllers/WorkbenchController.php',
+    'page_controller' => $root . '/app/controllers/PageController.php',
     'profile' => $root . '/app/controllers/ProfileController.php',
     'user' => $root . '/app/models/User.php',
     'profile_view' => $root . '/app/views/profile/show.php',
@@ -64,7 +65,7 @@ $checks = [
         && str_contains($source['model'], "visibility = 'public' OR user_id = ?"),
     'gallery writes enforce CSRF, rate limits, and upload validation' =>
         str_contains($source['controller'], 'Csrf::verify')
-        && str_contains($source['controller'], 'RateLimiter::allowForUser')
+        && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
         && str_contains($source['controller'], 'ContentEditorService::validateUploads')
         && str_contains($source['controller'], 'move_uploaded_file'),
     'gallery uses private storage and soft deletion' =>
@@ -80,7 +81,7 @@ $checks = [
     'technical ratings are separated from interaction stars' =>
         str_contains($source['profile_view'], 'technical_visible')
         && str_contains($source['profile_view'], 'profile-interaction-rating'),
-    'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>\n        str_contains($source['settings'], 'settings/technical-profile')\n        && str_contains($source['settings'], 'name=\"devices[]\"')\n        && str_contains($source['controller'], 'public function saveTechnicalProfile')\n        && str_contains($source['controller'], 'RateLimiter::allowForUser')\n        && str_contains($source['model'], 'public static function saveTechnicalSettings')\n        && str_contains($source['model'], 'INSERT IGNORE INTO user_skill_ratings'),\n    'privacy settings are owner-controlled POST actions' =>
+    'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>\n        str_contains($source['settings'], 'settings/technical-profile')\n        && str_contains($source['settings'], 'name=\"devices[]\"')\n        && str_contains($source['page_controller'], 'public function saveTechnicalProfile')\n        && str_contains($source['controller'], 'RateLimiter::allowForUser')\n        && str_contains($source['model'], 'public static function saveTechnicalSettings')\n        && str_contains($source['model'], 'INSERT IGNORE INTO user_skill_ratings'),\n    'privacy settings are owner-controlled POST actions' =>
         str_contains($source['settings'], 'settings-privacy-form')
         && str_contains($source['routes'], '/settings/profile-privacy')
         && str_contains($source['routes'], 'saveProfilePrivacy'),
