@@ -32,6 +32,26 @@
 
 ## 4. Active Tasks
 
+### PROFILE-REPUTATION-001 — Redesign member profiles, reputation, and Workbench
+- **Description:** Reorganize member profiles into a social identity, authored posts, useful contributions, a public-by-default Workbench gallery, and an optional technical profile. Add unified account settings and a transparent interaction rating/reputation model while preserving the existing reputation ledger and technical skill data.
+- **Priority:** P1
+- **State:** PENDING
+- **Acceptance Criteria:**
+  - Profile identity shows avatar, display name, @username, biography, automatically assigned community rank (member may hide it), public interaction rating from 0–5 stars, and last activity that can be disabled in settings.
+  - “My Posts” contains only posts authored by the member (help requests and knowledge shares); “My Contributions” contains accepted solutions/useful contributions only, separate from original posts.
+  - “My Workbench” is a public-by-default gallery of the member’s actual work images; no description is mandatory. Each work item supports comments and likes, and its owner can edit, hide/show individually, or delete it.
+  - Technical profile (specialization/devices and any retained experience/workshop fields) is separate from social identity; member controls its visibility and edits it in unified account settings.
+  - One organized account-settings area covers account identity, technical profile, privacy, private rating/points report, Workbench management, security/sessions, and account actions.
+  - Interaction rating is always on a 0–5 scale, starts at 5, and is public; detailed rating/points history is private to the account owner. Recent behavior weighs more than old behavior. Positive and negative factors are explainable, meaningful, and resistant to farming; likes given/received have limited differentiated weight; duplicate comments on one post do not multiply credit; confirmed accepted solutions have a distinct reward.
+  - Community points/rank and interaction stars remain conceptually distinct despite using the same underlying community activity signals. Rank is automatic and based on community points, not technical skill.
+  - Preserve the existing reputation_events ledger and historical events; do not create a parallel points system. Do not conflate technical skill ratings with interaction stars.
+  - All new/changed data access enforces server-side authentication, authorization, CSRF, validation, safe media handling, and rate limits. Any schema change requires reviewed fresh-install schema updates, safe data-preservation strategy, and tests; no production data or live DB changes.
+- **Dependencies:** Complete review of profile/account routes, controllers, models, views, existing reputation_events behavior, reply_votes, technician_profiles, user skill tables, and media storage/security. Define rating formula and event semantics before implementation. Review PR #9 base work and keep it separate.
+- **Affected Files:** Initially PLAN.md and design/architecture documentation; implementation paths to be confirmed after source audit (likely profile/account controllers, models/services/views, routes, public assets, database/fresh_install.sql, and focused tests).
+- **Test Results:** Planning stage only; no implementation or tests run.
+- **Commit/PR:** Branch `feat/profile-reputation-workbench-20261217`, created from PR #9 head `e9eb486cc75a6bf664cb271b7b73a2c271c716a0`; no PR opened.
+- **Implementation Notes:** WorkBench visibility decision confirmed: public by default, with per-item hide/show and delete controls. Do not modify or merge PR #9 as part of this task. Preserve owner-local changes; no local checkout or database was accessed.
+
 ### POST-DETAILS-001 — Improve post details, final solution rewards, and shared edit flow
 - **Description:** Organize help requests and knowledge shares differently, make solution acceptance final and award one point through the existing reputation ledger, and reuse the direct-publish composer for editing.
 - **Priority:** P1
@@ -302,4 +322,4 @@
 
 ## 12. Next Priority
 
-Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
+Next priority: complete the profile/reputation source audit and specify the explainable 0–5 interaction-rating formula and event policy before implementation. PR #9 remains a separate draft release gate.
