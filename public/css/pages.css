@@ -1273,3 +1273,13 @@
   .profile-community-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .workshop-grid { grid-template-columns: minmax(0, 1fr); }
 }
+
+
+/* Public five-star community reputation */
+.profile-reputation{display:flex;align-items:center;gap:1rem;padding:1rem 1.1rem;margin:1rem 0;border:1px solid var(--border-color, #ddd);border-radius:1rem;background:var(--surface, #fff)}
+.profile-reputation__score{display:flex;flex-direction:column;align-items:center;gap:.2rem;min-width:7rem}
+.profile-reputation__stars{position:relative;display:inline-block;direction:ltr;font-size:1.55rem;line-height:1;letter-spacing:.08em}
+.profile-reputation__stars-empty{color:#c7cbd1}
+.profile-reputation__stars-fill{position:absolute;inset:0 auto 0 0;overflow:hidden;white-space:nowrap;color:#e3a008}
+.profile-reputation__moderation{padding:1rem;margin:1rem 0}
+.profile-reputation__moderation form{margin-top:1rem}
