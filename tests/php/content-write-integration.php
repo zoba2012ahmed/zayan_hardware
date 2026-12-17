@@ -696,6 +696,13 @@ try {
     $violationAudit = $pdo->prepare("SELECT COUNT(*) FROM security_audit_logs WHERE actor_user_id = ? AND target_user_id = ? AND action = 'reputation.violation_confirmed'");
     $violationAudit->execute([$moderatorId, $ownerId]);
     expectContentWrite((int) $violationAudit->fetchColumn() === 1, 'A confirmed violation must create an audit-log record.');
+    $duplicateViolationRejected = false;
+    try {
+        Issue::recordConfirmedReputationViolation($ownerId, $moderatorId, 'Confirmed abusive conduct in the test fixture.');
+    } catch (DomainException $error) {
+        $duplicateViolationRejected = $error->getMessage() === 'duplicate_reputation_violation';
+    }
+    expectContentWrite($duplicateViolationRejected, 'Submitting the same confirmed violation twice must not deduct twice.');
     $selfViolationRejected = false;
     try {
         Issue::recordConfirmedReputationViolation($moderatorId, $moderatorId, 'A moderator cannot penalize their own account.');
