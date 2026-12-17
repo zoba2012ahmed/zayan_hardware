@@ -95,8 +95,8 @@ jobs:
           test "${profile_privacy_columns}" -eq 3
           issue_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issues' AND column_name IN ('paused_at','paused_by');")"
           test "${issue_lifecycle_columns}" -eq 2
-          reply_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response');")"
-          test "${reply_lifecycle_columns}" -eq 2
+          reply_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response','owner_response_started_at');")"
+          test "${reply_lifecycle_columns}" -eq 3
           privacy_defaults="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT CONCAT(community_rank_hidden, ',', show_last_activity, ',', technical_profile_public) FROM users WHERE id = 1;")"
           test "${privacy_defaults}" = "0,1,1"
 

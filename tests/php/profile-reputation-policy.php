@@ -36,6 +36,7 @@ $checks = [
         && str_contains($source['schema'], 'technical_profile_public')
         && str_contains($source['schema'], 'outcome_status')
         && str_contains($source['schema'], 'requires_owner_response')
+        && str_contains($source['schema'], 'owner_response_started_at')
         && str_contains($source['schema'], 'paused_at'),
     'rating events are unique and immutable' =>
         str_contains($source['schema'], 'uq_interaction_rating_source_event')

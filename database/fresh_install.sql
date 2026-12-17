@@ -1245,7 +1245,8 @@ ALTER TABLE issues
 
 ALTER TABLE issue_replies
     ADD COLUMN outcome_status ENUM('error_found','not_solved','solution_worked','not_tested') NULL,
-    ADD COLUMN requires_owner_response TINYINT(1) NOT NULL DEFAULT 0;
+    ADD COLUMN requires_owner_response TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN owner_response_started_at DATETIME NULL;
 
 CREATE TABLE workbench_items (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,

@@ -31,7 +31,8 @@ $checks = [
         str_contains($s['issue'], 'outcome_status, requires_owner_response')
         && str_contains($s['issue'], 'string $outcomeStatus ='),
     'only top-level non-owner replies require owner follow-up' =>
-        str_contains($s['issue'], '$requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null) ? 1 : 0'),
+        str_contains($s['issue'], '$requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null) ? 1 : 0')
+        && str_contains($s['issue'], 'owner_response_started_at'),
     'one qualifying comment event is recorded per user per issue' =>
         str_contains($s['issue'], 'qualifying-comment:user:'),
     'owner follow-up clears pending responses and has a daily cap' =>
