@@ -703,6 +703,13 @@ try {
         $selfViolationRejected = $error->getMessage() === 'invalid_reputation_violation';
     }
     expectContentWrite($selfViolationRejected, 'A moderator must not be able to record a violation against their own account.');
+    $memberViolationRejected = false;
+    try {
+        Issue::recordConfirmedReputationViolation($ownerId, $viewerId, 'A regular member cannot penalize another account.');
+    } catch (DomainException $error) {
+        $memberViolationRejected = $error->getMessage() === 'reputation_actor_not_authorized';
+    }
+    expectContentWrite($memberViolationRejected, 'A regular member must not be able to record a reputation violation.');
     $positiveEvents = $pdo->prepare("INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, 0.10, 'Approved solution score fixture')");
     for ($scoreEvent = 0; $scoreEvent < 12; $scoreEvent++) {
         $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
