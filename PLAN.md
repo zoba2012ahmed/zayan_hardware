@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
-> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-18.
+> Active feature branch: `feat/member-workshop-profiles-20261218`; PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -24,13 +24,33 @@
 
 ## 3. Current Project Status
 
-- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
+- PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The merged baseline has the single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. New profile/workshop work is isolated on `feat/member-workshop-profiles-20261218`.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
 - No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### PROFILE-WORKSHOP-001 — Member profiles, workshop portfolio, ratings and reputation display
+- **Description:** Extend the existing public member profile with a distinct “طاولتي” workshop portfolio for image-first work samples, comments and likes; expose the member's technical specialization publicly; introduce a consistent five-star member rating with public aggregate display; and present contributions/reputation according to the owner's confirmed profile decisions.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Preserve the current PHP MVC boundaries and existing profile, personal-help, posts, skills and reputation behavior.
+  - “طاولتي” is separate from help requests and knowledge-sharing posts; work entries can be image-first without mandatory explanatory text, support multiple validated images, and show a caption only when supplied.
+  - Members can comment on and like work entries; server-side authentication, CSRF, ownership checks, rate limits, safe media handling and data-retention protections apply.
+  - The profile publicly shows the member's technical specialization and the aggregate member rating as 0–5 stars; ratings are stored as individual 1–5 submissions, not 0–100 percentages. Prevent self-rating and duplicate ratings by the same rater; allow a rater to update their rating without creating duplicates.
+  - Contributions shown on the profile focus on accepted/approved solutions, not raw reply volume. Existing skill-assessment percentages remain a separate skill-verification concept and are not silently converted to stars.
+  - Reputation/points display follows the confirmed “both” setting; do not delete or rewrite historical reputation events.
+  - Update the canonical fresh-install schema and disposable DB CI inventory/integration tests; no incremental migration runner is reintroduced.
+  - Update profile/workshop docs, UPDATES.md and CURRENT_STATE.md; retain old completed/cancelled task history.
+- **Dependencies:** Inspect existing profile controller/model/view, issue/reply/media pipelines, skill assessment model, reputation ledger, route security matrix, schema triggers and CI workflow. Confirm exact rating aggregation policy and avoid conflating skill test scores with member reviews.
+- **Affected Files:** PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/profiles-personal-help.md, new docs/member-workshop-profiles.md, config/routes.php, app/controllers/ProfileController.php, app/controllers/IssueController.php or dedicated controller, app/models/User.php, app/models/Issue.php or dedicated model, app/services/ContentWriteService.php and upload services as needed, profile/settings views, public CSS/JS, database/fresh_install.sql, .github/workflows/database-migrations.yml, focused PHP integration tests and POST route security matrix.
+- **Test Results:** Not run yet for this task. The existing merged PR #8 checks are baseline evidence only and do not verify this feature. Local XAMPP/mobile runtime is not accessible through the GitHub connector.
+- **Commit/PR:** Branch `feat/member-workshop-profiles-20261218`, based on current `main`; no PR opened yet.
+- **Implementation Notes:** Confirmed owner decisions from the prior design discussion: public rating visibility, five-star scale, accepted-solution contributions, and points visibility on both relevant profile surfaces. Preserve the existing assessment-backed 0–100 skill ratings as a distinct metric. “طاولتي” is a photo-first workshop portfolio, not a second general discussion feed.
+
 
 ### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
 - **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.
