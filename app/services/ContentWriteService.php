@@ -99,7 +99,8 @@ final class ContentWriteService
         int $userId,
         string $body,
         ?int $parentReplyId,
-        array $uploads
+        array $uploads,
+        string $outcomeStatus = 'not_tested'
     ): array {
         $this->begin();
         $movedFiles = [];
@@ -107,7 +108,7 @@ final class ContentWriteService
         $replyId = null;
 
         try {
-            $replyId = Issue::addReply($issueId, $userId, $body, $parentReplyId);
+            $replyId = Issue::addReply($issueId, $userId, $body, $parentReplyId, $outcomeStatus);
             $map = $this->storeAttachments($issueId, $userId, $uploads, $body, $movedFiles);
             $resolvedBody = ContentEditorService::resolveInlineTokens($body, $map);
             Issue::updateReplyContent($replyId, $userId, $resolvedBody);
