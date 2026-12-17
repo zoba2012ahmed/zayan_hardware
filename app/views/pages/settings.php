@@ -25,6 +25,18 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
         </div>
     </section>
 
+
+    <section class="help-section" aria-labelledby="settings-privacy-profile-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-privacy-profile-title">ظهور ملفك الشخصي</h2><p class="help-section__intro">تتحكم هنا في المعلومات التي تظهر للأعضاء. تقييم التفاعل بالنجوم يظل عامًا دائمًا.</p></div></div>
+        <form class="card settings-privacy-form" method="post" action="<?= $e($baseUrl) ?>/settings/profile-privacy">
+            <?= $csrf() ?>
+            <label class="settings-privacy-option"><span><strong>إخفاء رتبة المجتمع</strong><small>الرتبة تلقائية حسب نقاط المجتمع.</small></span><input type="checkbox" name="community_rank_hidden" value="1" <?= (int) ($currentUser['community_rank_hidden'] ?? 0) === 1 ? 'checked' : '' ?>></label>
+            <label class="settings-privacy-option"><span><strong>آخر نشاط</strong><small>السماح بظهور وقت آخر تسجيل دخول على ملفك.</small></span><input type="checkbox" name="show_last_activity" value="1" <?= (int) ($currentUser['show_last_activity'] ?? 1) === 1 ? 'checked' : '' ?>></label>
+            <label class="settings-privacy-option"><span><strong>الملف الفني</strong><small>إظهار التخصص والأجهزة والخبرة والورشة وتقييمات المهارات الفنية.</small></span><input type="checkbox" name="technical_profile_public" value="1" <?= (int) ($currentUser['technical_profile_public'] ?? 1) === 1 ? 'checked' : '' ?>></label>
+            <button class="btn btn--primary" type="submit">حفظ إعدادات الظهور</button>
+        </form>
+    </section>
+
     <section class="help-section" aria-labelledby="settings-avatar-title">
         <div class="help-section__head"><div><h2 class="help-section__title" id="settings-avatar-title">الصورة الشخصية</h2><p class="help-section__intro">ارفع صورتك واقصّها، أو اختر Avatar جاهزًا يناسب هويتك الفنية.</p></div></div>
         <form class="card avatar-settings" method="post" action="<?= $e($baseUrl) ?>/profile/avatar" enctype="multipart/form-data" data-avatar-form>

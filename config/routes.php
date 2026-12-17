@@ -29,6 +29,7 @@ return static function (Router $router): void {
     $router->getPublic('/policies', [PageController::class, 'policies']);
     $router->get('/settings', [PageController::class, 'settings']);
     $router->post('/settings/help-availability', [PageController::class, 'saveHelpAvailability']);
+    $router->post('/settings/profile-privacy', [PageController::class, 'saveProfilePrivacy']);
     $router->get('/feed', [FeedController::class, 'index']);
     $router->get('/workbench', [WorkbenchController::class, 'index']);
     $router->post('/workbench/items', [WorkbenchController::class, 'createItem']);

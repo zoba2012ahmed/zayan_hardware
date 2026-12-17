@@ -34,13 +34,34 @@ final class PageController extends Controller
     /** Account settings page. */
     public function settings(): Response
     {
-        if (!AuthService::user()) return $this->redirect('/login');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $account = User::findById((int) $user['id']) ?? $user;
 
         return $this->view('pages/settings', [
             'title' => 'الإعدادات',
             'active' => 'profile',
-            'currentUser' => AuthService::user(),
+            'currentUser' => $account,
         ]);
+    }
+
+    /** Persist profile visibility preferences for the signed-in account. */
+    public function saveProfilePrivacy(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            $this->flash('error', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+            return $this->redirect('/settings');
+        }
+        User::saveProfilePrivacy(
+            (int) $user['id'],
+            $this->request->input('community_rank_hidden') === '1',
+            $this->request->input('show_last_activity') === '1',
+            $this->request->input('technical_profile_public') === '1'
+        );
+        $this->flash('success', 'تم حفظ إعدادات ظهور ملفك الشخصي.');
+        return $this->redirect('/settings');
     }
 
     /** Persist the member's personal-help availability preference. */

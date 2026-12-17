@@ -13,7 +13,13 @@ use App\Services\AuthService;
 
 final class ProfileController extends Controller
 {
-    private const ROLES = ['member' => 'فنّي', 'moderator' => 'مشرف', 'admin' => 'مدير'];
+    private const RANKS = [
+        ['min' => 0, 'label' => 'عضو جديد'],
+        ['min' => 10, 'label' => 'عضو مشارك'],
+        ['min' => 30, 'label' => 'عضو متفاعل'],
+        ['min' => 75, 'label' => 'عضو مميز'],
+        ['min' => 150, 'label' => 'عضو مؤثر'],
+    ];
     private const EXPERIENCE = [
         'lt1' => 'أقل من سنة',
         '1-3' => 'من 1 إلى 3 سنوات',
@@ -43,6 +49,10 @@ final class ProfileController extends Controller
         $deviceLabel = implode(' و ', array_map(static fn (string $type): string => $deviceLabels[$type] ?? '', $deviceTypes));
         $workbenchItems = WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null);
         $workbenchComments = WorkbenchItem::commentsForItems(array_map(static fn (array $item): int => (int) $item['id'], $workbenchItems));
+        $communityPoints = (int) ($profile['community_points'] ?? 0);
+        $communityRank = self::RANKS[0]['label'];
+        foreach (self::RANKS as $rank) if ($communityPoints >= $rank['min']) $communityRank = $rank['label'];
+        $technicalVisible = $isOwner || (int) ($profile['technical_profile_public'] ?? 1) === 1;
         $workbenchItems = WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null);
         $workbenchComments = WorkbenchItem::commentsForItems(array_map(static fn (array $item): int => (int) $item['id'], $workbenchItems));
 
@@ -57,7 +67,11 @@ final class ProfileController extends Controller
                 'accept_help_requests' => (int) ($profile['accept_help_requests'] ?? 1) === 1,
                 'username' => $profile['username'],
                 'initials' => $initials,
-                'role_label' => self::ROLES[$profile['role']] ?? 'فنّي',
+                'community_rank' => $communityRank,
+                'rank_hidden' => (int) ($profile['community_rank_hidden'] ?? 0) === 1,
+                'interaction_rating' => max(0.0, min(5.0, (float) ($profile['interaction_rating'] ?? 5.0))),
+                'last_activity' => ((int) ($profile['show_last_activity'] ?? 1) === 1 && !empty($profile['last_login_at'])) ? $profile['last_login_at'] : null,
+                'technical_visible' => $technicalVisible,
                 'device' => $deviceLabel,
                 'level' => ['fast' => 'فني فاست', 'board' => 'فني بورد'][$profile['tech_level'] ?? ''] ?? '',
                 'level_verified' => (int) ($profile['level_verified'] ?? 0),

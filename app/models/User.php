@@ -53,12 +53,21 @@ final class User extends Model
     {
         $stmt = self::db()->prepare(
             'SELECT id, username, display_name, email, role, account_status, created_at,
-                   avatar_key, avatar_path, accept_help_requests
+                   avatar_key, avatar_path, accept_help_requests,
+                   community_rank_hidden, show_last_activity, technical_profile_public
              FROM users WHERE id = ? LIMIT 1'
         );
         $stmt->execute([$id]);
 
         return $stmt->fetch() ?: null;
+    }
+
+    /** Save the member's public-profile visibility preferences. */
+    public static function saveProfilePrivacy(int $userId, bool $hideRank, bool $showLastActivity, bool $technicalProfilePublic): void
+    {
+        self::db()->prepare(
+            'UPDATE users SET community_rank_hidden = ?, show_last_activity = ?, technical_profile_public = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?'
+        )->execute([$hideRank ? 1 : 0, $showLastActivity ? 1 : 0, $technicalProfilePublic ? 1 : 0, $userId]);
     }
 
     /** Returns the internal authentication version without exposing it to view data. */
@@ -72,8 +81,14 @@ final class User extends Model
 
     public static function findProfileByUsername(string $username): ?array
     {
-        $sql = 'SELECT u.id, u.username, u.display_name, u.role, u.account_status, u.created_at,
+        $sql = 'SELECT u.id, u.username, u.display_name, u.role, u.account_status, u.created_at, u.last_login_at,
                        u.avatar_key, u.avatar_path, u.accept_help_requests,
+                       u.community_rank_hidden, u.show_last_activity, u.technical_profile_public,
+                       COALESCE((SELECT SUM(re.points) FROM reputation_events re WHERE re.user_id = u.id), 0) AS community_points,
+                       LEAST(5.0, GREATEST(0.0, 5.0 + COALESCE((
+                           SELECT SUM(ire.score_delta * EXP(-GREATEST(TIMESTAMPDIFF(DAY, ire.created_at, UTC_TIMESTAMP()), 0) / 90.0))
+                           FROM interaction_rating_events ire WHERE ire.user_id = u.id
+                       ), 0))) AS interaction_rating,
                        p.device_focus,
                        (SELECT GROUP_CONCAT(uds.device_type ORDER BY FIELD(uds.device_type, \'iphone\', \'android\') SEPARATOR \',\')
                         FROM user_device_specializations uds WHERE uds.user_id = u.id) AS device_specializations,
