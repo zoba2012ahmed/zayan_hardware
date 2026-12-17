@@ -844,10 +844,11 @@ final class Issue extends Model
             if ($acceptedReplyId === false || $acceptedReplyId === null) {
                 throw new \DomainException('accepted_reply_required');
             }
-            $stmt = $pdo->prepare('SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
+            $stmt = $pdo->prepare('SELECT id, user_id, outcome_status FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
             $stmt->execute([(int) $acceptedReplyId, $issueId]);
             $acceptedReply = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$acceptedReply) throw new \DomainException('accepted_reply_unavailable');
+            if ($acceptedReply['outcome_status'] !== 'solution_worked') throw new \\DomainException('solution_outcome_not_confirmed');
 
             $pdo->prepare(
                 'INSERT INTO issue_results (issue_id, submitted_by, was_repaired, final_cause, repair_action, helpful_reply_id)
