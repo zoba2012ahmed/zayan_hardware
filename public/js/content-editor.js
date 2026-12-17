@@ -12,13 +12,6 @@
 
         let files = [];
         let nextToken = 1;
-        let existingMedia = {};
-        try {
-            existingMedia = JSON.parse(editor.dataset.existingMedia || '{}');
-        } catch (_) {
-            existingMedia = {};
-        }
-
         function makeToken() {
             return 'media-' + Date.now().toString(36) + '-' + (nextToken++).toString(36);
         }
@@ -34,7 +27,6 @@
             const end = textarea.selectionEnd ?? start;
             textarea.setRangeText(marker, start, end, 'end');
             textarea.focus();
-            renderLivePreview();
         }
         function syncFiles() {
             const transfer = new DataTransfer();
