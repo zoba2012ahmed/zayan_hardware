@@ -21,7 +21,7 @@ $checks = [
     'failed composer submissions preserve only approved text fields' =>
         str_contains($controller, "_SESSION['_old_post_composer']") && str_contains($controller, "'description' => mb_substr"),
     'failed CSRF requests do not persist attacker-controlled form input' =>
-        str_contains($controller, "return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.', false)") && str_contains($controller, 'bool $preserveComposerInput = true'),
+        str_contains($controller, "return \$this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.', false)") && str_contains($controller, 'bool $preserveComposerInput = true'),
     'composer restores submitted text and device fields' =>
         str_contains($view, "oldInput['description']") && str_contains($view, "oldInput['device_model']"),
     'step count is rejected instead of silently truncated' =>
