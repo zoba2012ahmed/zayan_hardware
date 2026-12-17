@@ -43,3 +43,6 @@ The local pre-launch XAMPP database is not assumed disposable. Any additive upgr
 - New issue columns: paused_at, paused_by.
 - New reply columns: outcome_status, requires_owner_response, owner_response_started_at.
 - The upgrader also extends the rating event enum idempotently to include qualifying_comment.
+
+## Existing-schema upgrade integration fixture
+The database CI matrix creates a synthetic pre-feature schema using tests/database/pre_profile_reputation_schema.sql, runs the upgrader twice to verify idempotency, asserts all eight new columns and five new tables, then restores the generated backup into a second disposable database. This exercises the actual additive DDL path rather than only running the upgrader against a fresh schema that already contains the new objects.
