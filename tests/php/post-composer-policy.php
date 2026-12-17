@@ -23,7 +23,7 @@ $checks = [
     'composer restores submitted text and device fields' =>
         str_contains($view, "oldInput['description']") && str_contains($view, "oldInput['device_model']"),
     'step count is rejected instead of silently truncated' =>
-        str_contains($controller, 'count($steps) > 30') && !str_contains($controller, 'array_slice($steps, 0, 30)'),
+        str_contains($controller, 'count($steps) > 30') && !str_contains($controller, 'array_slice($steps, 0, 30)), static fn'),
     'server verifies actual upload size and duplicate content' =>
         str_contains($service, '$actualSize !== $size') && str_contains($service, "hash_file('sha256', \$tmp)") && str_contains($service, "'duplicate_upload'"),
     'client enforces 8 MiB and duplicate checks on add and replace' =>
