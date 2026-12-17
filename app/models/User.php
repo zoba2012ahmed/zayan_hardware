@@ -205,7 +205,7 @@ final class User extends Model
             )->execute([$newPasswordHash, $userId]);
             $pdo->commit();
             return true;
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
