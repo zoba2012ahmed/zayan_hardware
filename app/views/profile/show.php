@@ -39,7 +39,7 @@ $workshopPosts = $workshopPosts ?? [];
 
         <?php if ($skillRatings) : ?>
             <section class="profile-skills" aria-labelledby="profile-skills-title">
-                <h2 id="profile-skills-title" class="profile-section-title">تقييم المهارات</h2>
+                <h2 id="profile-skills-title" class="profile-section-title">نتائج اختبارات المهارات</h2>
                 <?php foreach ($skillRatings as $skillRating) : ?>
                     <div class="profile-skills__row"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small class="muted"><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div>
                 <?php endforeach; ?>
