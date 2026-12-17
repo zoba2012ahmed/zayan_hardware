@@ -52,6 +52,7 @@ final class AdminUserController extends Controller
             return $this->fail($returnPath, match ($e->getMessage()) {
                 'reputation_actor_not_authorized' => 'لا تملك صلاحية تسجيل مخالفة مؤكدة.',
                 'reputation_target_not_found' => 'العضو غير موجود أو محذوف.',
+                'duplicate_reputation_violation' => 'تم تسجيل مخالفة بنفس السبب لهذا العضو من قبل؛ تجنب الخصم المكرر.',
                 default => 'اكتب سببًا واضحًا من 10 إلى 255 حرفًا، ولا يمكنك تسجيل مخالفة على حسابك.',
             });
         }
