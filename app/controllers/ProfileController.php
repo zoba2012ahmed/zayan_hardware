@@ -45,6 +45,9 @@ final class ProfileController extends Controller
             'title' => $profile['display_name'],
             'active' => $isOwner ? 'profile' : '',
             'skillRatings' => User::skillRatings((int) $profile['id']),
+            'specializations' => User::profileSpecializations((int) $profile['id']),
+            'communityStats' => Issue::profileCommunityStats((int) $profile['id']),
+            'workshopPosts' => Issue::workshopPosts((int) $profile['id'], $me !== null ? (int) $me['id'] : null),
             'profile' => [
                 'id' => (int) $profile['id'],
                 'display_name' => $profile['display_name'],
