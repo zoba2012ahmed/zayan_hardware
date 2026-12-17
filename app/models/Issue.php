@@ -169,8 +169,8 @@ final class Issue extends Model
             );
             $stmt->execute([$issueId]);
             $ownerId = $stmt->fetchColumn();
-            if ($ownerId === false) throw new \\DomainException('workshop_post_not_found');
-            if ((int) $ownerId === $userId) throw new \\DomainException('cannot_like_own_work');
+            if ($ownerId === false) throw new \DomainException('workshop_post_not_found');
+            if ((int) $ownerId === $userId) throw new \DomainException('cannot_like_own_work');
 
             $stmt = $pdo->prepare('SELECT 1 FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
             $stmt->execute([$issueId, $userId]);
@@ -223,7 +223,7 @@ final class Issue extends Model
         $reason = trim($reason);
         if ($targetUserId < 1 || $actorUserId < 1 || $targetUserId === $actorUserId
             || mb_strlen($reason) < 10 || mb_strlen($reason) > 255) {
-            throw new \\DomainException('invalid_reputation_violation');
+            throw new \DomainException('invalid_reputation_violation');
         }
         $pdo = self::db();
         $pdo->beginTransaction();
@@ -233,11 +233,11 @@ final class Issue extends Model
             $actorRow = $actor->fetch();
             if (!$actorRow || $actorRow['account_status'] !== 'active'
                 || !in_array($actorRow['role'], ['moderator', 'admin'], true)) {
-                throw new \\DomainException('reputation_actor_not_authorized');
+                throw new \DomainException('reputation_actor_not_authorized');
             }
             $target = $pdo->prepare("SELECT id FROM users WHERE id = ? AND account_status <> 'deleted' FOR UPDATE");
             $target->execute([$targetUserId]);
-            if (!$target->fetchColumn()) throw new \\DomainException('reputation_target_not_found');
+            if (!$target->fetchColumn()) throw new \DomainException('reputation_target_not_found');
 
             $eventKey = 'moderation_violation:' . $targetUserId . ':' . bin2hex(random_bytes(16));
             $pdo->prepare('INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, -0.50, ?)')
@@ -251,7 +251,7 @@ final class Issue extends Model
                 hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown')),
             ]);
             $pdo->commit();
-        } catch (\\Throwable $e) {
+        } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
         }
