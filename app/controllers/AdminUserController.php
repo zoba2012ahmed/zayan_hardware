@@ -37,14 +37,14 @@ final class AdminUserController extends Controller
     {
         $actor = AuthService::user();
         if (!$actor || !in_array($actor['role'] ?? '', ['moderator', 'admin'], true)) return $this->redirect('/login');
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/admin/users', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
-        if (!RateLimiter::allowForUser('reputation.violation', (int) $actor['id'], 5, 3600, 10)) {
-            return $this->fail('/admin/users', 'تجاوزت الحد المسموح لتسجيل المخالفات. حاول لاحقًا.');
-        }
         $stmt = Database::connection()->prepare('SELECT username FROM users WHERE id = ?');
         $stmt->execute([$id]);
         $username = $stmt->fetchColumn();
         $returnPath = $username ? '/profile/' . rawurlencode((string) $username) : '/admin/users';
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail($returnPath, 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!RateLimiter::allowForUser('reputation.violation', (int) $actor['id'], 5, 3600, 10)) {
+            return $this->fail($returnPath, 'تجاوزت الحد المسموح لتسجيل المخالفات. حاول لاحقًا.');
+        }
         $reason = $this->text('reason');
         try {
             \App\Models\Issue::recordConfirmedReputationViolation($id, (int) $actor['id'], $reason);
