@@ -10,7 +10,7 @@ final class InteractionRating extends Model
 {
     private const EVENT_TYPES = [
         'timely_reply', 'owner_follow_up', 'accepted_solution',
-        'like_given', 'like_received', 'response_overdue', 'manual_adjustment',
+        'like_given', 'like_received', 'qualifying_comment', 'response_overdue', 'manual_adjustment',
     ];
 
     public static function record(

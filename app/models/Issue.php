@@ -519,6 +519,14 @@ final class Issue extends Model
             $stmt->execute([$issueId, $parentReplyId, $userId, $body, $outcomeStatus, $requiresOwnerResponse]);
             $replyId = (int) $pdo->lastInsertId();
 
+            if (!$isOwnerReply) {
+                InteractionRating::record(
+                    $pdo, $userId, $ownerId, 'qualifying_comment', 'issue', $issueId,
+                    'issue:' . $issueId . ':qualifying-comment:user:' . $userId, 0.005,
+                    'مساهمة نقاشية واحدة محتسبة على المنشور'
+                );
+            }
+
             if ($isOwnerReply) {
                 $pending = $pdo->prepare(
                     'SELECT user_id FROM issue_replies

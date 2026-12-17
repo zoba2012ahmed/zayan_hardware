@@ -1295,7 +1295,7 @@ CREATE TABLE interaction_rating_events (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     user_id BIGINT UNSIGNED NOT NULL,
     source_user_id BIGINT UNSIGNED NULL,
-    event_type ENUM('timely_reply','owner_follow_up','accepted_solution','like_given','like_received','response_overdue','manual_adjustment') NOT NULL,
+    event_type ENUM('timely_reply','owner_follow_up','accepted_solution','like_given','like_received','qualifying_comment','response_overdue','manual_adjustment') NOT NULL,
     source_type VARCHAR(40) NOT NULL,
     source_id BIGINT UNSIGNED NULL,
     source_event_key VARCHAR(190) NOT NULL,

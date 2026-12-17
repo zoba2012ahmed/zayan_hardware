@@ -133,12 +133,29 @@ final class WorkbenchItem extends Model
 
     public static function addComment(int $itemId, int $userId, string $body): int
     {
-        $stmt = self::db()->prepare("SELECT id FROM workbench_items WHERE id = ? AND visibility = 'public' AND deleted_at IS NULL LIMIT 1");
-        $stmt->execute([$itemId]);
-        if (!$stmt->fetchColumn()) throw new \DomainException('workbench_item_unavailable');
-        $insert = self::db()->prepare('INSERT INTO workbench_item_comments (item_id, user_id, body) VALUES (?, ?, ?)');
-        $insert->execute([$itemId, $userId, $body]);
-        return (int) self::db()->lastInsertId();
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare("SELECT user_id FROM workbench_items WHERE id = ? AND visibility = 'public' AND deleted_at IS NULL FOR UPDATE");
+            $stmt->execute([$itemId]);
+            $ownerId = $stmt->fetchColumn();
+            if ($ownerId === false) throw new \DomainException('workbench_item_unavailable');
+            $insert = $pdo->prepare('INSERT INTO workbench_item_comments (item_id, user_id, body) VALUES (?, ?, ?)');
+            $insert->execute([$itemId, $userId, $body]);
+            $commentId = (int) $pdo->lastInsertId();
+            if ((int) $ownerId !== $userId) {
+                InteractionRating::record(
+                    $pdo, $userId, (int) $ownerId, 'qualifying_comment', 'workbench_item', $itemId,
+                    'workbench-item:' . $itemId . ':qualifying-comment:user:' . $userId, 0.005,
+                    'مساهمة نقاشية واحدة على العمل'
+                );
+            }
+            $pdo->commit();
+            return $commentId;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function deleteComment(int $commentId, int $actorId): void
