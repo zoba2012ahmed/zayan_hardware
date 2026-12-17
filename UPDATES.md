@@ -3,7 +3,7 @@
 - **Type:** Feature / Security / Tests / Documentation
 - **Summary:** Implemented the owner-confirmed 0–5 community reputation score: new accounts start at 0; each approved confirmed repair solution adds 0.1; each active moderator/admin-confirmed violation deducts 0.5; the score is clamped to 0–5. Unconfirmed reports do not change reputation.
 - **Implementation:** Added `reputation_events.score_delta` to the canonical fresh-install schema, award +0.10 atomically with the existing approved-solution event, aggregate the clamped score in public profile statistics, and display five stars plus the exact numeric score. Added a CSRF-protected, rate-limited moderation POST action with role/target checks, reason validation, transactional event insertion and security audit logging. Skill-test scores remain separate.
-- **Tests:** Added synthetic integration coverage for zero baseline, confirmed deduction, audit record, self-target and non-moderator rejection, positive recovery and score cap. Tests have not been executed.
+- **Tests:** Added synthetic integration coverage for zero baseline, confirmed deduction, duplicate-submission rejection, audit record, self-target and non-moderator rejection, actual approved-result +0.1 award, positive recovery and score cap. Tests have not been executed.
 - **Safety:** No peer-rating endpoint, public report-to-deduction path, or automatic penalty for unconfirmed reports. No live DB, local XAMPP files, or uploads changed.
 - **Git:** Branch `feat/member-workshop-profiles-20261218`; latest source commit `6319a11a3fa9a94a2bda142a5b1a394635954ee2`; no PR or merge.
 - **Verification:** No PHP lint, integration test, CI, or mobile runtime check executed. GitHub Actions remain deferred until the spending budget can be verified.
