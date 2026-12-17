@@ -1,3 +1,10 @@
+## 2026-12-17 — Post details and shared edit flow in progress
+- Branch: `fix/post-composer-reliability-20261217`; PR #9 remains draft/open/unmerged and targets `main`.
+- Implemented in source: type-specific post details and discussion; one-time solution acceptance with a +1 event in the existing `reputation_events` ledger; accepted reply immutability across repair rejection/reopen; shared create/edit composer; preservation of existing attachments with a combined attachment cap; removal of only the live text preview.
+- No schema change is required. Existing `issues.accepted_reply_id` and unique `reputation_events.event_key` are reused.
+- Existing attachments are retained during edit and new images can be added. Removing existing published attachments remains unimplemented to avoid unsafe file/database deletion.
+- CI on the latest commit and browser/mobile runtime checks remain pending.
+
 ## 2026-12-14 — Final greenfield schema CI verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
