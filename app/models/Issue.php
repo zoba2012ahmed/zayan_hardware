@@ -203,7 +203,8 @@ final class Issue extends Model
                  JOIN issues i ON i.id = ir.issue_id
                  WHERE r.user_id = ? AND ir.review_status = 'approved'
                    AND ir.was_repaired = 1 AND i.deleted_at IS NULL) AS approved_solutions,
-                (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points"
+                (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points,
+                (SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?) AS reputation_score"
         );
         $stmt->execute([$userId, $userId, $userId, $userId]);
         $row = $stmt->fetch() ?: [];
