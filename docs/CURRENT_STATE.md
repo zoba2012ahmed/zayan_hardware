@@ -1,3 +1,9 @@
+## 2026-12-18 — Local experimental database reset authorization reconfirmed
+
+- Owner explicitly authorizes dropping/replacing the current pre-launch local experimental database and creating a fresh one from the canonical `database/fresh_install.sql`; preserving old experimental rows is not required.
+- Before execution, verify the exact local project path, active DB host/port, and `DB_NAME` without exposing credentials. Stop if the target is ambiguous or is not the local experimental database. This does not authorize touching hosted/shared/production data or future customer records.
+- Policy recorded in `AGENTS.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, and `PLAN.md`. This is authorization only; no local DB operation has yet been performed.
+
 ## 2026-12-18 — Member workshop profile feature started
 
 - PR #8 is confirmed merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`; the prior handoff's “open/draft” status was stale.
