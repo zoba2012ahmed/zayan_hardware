@@ -447,11 +447,7 @@ final class IssueController extends Controller
             // a later read failure must not make a saved reply look unpublished.
             $issue = Issue::find($id);
             $replyTitle = $issue && $issue['content_type'] === 'help_request' ? 'رد جديد على طلب المساعدة' : 'تعليق جديد على مشاركتك';
-            $outcomeStatus = $this->string('outcome_status');
-            $allowedOutcomes = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
-            if (!$issue || $issue['content_type'] !== 'help_request' || !in_array($outcomeStatus, $allowedOutcomes, true)) {
-                $outcomeStatus = 'not_tested';
-            }
+            $outcomeStatus = 'not_tested';
             $created = (new ContentWriteService(Database::connection()))->createReply(
                 $id,
                 (int) $user['id'],

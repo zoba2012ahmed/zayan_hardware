@@ -40,6 +40,14 @@ $checks = [
         && str_contains($s['issue'], '$followUpCap'),
     'timely reply reward is capped per issue per day' =>
         str_contains($s['issue'], '$timelyCap') && str_contains($s['issue'], 'timely_reply'),
+    'only the post owner can set a reply outcome and success requires an accepted reply' =>
+        str_contains($s['issue'], 'public static function setReplyOutcome')
+        && str_contains($s['issue'], 'solution_must_be_accepted_first')
+        && str_contains($s['issue'], 'solution_outcome_not_confirmed')
+        && str_contains($s['controller'], 'Issue::setReplyOutcome'),
+    'new replies always start untested and cannot self-mark as successful' =>
+        str_contains($s['issue'], '$outcomeStatus = \'not_tested\';')
+        && str_contains($s['controller'], '$outcomeStatus = \'not_tested\';'),
     'successful solution rating is recorded only after owner confirmation' =>
         str_contains($s['issue'], 'owner-confirmed-solution')
         && str_contains($s['issue'], 'public static function confirmRepair'),

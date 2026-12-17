@@ -541,6 +541,8 @@ final class Issue extends Model
     ): int {
         $allowedOutcomes = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
         if (!in_array($outcomeStatus, $allowedOutcomes, true)) throw new \DomainException('invalid_reply_outcome');
+        // New replies always start as untested. Only the issue owner may later set a result.
+        $outcomeStatus = 'not_tested';
         $pdo = self::db();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) $pdo->beginTransaction();
