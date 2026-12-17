@@ -32,6 +32,18 @@
 
 ## 4. Active Tasks
 
+### POST-DETAILS-001 — Improve post details, final solution rewards, and shared edit flow
+- **Description:** Organize help requests and knowledge shares differently, make solution acceptance final and award one point through the existing reputation ledger, and reuse the direct-publish composer for editing.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Type-specific details/discussions; only the owner can accept a non-owned reply belonging to the same help request; acceptance and one-point ledger insert are atomic/idempotent; accepted reply cannot be changed or cleared; edit GET/POST reuses the create composer; existing attachments remain intact and the combined attachment limit is enforced; live text preview is removed while image previews remain; mobile and desktop flows are verified.
+- **Dependencies:** Existing `accepted_reply_id`, `reputation_events`, content writer, composer JavaScript, CSRF, and rate limiting.
+- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/models/Issue.php`, `app/services/ContentWriteService.php`, `app/views/issues/create.php`, `app/views/issues/show.php`, `app/views/partials/content-editor.php`, `public/js/post-composer.js`, `public/js/content-editor.js`, `public/css/issue-discussion.css`, `tests/php/post-composer-policy.php`, `UPDATES.md`, `PLAN.md`.
+- **Test Results:** Focused policy checks added; CI and runtime verification pending on the latest commit.
+- **Commit/PR:** Branch `fix/post-composer-reliability-20261217`; Draft PR #9; unmerged.
+- **Implementation Notes:** No parallel points system or schema change. Existing attachments are preserved during editing and new images can be added up to the combined 8-attachment cap. Removing existing published attachments remains out of scope pending a safe filesystem/database deletion workflow.
+
+
 ### COMPOSER-RELIABILITY-001 — Harden direct post publishing
 - **Description:** Repair the existing single-screen direct-publish composer without changing its layout or adding drafts, autosave, audio, parallel persistence, or a new schema. Preserve the two post types, one writing area, optional device and steps sections, image preview/replace/remove, and direct publishing.
 - **Priority:** P1
