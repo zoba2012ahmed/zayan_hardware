@@ -56,11 +56,11 @@ final class ContentEditorService
             if (!isset($allowed[$mime])) throw new \DomainException('invalid_upload_type');
             $actualSize = filesize($tmp);
             if (!is_int($actualSize) || $actualSize !== $size || $actualSize < 1 || $actualSize > 8 * 1024 * 1024) {
-                throw new \\DomainException('invalid_upload_size');
+                throw new \DomainException('invalid_upload_size');
             }
             $fileHash = hash_file('sha256', $tmp);
             if (!is_string($fileHash) || isset($seenFiles[$fileHash])) {
-                throw new \\DomainException('duplicate_upload');
+                throw new \DomainException('duplicate_upload');
             }
             $seenFiles[$fileHash] = true;
             if (str_starts_with($mime, 'image/')) {
