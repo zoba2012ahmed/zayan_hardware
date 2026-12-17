@@ -57,8 +57,15 @@ final class IssueController extends Controller
         $type = $this->string('content_type');
         $description = trim($this->string('description'));
         $deviceModel = trim($this->string('device_model'));
-        if (!in_array($type, ['help_request', 'knowledge_share'], true)) return $this->fail('/issues/create', 'اختار نوع المنشور.');
-        if (mb_strlen($description) < 10 || mb_strlen($description) > 10000 || mb_strlen($deviceModel) > 120) return $this->fail('/issues/create', 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
+        if (!in_array($type, ['help_request', 'knowledge_share', 'work_showcase'], true)) return $this->fail('/issues/create', 'اختار نوع المنشور.');
+        $descriptionLength = mb_strlen($description);
+        if (($type === 'work_showcase' && $descriptionLength > 1000)
+            || ($type !== 'work_showcase' && ($descriptionLength < 10 || $descriptionLength > 10000))
+            || mb_strlen($deviceModel) > 120) {
+            return $this->fail('/issues/create', $type === 'work_showcase'
+                ? 'الوصف المختصر اختياري ويجب ألا يتجاوز 1000 حرف.'
+                : 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
+        }
 
         $steps = $this->request->input('steps', []);
         if (!is_array($steps)) $steps = [];
@@ -79,9 +86,15 @@ final class IssueController extends Controller
             return $this->fail('/issues/create', $message);
         }
 
+        if ($type === 'work_showcase' && $uploads === []) {
+            return $this->fail('/issues/create', 'أضف صورة واحدة على الأقل لعرض شغلك في طاولتك.');
+        }
+
         $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
         $title = trim(mb_substr($firstSentence, 0, 180));
+        if ($type === 'work_showcase' && $title === '') $title = 'عرض عمل';
         if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
+        if ($title === '') $title = 'عرض عمل';
 
         try {
             $issueId = (new ContentWriteService(Database::connection()))->createIssue(
