@@ -19,7 +19,7 @@ final class Issue extends Model
                     m.commercial_name AS model_commercial_name, m.model_code AS model_code,
                     (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.deleted_at IS NULL) AS reply_count,
                     (SELECT COUNT(*) FROM issue_likes il WHERE il.issue_id = i.id) AS like_count,
-                    (SELECT TIMESTAMPDIFF(MINUTE, MIN(waiting.created_at), UTC_TIMESTAMP()) FROM issue_replies waiting WHERE waiting.issue_id = i.id AND waiting.requires_owner_response = 1 AND waiting.deleted_at IS NULL) AS owner_response_wait_minutes,
+                    (SELECT TIMESTAMPDIFF(MINUTE, MIN(COALESCE(waiting.owner_response_started_at, waiting.created_at)), UTC_TIMESTAMP()) FROM issue_replies waiting WHERE waiting.issue_id = i.id AND waiting.requires_owner_response = 1 AND waiting.deleted_at IS NULL) AS owner_response_wait_minutes,
                     (SELECT ir.id FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_result_id,
                     (SELECT ir.review_status FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_result_review,
                     (SELECT ir.was_repaired FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_was_repaired,
@@ -161,8 +161,8 @@ final class Issue extends Model
     public static function pendingOwnerResponsesForUser(int $userId): array
     {
         $stmt = self::db()->prepare(
-            "SELECT i.id, i.title, MIN(r.created_at) AS oldest_waiting_at,
-                    TIMESTAMPDIFF(MINUTE, MIN(r.created_at), UTC_TIMESTAMP()) AS wait_minutes
+            "SELECT i.id, i.title, MIN(COALESCE(r.owner_response_started_at, r.created_at)) AS oldest_waiting_at,
+                    TIMESTAMPDIFF(MINUTE, MIN(COALESCE(r.owner_response_started_at, r.created_at)), UTC_TIMESTAMP()) AS wait_minutes
              FROM issues i JOIN issue_replies r ON r.issue_id = i.id
              WHERE i.user_id = ? AND i.status IN ('open','in_progress')
                AND i.paused_at IS NULL AND i.deleted_at IS NULL
@@ -243,13 +243,34 @@ final class Issue extends Model
 
     public static function resume(int $issueId, int $ownerId): void
     {
-        $stmt = self::db()->prepare(
-            "UPDATE issues SET paused_at = NULL, paused_by = NULL, updated_at = UTC_TIMESTAMP()
-             WHERE id = ? AND user_id = ? AND paused_at IS NOT NULL
-               AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL"
-        );
-        $stmt->execute([$issueId, $ownerId]);
-        if ($stmt->rowCount() !== 1) throw new \DomainException('issue_not_resumable');
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $lock = $pdo->prepare(
+                "SELECT paused_at FROM issues WHERE id = ? AND user_id = ? AND paused_at IS NOT NULL
+                 AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE"
+            );
+            $lock->execute([$issueId, $ownerId]);
+            if (!$lock->fetchColumn()) throw new \DomainException('issue_not_resumable');
+
+            $pdo->prepare(
+                "UPDATE issue_replies r JOIN issues i ON i.id = r.issue_id
+                 SET r.owner_response_started_at = DATE_ADD(
+                     COALESCE(r.owner_response_started_at, r.created_at),
+                     INTERVAL TIMESTAMPDIFF(SECOND, i.paused_at, UTC_TIMESTAMP()) SECOND
+                 )
+                 WHERE i.id = ? AND r.requires_owner_response = 1 AND r.deleted_at IS NULL"
+            )->execute([$issueId]);
+
+            $pdo->prepare(
+                "UPDATE issues SET paused_at = NULL, paused_by = NULL, updated_at = UTC_TIMESTAMP()
+                 WHERE id = ? AND user_id = ? AND paused_at IS NOT NULL"
+            )->execute([$issueId, $ownerId]);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function deleteIssue(int $issueId, int $ownerId): void
@@ -513,10 +534,10 @@ final class Issue extends Model
 
             $requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null) ? 1 : 0;
             $stmt = $pdo->prepare(
-                'INSERT INTO issue_replies (issue_id, parent_reply_id, user_id, body, outcome_status, requires_owner_response)
-                 VALUES (?, ?, ?, ?, ?, ?)'
+                'INSERT INTO issue_replies (issue_id, parent_reply_id, user_id, body, outcome_status, requires_owner_response, owner_response_started_at)
+                 VALUES (?, ?, ?, ?, ?, ?, IF(?, UTC_TIMESTAMP(), NULL))'
             );
-            $stmt->execute([$issueId, $parentReplyId, $userId, $body, $outcomeStatus, $requiresOwnerResponse]);
+            $stmt->execute([$issueId, $parentReplyId, $userId, $body, $outcomeStatus, $requiresOwnerResponse, $requiresOwnerResponse]);
             $replyId = (int) $pdo->lastInsertId();
 
             if (!$isOwnerReply) {
@@ -539,7 +560,7 @@ final class Issue extends Model
                     $followUpCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'owner_follow_up' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
                     $followUpCap->execute([$userId, $issueId]);
                     $pdo->prepare(
-                        'UPDATE issue_replies SET requires_owner_response = 0
+                        'UPDATE issue_replies SET requires_owner_response = 0, owner_response_started_at = NULL
                          WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL'
                     )->execute([$issueId]);
                     if ((int) $followUpCap->fetchColumn() === 0) InteractionRating::record(

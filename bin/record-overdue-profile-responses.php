@@ -39,7 +39,7 @@ try {
                SELECT 1 FROM issue_replies pending
                WHERE pending.issue_id = i.id AND pending.requires_owner_response = 1
                  AND pending.deleted_at IS NULL
-                 AND pending.created_at <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)
+                 AND COALESCE(pending.owner_response_started_at, pending.created_at) <= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 24 HOUR)
            )"
     );
     foreach ($stmt->fetchAll(PDO::FETCH_ASSOC) as $row) {

@@ -130,6 +130,7 @@ try {
     $addColumn('issues', 'paused_by', 'BIGINT UNSIGNED NULL');
     $addColumn('issue_replies', 'outcome_status', "ENUM('error_found','not_solved','solution_worked','not_tested') NULL");
     $addColumn('issue_replies', 'requires_owner_response', 'TINYINT(1) NOT NULL DEFAULT 0');
+    $addColumn('issue_replies', 'owner_response_started_at', 'DATETIME NULL');
 
     $tableSql = [
         'workbench_items' => "CREATE TABLE workbench_items (
