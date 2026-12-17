@@ -29,6 +29,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/issues/{id}/edit` | `IssueController::edit()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/delete` | `IssueController::deleteIssue()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/vote` | `IssueController::vote()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/issues/{id}/like` | `IssueController::toggleWorkshopLike()` | Authenticated (Router default) | CSRF + per-user rate limit + work_showcase ownership/type check + unique per-user like |
 | POST | `/issues/{id}/accept` | `IssueController::accept()` | Authenticated (Router default) | Delegated to CSRF-guarded method |
 | POST | `/issues/{id}/close` | `IssueController::close()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/reopen` | `IssueController::reopen()` | Authenticated (Router default) | Direct or delegate checked by CI |
