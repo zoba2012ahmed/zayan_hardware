@@ -31,20 +31,20 @@
             <?php if ($profile['level'] !== '') : ?>
                 <div><dt>المستوى</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div>
             <?php endif; ?>
-        <?php endif; ?>
             <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
             <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
             <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
         </dl>
         </section>
 
-        <?php if ($skillRatings) : ?>
+        <?php if ($profile['technical_visible'] && $skillRatings) : ?>
             <section class="profile-skills" aria-labelledby="profile-skills-title">
                 <h2 id="profile-skills-title" class="profile-section-title">تقييم المهارات</h2>
                 <?php foreach ($skillRatings as $skillRating) : ?>
                     <div class="profile-skills__row"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small class="muted"><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div>
                 <?php endforeach; ?>
             </section>
+        <?php endif; ?>
         <?php endif; ?>
 
         <?php if ($profile['is_owner']) : ?>
