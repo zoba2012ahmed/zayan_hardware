@@ -100,6 +100,16 @@ CREATE TABLE IF NOT EXISTS issue_attachments (
     CONSTRAINT fk_issue_attachments_user FOREIGN KEY (uploaded_by) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS issue_likes (
+    issue_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (issue_id, user_id),
+    KEY idx_issue_likes_user_created (user_id, created_at),
+    CONSTRAINT fk_issue_likes_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_likes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS issue_replies (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     issue_id BIGINT UNSIGNED NOT NULL,
@@ -447,7 +457,7 @@ CREATE TABLE IF NOT EXISTS featured_home_issues (
 -- Zayan Hardware: enable the three supported post types without replacing legacy issue records.
 -- Run once against the intended application database after backing it up.
 ALTER TABLE issues
-    ADD COLUMN content_type ENUM('help_request','knowledge_share') NOT NULL DEFAULT 'help_request' AFTER user_id,
+    ADD COLUMN content_type ENUM('help_request','knowledge_share','work_showcase') NOT NULL DEFAULT 'help_request' AFTER user_id,
     MODIFY device_model VARCHAR(120) NULL,
     MODIFY category VARCHAR(40) NULL,
     MODIFY status ENUM('open','in_progress','awaiting_confirmation','resolved','closed_unresolved') NOT NULL DEFAULT 'open',
