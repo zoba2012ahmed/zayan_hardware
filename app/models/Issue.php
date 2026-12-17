@@ -206,7 +206,7 @@ final class Issue extends Model
                 (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points,
                 (SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?) AS reputation_score"
         );
-        $stmt->execute([$userId, $userId, $userId, $userId]);
+        $stmt->execute([$userId, $userId, $userId, $userId, $userId]);
         $row = $stmt->fetch() ?: [];
         return [
             'likes_received' => (int) ($row['likes_received'] ?? 0),
