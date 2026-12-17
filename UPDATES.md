@@ -1,3 +1,10 @@
+## 2026-12-17 — Profile and post-lifecycle source audit expanded
+- Verified the current profile query and template: social identity, role label, technical specialization/experience/workshop, and skill-assessment percentages are currently combined. The redesign separates them without deleting skill history.
+- Verified /settings is currently an avatar/help-availability settings page with navigation shortcuts, not a unified account-settings center.
+- Verified the existing reputation_events table is the points ledger, reply_votes are helpful-reply votes, and the canonical schema has no general Workbench gallery or interaction-rating event store.
+- Added docs/profile-reputation-design.md as the confirmed behavior specification and added POST-LIFECYCLE-001 to PLAN.md for reply outcomes, owner pause/resume, and response-activity indicators.
+- No application source, schema, or tests changed in this documentation checkpoint. Implementation and verification remain pending; GitHub source inspection only.
+
 ## 2026-12-17 — Profile, reputation, and Workbench redesign audit started
 - Confirmed Workbench privacy: public by default, with per-item hide/show, edit, and delete controls.
 - Source audit found `/workbench` is currently a help-request tracking dashboard; the new image gallery must be additive and must not replace that workflow.

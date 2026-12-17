@@ -1,3 +1,10 @@
+## 2026-12-17 — Profile and post-lifecycle audit expanded
+- Working branch: feat/profile-reputation-workbench-20261217; documentation checkpoint builds on f86256df7979268297c903e2389cd2fc7657617c.
+- Confirmed existing profile and settings behavior is not yet the requested design. Technical skill ratings must remain separate from public interaction stars.
+- Confirmed no Workbench image-gallery persistence or dedicated interaction-rating event ledger exists in the canonical 36-table schema. reputation_events remains the points/rank ledger; reply_votes remain helpful-reply votes.
+- Added the design specification and queued the missing post lifecycle work in PLAN.md. No application source/schema implementation or tests have been run yet.
+- Critical database constraint: fresh_install.sql is fresh-database-only; the local existing database needs a separately reviewed additive upgrade path. Do not run the fresh-install SQL against it.
+
 ## 2026-12-17 — Profile/reputation/Workbench redesign audit in progress
 - Working branch: `feat/profile-reputation-workbench-20261217`, based on the unmerged PR #9 head `e9eb486cc75a6bf664cb271b7b73a2c271c716a0`.
 - Owner confirmed Workbench gallery items are public by default, with per-item hide/show, edit, and delete.

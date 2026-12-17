@@ -1,0 +1,71 @@
+# Profile, reputation, Workbench, and post-lifecycle design
+
+## Confirmed product decisions
+
+### Social profile
+- Identity consists of avatar, display name, @username, biography, community rank, public interaction stars, and optional last activity.
+- Community rank is assigned automatically from community points and can be hidden by its owner.
+- Interaction stars are public and always use a 0–5 scale. A new member starts at 5 stars.
+- Last activity can be disabled by the member.
+- Social identity must not display technical skill-assessment scores as a substitute for interaction quality.
+
+### Technical profile
+- Keep specialization, supported devices, experience, workshop, and technical skill assessments in a separate technical section.
+- The owner can edit technical details and choose whether the technical profile/specialization is public.
+- Preserve assessment history and existing skill-rating records.
+
+### Profile content areas
+1. **My Posts:** only original posts authored by the member (help requests and knowledge shares).
+2. **My Contributions:** accepted solutions and useful contributions only; do not duplicate all authored posts here.
+3. **My Workbench:** a distinct gallery of actual work images. Descriptions are optional. Items are public by default and individually support hide/show, edit, and delete by their owner. Each visible item supports comments and likes.
+4. **Technical Profile:** separate from social identity and from the interaction-star score.
+
+The existing /workbench request-tracking dashboard must remain available. The image gallery is additive and must not replace request tracking.
+
+### Account settings
+Provide one organized settings destination for account identity, technical profile and visibility, privacy controls, private rating/points report, Workbench management, security/sessions, and account actions. Existing avatar and help-availability controls must remain functional.
+
+## Reputation and interaction rating
+
+### Separate concepts
+- reputation_events remains the immutable community-points ledger and the source for automatic community rank.
+- Interaction stars are a separate 0–5 signal for reliability, constructive participation, and follow-through. They must not reuse technical skill percentages or mutate historical point events.
+- The public profile shows the current star score. Detailed event explanations, point history, overdue items, score trend, and next-rank progress are private to the account owner.
+
+### Rating behavior
+- Initial score: 5.0; hard bounds: 0.0–5.0.
+- Positive events recover a previously reduced score toward 5.0; they never push it above 5.0.
+- Negative events reduce the score gradually. Old events decay in influence so a member is not permanently defined by historic mistakes; recent behavior carries more weight.
+- Use a dedicated auditable event ledger with unique source-event identifiers. Replays and duplicate notifications must not create duplicate score changes.
+- Meaningful factors include timely replies, follow-up on authored requests, accepted useful solutions, and likes given/received at deliberately low differentiated weights.
+- A member receives at most one qualifying comment-activity credit per original post, regardless of how many comments they add there. Discussion itself remains unrestricted.
+- Penalize delayed follow-up only when an item actually requires the author's response. Do not penalize unanswered comments that are abusive, repetitive, informational-only, or otherwise do not require a reply; exclude paused and closed posts.
+- Prevent reciprocal like farming and coordinated artificial activity from dominating the score. Apply per-source caps, eligibility checks, and idempotency.
+
+### Private report
+Show points gained/lost with reasons, qualifying overdue posts, rating trend, current automatic rank, and the remaining points to the next rank. Keep the public star display separate from the private explanation ledger.
+
+## Post/reply lifecycle decisions
+
+- Reply outcome labels: «يوجد خطأ»، «لم ينجح»، «نجح الحل»، «لم تتم التجربة».
+- A reply's label is descriptive only. The post owner confirms actual repair success; only the existing owner-confirmed solution flow can resolve the issue and award its solution reward.
+- The owner overflow menu supports edit, delete/soft-delete, pause/resume, and permitted status changes.
+- Paused posts retain content/history but reject new replies, diagnostics, votes, and other interactions. The owner can resume them.
+- Response activity is measured from the oldest reply that genuinely requires the owner's response: green when none are pending, yellow at 1 hour, red at 24 hours. Exclude closed/paused posts and non-actionable comments.
+- Any reply-speed reward must be idempotent and resistant to self-replies, duplicate events, and farming.
+
+## Existing source constraints verified
+
+- /workbench currently calls Issue::workbench() and renders the member's help-request tracking dashboard. Preserve it.
+- The profile currently mixes social identity with technical fields and skill assessments.
+- reputation_events is the existing points ledger with unique event_key; preserve it and its history.
+- reply_votes are helpful votes on replies, not general post likes.
+- technician_profiles and user_device_specializations already hold technical-profile data; user_skill_ratings holds assessment-backed technical scores.
+- The canonical database has 36 tables and 29 triggers. database/fresh_install.sql is the sole schema definition; numbered migrations and the managed migration runner are retired. The existing local database cannot be upgraded by replaying fresh-install SQL.
+- Any new gallery, privacy, or interaction-rating persistence needs additive schema changes in the canonical SQL, integration tests on supported DB engines, and a reviewed safe upgrade procedure for the existing local database before issuing a one-command update.
+
+## Security and preservation requirements
+
+- All writes require CSRF, authentication, server-side ownership checks, input validation, rate limiting, and transactional consistency where multiple records/events are written.
+- Workbench image uploads must use existing private-media validation/storage conventions. Public visibility must be enforced by the server, not only by hiding controls in the UI.
+- Preserve existing technical posts, replies, attachments, skill assessments, reputation events, and audit history. No destructive migration or live database change is authorized by this design document.

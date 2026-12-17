@@ -43,6 +43,9 @@
   - Technical profile (specialization/devices and any retained experience/workshop fields) is separate from social identity; member controls its visibility and edits it in unified account settings.
   - One organized account-settings area covers account identity, technical profile, privacy, private rating/points report, Workbench management, security/sessions, and account actions.
   - Interaction rating is always on a 0–5 scale, starts at 5, and is public; detailed rating/points history is private to the account owner. Recent behavior weighs more than old behavior. Positive and negative factors are explainable, meaningful, and resistant to farming; likes given/received have limited differentiated weight; duplicate comments on one post do not multiply credit; confirmed accepted solutions have a distinct reward.
+  - Rating measures interaction and follow-through, never technical skill. Use a bounded, auditable event ledger with unique source-event keys and time decay; positive behavior restores lost stars toward 5, while negative behavior lowers the score gradually. Positive events cannot exceed 5 and raw like/comment volume cannot dominate.
+  - Count at most one qualifying comment contribution per member per original post, regardless of reply count. Exclude comments that do not require a response from response-delay penalties. Only the post owner confirms a successful repair; only that confirmation can award the accepted-solution outcome.
+  - Community points/rank remain based on reputation_events; interaction stars are computed separately from their own auditable events. Both may respond to meaningful activity, but neither is a proxy for technical skill.
   - Community points/rank and interaction stars remain conceptually distinct despite using the same underlying community activity signals. Rank is automatic and based on community points, not technical skill.
   - Preserve the existing reputation_events ledger and historical events; do not create a parallel points system. Do not conflate technical skill ratings with interaction stars.
   - All new/changed data access enforces server-side authentication, authorization, CSRF, validation, safe media handling, and rate limits. Any schema change requires reviewed fresh-install schema updates, safe data-preservation strategy, and tests; no production data or live DB changes.
@@ -64,6 +67,21 @@
 - **Implementation Notes:** No parallel points system or schema change. Existing attachments are preserved during editing and new images can be added up to the combined 8-attachment cap. Removing existing published attachments remains out of scope pending a safe filesystem/database deletion workflow.
 
 
+### POST-LIFECYCLE-001 — Add reply outcomes, owner controls, and response activity indicators
+- **Description:** Complete the requested interaction lifecycle on help posts and knowledge shares without weakening existing owner-confirmed repair acceptance.
+- **Priority:** P1
+- **State:** PENDING
+- **Acceptance Criteria:**
+  - Replies support the prepared outcome labels: «يوجد خطأ»، «لم ينجح»، «نجح الحل»، and «لم تتم التجربة»; the post owner alone can confirm repair success, and a reply label alone never marks the issue resolved or awards a solution reward.
+  - The post owner's overflow menu supports edit, delete/soft-delete, pause/resume, and allowed status changes. Pausing blocks all new replies, diagnostics, votes, and other interactions while retaining the post and its history; the owner can resume it.
+  - A response-activity indicator is based on the oldest reply that genuinely requires an owner response: green when none are pending, yellow from 1 hour, red from 24 hours. Exclude closed/paused posts and comments that do not need a response.
+  - Reply-speed rewards are idempotent, fair, and protected against self-replies, duplicate events, and artificial activity.
+  - All mutations enforce CSRF, authentication, owner/object authorization, validation, rate limits, and transactional event writes.
+- **Dependencies:** Review existing issue/reply lifecycle, current result confirmation, notification behavior, and the rating/points event model. Add schema only through the reviewed canonical fresh-install path plus a safe existing-local-database upgrade plan.
+- **Affected Files:** config/routes.php, app/controllers/IssueController.php, app/models/Issue.php, app/views/issues/show.php, relevant issue CSS/JS, database/fresh_install.sql, focused PHP/database tests, PLAN.md, UPDATES.md, and security documentation.
+- **Test Results:** Not started; source audit confirms current status lifecycle exists but pause state, reply outcome metadata, and response-activity rules need implementation.
+- **Commit/PR:** To be implemented on feat/profile-reputation-workbench-20261217; no PR opened.
+- **Implementation Notes:** Preserve the existing one-time accepted-solution reward and owner confirmation flow. Never treat a reply's self-selected status as proof that a repair succeeded.
 ### COMPOSER-RELIABILITY-001 — Harden direct post publishing
 - **Description:** Repair the existing single-screen direct-publish composer without changing its layout or adding drafts, autosave, audio, parallel persistence, or a new schema. Preserve the two post types, one writing area, optional device and steps sections, image preview/replace/remove, and direct publishing.
 - **Priority:** P1
@@ -322,4 +340,4 @@
 
 ## 12. Next Priority
 
-Next priority: complete the profile/reputation source audit and specify the explainable 0–5 interaction-rating formula and event policy before implementation. PR #9 remains a separate draft release gate.
+Next priority: implement the additive profile/reputation data model and safe local upgrade path after completing the source audit. Keep POST-LIFECYCLE-001 queued for reply outcomes, pause/resume, and response-activity work. PR #9 remains a separate draft release gate.
