@@ -81,7 +81,7 @@ jobs:
           test "${upgrade_tables}" -eq 10
           upgrade_columns="$(mysql -N -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_test -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'zayan_profile_upgrade_test' AND ((table_name = 'users' AND column_name IN ('community_rank_hidden','show_last_activity','technical_profile_public','social_bio')) OR (table_name = 'issues' AND column_name IN ('paused_at','paused_by')) OR (table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response','owner_response_started_at')));")"
           test "${upgrade_columns}" -eq 9
-          upgrade_backup="$(find storage/private/backups -type f -name 'pre-profile-reputation-v1-*.sql' -printf '%T@ %p\\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          upgrade_backup="$(find storage/private/backups -type f -name 'pre-profile-reputation-v1-*.sql' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
           test -n "${upgrade_backup}" && test -s "${upgrade_backup}"
           mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE zayan_profile_upgrade_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
           mysql -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_restore_test < "${upgrade_backup}"
@@ -118,6 +118,8 @@ jobs:
           test "${auth_version_columns}" -eq 1
           profile_privacy_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'users' AND column_name IN ('community_rank_hidden','show_last_activity','technical_profile_public');")"
           test "${profile_privacy_columns}" -eq 3
+          social_bio_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'users' AND column_name = 'social_bio';")"
+          test "${social_bio_columns}" -eq 1
           issue_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issues' AND column_name IN ('paused_at','paused_by');")"
           test "${issue_lifecycle_columns}" -eq 2
           reply_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response','owner_response_started_at');")"
