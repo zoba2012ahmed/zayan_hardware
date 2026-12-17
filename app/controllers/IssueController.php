@@ -51,7 +51,8 @@ final class IssueController extends Controller
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
         if (!$this->request->isPost()) return $this->renderComposer($user);
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.', false);
+        if (!$this->consumeComposerToken()) return $this->fail('/issues/create', 'تم استلام طلب النشر بالفعل أو انتهت صلاحيته. راجع المنشورات قبل إعادة المحاولة.');
         if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) return $this->fail('/issues/create', 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
 
         $type = $this->string('content_type');
@@ -61,9 +62,11 @@ final class IssueController extends Controller
         if (mb_strlen($description) < 10 || mb_strlen($description) > 10000 || mb_strlen($deviceModel) > 120) return $this->fail('/issues/create', 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
 
         $steps = $this->request->input('steps', []);
-        if (!is_array($steps)) $steps = [];
-        $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', array_slice($steps, 0, 30)), static fn (string $step): bool => $step !== ''));
+        if (!is_array($steps)) return $this->fail('/issues/create', 'بيانات الخطوات غير صحيحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (count($steps) > 30) return $this->fail('/issues/create', 'الحد الأقصى 30 خطوة أو فحصًا.');
+        $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', $steps), static fn (string $step): bool => $step !== ''));
         foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail('/issues/create', 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
+        if ($type === 'knowledge_share') { $deviceModel = ''; $steps = []; }
 
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
@@ -73,6 +76,7 @@ final class IssueController extends Controller
                 'too_many_uploads' => 'الحد الأقصى 8 صور للمنشور الواحد.',
                 'invalid_upload_size' => 'إحدى الصور غير صالحة أو أكبر من 8 ميجابايت.',
                 'invalid_image_dimensions' => 'أبعاد إحدى الصور كبيرة جدًا.',
+                'duplicate_upload' => 'لا يمكن إرفاق الصورة نفسها أكثر من مرة.',
                 'image_only', 'invalid_upload_type' => 'المسموح به صور JPG أو PNG أو WEBP أو GIF فقط.',
                 default => 'تعذر قراءة الصور. اختار الصور مرة أخرى.',
             };
@@ -99,9 +103,40 @@ final class IssueController extends Controller
         }
     }
 
-    private function renderComposer(array $user): Response
+    private function renderComposer(array $user, ?array $issue = null): Response
     {
-        return $this->view('issues/create', ['title' => 'إنشاء منشور', 'active' => 'add', 'currentUser' => $user]);
+        if (session_status() === PHP_SESSION_ACTIVE) {
+            $_SESSION['post_composer_token'] = bin2hex(random_bytes(32));
+            $oldInput = $_SESSION['_old_post_composer'] ?? [];
+            unset($_SESSION['_old_post_composer']);
+        } else {
+            $oldInput = [];
+        }
+        if (!is_array($oldInput)) $oldInput = [];
+        if ($issue !== null) { $oldInput = []; unset($_SESSION['_old_post_composer']); }
+
+        return $this->view('issues/create', [
+            'title' => $issue ? 'تعديل المنشور' : 'إنشاء منشور',
+            'active' => $issue ? 'home' : 'add',
+            'currentUser' => $user,
+            'oldInput' => $oldInput,
+            'composerToken' => (string) ($_SESSION['post_composer_token'] ?? ''),
+            'isEditing' => $issue !== null,
+            'issue' => $issue,
+            'attachments' => $issue ? Issue::attachments((int) $issue['id']) : [],
+        ]);
+    }
+
+    private function consumeComposerToken(): bool
+    {
+        if (session_status() !== PHP_SESSION_ACTIVE) return false;
+        $expected = $_SESSION['post_composer_token'] ?? '';
+        $provided = $this->string('composer_token');
+        unset($_SESSION['post_composer_token']);
+
+        return is_string($expected) && $expected !== ''
+            && $provided !== ''
+            && hash_equals($expected, $provided);
     }
 
     public function deleteIssue(int $id): Response
@@ -464,48 +499,64 @@ final class IssueController extends Controller
 
     public function edit(int $id): Response
     {
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
+        $issue = Issue::find($id);
+        if (!$issue || (int) $issue['user_id'] !== (int) $user['id']
+            || !in_array($issue['status'], ['open', 'in_progress'], true)) {
+            return $this->fail('/issues/' . $id, 'لا تملك صلاحية تعديل هذا المنشور أو أن النقاش مغلق.');
+        }
+        if (!$this->request->isPost()) return $this->renderComposer($user, $issue);
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         if (!RateLimiter::allowForUser('issues.edit', (int) $user['id'], 10, 600, 30)) {
             return $this->fail('/issues/' . $id, 'عدد تعديلات المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
         }
-        $title = trim($this->string('title'));
+
+        $type = $this->string('content_type');
         $description = trim($this->string('description'));
-        $measurements = trim($this->string('measurements'));
-        if (mb_strlen($title) < 10 || mb_strlen($title) > 180 || mb_strlen($description) < 20
-            || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
-            return $this->fail('/issues/' . $id, 'راجع العنوان والوصف والقياسات. يوجد حقل خارج الحدود المسموحة.');
+        $deviceModel = trim($this->string('device_model'));
+        $steps = $this->request->input('steps', []);
+        if (!in_array($type, ['help_request', 'knowledge_share'], true)
+            || mb_strlen($description) < 10 || mb_strlen($description) > 10000
+            || mb_strlen($deviceModel) > 120 || !is_array($steps) || count($steps) > 30) {
+            return $this->fail('/issues/' . $id, 'راجع نوع المنشور والنص وبيانات الجهاز والخطوات.');
         }
+        $steps = array_values(array_filter(
+            array_map(static fn ($step): string => is_string($step) ? trim($step) : '', $steps),
+            static fn (string $step): bool => $step !== ''
+        ));
+        foreach ($steps as $step) {
+            if (mb_strlen($step) > 2000) return $this->fail('/issues/' . $id, 'كل خطوة يجب ألا تتجاوز 2000 حرف.');
+        }
+        if ($type === 'knowledge_share') { $deviceModel = ''; $steps = []; }
+
         try {
-            $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, $this->request->input('attachment_tokens', []));
+            $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
+            foreach ($uploads as $upload) {
+                if (!str_starts_with((string) ($upload['mime'] ?? ''), 'image/')) throw new \DomainException('image_only');
+            }
+            if (count(Issue::attachments($id)) + count($uploads) > 8) throw new \DomainException('too_many_uploads');
         } catch (\DomainException) {
-            return $this->fail('/issues/' . $id, 'راجع المرفقات وحاول مرة أخرى.');
+            return $this->fail('/issues/' . $id, 'الحد الأقصى 8 مرفقات إجمالًا. المرفقات الحالية محفوظة.');
         }
+
+        $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
+        $title = trim(mb_substr($firstSentence, 0, 180));
+        if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
         try {
             (new ContentWriteService(Database::connection()))->editIssue(
-                $id,
-                (int) $user['id'],
-                $title,
-                $description,
-                $measurements,
-                $uploads
+                $id, (int) $user['id'], $type, $title, $description, $deviceModel, $steps, $uploads
             );
-            $this->flash('success', 'تم تحديث المنشور وحفظ النسخة السابقة وجميع المرفقات.');
+            $this->flash('success', 'تم تحديث المنشور وحفظ النسخة السابقة والمرفقات الحالية والجديدة.');
+            return $this->redirect('/issues/' . $id);
         } catch (\DomainException $error) {
-            App::logException('WARNING', 'issue.edit_failed', $error, [
-                'issue_id' => $id,
-                'user_id' => (int) $user['id'],
-            ]);
-            $this->flash('error', 'لا تملك صلاحية تعديل هذا المنشور أو أن النقاش مغلق، وتم التراجع عن أي تعديل غير مكتمل.');
+            App::logException('WARNING', 'issue.edit_failed', $error, ['issue_id' => $id, 'user_id' => (int) $user['id']]);
+            $this->flash('error', 'تعذر تعديل المنشور. لم يتم اعتماد أي جزء من العملية.');
         } catch (\Throwable $error) {
-            App::logException('ERROR', 'issue.edit_failed', $error, [
-                'issue_id' => $id,
-                'user_id' => (int) $user['id'],
-            ]);
-            $this->flash('error', 'حدث خطأ داخلي. لم يتم اعتماد تعديل المنشور أو مرفقاته.');
+            App::logException('ERROR', 'issue.edit_failed', $error, ['issue_id' => $id, 'user_id' => (int) $user['id']]);
+            $this->flash('error', 'حدث خطأ داخلي. لم يتم اعتماد التعديل أو مرفقاته.');
         }
-        return $this->redirect('/issues/' . $id);
+        return $this->redirect('/issues/' . $id . '/edit');
     }
     public function vote(int $id): Response
     {
@@ -560,7 +611,7 @@ final class IssueController extends Controller
                     'accepted-status:' . (int) $replyId . ':' . $recipientId . ':' . time()
                 );
             }
-            $this->flash('success', 'تم اعتماد الرد. الطلب الآن بانتظار تأكيد نجاح الإصلاح.');
+            $this->flash('success', 'تم اعتماد الحل نهائيًا وإضافة نقطة لصاحب الرد. تأكيد نجاح الإصلاح خطوة منفصلة.');
         } catch (\DomainException) {
             $this->flash('error', 'اعتماد الحل متاح لصاحب المنشور فقط، ويجب أن يكون الرد تابعًا لنفس العطل.');
         }
@@ -708,8 +759,22 @@ final class IssueController extends Controller
         return is_string($value) ? $value : '';
     }
 
-    private function fail(string $path, string $message): Response
+    private function fail(string $path, string $message, bool $preserveComposerInput = true): Response
     {
+        if ($preserveComposerInput && $path === '/issues/create' && session_status() === PHP_SESSION_ACTIVE) {
+            $type = $this->string('content_type');
+            $description = $this->string('description');
+            $deviceModel = $this->string('device_model');
+            $steps = $this->request->input('steps', []);
+            $_SESSION['_old_post_composer'] = [
+                'content_type' => in_array($type, ['help_request', 'knowledge_share'], true) ? $type : 'help_request',
+                'description' => mb_substr($description, 0, 10000),
+                'device_model' => mb_substr($deviceModel, 0, 120),
+                'steps' => is_array($steps)
+                    ? array_slice(array_values(array_map(static fn ($step): string => is_string($step) ? mb_substr($step, 0, 2000) : '', $steps)), 0, 30)
+                    : [],
+            ];
+        }
         $this->flash('error', $message);
         return $this->redirect($path);
     }

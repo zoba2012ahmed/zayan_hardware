@@ -440,9 +440,11 @@ try {
         $issueEditFailureService->editIssue(
             $issueId,
             $ownerId,
+            'help_request',
             'Updated title that must roll back',
             'Updated description that must roll back because attachment persistence failed.',
             '',
+            [],
             [['tmp' => $issueEditSource, 'size' => filesize($issueEditSource), 'mime' => 'application/pdf', 'ext' => 'pdf', 'token' => 'upload-0']]
         );
     } catch (RuntimeException $error) {

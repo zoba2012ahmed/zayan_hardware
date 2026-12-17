@@ -12,6 +12,8 @@ final class Issue extends Model
         $stmt = self::db()->prepare(
             'SELECT i.*, u.username, u.display_name AS author_name, u.role AS author_role,
                     u.avatar_key AS author_avatar_key, u.avatar_path AS author_avatar_path,
+                    (SELECT accepted.user_id FROM issue_replies accepted WHERE accepted.id = i.accepted_reply_id LIMIT 1) AS accepted_reply_user_id,
+                    (SELECT reward.points FROM reputation_events reward WHERE reward.event_key = CONCAT(\'issue_solution:\', i.id, \':accepted\') LIMIT 1) AS accepted_solution_points,
                     dm.display_name AS manufacturer_name, dm.slug AS manufacturer_slug,
                     dm.logo_path AS manufacturer_logo_path,
                     m.commercial_name AS model_commercial_name, m.model_code AS model_code,
@@ -427,14 +429,15 @@ final class Issue extends Model
         if ($ownsTransaction) $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                "SELECT r.body FROM issue_replies r
+                "SELECT r.body, i.accepted_reply_id FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
                    AND i.status IN ('open','in_progress') AND i.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$replyId, $userId]);
-            $oldBody = $stmt->fetchColumn();
-            if (!is_string($oldBody)) throw new \DomainException('reply_not_editable');
+            $row = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$row || (int) ($row['accepted_reply_id'] ?? 0) === $replyId) throw new \DomainException('reply_not_editable');
+            $oldBody = (string) $row['body'];
 
             $pdo->prepare('INSERT INTO issue_reply_edit_history (issue_reply_id, editor_id, previous_body) VALUES (?, ?, ?)')
                 ->execute([$replyId, $userId, $oldBody]);
@@ -463,13 +466,14 @@ final class Issue extends Model
             if (!$row) throw new \DomainException('reply_not_deletable');
 
             $issueId = (int) $row['issue_id'];
+            if ((int) ($row['accepted_reply_id'] ?? 0) === $replyId) throw new \DomainException('accepted_reply_immutable');
             // Keep parent_reply_id intact. The reply becomes a tombstone in the
             // discussion tree while its active children remain attached to it.
             $pdo->prepare('UPDATE issue_replies SET deleted_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$replyId]);
             if ((int) ($row['accepted_reply_id'] ?? 0) === $replyId) {
                 $pdo->prepare(
-                    "UPDATE issues SET accepted_reply_id = NULL, status = 'in_progress',
+                    "UPDATE issues SET status = 'in_progress',
                         repair_confirmed_at = NULL, repair_confirmed_by = NULL, closed_at = NULL,
                         updated_at = UTC_TIMESTAMP() WHERE id = ?"
                 )->execute([$issueId]);
@@ -482,8 +486,13 @@ final class Issue extends Model
         }
     }
 
-    public static function edit(int $issueId, int $userId, string $title, string $description, string $measurements): void
-    {
+    public static function edit(
+        int $issueId, int $userId, string $type, string $title,
+        string $description, string $deviceModel, array $steps
+    ): void {
+        if (!in_array($type, ['help_request', 'knowledge_share'], true) || count($steps) > 30) {
+            throw new \DomainException('invalid_post_content');
+        }
         $pdo = self::db();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) $pdo->beginTransaction();
@@ -496,14 +505,18 @@ final class Issue extends Model
             $stmt->execute([$issueId, $userId]);
             $old = $stmt->fetch();
             if (!$old) throw new \DomainException('not_editable');
-
             $pdo->prepare(
                 'INSERT INTO issue_edit_history (issue_id, editor_id, previous_title, previous_description, previous_measurements)
                  VALUES (?, ?, ?, ?, ?)'
             )->execute([$issueId, $userId, $old['title'], $old['description'], $old['measurements']]);
             $pdo->prepare(
-                'UPDATE issues SET title = ?, description = ?, measurements = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?'
-            )->execute([$title, $description, $measurements !== '' ? $measurements : null, $issueId]);
+                "UPDATE issues SET content_type = ?, title = ?, description = ?, device_model = ?,
+                    category = CASE WHEN ? = 'knowledge_share' THEN NULL ELSE category END,
+                    steps_json = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?"
+            )->execute([
+                $type, $title, $description, $deviceModel !== '' ? $deviceModel : null, $type,
+                $steps !== [] ? json_encode($steps, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null, $issueId,
+            ]);
             if ($ownsTransaction) $pdo->commit();
         } catch (\Throwable $e) {
             if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
@@ -550,16 +563,34 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare(
+                "SELECT id, accepted_reply_id FROM issues
+                 WHERE id = ? AND user_id = ? AND content_type = 'help_request'
+                   AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE"
+            );
             $stmt->execute([$issueId, $ownerId]);
-            if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
-            $stmt = $pdo->prepare('SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
+            $issue = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$issue) throw new \DomainException('not_owner_or_closed');
+            if ($issue['accepted_reply_id'] !== null) throw new \DomainException('solution_already_accepted');
+            $stmt = $pdo->prepare(
+                'SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE'
+            );
             $stmt->execute([$replyId, $issueId]);
-            $reply = $stmt->fetch();
+            $reply = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$reply) throw new \DomainException('reply_not_in_issue');
             if ((int) $reply['user_id'] === $ownerId) throw new \DomainException('cannot_accept_own_reply');
-            $pdo->prepare("UPDATE issues SET accepted_reply_id = ?, status = 'awaiting_confirmation', updated_at = UTC_TIMESTAMP() WHERE id = ?")
-                ->execute([$replyId, $issueId]);
+            $reward = $pdo->prepare(
+                "INSERT IGNORE INTO reputation_events (user_id, event_key, points, reason)
+                 VALUES (?, ?, 1, 'Accepted help-request solution')"
+            );
+            $reward->execute([(int) $reply['user_id'], 'issue_solution:' . $issueId . ':accepted']);
+            if ($reward->rowCount() !== 1) throw new \DomainException('solution_reward_already_recorded');
+            $update = $pdo->prepare(
+                "UPDATE issues SET accepted_reply_id = ?, status = 'awaiting_confirmation',
+                    updated_at = UTC_TIMESTAMP() WHERE id = ? AND accepted_reply_id IS NULL"
+            );
+            $update->execute([$replyId, $issueId]);
+            if ($update->rowCount() !== 1) throw new \DomainException('solution_already_accepted');
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -575,7 +606,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT accepted_reply_id FROM issues
                  WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                   AND status = 'awaiting_confirmation' AND deleted_at IS NULL FOR UPDATE"
+                   AND status IN ('awaiting_confirmation','open','in_progress') AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             $acceptedReplyId = $stmt->fetchColumn();
@@ -610,7 +641,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare(
                 "SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                 AND status = 'awaiting_confirmation' AND deleted_at IS NULL FOR UPDATE"
+                 AND status IN ('awaiting_confirmation','open','in_progress') AND accepted_reply_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_awaiting_confirmation');
@@ -620,7 +651,7 @@ final class Issue extends Model
                     ->execute([$issueId, $ownerId, $reason]);
             }
             $pdo->prepare(
-                "UPDATE issues SET status = 'in_progress', accepted_reply_id = NULL,
+                "UPDATE issues SET status = 'in_progress',
                     repair_confirmed_at = NULL, repair_confirmed_by = NULL, closed_at = NULL,
                     updated_at = UTC_TIMESTAMP() WHERE id = ?"
             )->execute([$issueId]);
@@ -693,7 +724,7 @@ final class Issue extends Model
             if ($review === false || $review === 'pending') {
                 throw new \DomainException('result_pending_review');
             }
-            $pdo->prepare("UPDATE issues SET status = 'open', accepted_reply_id = NULL,
+            $pdo->prepare("UPDATE issues SET status = 'open',
                 repair_confirmed_at = NULL, repair_confirmed_by = NULL, closed_at = NULL,
                 updated_at = UTC_TIMESTAMP() WHERE id = ?")->execute([$issueId]);
             $pdo->commit();

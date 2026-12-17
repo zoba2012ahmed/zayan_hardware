@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
-> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-17.
+> Official branch: `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`. PR #8 was merged on 2026-12-17; follow-up reliability work is tracked separately on a short-lived feature branch.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -24,13 +24,37 @@
 
 ## 3. Current Project Status
 
-- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
+- `main` is the official branch; PR #8 was merged on 2026-12-17. Follow-up direct-publish reliability work is isolated on `fix/post-composer-reliability-20261217`, based on main SHA `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The existing single-screen direct-publish composer remains the only publishing path.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
 - No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### POST-DETAILS-001 — Improve post details, final solution rewards, and shared edit flow
+- **Description:** Organize help requests and knowledge shares differently, make solution acceptance final and award one point through the existing reputation ledger, and reuse the direct-publish composer for editing.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Type-specific details/discussions; only the owner can accept a non-owned reply belonging to the same help request; acceptance and one-point ledger insert are atomic/idempotent; accepted reply cannot be changed or cleared; edit GET/POST reuses the create composer; existing attachments remain intact and the combined attachment limit is enforced; live text preview is removed while image previews remain; mobile and desktop flows are verified.
+- **Dependencies:** Existing `accepted_reply_id`, `reputation_events`, content writer, composer JavaScript, CSRF, and rate limiting.
+- **Affected Files:** `config/routes.php`, `app/controllers/IssueController.php`, `app/models/Issue.php`, `app/services/ContentWriteService.php`, `app/views/issues/create.php`, `app/views/issues/show.php`, `app/views/partials/content-editor.php`, `public/js/post-composer.js`, `public/js/content-editor.js`, `public/css/issue-discussion.css`, `tests/php/post-composer-policy.php`, `UPDATES.md`, `PLAN.md`.
+- **Test Results:** Focused policy checks added; CI and runtime verification pending on the latest commit.
+- **Commit/PR:** Branch `fix/post-composer-reliability-20261217`; Draft PR #9; unmerged.
+- **Implementation Notes:** No parallel points system or schema change. Existing attachments are preserved during editing and new images can be added up to the combined 8-attachment cap. Removing existing published attachments remains out of scope pending a safe filesystem/database deletion workflow.
+
+
+### COMPOSER-RELIABILITY-001 — Harden direct post publishing
+- **Description:** Repair the existing single-screen direct-publish composer without changing its layout or adding drafts, autosave, audio, parallel persistence, or a new schema. Preserve the two post types, one writing area, optional device and steps sections, image preview/replace/remove, and direct publishing.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Validation failures preserve safe submitted text and optional fields; server rejects more than 30 steps rather than silently truncating; client and server consistently enforce up to 8 images and 8 MB per image, supported image MIME/type, duplicate prevention, and replacement/removal behavior; server prevents duplicate concurrent publishing without relying on disabled UI; publishing remains transactional with media cleanup on failure; existing design and published-post workflows remain unchanged.
+- **Dependencies:** Focused inventory of existing tests, routes, CSRF/auth/rate limits, upload policy, transaction/cleanup, and session flash behavior.
+- **Affected Files:** `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `app/controllers/IssueController.php`, `app/services/ContentWriteService.php`, `app/services/ContentEditorService.php`, `app/services/ImageUploadPolicy.php`, `app/views/issues/create.php`, `app/views/layouts/app.php`, `public/js/post-composer.js`, and focused tests.
+- **Test Results:** Added `tests/php/post-composer-policy.php` and wired it into `.github/workflows/php-lint.yml`. Existing focused tests cover upload policy, CSRF, authorization, and content transaction/compensation. PHP/JS CI workflow passed on 2026-12-17: PHP syntax, CLI boot, rate-limiter API, public route policy, CSRF coverage, login disclosure, session revocation, admin hardening, schema comparator CLI, logging policies, upload policy, the new 8-check composer policy, and JavaScript syntax all passed (run `49946892573`, conclusion `success`). Database fresh-install integration matrix (`49946892580`) ended cancelled: MariaDB 10.4.32 passed; MariaDB 10.11 and MySQL 8.0 jobs were cancelled. No schema changes were made. A follow-up security review also prevents failed-CSRF form data from being persisted in the session; the optional-section controls now synchronize their initial accessibility/active state after restoring input. A source review found the composer JavaScript was not included by the authenticated app layout; `app/views/layouts/app.php` now loads it with `defer`, and the focused policy test asserts this integration. No local browser/mobile runtime test has been executed.
+- **Commit/PR:** Short-lived branch `fix/post-composer-reliability-20261217`; base `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`. Draft PR #9 opened after diff review: https://github.com/zoba2012ahmed/zayan_hardware/pull/9 (not merged).
+- **Implementation Notes:** No database change is planned. Retain `database/fresh_install.sql` as the sole schema source. No PR merge without owner approval.
+
 
 ### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
 - **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.

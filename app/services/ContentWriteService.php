@@ -188,9 +188,11 @@ final class ContentWriteService
     public function editIssue(
         int $issueId,
         int $userId,
+        string $type,
         string $title,
         string $description,
-        string $measurements,
+        string $deviceModel,
+        array $steps,
         array $uploads
     ): array {
         $this->begin();
@@ -198,7 +200,7 @@ final class ContentWriteService
         $commitStarted = false;
 
         try {
-            Issue::edit($issueId, $userId, $title, $description, $measurements);
+            Issue::edit($issueId, $userId, $type, $title, $description, $deviceModel, $steps);
             $map = $this->storeAttachments($issueId, $userId, $uploads, $description, $movedFiles);
             $resolvedDescription = ContentEditorService::resolveInlineTokens($description, $map);
             Issue::updateDescriptionContent($issueId, $userId, $resolvedDescription);
