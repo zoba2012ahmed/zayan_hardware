@@ -117,6 +117,7 @@ final class WorkbenchItem extends Model
                 $liked = false;
             } else {
                 $pdo->prepare('INSERT INTO workbench_item_likes (item_id, user_id) VALUES (?, ?)')->execute([$itemId, $userId]);
+                InteractionRating::recordLikePair($pdo, $userId, (int) $item['user_id'], 'workbench_item', $itemId, 'workbench-like:' . $itemId . ':' . $userId);
                 $liked = true;
             }
             $pdo->commit();
