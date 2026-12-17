@@ -1,7 +1,9 @@
 <?php
 $currentUser = $currentUser ?? null;
 $specializations = $specializations ?? [];
-$communityStats = $communityStats ?? ['likes_received' => 0, 'likes_given' => 0, 'approved_solutions' => 0, 'points' => 0];
+$communityStats = $communityStats ?? ['likes_received' => 0, 'likes_given' => 0, 'approved_solutions' => 0, 'points' => 0, 'reputation_score' => 0];
+$reputationScore = min(5, max(0, (float) ($communityStats['reputation_score'] ?? 0)));
+$reputationFill = number_format(($reputationScore / 5) * 100, 2, '.', '');
 $workshopPosts = $workshopPosts ?? [];
 ?>
 <div class="page-head">
@@ -115,12 +117,35 @@ $workshopPosts = $workshopPosts ?? [];
         </section>
     <?php endif; ?>
 
+        <section class="profile-reputation" aria-label="تقييم السمعة">
+            <div class="profile-reputation__score">
+                <div class="profile-reputation__stars" role="img" aria-label="<?= $e(number_format($reputationScore, 1)) ?> من 5 نجوم">
+                    <span class="profile-reputation__stars-empty">★★★★★</span>
+                    <span class="profile-reputation__stars-fill" style="width: <?= $reputationFill ?>%">★★★★★</span>
+                </div>
+                <strong class="tech"><?= $e(number_format($reputationScore, 1)) ?> / 5</strong>
+            </div>
+            <div><h2>سمعة المجتمع</h2><p class="muted">تبدأ من صفر، وتزيد بالحلول المعتمدة وتُخصم بالمخالفات المثبتة.</p></div>
+        </section>
+
         <section class="profile-community-stats" aria-label="إحصائيات المجتمع">
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['approved_solutions'] ?></strong><span>حلول معتمدة</span></article>
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['points'] ?></strong><span>نقاط المساهمة</span></article>
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['likes_received'] ?></strong><span>إعجابات أعمالي</span></article>
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['likes_given'] ?></strong><span>إعجابات قدمتها</span></article>
         </section>
+
+    <?php if ($currentUser && in_array($currentUser['role'] ?? '', ['moderator', 'admin'], true) && !$profile['is_owner']) : ?>
+        <details class="card profile-reputation__moderation">
+            <summary class="text-action">تسجيل مخالفة مثبتة لهذا العضو</summary>
+            <form method="post" action="<?= $e($baseUrl) ?>/admin/users/<?= (int) $profile['id'] ?>/reputation-violation">
+                <?= $csrf() ?>
+                <label class="field"><span class="field__label">سبب القرار وأدلته (10–255 حرفًا)</span><textarea class="field__input" name="reason" minlength="10" maxlength="255" rows="3" required></textarea></label>
+                <p class="field__hint">سيتم خصم نصف نجمة وتسجيل القرار في سجل الإدارة. لا تستخدم هذا الإجراء للبلاغات غير المؤكدة.</p>
+                <button class="btn btn--secondary" type="submit">تأكيد المخالفة وخصم 0.5</button>
+            </form>
+        </details>
+    <?php endif; ?>
 
     <section class="profile-activity workshop-portfolio" id="workshop">
         <div class="profile-activity__head">
