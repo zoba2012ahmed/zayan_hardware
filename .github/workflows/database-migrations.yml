@@ -125,9 +125,6 @@ jobs:
           reply_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response','owner_response_started_at');")"
           echo "FRESH_SCHEMA_COUNTS legacy_drafts=${legacy_draft_tables} legacy_profile_columns=${legacy_columns} profile_columns=${final_profile_columns} auth_version=${auth_version_columns} privacy=${profile_privacy_columns} social_bio=${social_bio_columns} issue_lifecycle=${issue_lifecycle_columns} reply_lifecycle=${reply_lifecycle_columns}"
           test "${reply_lifecycle_columns}" -eq 3
-          privacy_defaults="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT CONCAT(community_rank_hidden, ',', show_last_activity, ',', technical_profile_public) FROM users WHERE id = 1;")"
-          test "${privacy_defaults}" = "0,1,1"
-
           mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "
             INSERT INTO users (username, display_name, email, password_hash)
               VALUES ('fixture_owner', 'Fixture Owner', 'owner@fresh.test', 'not-a-real-hash');
@@ -164,6 +161,9 @@ jobs:
             INSERT INTO interaction_rating_events (user_id, source_user_id, event_type, source_type, source_id, source_event_key, score_delta, reason)
               VALUES (1, 3, 'like_received', 'workbench_item', 1, 'ci:workbench:like:1:3', 0.015, 'Disposable rating event');
           "
+
+          privacy_defaults="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT CONCAT(community_rank_hidden, ',', show_last_activity, ',', technical_profile_public) FROM users WHERE id = 1;")"
+          test "${privacy_defaults}" = "0,1,1"
 
           DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME="${DB_NAME}" DB_USER=root DB_PASS=root php bin/bootstrap-first-admin.php --username=fixture_owner --confirm-database="${DB_NAME}" --confirm-first-admin
           first_admin_role="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT role FROM users WHERE id = 1;")"
