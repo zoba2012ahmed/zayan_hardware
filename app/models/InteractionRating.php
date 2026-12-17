@@ -3,9 +3,10 @@ declare(strict_types=1);
 
 namespace App\Models;
 
+use App\Core\Model;
 use PDO;
 
-final class InteractionRating
+final class InteractionRating extends Model
 {
     private const EVENT_TYPES = [
         'timely_reply', 'owner_follow_up', 'accepted_solution',

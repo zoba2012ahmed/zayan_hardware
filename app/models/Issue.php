@@ -18,6 +18,7 @@ final class Issue extends Model
                     dm.logo_path AS manufacturer_logo_path,
                     m.commercial_name AS model_commercial_name, m.model_code AS model_code,
                     (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.deleted_at IS NULL) AS reply_count,
+                    (SELECT COUNT(*) FROM issue_likes il WHERE il.issue_id = i.id) AS like_count,
                     (SELECT TIMESTAMPDIFF(MINUTE, MIN(waiting.created_at), UTC_TIMESTAMP()) FROM issue_replies waiting WHERE waiting.issue_id = i.id AND waiting.requires_owner_response = 1 AND waiting.deleted_at IS NULL) AS owner_response_wait_minutes,
                     (SELECT ir.id FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_result_id,
                     (SELECT ir.review_status FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_result_review,
@@ -259,6 +260,51 @@ final class Issue extends Model
         );
         $stmt->execute([$issueId, $ownerId]);
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
+    }
+
+    public static function likeState(int $issueId, ?int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT COUNT(*) AS like_count,
+                    EXISTS(SELECT 1 FROM issue_likes mine WHERE mine.issue_id = ? AND mine.user_id = ?) AS viewer_liked
+             FROM issue_likes WHERE issue_id = ?'
+        );
+        $stmt->execute([$issueId, $viewerId ?? 0, $issueId]);
+        return $stmt->fetch() ?: ['like_count' => 0, 'viewer_liked' => 0];
+    }
+
+    public static function toggleLike(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                "SELECT user_id FROM issues WHERE id = ? AND status IN ('open','in_progress')
+                 AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
+            );
+            $stmt->execute([$issueId]);
+            $ownerId = $stmt->fetchColumn();
+            if ($ownerId === false || (int) $ownerId === $userId) throw new \DomainException('issue_like_not_allowed');
+
+            $stmt = $pdo->prepare('SELECT id FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            $likeId = $stmt->fetchColumn();
+            if ($likeId) {
+                InteractionRating::recordLikeRemovalPair($pdo, $userId, (int) $ownerId, 'issue', $issueId, 'issue-like:' . (int) $likeId);
+                $pdo->prepare('DELETE FROM issue_likes WHERE id = ?')->execute([(int) $likeId]);
+                $liked = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_likes (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $newLikeId = (int) $pdo->lastInsertId();
+                InteractionRating::recordLikePair($pdo, $userId, (int) $ownerId, 'issue', $issueId, 'issue-like:' . $newLikeId);
+                $liked = true;
+            }
+            $pdo->commit();
+            return $liked;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function replies(int $issueId, string $sort): array
