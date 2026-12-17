@@ -89,7 +89,7 @@ return static function (Router $router): void {
     $router->postPublic('/register', [AuthController::class, 'register']);
     $router->getPublic('/register/usernames', [AuthController::class, 'usernames']);
     $router->post('/logout', [AuthController::class, 'logout']);
-    $router->post('/account/deletion-request', [AccountController::class, 'requestDeletion']);
+    $router->post('/account/deletion-request', [AccountController::class, 'requestDeletion']);\n    $router->post('/account/password-change', [AccountController::class, 'changePassword']);\n    $router->post('/account/revoke-sessions', [AccountController::class, 'revokeSessions']);
     $router->get('/skills/tests', [SkillTestController::class, 'index']);
     $router->get('/admin/skill-tests', [AdminSkillTestController::class, 'index']);
     $router->post('/admin/skill-tests', [AdminSkillTestController::class, 'create']);

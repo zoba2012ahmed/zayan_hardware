@@ -186,6 +186,39 @@ final class User extends Model
 
 
 
+
+    /** Verify the current password, update the hash, and revoke every existing session atomically. */
+    public static function changePassword(int $userId, string $currentPassword, string $newPasswordHash): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id = ? AND account_status = \'active\' FOR UPDATE');
+            $stmt->execute([$userId]);
+            $hash = $stmt->fetchColumn();
+            if (!is_string($hash) || !password_verify($currentPassword, $hash)) {
+                $pdo->rollBack();
+                return false;
+            }
+            $pdo->prepare(
+                'UPDATE users SET password_hash = ?, auth_version = auth_version + 1, updated_at = UTC_TIMESTAMP() WHERE id = ?'
+            )->execute([$newPasswordHash, $userId]);
+            $pdo->commit();
+            return true;
+        } catch (\\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    /** Revoke all active browser sessions for this account. */
+    public static function revokeAllSessions(int $userId): void
+    {
+        self::db()->prepare(
+            'UPDATE users SET auth_version = auth_version + 1, updated_at = UTC_TIMESTAMP() WHERE id = ? AND account_status = \'active\''
+        )->execute([$userId]);
+    }
+
     /** Update social identity separately from the technical profile. */
     public static function saveSocialProfile(int $userId, string $displayName, string $biography): void
     {

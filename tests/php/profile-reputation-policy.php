@@ -12,6 +12,7 @@ $files = [
     'scheduler_service' => $root . '/deploy/systemd/zayan-overdue-profile-responses.service',
     'scheduler_timer' => $root . '/deploy/systemd/zayan-overdue-profile-responses.timer',
     'scheduler_installer' => $root . '/bin/install-overdue-profile-response-timer.sh',
+    'account_controller' => $root . '/app/controllers/AccountController.php',
     'profile' => $root . '/app/controllers/ProfileController.php',
     'user' => $root . '/app/models/User.php',
     'profile_view' => $root . '/app/views/profile/show.php',
@@ -102,6 +103,12 @@ $checks = [
         && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
         && str_contains($source['user'], 'public static function saveTechnicalSettings')
         && str_contains($source['user'], 'INSERT IGNORE INTO user_skill_ratings'),
+    'account password change verifies the current password and revokes all sessions' =>
+        str_contains($source['account_controller'], 'public function changePassword')
+        && str_contains($source['account_controller'], 'RateLimiter::allowForUser')
+        && str_contains($source['user'], 'password_verify($currentPassword, $hash)')
+        && str_contains($source['user'], 'auth_version = auth_version + 1')
+        && str_contains($source['settings'], 'account/password-change'),
     'overdue response penalties have a systemd timer installer' =>
         str_contains($source['scheduler_service'], 'record-overdue-profile-responses.php')
         && str_contains($source['scheduler_timer'], 'OnCalendar=daily')

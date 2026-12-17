@@ -155,6 +155,23 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
         </div>
     </section>
 
+
+    <section class="help-section" aria-labelledby="settings-security-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-security-title">الأمان والجلسات</h2><p class="help-section__intro">تغيير كلمة المرور ينهي الجلسات القديمة تلقائيًا. لا نخزن كلمات المرور بصيغة مقروءة.</p></div></div>
+        <form class="card settings-privacy-form" method="post" action="<?= $e($baseUrl) ?>/account/password-change">
+            <?= $csrf() ?>
+            <label class="field"><span class="field__label">كلمة المرور الحالية</span><input class="field__input" type="password" name="current_password" autocomplete="current-password" required></label>
+            <label class="field"><span class="field__label">كلمة المرور الجديدة</span><input class="field__input" type="password" name="new_password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+            <label class="field"><span class="field__label">تأكيد كلمة المرور الجديدة</span><input class="field__input" type="password" name="confirm_password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+            <button class="btn btn--primary" type="submit">تغيير كلمة المرور</button>
+        </form>
+        <form class="card settings-privacy-form" method="post" action="<?= $e($baseUrl) ?>/account/revoke-sessions">
+            <?= $csrf() ?>
+            <p>إنهاء تسجيل الدخول على جميع الأجهزة والمتصفحات، بما فيها هذا الجهاز.</p>
+            <button class="btn btn--secondary" type="submit">تسجيل الخروج من كل الأجهزة</button>
+        </form>
+    </section>
+
     <section class="help-section settings-logout" aria-labelledby="settings-logout-title">
         <div class="help-section__head">
             <div><h2 class="help-section__title" id="settings-logout-title">جلسة الحساب</h2><p class="help-section__intro">أنه جلسة تسجيل الدخول على هذا الجهاز بأمان. ستحتاج إلى تسجيل الدخول مرة أخرى لاستخدام حسابك.</p></div>

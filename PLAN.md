@@ -210,13 +210,13 @@
 ### ACCOUNT-SECURITY-SETTINGS-001 — Consolidate session/security/account controls
 - Description: Bring password, session revocation, and account actions into the same organized settings center.
 - Priority: P2
-- State: PENDING
+- State: IN PROGRESS
 - Acceptance Criteria: Existing security flows retained, server-side authorization, CSRF, audit logging.
 - Dependencies: Existing authentication/session services.
 - Affected Files: Settings views, account controllers/services, routes, tests.
 - Test Results: Not run.
 - Commit/PR: None.
-- Implementation Notes: Current change adds privacy controls and the private reputation report link only.
+- Implementation Notes: Password changes verify the current hash, enforce a 12-character minimum, and increment auth_version to revoke all sessions; explicit all-session revocation is available. Local/browser acceptance remains pending. Current change adds privacy controls and the private reputation report link only.
 
 ### MOBILE-ACCEPTANCE-001 — Verify all new flows on mobile
 - Description: Test gallery upload, visibility changes, comments/likes, profile tabs, rating report, reply outcomes, pause/resume, and response indicators on a real phone.

@@ -92,3 +92,9 @@ Show points gained/lost with reasons, qualifying overdue posts, rating trend, cu
 - A top-level help-request reply can explicitly indicate whether it needs a response from the post owner. The checkbox is checked by default for help-request replies; the author may uncheck it for informational-only contributions.
 - Nested discussion replies do not start owner-response timers. The system never penalizes an owner for a reply that was not marked as requiring a response.
 - The qualifying-comment score event is still limited to one per member per original post, even if the member posts repeatedly or chooses not to request a response.
+
+
+## Account security settings
+- The settings page includes a current-password-verified password change with a 12-character minimum and a confirmation field.
+- Password changes increment `users.auth_version`, invalidating previously issued sessions, and require the member to sign in again.
+- Members can explicitly revoke all sessions, including the current browser. Session enumeration is not available because this application does not maintain a per-device session registry.
