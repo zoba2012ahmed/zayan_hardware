@@ -164,7 +164,7 @@ $workshopPosts = $workshopPosts ?? [];
         <?php else : ?>
             <?php foreach ($profilePosts as $post) : ?>
                 <article class="card profile-post">
-                    <div class="profile-post__meta"><span class="tag"><?= $e(match ($post['content_type']) { 'technical_post' => 'معلومة فنية', 'discussion' => 'نقاش عام', default => 'طلب مساعدة' }) ?></span><span class="muted"><?= $e($post['created_at']) ?></span></div>
+                    <div class="profile-post__meta"><span class="tag"><?= $e(match ($post['content_type']) { 'knowledge_share' => 'مشاركة معلومة', 'technical_post' => 'معلومة فنية', 'discussion' => 'نقاش عام', default => 'طلب مساعدة' }) ?></span><span class="muted"><?= $e($post['created_at']) ?></span></div>
                     <h3><a href="<?= $e($baseUrl) ?>/issues/<?= (int) $post['id'] ?>"><?= $e($post['title']) ?></a></h3>
                     <p class="muted"><?= $e((string) ($post['device_model'] ?? '')) ?><?= !empty($post['category']) ? ' · ' . $e($post['category']) : '' ?></p>
                 </article>
