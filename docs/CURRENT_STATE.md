@@ -7,7 +7,7 @@
 - Added regression cases to `tests/php/content-write-integration.php`; they are not yet executed. No Actions run was triggered because current Actions usage and spending-budget status could not be verified. Local XAMPP/mobile runtime remains inaccessible.
 - Owner confirmed and source implementation now applies the 0–5 reputation policy: start at 0, +0.1 per approved confirmed repair solution, −0.5 per active moderator/admin-confirmed violation, clamp to 0–5, and no effect from unconfirmed reports. The score is derived from `reputation_events.score_delta` and displayed publicly as five stars plus a numeric value. Skill-assessment percentages remain separate.
 - Added a CSRF-protected, rate-limited moderator/admin violation action with transactional role/target checks, duplicate-reason protection and an audit log; added regression cases for baseline, actual approved-solution awards, deductions, duplicate prevention, authorization, audit, recovery and clamping. Tests are not run.
-- Next: inspect the complete branch diff and source for syntax/security regressions; run tests/CI only after Actions budget status is verified.
+- Follow-up review confirmed the reputation ledger and audit columns match the canonical schema, the moderator fixture explicitly uses the moderator role, and decimal assertions were hardened with a tolerance. PHP lint, disposable-database integration, CI, and mobile runtime are still unverified. Next: run the full PHP integration suite against `zayan_fresh_install_test` in a disposable environment; do not use the live XAMPP database or trigger Actions until the spending budget is confirmed.
 
 ## 2026-12-14 — Final greenfield schema CI verification
 
