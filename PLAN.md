@@ -10,7 +10,7 @@
 - Stack: PHP 8.2+ MVC, MySQL/MariaDB, vanilla JavaScript/CSS, PWA/Web Push.
 - Public document root: `public/`.
 - Product boundaries: no CRM/customer management or mobile software-repair scope without explicit owner approval.
-- Development-data lifecycle (owner decision, 2026-12-14): the current XAMPP project is pre-launch and contains no real user information; the owner explicitly authorizes discarding the old local database contents and uploaded media. This authorization applies to the local development reset, not to any future production/customer data. Preserve the application schema source and recreate a clean database baseline.
+- Development-data lifecycle (owner decision, reconfirmed 2026-12-18): the current local XAMPP database is experimental/pre-launch; the owner explicitly authorizes dropping/replacing its existing contents and creating a fresh database from `database/fresh_install.sql`. Preserving old experimental rows is not required. Before execution, verify exact local project path, DB host/port, and active `DB_NAME`; stop if the target is ambiguous or not the local experimental database. This authorization never applies to hosted/shared/production databases or future customer data.
 
 ## 2. Current Architecture
 
@@ -28,7 +28,7 @@
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
-- No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
+- No local XAMPP database has yet been queried or changed in this task. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
 
@@ -272,7 +272,7 @@
 - Default Git workflow is a dedicated feature branch. For MIG-OPEN-001 only, the owner explicitly overrode that rule and requested direct commits to `main`; do not generalize this one-task override to future work.
 - Never overwrite owner-local changes or delete workspace folders before inventory, reconciliation, and verified archive.
 - Keep secrets in local environment only; commit only safe templates.
-- No destructive DB operations, migrations, or production-data writes as part of this consolidation.
+- Owner-approved local experimental DB replacement is allowed only after exact target verification; no destructive operations against hosted/shared/production data.
 
 ## 10. Testing & Verification
 
