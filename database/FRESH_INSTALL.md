@@ -41,6 +41,6 @@ Use the exact database name selected in step 1. The CLI independently verifies t
 
 ## Safety
 
-The owner authorized discarding old pre-launch local XAMPP database contents and uploaded user media after verifying the exact local target. That authorization is limited to the local development environment and never applies to future production/customer data. Do not run destructive commands against an unidentified database or storage path.
+The owner explicitly authorizes replacing the current pre-launch local experimental database, including dropping its existing contents and creating a fresh database from `fresh_install.sql`. A backup of the old experimental rows is not required by this owner decision. This is limited to the local development environment; it does not authorize changes to hosted/shared/production databases or any future customer data. Before executing, inspect the active local `.env` without printing secrets and verify the exact project path, DB host, port, and `DB_NAME`; confirm that the target is the intended experimental database. If any value is ambiguous or points outside the local development server, stop. Never run `fresh_install.sql` against a non-empty database; drop/recreate only the verified local target, then import the canonical schema and update/verify the local connection.
 
 Private uploads and logs stay outside `public/`. Do not delete application assets, logs, source files, or secrets as part of an upload reset.
