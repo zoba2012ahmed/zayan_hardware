@@ -196,7 +196,8 @@ final class Issue extends Model
             "SELECT
                 (SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id
                  WHERE i.user_id = ? AND i.deleted_at IS NULL) AS likes_received,
-                (SELECT COUNT(*) FROM issue_likes WHERE user_id = ?) AS likes_given,
+                (SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id
+                 WHERE l.user_id = ? AND i.deleted_at IS NULL) AS likes_given,
                 (SELECT COUNT(*) FROM issue_results ir
                  JOIN issue_replies r ON r.id = ir.helpful_reply_id
                  JOIN issues i ON i.id = ir.issue_id
