@@ -33,6 +33,7 @@ CREATE TABLE users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     username VARCHAR(20) NOT NULL,
     display_name VARCHAR(60) NOT NULL,
+    social_bio VARCHAR(500) NULL,
     email VARCHAR(190) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('technician','expert','member','moderator','admin') NOT NULL DEFAULT 'technician',

@@ -31,6 +31,7 @@ return static function (Router $router): void {
     $router->get('/settings/reputation', [PageController::class, 'reputationReport']);
     $router->post('/settings/help-availability', [PageController::class, 'saveHelpAvailability']);
     $router->post('/settings/profile-privacy', [PageController::class, 'saveProfilePrivacy']);\n    $router->post('/settings/technical-profile', [PageController::class, 'saveTechnicalProfile']);
+    $router->post('/settings/social-profile', [PageController::class, 'saveSocialProfile']);
     $router->get('/feed', [FeedController::class, 'index']);
     $router->get('/workbench', [WorkbenchController::class, 'index']);
     $router->post('/workbench/items', [WorkbenchController::class, 'createItem']);

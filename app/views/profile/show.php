@@ -190,6 +190,7 @@
             <?php endif; ?>
             <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
             <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
+            <?php if ($profile['technical_biography'] !== '') : ?><div><dt>نبذة فنية</dt><dd><?= nl2br($e($profile['technical_biography'])) ?></dd></div><?php endif; ?>
             <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
         </dl>
         </section>

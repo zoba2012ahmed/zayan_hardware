@@ -73,6 +73,33 @@ final class PageController extends Controller
     }
 
 
+
+    /** Save the social name and biography without changing technical data. */
+    public function saveSocialProfile(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            $this->flash('error', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+            return $this->redirect('/settings');
+        }
+        if (!RateLimiter::allowForUser('settings.social-profile', (int) $user['id'], 8, 300, 60)) {
+            $this->flash('error', 'عدد مرات تعديل الملف الشخصي تجاوز الحد المسموح. حاول لاحقًا.');
+            return $this->redirect('/settings');
+        }
+        $displayName = $this->request->input('display_name');
+        $biography = $this->request->input('social_bio');
+        $displayName = is_string($displayName) ? trim($displayName) : '';
+        $biography = is_string($biography) ? trim($biography) : '';
+        if (mb_strlen($displayName) < 2 || mb_strlen($displayName) > 60 || mb_strlen($biography) > 500) {
+            $this->flash('error', 'الاسم يجب أن يكون من حرفين إلى 60 حرفًا، والنبذة حتى 500 حرف.');
+            return $this->redirect('/settings');
+        }
+        User::saveSocialProfile((int) $user['id'], $displayName, $biography);
+        $this->flash('success', 'تم حفظ بيانات هويتك الاجتماعية.');
+        return $this->redirect('/settings');
+    }
+
     /** Save the signed-in member's editable technical profile. */
     public function saveTechnicalProfile(): Response
     {

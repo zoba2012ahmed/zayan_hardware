@@ -43,6 +43,17 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
     </section>
 
 
+
+    <section class="help-section" aria-labelledby="settings-social-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-social-title">هويتك الاجتماعية</h2><p class="help-section__intro">الاسم والنبذة الظاهرة في ملفك ومنشوراتك، وهي مستقلة عن الملف الفني.</p></div></div>
+        <form class="card settings-social-form" method="post" action="<?= $e($baseUrl) ?>/settings/social-profile">
+            <?= $csrf() ?>
+            <label class="field"><span class="field__label">الاسم الظاهر</span><input class="field__input" name="display_name" minlength="2" maxlength="60" value="<?= $e((string) ($currentUser['display_name'] ?? '')) ?>" required></label>
+            <label class="field"><span class="field__label">نبذة عنك (اختياري)</span><textarea class="field__input" name="social_bio" maxlength="500" rows="3" placeholder="اكتب نبذة قصيرة عنك..."><?= $e((string) ($currentUser['social_bio'] ?? '')) ?></textarea></label>
+            <button class="btn btn--primary" type="submit">حفظ الهوية الاجتماعية</button>
+        </form>
+    </section>
+
     <section class="help-section" aria-labelledby="settings-technical-title">
         <div class="help-section__head"><div><h2 class="help-section__title" id="settings-technical-title">تعديل الملف الفني</h2><p class="help-section__intro">بيانات التخصص والأجهزة والخبرة منفصلة عن هويتك الاجتماعية، ويمكنك إخفاء ظهورها من إعداد الخصوصية أعلاه.</p></div></div>
         <form class="card settings-technical-form" method="post" action="<?= $e($baseUrl) ?>/settings/technical-profile">
