@@ -1,53 +1,46 @@
 # Fresh database installation
 
-The supported fresh-install path is now **one SQL file**:
+Zayan Hardware is maintained as a greenfield pre-launch application. There is exactly one supported database creation path: the complete canonical schema in [`fresh_install.sql`](fresh_install.sql).
 
-`database/fresh_install.sql`
+## Requirements
 
-It creates the complete Zayan Hardware schema on MySQL 8.0+ or MariaDB 10.4+.
+- PHP 8.2+ and MySQL 8.0+ or MariaDB 10.4+.
+- An empty database created explicitly by the operator with `utf8mb4` / `utf8mb4_unicode_ci`.
+- A private `.env` configured with the exact local database host, port, name, and credentials.
+- The application document root points to `public/`.
 
-## New database setup
+## Install
 
-1. Create a dedicated empty database using `utf8mb4` and `utf8mb4_unicode_ci`.
-2. Select that database in phpMyAdmin or your SQL client.
-3. Execute the entire `database/fresh_install.sql` file once.
-4. Configure the same database credentials in the application's environment.
-5. Register the trusted owner account.
-6. Promote that account using the guarded owner-only CLI command below.
-
-Example database creation:
-
-```sql
-CREATE DATABASE zayanhardware_db
-  CHARACTER SET utf8mb4
-  COLLATE utf8mb4_unicode_ci;
-```
-
-Then from the project root:
+1. Create a new, uniquely named empty development database. Do not reuse a non-empty database.
+2. Confirm its exact name and server in the local database client.
+3. Import the canonical schema from the repository root:
 
 ```bash
-DB_NAME=zayanhardware_db php bin/bootstrap-first-admin.php --username=OWNER_USERNAME --confirm-database=zayanhardware_db --confirm-first-admin
+mysql --host=127.0.0.1 --port=3306 --user=DB_USER --password \
+  zayan_hardware_dev < database/fresh_install.sql
 ```
 
-Replace the username and database name with the actual values. The command requires an active account, exact database-name confirmation, and zero existing administrators. It serializes concurrent attempts and records a security-audit event. **The fresh-install SQL never promotes the first registered account automatically.**
+4. Set `DB_NAME=zayan_hardware_dev` in the private local `.env` file. Never commit `.env` or put passwords in shell history.
+5. Verify the connected database name and expected schema tables using the admin read-only diagnostics.
+6. Register the owner account, then bootstrap the first administrator through the guarded CLI:
 
-## Important safety rules
+```bash
+php bin/bootstrap-first-admin.php --username=OWNER_USERNAME \
+  --confirm-database=zayan_hardware_dev --confirm-first-admin
+```
 
-- This is a **fresh install only**. Never run it against an existing database or a database containing data.
-- Backups and media archives are separate from schema creation. This SQL does not restore old posts, attachments, or private media.
-- MySQL/MariaDB implicitly commit DDL. If execution fails, inspect the disposable target. For a genuinely new empty target, drop and recreate only that target before retrying; do not blindly replay partial DDL.
-- All application tables use InnoDB and utf8mb4. The schema includes identity/registration, technical posts, replies, votes, diagnosis timeline, edit history, repair outcomes, notifications, push subscriptions, personal help, consent-based publication, device catalog, drafts/media, rate limiting, account lifecycle/security audit, storage recovery tasks, session-version invalidation, retention foreign keys, and physical-delete protection triggers.
-- Technical posts, replies, attachments, diagnostic history, skill evidence, consent records, and audit records are retained. Use application soft-delete/anonymization workflows rather than physical DELETE.
-- No database is created or modified automatically by deployment or by the PHP application.
+Use the exact database name selected in step 1. The CLI independently verifies the target and first-admin preconditions.
 
-## Incremental migration history
+## Schema lifecycle
 
-The numbered files under `database/migrations/` are retained as historical incremental migrations and for legacy/upgrade testing. The duplicate `002_` prefix is historical and those two files are sequential in the old upgrade path. **Do not execute the numbered sequence in addition to `fresh_install.sql` on a new database.**
+- `database/fresh_install.sql` is the only canonical schema source.
+- Numbered incremental migration files, managed migration manifests, and the migration runner are retired.
+- Schema changes are made directly to the canonical fresh-install SQL and verified against disposable MySQL/MariaDB databases before merging.
+- To adopt a schema change locally, create a separate empty database and import the updated complete schema. Never run the file against an existing non-empty database.
+- No application code automatically executes SQL or alters the connected database.
 
-The consolidated file is built from the final schema represented by migrations 000–019. The duplicate terms table creation in migration 013 is omitted because it is already created in migration 002. The historical oldest-user auto-promotion in migration 002 is intentionally not part of the new-install SQL; first-admin assignment must use the guarded command above.
+## Safety
 
-## Verification
+The owner authorized discarding old pre-launch local XAMPP database contents and uploaded user media after verifying the exact local target. That authorization is limited to the local development environment and never applies to future production/customer data. Do not run destructive commands against an unidentified database or storage path.
 
-GitHub Actions runs the single-file fresh install against MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11, then checks required tables, final profile columns, auth_version, foreign keys, retention rules, physical-delete triggers, first-admin bootstrap, and representative technical-content writes.
-
-Owner-machine acceptance remains separate: restore any available old database backup only into a separately named disposable database, and restore private media only into an isolated directory. Never overwrite the new live database or private storage tree during verification.
+Private uploads and logs stay outside `public/`. Do not delete application assets, logs, source files, or secrets as part of an upload reset.

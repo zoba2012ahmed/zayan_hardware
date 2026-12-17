@@ -27,6 +27,7 @@ final class FeedController extends Controller
             $issue['type_label'] = match ($issue['content_type'] ?? 'help_request') {
                 'technical_post' => 'معلومة فنية',
                 'discussion' => 'معلومة فنية',
+                'knowledge_share' => 'مشاركة معلومة',
                 default => 'طلب مساعدة',
             };
             $issue['role'] = match ($issue['role'] ?? '') {

@@ -9,11 +9,8 @@ use App\Core\Csrf;
 use App\Core\Response;
 use App\Models\Issue;
 use App\Models\Database;
-use App\Models\DeviceCatalog;
-use App\Models\PostDraft;
 use App\Services\ContentEditorService;
 use App\Services\ContentWriteService;
-use App\Services\DraftPublishingService;
 use App\Services\NotificationService;
 use App\Services\AuthService;
 use App\Services\RateLimiter;
@@ -53,167 +50,58 @@ final class IssueController extends Controller
     {
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
-
-        if (!$this->request->isPost()) {
-            $draftId = $this->request->query['draft'] ?? '';
-            $draftId = is_string($draftId) && preg_match('/^[a-f0-9-]{36}$/i', $draftId) ? strtolower($draftId) : '';
-            $draft = $draftId !== '' ? PostDraft::findForUser($draftId, (int) $user['id']) : null;
-            if (!$draft) $draftId = '';
-            return $this->renderComposer($user, $draftId, $draft, 1);
-        }
-
-        if (!Csrf::verify($this->request->input('_token'))) {
-            return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. أعد المحاولة.');
-        }
-
-        if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) {
-            return $this->fail('/issues/create', 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
-        }
-
-        $draftId = $this->request->input('draft_id');
-        if (is_string($draftId) && preg_match('/^[a-f0-9-]{36}$/i', $draftId)) {
-            $revision = filter_var($this->request->input('revision', 0), FILTER_VALIDATE_INT);
-            if ($revision === false || $revision < 1) {
-                return $this->fail('/issues/create', 'تعذر التحقق من آخر نسخة محفوظة للمسودة.');
-            }
-            try {
-                $issueId = DraftPublishingService::publish(strtolower($draftId), (int) $user['id'], $revision);
-                $this->flash('success', 'تم نشر المعلومة الفنية بنجاح.');
-                return $this->redirect('/issues/' . $issueId);
-            } catch (\DomainException $e) {
-                $message = match ($e->getMessage()) {
-                    'draft_revision_conflict' => 'المسودة اتعدلت من جهاز آخر. افتح المسودة وراجع آخر نسخة قبل النشر.',
-                    'draft_not_found' => 'المسودة غير موجودة أو لم تعد متاحة.',
-                    'device_model_unavailable' => 'الموديل لم يعد متاحًا. اختار موديلًا معتمدًا من القائمة.',
-                    'device_manufacturer_unavailable' => 'الشركة المصنعة غير متاحة حاليًا.',
-                    'draft_audio_required_or_conflict' => 'راجع التسجيل الصوتي: مطلوب تسجيل واحد فقط عند اختيار التسجيل، ولا يقبل مع الكتابة.',
-                    'draft_audio_trim_required', 'draft_audio_trim_not_confirmed' => 'اعتمد القص الصوتي أولًا قبل النشر.',
-                    'draft_audio_trim_invalid', 'draft_audio_render_invalid', 'draft_audio_render_duration_mismatch' => 'نسخة الصوت المقصوصة غير صالحة. أعد اعتماد القص ثم حاول مرة أخرى.',
-                    'draft_mode_conflict' => 'اختار الكتابة أو التسجيل الصوتي فقط.',
-                    'draft_text_invalid' => 'اكتب تفاصيل واضحة لا تقل عن 10 أحرف.',
-                    'draft_media_missing' => 'أحد المرفقات غير موجود على الخادم. أعد مزامنته قبل النشر.',
-                    'draft_publish_outcome_unknown' => 'تعذر تأكيد نتيجة النشر. لا تعيد المحاولة الآن؛ راجع قائمة المنشورات والمسودة قبل إعادة النشر.',
-                    'draft_publish_restore_incomplete' => 'تم إيقاف النشر بأمان، لكن تعذر استرجاع بعض ملفات المسودة تلقائيًا. الملفات محفوظة للمراجعة؛ لا تحذف المسودة أو تعِد رفع مرفقاتها الآن.',
-                    'draft_publish_committed_media_incomplete' => 'تم تسجيل المنشور، لكن تعذر التأكد من كل المرفقات. لا تعِد النشر؛ افتح المنشورات وراجع المرفقات.',
-                    default => 'راجع بيانات المنشور والمرفقات وحاول مرة أخرى.',
-                };
-                return $this->fail('/issues/create?draft=' . rawurlencode($draftId), $message);
-            }
-        }
+        if (!$this->request->isPost()) return $this->renderComposer($user);
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) return $this->fail('/issues/create', 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
 
         $type = $this->string('content_type');
-        $title = trim($this->string('title'));
         $description = trim($this->string('description'));
         $deviceModel = trim($this->string('device_model'));
-        $category = trim($this->string('category'));
-        $measurements = trim($this->string('measurements'));
+        if (!in_array($type, ['help_request', 'knowledge_share'], true)) return $this->fail('/issues/create', 'اختار نوع المنشور.');
+        if (mb_strlen($description) < 10 || mb_strlen($description) > 10000 || mb_strlen($deviceModel) > 120) return $this->fail('/issues/create', 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
 
-        if (!in_array($type, ['help_request', 'technical_post', 'discussion'], true)) {
-            return $this->fail('/issues/create', 'اختار نوع المنشور.');
-        }
-        if (mb_strlen($title) < 5 || mb_strlen($title) > 180
-            || mb_strlen($description) < 10 || mb_strlen($description) > 10000
-            || mb_strlen($measurements) > 5000) {
-            return $this->fail('/issues/create', 'راجع العنوان والوصف والقياسات؛ يوجد حقل خارج الحدود المسموحة.');
-        }
-        if ($type === 'help_request'
-            && ($deviceModel === '' || mb_strlen($deviceModel) > 120 || $category === '' || mb_strlen($category) > 40
-                || mb_strlen($measurements) < 3)) {
-            return $this->fail('/issues/create', 'طلب المساعدة يحتاج موديل الجهاز والتخصص والقياسات أو الاختبارات التي جربتها.');
-        }
+        $steps = $this->request->input('steps', []);
+        if (!is_array($steps)) $steps = [];
+        $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', array_slice($steps, 0, 30)), static fn (string $step): bool => $step !== ''));
+        foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail('/issues/create', 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
 
         try {
-            $uploads = ContentEditorService::validateUploads(
-                $_FILES['attachments'] ?? null,
-                $this->request->input('attachment_tokens', [])
-            );
-        } catch (\DomainException $e) {
-            $message = match ($e->getMessage()) {
-                'too_many_uploads' => 'الحد الأقصى 8 مرفقات للمنشور الواحد.',
-                'invalid_upload_size' => 'أحد المرفقات غير صالح أو أكبر من 8 ميجابايت.',
-                'invalid_upload_type' => 'المرفقات المسموحة صور JPG/PNG/WEBP/GIF أو PDF فقط.',
-                'invalid_image_dimensions' => 'أبعاد الصورة كبيرة جدًا. استخدم صورة لا تتجاوز 8000 بكسل لكل بُعد و20 مليون بكسل إجماليًا.',
-                default => 'تعذر قراءة المرفقات. حاول اختيار الملفات مرة أخرى.',
+            $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
+            foreach ($uploads as $upload) if (!str_starts_with((string) ($upload['mime'] ?? ''), 'image/')) throw new \DomainException('image_only');
+        } catch (\DomainException $error) {
+            $message = match ($error->getMessage()) {
+                'too_many_uploads' => 'الحد الأقصى 8 صور للمنشور الواحد.',
+                'invalid_upload_size' => 'إحدى الصور غير صالحة أو أكبر من 8 ميجابايت.',
+                'invalid_image_dimensions' => 'أبعاد إحدى الصور كبيرة جدًا.',
+                'image_only', 'invalid_upload_type' => 'المسموح به صور JPG أو PNG أو WEBP أو GIF فقط.',
+                default => 'تعذر قراءة الصور. اختار الصور مرة أخرى.',
             };
             return $this->fail('/issues/create', $message);
         }
+
+        $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
+        $title = trim(mb_substr($firstSentence, 0, 180));
+        if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
 
         try {
             $issueId = (new ContentWriteService(Database::connection()))->createIssue(
-                (int) $user['id'],
-                $type,
-                $title,
-                $type === 'help_request' ? $deviceModel : '',
-                $type === 'help_request' ? $category : '',
-                $description,
-                $type === 'help_request' ? $measurements : '',
-                $uploads
+                (int) $user['id'], $type, $title, $deviceModel !== '' ? $deviceModel : null,
+                null, $description, '', $uploads, $steps
             );
-            $this->flash('success', 'تم نشر المنشور وحفظ جميع مرفقاته بنجاح.');
+            $this->flash('success', 'تم نشر المنشور وحفظ الصور بنجاح.');
             return $this->redirect('/issues/' . $issueId);
         } catch (\DomainException $error) {
-            $message = match ($error->getMessage()) {
-                'media_move_failed', 'storage_unavailable' => 'تعذر حفظ أحد المرفقات؛ لم يتم نشر المنشور حتى لا يظهر ناقصًا. حاول رفع الملفات مرة أخرى.',
-                default => 'تعذر نشر المنشور. لم يتم اعتماد أي جزء من العملية؛ راجع البيانات والمرفقات وحاول مرة أخرى.',
-            };
             App::logException('ERROR', 'issue.publish_failed', $error, ['user_id' => (int) $user['id']]);
-            return $this->fail('/issues/create', $message);
+            return $this->fail('/issues/create', 'تعذر حفظ المنشور أو إحدى الصور. لم يتم اعتماد العملية؛ حاول مرة أخرى.');
         } catch (\Throwable $error) {
             App::logException('ERROR', 'issue.publish_failed', $error, ['user_id' => (int) $user['id']]);
-            return $this->fail('/issues/create', 'تعذر نشر المنشور بسبب خطأ داخلي. لم يتم اعتماد أي جزء من العملية.');
+            return $this->fail('/issues/create', 'تعذر نشر المنشور بسبب خطأ داخلي.');
         }
     }
 
-    public function createDetails(): Response
+    private function renderComposer(array $user): Response
     {
-        $user = AuthService::user();
-        if (!$user) return $this->redirect('/login');
-
-        $draftId = $this->request->query['draft'] ?? '';
-        $draftId = is_string($draftId) && preg_match('/^[a-f0-9-]{36}$/i', $draftId) ? strtolower($draftId) : '';
-        if ($draftId === '') return $this->redirect('/issues/create');
-
-        $draft = PostDraft::findForUser($draftId, (int) $user['id']);
-        if (!$draft) return $this->fail('/issues/create', 'المسودة غير موجودة أو لا تملك صلاحية الوصول إليها.');
-
-        $payload = $draft['payload'];
-        $title = trim((string) ($payload['title'] ?? ''));
-        if (mb_strlen($title) < 5 || mb_strlen($title) > 180) {
-            return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'اكتب عنوانًا من 5 إلى 180 حرفًا قبل الانتقال للمرحلة التالية.');
-        }
-
-        $mode = (string) ($payload['details_mode'] ?? 'text');
-        if ($mode === 'text') {
-            $description = trim((string) ($payload['description'] ?? ''));
-            if (mb_strlen($description) < 10 || mb_strlen($description) > 10000) {
-                return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'اكتب تفاصيل واضحة لا تقل عن 10 أحرف قبل المتابعة.');
-            }
-        } elseif ($mode === 'audio') {
-            $audio = array_values(array_filter(
-                $draft['media'],
-                static fn (array $item): bool => ($item['media_kind'] ?? '') === 'audio'
-            ));
-            if (count($audio) !== 1 || empty($audio[0]['rendered_path'])) {
-                return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'أكمل التسجيل واعتمد قص الصوت قبل الانتقال للمرحلة التالية.');
-            }
-        } else {
-            return $this->fail('/issues/create?draft=' . rawurlencode($draftId), 'اختار كتابة التفاصيل أو التسجيل الصوتي.');
-        }
-
-        return $this->renderComposer($user, $draftId, $draft, 2);
-    }
-
-    private function renderComposer(array $user, string $draftId, ?array $draft, int $stage): Response
-    {
-        return $this->view('issues/create', [
-            'title' => $stage === 2 ? 'بيانات المنشور' : 'إنشاء منشور',
-            'active' => 'add',
-            'currentUser' => $user,
-            'manufacturers' => DeviceCatalog::manufacturers(),
-            'draft' => $draft,
-            'requestedDraftId' => $draftId,
-            'composerStage' => $stage,
-        ]);
+        return $this->view('issues/create', ['title' => 'إنشاء منشور', 'active' => 'add', 'currentUser' => $user]);
     }
 
     public function deleteIssue(int $id): Response

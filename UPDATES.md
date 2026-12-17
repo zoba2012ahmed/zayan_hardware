@@ -1,3 +1,71 @@
+## 2026-12-14 — Final greenfield database and composer verification
+
+- Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
+- PHP syntax passed (run `49201991954`); Graphify passed (run `49201991857`); fresh-install database integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49201991882`; all matrix jobs succeeded).
+- Canonical SQL has 36 tables and 29 triggers; CI's expected table/trigger inventories match exactly. Removed all numbered incremental SQL, managed runner/ledger, migration-file viewer, draft persistence, and unused audio recorder/WAV policy assets.
+- `database/fresh_install.sql` is the sole schema source. Local XAMPP DB, `.env`, and media storage remain untouched pending exact target confirmation.
+
+## 2026-12-14 — Consolidate database lifecycle to one fresh-install schema
+
+- Removed the unused migration ledger from the canonical SQL schema and CI assertions.
+- Retired the admin diagnostic migration-file viewer and ledger/sequence preflight logic; `db status`, `db tables`, and `db preflight` remain read-only and identify non-empty targets.
+- Replaced migration lifecycle documentation with a single-schema fresh-install policy and corrected `database/FRESH_INSTALL.md` to provide the actual setup steps.
+- Removed all numbered incremental SQL files, the managed migration runner and managed migration documentation. `database/fresh_install.sql` is the sole canonical schema source.
+- No XAMPP DB/filesystem access or local data deletion occurred.
+
+## 2026-12-14 — Final greenfield schema CI verification
+
+- Verified source commit: `65b0c6b7c2ae384629509ba98ea5bd864044dd56`.
+- PHP syntax check: passed, run `49200497956`.
+- Graphify dependency graph: passed, run `49200497935`.
+- Database fresh-install integration: passed, run `49200497890`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
+- Earlier DB run found a stale negative-case fixture; the test was corrected to create a knowledge_share and assert diagnostic updates are rejected. The final matrix passed.
+- CI used disposable synthetic databases only. No XAMPP/local DB, local filesystem, browser, or deployment was accessed. No owner-local data or media was deleted.
+
+## 2026-12-14 — Greenfield schema verification results
+
+- The first DB integration run on `f99bcb09b2d2411b06d9345ba20ca7699de52a8b` failed in `content-write-integration.php`: after restricting the enum, the negative diagnostic test still used a help_request fixture. Updated the test to create a knowledge_share fixture and verify that diagnostic updates are rejected for it.
+- Final commit tested: `2f9abc57da0b29f070c358a7a5c7059d2310f05b`.
+- PHP syntax check passed (run `49200344278`). Graphify dependency graph passed (run `49200344251`). Database fresh-install integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49200344325`; all three matrix jobs succeeded).
+- CI executed only against disposable synthetic databases. No XAMPP/local DB, local filesystem, browser, or deployment was accessed. No local data or media was deleted.
+
+## 2026-12-14 — Greenfield schema cleanup: retire draft persistence
+
+- Reviewed the canonical fresh-install schema (39 tables) and found draft persistence still present despite the direct-publish composer removing all draft routes and autosave behavior.
+- Removed `post_drafts` and `post_draft_media` from `database/fresh_install.sql`, including the draft-account retention FK. Kept the published-content tables, attachment metadata, private storage recovery records, rate limiting, authentication/security, personal-help, and device catalog structures.
+- Restricted the fresh-install `issues.content_type` enum to the two active product types: `help_request` and `knowledge_share`.
+- Removed obsolete draft publishing/media-recovery integration steps and historical upgrade-path test steps from the fresh-install CI workflow; moved the remaining rate-limiter integration checks to the canonical fresh-install disposable database. Added an assertion that draft tables are absent.
+- Deleted the unrouted draft controller/model/publishing service, draft view/JS, and three draft-only integration tests. The old numbered SQL migration directory is retained temporarily as historical evidence pending a complete reference audit; it is not used to create new installations.
+- Static checks performed through GitHub source inspection only. No SQL engine, PHP interpreter, browser, XAMPP database, or local filesystem was available; no runtime tests or database reset were performed.
+- Commits: `111397e` (schema), `6bc0a0b` (CI alignment), `2dbe8bc` (composer docs), `fe9fd13` (CI absence assertion), plus draft-code removals.
+
+## 2026-12-14 — Owner authorizes greenfield local reset and legacy SQL retirement
+
+- Owner clarified that Zayan Hardware is still under construction, contains no real user information, and that all old local development database contents and uploaded files may be discarded.
+- This explicitly supersedes the earlier archive-only recommendation for the XAMPP development environment. The clean-start target is a rebuilt local schema and storage root, not preservation of old local content.
+- Owner also authorizes breaking schema changes and deletion of obsolete SQL/migration files after dependency review. Keep one canonical fresh-install schema; do not delete every schema definition needed to create a new database.
+- Scope is local development only. No authorization is inferred for any future production/customer environment.
+- GitHub source/docs updated to track `RESET-ENV-001` and `DB-RESET-ARCH-001`. No XAMPP database or filesystem was accessed or modified; no SQL was executed and no files were deleted.
+
+## 2026-12-14 — Clean-start database and media environment planned
+
+- Owner confirmed that all existing application information and uploaded files may be treated as old and a clean starting state is desired.
+- Repository policy currently prohibits physically deleting published technical knowledge, replies, diagnostic history, repair outcomes, attachments, edit history, reputation, audit history, and referenced private media. The safe implementation is a separately named empty database and isolated empty active-media root, with the old database/media preserved in a checksum-verified sealed archive for rollback.
+- Added `docs/DATABASE_CLEAN_START.md` with backup/restore, fresh-schema provisioning, media isolation, admin bootstrap, verification, and rollback steps.
+- No live DB or filesystem access is available in this workflow. No backup, DB creation, migration, file deletion, storage switch, or deployment was performed.
+- Task `RESET-ENV-001` is BLOCKED pending operator access, verified DB + private-media backup/restore, and exact target/storage confirmation.
+## 2026-12-14 — Unified direct-publish composer implementation
+
+- Rebuilt the issue creation page as one RTL composer with Help Request selected by default and Knowledge Sharing as the second type.
+- Removed the separate title field; the server derives the internal title from the first sentence of the body to retain existing feed and database contracts.
+- Added optional free-form device details and optional ordered steps stored in the existing issues.steps_json column.
+- Added multi-image selection, previews, per-image replace/remove, and direct submission. Audio, Markdown toolbar, wizard, draft autosave, IndexedDB persistence, and draft revision sync are no longer part of the active composer.
+- Removed the wizard details route and draft routes from config/routes.php. Legacy draft classes/tables/files remain in the repository for dependency and retention review; no draft data or private files were deleted.
+- Added knowledge_share to the canonical fresh-install content-type enum. No incremental migration is required for the clean XAMPP baseline. Correct-solution/reputation actions remain restricted to help_request by server-side domain checks.
+- Updated feed, issue detail, My Posts labels, architecture map, security route matrix, JavaScript route map, project state, and feature specification.
+- Verification: node --check on a local copy of the new composer JS: exit 0. php -l on a local copy of the new create view: exit 0. php -l on isolated copies of the new controller methods and Issue::create method: exit 0. These are syntax-only checks of copied code, not a full repository lint. No automated tests, DB integration, browser/device acceptance, CI, migration execution, or deployment verification was run.
+- Branch: feat/simplified-help-composer-20261214.
+
 ## 2026-11-04 — Merge two-stage server-rendered issue creation wizard
 
 - Reviewed all 9 changed files in PR #5 and identified a Stage 2 layout defect: tested steps were nested under the Stage 1 wrapper. Moved the section into the Stage 2 wrapper before merge (fix commit `2c4ee2c76cbc72fb9d3a32f3a90d7275f2e1c0b2`).

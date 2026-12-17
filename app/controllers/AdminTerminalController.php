@@ -61,7 +61,7 @@ final class AdminTerminalController extends Controller
         $p=preg_split('/\s+/',$input) ?: []; $cmd=array_shift($p) ?? '';
         if (in_array($cmd,['sudo','su'],true)) throw new \InvalidArgumentException('sudo متاح من جلسة SSH موثوقة فقط. لا تدخل كلمة المرور داخل الموقع.');
         $root=realpath(App::root()); if (!$root) throw new \RuntimeException('Project root unavailable.');
-        if ($cmd==='help'&&!$p) return ['help',"help\npwd\nls [path]\ncat <file>\nphp -v\nphp -l <file.php>\ngit status\ngit log\ngit diff --stat\nlogs [app|access|security|audit]\ndb status\ndb tables\ndb migration <filename.sql>\ndb preflight"];
+        if ($cmd==='help'&&!$p) return ['help',"help\npwd\nls [path]\ncat <file>\nphp -v\nphp -l <file.php>\ngit status\ngit log\ngit diff --stat\nlogs [app|access|security|audit]\ndb status\ndb tables\ndb preflight"];
         if ($cmd==='pwd'&&!$p) return ['pwd',$root];
         if ($cmd==='ls'&&count($p)<=1) {
             $d=$this->path($root,$p[0]??'.',true); $a=[];
@@ -84,15 +84,6 @@ final class AdminTerminalController extends Controller
         if ($cmd==='db' && $p===['status']) return ['db status',$this->databaseStatus($root)];
         if ($cmd==='db' && $p===['preflight']) return ['db preflight',$this->databasePreflight($root)];
         if ($cmd==='db' && $p===['tables']) return ['db tables',$this->databaseTables()];
-        if ($cmd==='db' && count($p)===2 && $p[0]==='migration') {
-            $name=$p[1];
-            if (!preg_match('/^\\d{3}_[a-z0-9_]+\\.sql$/D',$name)) throw new \InvalidArgumentException('حدد اسم ملف migration مرقمًا من مجلد database/migrations فقط.');
-            $file=$this->path($root,'database/migrations/'.$name,false);
-            if (filesize($file)>65536) throw new \InvalidArgumentException('ملف migration أكبر من 64KB.');
-            $sql=file_get_contents($file);
-            if (!is_string($sql)) throw new \RuntimeException('تعذرت قراءة migration.');
-            return ['db migration',$this->redact($sql)];
-        }
         if ($cmd==='logs'&&count($p)<=1) {
             $ch=$p[0]??'app'; if(!in_array($ch,['app','access','security','audit'],true)) throw new \InvalidArgumentException('القنوات: app / access / security / audit');
             $files=glob(App::root('storage/logs/'.$ch.'-*.log'))?:[]; rsort($files); if(!$files) return ['logs '.$ch,'لا توجد سجلات.'];
@@ -104,161 +95,30 @@ final class AdminTerminalController extends Controller
     {
         $pdo=Database::connection();
         $meta=$pdo->query('SELECT DATABASE() AS db_name, VERSION() AS server_version')->fetch();
-        $historical=glob($root.'/database/migrations/[0-9][0-9][0-9]_*.sql')?:[];
-        $managed=glob($root.'/database/managed_migrations/[0-9][0-9][0-9]_*.sql')?:[];
-        sort($historical,SORT_NATURAL);
-        sort($managed,SORT_NATURAL);
-        $lines=[
+        $count=(int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'")->fetchColumn();
+        return implode("\n", [
             'Database: '.(string)($meta['db_name']??'unknown'),
             'Server: '.(string)($meta['server_version']??'unknown'),
-            'Historical SQL files (not an execution queue): '.count($historical),
-            'Managed forward migration files: '.count($managed),
-        ];
-
-        $exists=$pdo->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='app_migration_ledger' AND table_type='BASE TABLE'");
-        $exists->execute();
-        if((int)$exists->fetchColumn()===0) {
-            $lines[]='Managed migration ledger: NOT FOUND.';
-            $lines[]='Applied state: UNKNOWN — existing database adoption is blocked until a verified baseline is approved.';
-            return implode("\n",$lines);
-        }
-
-        $columns=$pdo->query("SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='app_migration_ledger'")->fetchAll(\PDO::FETCH_COLUMN);
-        $required=['migration_name','checksum','applied_at','execution_status','application_version','execution_duration_ms','failure_details','is_baseline','baseline_marker'];
-        $missing=array_values(array_diff($required,$columns));
-        if($missing) {
-            $lines[]='BLOCKER — unsupported managed ledger; missing columns: '.implode(', ',$missing);
-            return implode("\n",$lines);
-        }
-
-        $rows=$pdo->query("SELECT migration_name, checksum, applied_at, execution_status, application_version, execution_duration_ms, failure_details, is_baseline, baseline_marker FROM app_migration_ledger ORDER BY migration_name")->fetchAll();
-        $byName=[];
-        foreach($rows as $row) $byName[(string)$row['migration_name']]=$row;
-        $baseline=$byName['__baseline_fresh_install_1_0_0__']??null;
-        $expectedBaseline=hash('sha256','zayan-hardware:fresh-install:1.0.0');
-        $baselineCount=count(array_filter($rows,static fn(array $row): bool => (int)$row['is_baseline']===1));
-        $baselineValid=is_array($baseline)
-            && $baselineCount===1
-            && hash_equals($expectedBaseline,(string)$baseline['checksum'])
-            && $baseline['execution_status']==='applied'
-            && $baseline['application_version']==='1.0.0'
-            && (int)$baseline['is_baseline']===1
-            && $baseline['baseline_marker']==='fresh_install:1.0.0'
-            && $baseline['applied_at']!==null;
-        $lines[]=$baselineValid&&$baselineCount===1
-            ? 'Fresh-install baseline: VERIFIED (1.0.0).'
-            : 'BLOCKER — fresh-install baseline is missing, duplicated, or does not match the approved identity.';
-
-        $seen=[];
-        foreach($managed as $file) {
-            $name=basename($file);
-            $seen[$name]=true;
-            $checksum=hash_file('sha256',$file);
-            $row=$byName[$name]??null;
-            if(!is_array($row)) {
-                $lines[]='[NOT RECORDED] '.$name.' — not eligible for automatic execution.';
-            } elseif(!is_string($checksum)||!hash_equals((string)$row['checksum'],$checksum)) {
-                $lines[]='[CHECKSUM DRIFT] '.$name.' — file differs from its ledger checksum.';
-            } elseif($row['execution_status']!=='applied') {
-                $lines[]='[BLOCKED: '.strtoupper((string)$row['execution_status']).'] '.$name.' — manual recovery review required.';
-            } else {
-                $lines[]='[APPLIED] '.$name.' — '.(string)$row['applied_at'];
-            }
-        }
-
-        foreach($rows as $row) {
-            $name=(string)$row['migration_name'];
-            if((int)$row['is_baseline']===1||isset($seen[$name])) continue;
-            if(str_starts_with($name,'__baseline_')) continue;
-            $lines[]='[ORPHAN LEDGER ROW] '.$name.' — ledger entry has no matching managed file.';
-        }
-        $lines[]='Ledger records: '.count($rows);
-        $lines[]='Historical migrations 000–019 are informational only and are never auto-executed.';
-        return implode("\n",$lines);
+            'Base tables: '.$count,
+            'Schema source: database/fresh_install.sql (canonical greenfield baseline).',
+            'Incremental migration commands are retired; install only into a new empty database.',
+        ]);
     }
 
     private function databasePreflight(string $root): string
     {
         $pdo=Database::connection();
         $meta=$pdo->query('SELECT DATABASE() AS db_name, VERSION() AS server_version')->fetch();
-        $files=glob($root.'/database/migrations/[0-9][0-9][0-9]_*.sql')?:[];
-        sort($files,SORT_NATURAL);
-        $prefixes=[];
+        $count=(int)$pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'")->fetchColumn();
         $lines=[
             'Database: '.(string)($meta['db_name']??'unknown'),
             'Server: '.(string)($meta['server_version']??'unknown'),
-            'Historical SQL files: '.count($files),
+            'Base tables: '.$count,
             'Execution mode: READ-ONLY PREFLIGHT — no SQL is executed.',
         ];
-        foreach($files as $file) {
-            if(preg_match('/^([0-9]{3})_/',basename($file),$m)) $prefixes[$m[1]][] = basename($file);
-        }
-        $duplicates=[];
-        foreach($prefixes as $number=>$names) if(count($names)>1) $duplicates[]=$number.': '.implode(', ',$names);
-        if($duplicates) {
-            $lines[]='BLOCKER — duplicate migration sequence numbers:';
-            foreach($duplicates as $duplicate) $lines[]='  '.$duplicate;
-        } else {
-            $lines[]='Sequence numbers: no duplicate three-digit prefixes found.';
-        }
-
-        $q=$pdo->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_name='app_migration_ledger' AND table_type='BASE TABLE'");
-        $q->execute();
-        if((int)$q->fetchColumn()===0) {
-            $q=$pdo->prepare("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema=DATABASE() AND table_type='BASE TABLE'");
-            $q->execute();
-            $count=(int)$q->fetchColumn();
-            $lines[]='Managed migration ledger: NOT FOUND.';
-            $lines[]='Applied history: UNKNOWN — never infer it from current schema or Git history.';
-            $lines[]='Base tables currently present: '.$count;
-            $lines[]=$count===0
-                ? 'Empty database: use the separately reviewed fresh-install procedure.'
-                : 'BLOCKER — existing database without a managed ledger. Prove its baseline before any migration.';
-            $lines[]='Historical files 000–019 are not a safe automatic execution queue.';
-            return implode("\n",$lines);
-        }
-
-        $columns=$pdo->query("SELECT COLUMN_NAME FROM information_schema.columns WHERE table_schema=DATABASE() AND table_name='app_migration_ledger'")->fetchAll(\PDO::FETCH_COLUMN);
-        $required=['migration_name','checksum','applied_at','execution_status','application_version','execution_duration_ms','failure_details','is_baseline','baseline_marker'];
-        $missing=array_values(array_diff($required,$columns));
-        if($missing) {
-            $lines[]='BLOCKER — managed migration ledger has an unsupported schema; missing: '.implode(', ',$missing);
-            return implode("\n",$lines);
-        }
-
-        $baseline=$pdo->query("SELECT migration_name, checksum, execution_status, application_version, is_baseline, baseline_marker, applied_at FROM app_migration_ledger WHERE is_baseline=1")->fetchAll();
-        if(count($baseline)!==1) {
-            $lines[]='BLOCKER — expected exactly one verified baseline marker; found '.count($baseline).'.';
-            return implode("\n",$lines);
-        }
-
-        $marker=$baseline[0];
-        $expectedChecksum=hash('sha256','zayan-hardware:fresh-install:1.0.0');
-        $valid=$marker['migration_name']==='__baseline_fresh_install_1_0_0__'
-            && hash_equals($expectedChecksum,(string)$marker['checksum'])
-            && $marker['execution_status']==='applied'
-            && $marker['application_version']==='1.0.0'
-            && (int)$marker['is_baseline']===1
-            && $marker['baseline_marker']==='fresh_install:1.0.0'
-            && $marker['applied_at']!==null;
-        if(!$valid) {
-            $lines[]='BLOCKER — baseline marker does not match the approved fresh-install identity.';
-            return implode("\n",$lines);
-        }
-
-        $summary=$pdo->query("SELECT COUNT(*) AS total, SUM(execution_status='failed') AS failed, SUM(execution_status='interrupted') AS interrupted, SUM(execution_status='applying') AS applying FROM app_migration_ledger")->fetch();
-        $lines[]='Managed migration ledger: FOUND.';
-        $lines[]='Fresh-install baseline: VERIFIED (1.0.0).';
-        $lines[]='Ledger rows: '.(int)$summary['total'];
-        $lines[]='Failed records: '.(int)$summary['failed'];
-        $lines[]='Interrupted records: '.(int)$summary['interrupted'];
-        $lines[]='Applying records: '.(int)$summary['applying'];
-        if((int)$summary['failed']>0||(int)$summary['interrupted']>0||(int)$summary['applying']>0) {
-            $lines[]='BLOCKER — unresolved migration execution state requires manual recovery review.';
-        } else {
-            $lines[]='No unresolved execution records were found.';
-        }
-        $lines[]='This command is read-only and does not authorize migration execution.';
+        $lines[]=$count===0
+            ? 'Empty database: ready for the canonical fresh-install procedure.'
+            : 'NON-EMPTY DATABASE: fresh_install.sql must not be run here. Create a separate empty database for a clean install.';
         return implode("\n",$lines);
     }
 

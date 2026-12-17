@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-11-04.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
+> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -9,7 +10,7 @@
 - Stack: PHP 8.2+ MVC, MySQL/MariaDB, vanilla JavaScript/CSS, PWA/Web Push.
 - Public document root: `public/`.
 - Product boundaries: no CRM/customer management or mobile software-repair scope without explicit owner approval.
-- Data preservation: technical posts, replies, diagnostics, repair outcomes, schematics, attachments, edit history, reputation, and approved knowledge must not be physically deleted.
+- Development-data lifecycle (owner decision, 2026-12-14): the current XAMPP project is pre-launch and contains no real user information; the owner explicitly authorizes discarding the old local database contents and uploaded media. This authorization applies to the local development reset, not to any future production/customer data. Preserve the application schema source and recreate a clean database baseline.
 
 ## 2. Current Architecture
 
@@ -18,41 +19,41 @@
 - Runtime configuration: `config/database.php` reads `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` through `App::env()`.
 - Canonical intended database name: `zayanhardware_db`.
 - Environment template: `.env.example`; real `.env` is local/private and must never be committed or exposed.
-- Private uploads/logs remain outside `public/`; database migrations are not automatically applied by the application.
+- Private uploads/logs remain outside `public/`; the repository has no incremental migration runner or upgrade SQL. The canonical fresh-install schema is imported manually into a new empty database.
 - Fresh install: `database/fresh_install.sql` only against a newly created empty database. Existing-database adoption requires backup, isolated restore, schema comparison, and explicit reviewed plan.
 
 ## 3. Current Project Status
 
-- Working repository `zoba2012ahmed/zayan_hardware` `main` includes the editor toolbar merge commit `ba1ad2e91d929dad049ab0f61f50aab4f312ba6f` (PR #4). PR #3 was superseded and closed without merging. The complete source snapshot, audio/WAV behavior, drafts, and managed migration runner remain in the same repository. No database or local runtime state was changed.
+- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
-- No live database was queried or changed. No tests or GitHub Actions were run for this consolidation.
+- No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
 
-### MIG-OPEN-001 — Make managed migrations usable across explicitly selected databases
-- **Description:** Implement a CLI-only managed migration workflow that can target any explicitly configured MySQL/MariaDB database, inspect its real schema, and support safe adoption of compatible existing installations without assuming that historical SQL files were applied. The owner's request is to work directly on `main` and not run tests for this task.
+### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
+- **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.
 - **Priority:** P1
-- **State:** IN REVIEW
-- **Acceptance Criteria:** The target database identity is printed and must be explicitly confirmed; supported MySQL/MariaDB versions are checked; fresh empty databases use only the consolidated fresh-install path; existing databases are schema-fingerprinted and can be adopted only after exact compatibility and backup/recovery prerequisites are satisfied; migration files are immutable and checksum-verified; execution is serialized, ordered, auditable, and stops on partial failure; historical migrations 000–019 are never blindly replayed; no browser SQL execution or automatic live-database mutation is introduced.
-- **Dependencies:** Inspect the complete ledger schema, migration files, supported DB versions, backup/restore procedure, and local target configuration. Owner must identify/confirm the intended database before any actual migration is executed.
-- **Affected Files:** `bin/managed-migrate.php`, `database/managed_migrations/README.md`, `docs/MIGRATION_READINESS.md`, `docs/ADMIN_DATABASE_DIAGNOSTICS.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Per owner instruction, no tests were run. No PHP lint, integration, database, browser, or runtime result is claimed. Production/database execution remains pending.
-- **Commit/PR:** Direct commits to `main`: runner `5a8b92f`; hardening `bc6cfd0`, `08998de`, `b84c189`, `f69cb4c`; docs `9b7a021`, `e081a3f`, `2572cc9`. No PR opened, per owner request.
-- **Implementation Notes:** Added CLI-only `status`, `inspect`, `adopt`, and `apply`; explicit database selection; schema fingerprint; operator-confirmed existing-database baseline adoption; per-database advisory lock; JSON migration manifests with prerequisites/pre/postcondition scalar checks and recovery notes; SHA-256 pinning; monotonic sequence enforcement; applying/applied/failed ledger states; persistent operation audit. Historical 000–020 and fresh-install SQL are never replayed by the runner. Adoption records a human-reviewed fingerprint; it does not independently prove historical schema equivalence. Backup flags are operator attestations, not backup-file verification. No database has been created or modified and no migration has been executed.
+- **State:** CANCELLED
+- **Acceptance Criteria:** Superseded. The project uses one canonical fresh-install schema; no incremental migration runner or ledger is retained.
+- **Dependencies:** None; superseded by the owner's greenfield schema decision.
+- **Affected Files:** Historical implementation retained in Git history; active schema lifecycle docs.
+- **Test Results:** Retired by source review; no migration runner remains in the active tree.
+- **Commit/PR:** Superseded on `feat/simplified-help-composer-20261214`, PR #8.
+- **Implementation Notes:** The runner, ledger, manifests, and incremental SQL files were removed from the active branch after confirming fresh installs use only `database/fresh_install.sql`. The old implementation remains recoverable in Git history.
 
 
 ### AUD-INT-001 — Integrate audio recording, real trimming, and publishing
-- **Description:** Bring PR #48's audio recorder, real mono 16 kHz PCM16 WAV trimming, private original/rendered media separation, draft persistence, server validation, and publish rollback into the current main baseline.
+- **Description:** Historical audio-recording composer work, superseded by the approved single-composer design that does not record or upload new audio.
 - **Priority:** P1
-- **State:** IN PROGRESS
-- **Acceptance Criteria:** Audio source and schema changes are present on `main`; canonical DB defaults from PR #49 remain intact; duplicate lowercase `plan.md` is excluded; migration 020 follows the documented historical-migration policy; PHP/JS and disposable-DB tests pass on the exact current main SHA; browser/device acceptance is recorded before release.
-- **Dependencies:** Browser/device acceptance; restore-tested disposable DB; review of migration policy and Actions budget.
-- **Affected Files:** `.github/workflows/database-migrations.yml`, `app/controllers/DraftController.php`, `app/controllers/IssueController.php`, `app/models/PostDraft.php`, `app/services/AudioWavPolicy.php`, `app/services/DraftPublishingService.php`, `app/views/issues/create.php`, `database/fresh_install.sql`, `database/migrations/020_audio_original_and_rendered_files.sql`, `public/css/post-composer.css`, `public/js/audio-recorder.js`, `public/js/post-composer.js`, and focused PHP tests/docs.
+- **State:** CANCELLED
+- **Acceptance Criteria:** No audio recorder, WAV upload policy, or audio recording UI exists in the active composer. Existing published audio playback is retained only for compatibility.
+- **Dependencies:** None; the composer requirements explicitly exclude audio recording.
+- **Affected Files:** Removed `app/services/AudioWavPolicy.php`, `public/js/audio-recorder.js`, and `tests/php/audio-wav-policy.php`; `app/views/issues/show.php` and legacy issue audio metadata retained for published playback.
 - **Test Results (verified 2026-11-03):** Exact current `main` SHA `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e` passed all three GitHub Actions workflows: PHP syntax check (run `41577446468`), Graphify dependency graph (run `41577446626`), and database fresh-install integration (run `41577446614`). All three database matrix jobs passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11; each ran `draft-audio-publish-integration.php` successfully, including audio publish metadata and rollback. PHP lint, all configured PHP regression steps, JS syntax, Graphify unit/generation/determinism checks also passed. The standalone `tests/php/audio-wav-policy.php` was not included in either workflow; its validation coverage was separately reviewed and exercised in an isolated local harness. Browser/device, real microphone permissions, and live-database behavior remain unverified.
 - **Commit/PR:** Integration merge commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`; PR #51 merged into `main` as `7437b190335dc4bffba3d6a542b0372a4e85dbca`; source PR #48 also marked merged.
-- **Implementation Notes:** The GitHub merge API rejected PR #48 because of conflicts. A merge commit was assembled on a dedicated branch with current main as first parent and the audio feature head as second parent. Feature code/schema/docs were overlaid while preserving PR #49's canonical DB config and docs; the duplicate lowercase `plan.md` was not carried over. Migration 020 was reviewed against `database/managed_migrations/README.md` and `docs/MIGRATION_READINESS.md`: its current location in `database/migrations/` is correct until the managed CLI runner is ready. It mirrors columns already present in `database/fresh_install.sql` for fresh installs and is intended only for a verified schema-at-019 upgrade. It has not been applied to any owner database.
+- **Implementation Notes:** The direct-publish composer does not load audio recording assets. Removed the now-unreferenced WAV validation service, recorder JavaScript, and standalone WAV policy test. Legacy audio playback and metadata remain for already-published content compatibility; no new audio is accepted by the composer.
 
 
 ### CONS-DB-001 — Canonicalize database name in tracked configuration
@@ -88,17 +89,16 @@
 - **Commit/PR:** Plan maintenance remains ongoing; PR #49 was merged into `main` as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`. This audit update is isolated on `audit/verify-main-audio-20261103`.
 - **Implementation Notes:** This file is the authoritative project task ledger.
 
-## 5. Backlog
-### GIT-GUARD-001 — Protect main and require the quality-gate workflows
-- **Description:** Configure repository rules for `main` so direct pushes/deletions are blocked and reviewed pull requests require PHP syntax, Graphify, and database integration checks.
+### RESET-ENV-001 — Rebuild the local development environment from a clean baseline
+- **Description:** Owner confirms the application is pre-launch, contains no real user information, and explicitly authorizes discarding all old local database contents and uploaded files. Rebuild the XAMPP database and private upload storage from a clean baseline. This authorization applies only to the confirmed local development environment, not any future production/customer environment.
 - **Priority:** P1
-- **State:** PENDING
-- **Acceptance Criteria:** A repository ruleset or branch protection rule targets `main`; require pull requests and the three named status checks; block force pushes and branch deletion; verify the effective rules after saving.
-- **Dependencies:** Owner approval for repository governance settings; confirm exact required-check names and merge policy.
-- **Affected Files:** GitHub repository settings/rulesets; no application source files.
-- **Test Results:** Read-only GitHub API inspection reports `main.protected=false` and repository rulesets `[]` as of 2026-11-03. No settings were changed.
-- **Commit/PR:** None; repository settings task.
-- **Implementation Notes:** This is a governance gap, not an application test failure. Keep Actions workflows enabled; do not require a check that cannot run while Actions quota is exhausted without a documented owner-approved fallback.
+- **State:** BLOCKED
+- **Acceptance Criteria:** Confirm XAMPP local DB identity and project path; inspect schema, foreign keys, triggers, storage references, and migrations; establish one authoritative fresh-install schema; retire obsolete migration SQL and legacy structures only after dependency review; reset the confirmed local database and user-upload storage; bootstrap the first administrator through the guarded CLI; verify registration, login, both post types, image upload, and private-media authorization.
+- **Dependencies:** Read/write access to the owner's XAMPP filesystem and MySQL; confirmed project path and database identity; source-level schema/storage dependency review.
+- **Affected Files:** docs/DATABASE_CLEAN_START.md, database tree, DB models/services, local .env (DB_NAME only; secrets remain private), and local private-upload storage.
+- **Test Results:** GitHub source/doc review only. No XAMPP database or filesystem operation has been performed.
+- **Commit/PR:** Branch feat/simplified-help-composer-20261214; PR #8 remains open and draft.
+- **Implementation Notes:** Old local development data and uploaded files are explicitly disposable. The clean reset must be target-guarded and must not affect source files, application assets, logs, or secrets. Keep one canonical schema source; do not blindly delete all SQL.
 
 ### CI-AUDIO-001 — Add standalone WAV policy test to PHP workflow
 - **Description:** Add `tests/php/audio-wav-policy.php` to `.github/workflows/php-lint.yml` so RIFF chunk, padding, format, size, and duration validation remains a first-class CI regression check.
@@ -154,7 +154,42 @@
 
 ## 7. New Ideas & Feature Requests
 
-- No new product feature requests were introduced by this consolidation task.
+### DB-RESET-ARCH-001 — Establish a greenfield database and retire legacy SQL paths
+- **Description:** Reassess the schema as a pre-launch greenfield product. Keep one canonical fresh-install schema, identify and retire obsolete historical SQL/migration paths, and remove unused draft/audio-era schema only after tracing every runtime/test dependency. The owner authorizes breaking changes and deletion of obsolete local development data; preserve required application tables and security constraints.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Inventory SQL files, tables, triggers, FKs, migration ledger, model queries, test fixtures, and setup references; retain one schema source; make fresh install deterministic on supported MySQL/MariaDB; remove proven-dead draft schema/code and all incremental migration paths; update docs/CI; validate on disposable DB engines. XAMPP runtime acceptance remains a separate blocked operator step.
+- **Dependencies:** Read-only source/schema inventory and full source checkout; local XAMPP access for runtime verification.
+- **Affected Files:** `database/**`, `bin/managed-migrate.php`, DB models/services, setup docs, tests, CI workflows, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Final verified source commit `39325d680bd3de5fdd565940d9f93d3d25b1e04e`: PHP syntax passed (run `49201991954`); Graphify passed (run `49201991857`); fresh-install database integration passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (run `49201991882`, all three matrix jobs successful). Static inventory: 36 SQL tables match 36 CI expected tables; 29 triggers match 29 CI expected triggers; no numbered migration SQL, managed runner, migration ledger, draft schema, or unused audio recorder/WAV policy assets remain. XAMPP runtime/reset remains unverified.
+- **Commit/PR:** `feat/simplified-help-composer-20261214`, final verified source commit `39325d680bd3de5fdd565940d9f93d3d25b1e04e`; draft PR #8 remains open and unmerged.
+- **Implementation Notes:** Removed `post_drafts` and `post_draft_media` from the canonical fresh-install schema; removed their retention FK and the obsolete draft publish/media recovery integration steps from the CI workflow. Deleted the now-unrouted draft controller/model/publishing service, draft view, draft JS, and draft-specific integration tests. Removed all 22 numbered migration SQL files, managed migration directory, migration runner, migration ledger, migration-file viewer, and stale migration docs. Removed unused audio recorder JS, WAV policy service, and standalone WAV test; legacy published audio playback remains read-only. `database/fresh_install.sql` is the sole canonical schema source.
+
+
+
+### COMPOSER-HELP-001 — Rebuild the post creation and publishing architecture
+- **Description:** Treat this as a greenfield redesign of the create/publish flow: replace the current multi-stage composer and draft-centric architecture with a direct, single-screen composer. Breaking changes to obsolete create-flow internals are allowed after dependency review; preserve published content and unrelated workflows. A compact post-type selector at the top defaults to `help_request` and also offers `knowledge_share`. The same composer structure is retained for both types; only labels, placeholders, helper copy, and type-specific outcome/reputation behavior change.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - One unified writing surface; no visible title field, wizard stages, or mandatory device/category/steps/media fields. A short problem/explanation alone is sufficient to submit, subject to safe server-side length and abuse validation.
+  - Remove draft functionality from the post-creation experience entirely: no draft creation, draft save/load/restore, autosave, synchronization, revision polling, or draft-related UI/state in the new composer. Publishing is direct from the single composer.
+  - Audit all draft/synchronization code dependencies before removing shared code. Remove obsolete draft-only routes/services/assets only when confirmed unused by editing, publishing, or other workflows. Do not break existing published-post editing or secure media handling.
+  - The owner authorizes a radical create-flow redesign and says current information is not important. Owner explicitly authorizes deleting old local-development content and uploaded media because the project is pre-launch and has no real user information. This authorization applies only to the confirmed XAMPP development target. Draft-only runtime code and schema are being retired from the new baseline; historical incremental SQL is being reviewed separately.
+  - The type selector is visible at the top, defaults to Help Request, and can switch to Knowledge Sharing without clearing the body, selected device, steps, or images.
+  - Device and Steps are toggleable composer sections: first click selects/shows the section; clicking again deselects/hides it. Both are optional and their content remains safe while the user edits the post type or other sections.
+  - The image control supports multiple images. Each selected image is previewed in an organized attachment area and can be individually removed or replaced before publishing. No audio recording in this composer.
+  - Steps are optional and rendered as an editable ordered list within the same composer, not as a separate wizard page or mandatory field.
+  - Placeholder and helper text adapt to Help Request versus Knowledge Sharing without changing the overall layout.
+  - Help Request retains the existing correct-solution selection and associated points/reputation behavior. Knowledge Sharing does not expose a correct-solution selector and does not award points for selecting a correct solution.
+  - Backend authorization, CSRF, rate limiting, upload MIME/size/path validation, private storage, safe rendering, and existing content-history/data-preservation guarantees remain enforced server-side.
+  - Keep the published-post discussion, edit, attachment, repair, reputation, personal-help, and account/security workflows. Remove obsolete draft persistence from the clean baseline and runtime. The owner authorizes discarding old local XAMPP development data/media only after confirming the exact local target; this does not authorize deleting any future production/customer data. Add `knowledge_share` directly to the canonical fresh-install schema; no incremental migration is needed for the clean baseline.
+- **Dependencies:** Review current routes, IssueController validation, ContentWriteService, upload/edit services, schema constraints, correct-solution/reputation logic, and existing composer assets. Confirm draft-only classes, routes, tests, and schema have no active consumers before removal. Confirm the final type-specific copy and compatibility behavior before implementation.
+- **Affected Files:** `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `app/controllers/IssueController.php`, `app/controllers/FeedController.php`, `app/models/Issue.php`, `app/services/ContentWriteService.php`, `app/views/issues/create.php`, `app/views/issues/show.php`, `app/views/my-posts/index.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `config/routes.php`, `database/fresh_install.sql`, `.github/workflows/database-migrations.yml`, and focused integration tests.
+- **Test Results:** `node --check` on a local copy of the new composer JS exited 0; `php -l` on a local copy of the new create view exited 0; `php -l` on isolated copies of the new controller methods and Issue::create method exited 0. These are syntax-only checks of copied snippets, not a full checkout lint. No automated tests, disposable DB integration, browser/device acceptance, CI, or migration execution has been performed.
+- **Commit/PR:** Branch `feat/simplified-help-composer-20261214`; draft PR #8: https://github.com/zoba2012ahmed/zayan_hardware/pull/8; not merged.
+- **Implementation Notes:** Owner explicitly authorizes radical architectural/UI changes within the create/publish feature and discarding pre-launch local XAMPP data/media. Draft-only controller/model/publishing service, view, JS, tests, and fresh-install tables are removed. Historical incremental SQL remains temporarily as a non-install archive while references are audited. Keep published-post read/edit, replies, repair outcomes, reputation, personal-help, security, and private-media authorization behavior. Device and Steps controls use selected/unselected toggle states. Multiple image previews must support per-image removal/replacement. Type switching changes copy and type-specific solution/points behavior, not the composer structure. Do not restore the previous title field, rich-text B/H toolbar, audio recording, mandatory category/device requirements, autosave, or wizard flow unless the owner explicitly revises this specification.
+
 - Future workspace automation should generate a reconciliation manifest and checksum-verified archive before any cleanup.
 
 ## 8. Completed Tasks
@@ -221,10 +256,13 @@
 
 ## 10. Testing & Verification
 
-- GitHub source changes were committed through the GitHub API on the feature branch.
-- No PHP lint, automated tests, database integration tests, local runtime checks, or GitHub Actions were executed for this task.
-- Required before merge: inspect complete branch diff; run targeted source checks when available; verify every active DB config reference; owner-local read-only DB identity/schema check.
-- CI usage policy: read `docs/github-actions-policy.md` and verify current billing budget before triggering Actions. Do not assume the historical reset or spending budget is current.
+- Final verified source commit for the greenfield schema retirement: `39325d680bd3de5fdd565940d9f93d3d25b1e04e`.
+- PHP syntax check passed: GitHub Actions run `49201991954`.
+- Graphify dependency graph passed: GitHub Actions run `49201991857`.
+- Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
+- Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
+- XAMPP database identity, local `.env`, upload root, browser behavior, and local reset have not been verified or changed.
+- CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
 
@@ -240,4 +278,4 @@
 
 ## 12. Next Priority
 
-Next priority: reconcile the owner's existing local checkout with the merged `main` source without overwriting local changes. Do not run tests, backups, migrations, or database operations unless the owner changes that instruction.
+Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.

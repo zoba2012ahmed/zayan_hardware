@@ -24,8 +24,6 @@ jobs:
         run: php tests/php/cli-boot.php
       - name: Verify RateLimiter API references
         run: php tests/php/rate-limiter-api.php
-      - name: Verify draft media rollback preserves files
-        run: php tests/php/draft-publish-rollback.php
       - name: Verify public route access policy
         run: php tests/php/router-public-routes.php
       - name: Verify CSRF coverage for every POST route

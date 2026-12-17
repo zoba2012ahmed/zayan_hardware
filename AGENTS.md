@@ -8,7 +8,7 @@ Before any work, read [AI_CONTEXT.md](AI_CONTEXT.md), [Current Project State](do
 - Preserve the existing PHP MVC boundaries: Core, Controllers, Services, Models, Views. Reuse the established UI tokens and responsive patterns.
 
 ## Safety and data preservation
-- Never physically delete technical posts, replies, diagnostic updates, repair results, schematics, attachments, edit history, reputation, or published help knowledge.
+- Never physically delete technical posts, replies, diagnostic updates, repair results, schematics, attachments, edit history, reputation, or published help knowledge from any shared/production environment. A separately confirmed pre-launch local development database may be reset only with explicit owner authorization, exact target verification, and a reviewed reset procedure.
 - Never run destructive migrations, account-retention workers, bulk media cleanup, or database/filesystem deletion against real data without explicit approval, a verified backup, and a rollback plan.
 - Preserve all local modified and untracked files. Inspect `git status` before updating. Never use destructive reset/clean operations.
 - Never expose, request, or commit secrets. Do not print `.env`; use redacted checks and `.env.example`.

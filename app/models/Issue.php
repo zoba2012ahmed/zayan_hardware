@@ -57,11 +57,11 @@ final class Issue extends Model
     }
 
     /** Create one of the supported post types while keeping existing issue IDs and relations intact. */
-    public static function create(int $userId, string $type, string $title, ?string $deviceModel, ?string $category, string $description, string $measurements): int
+    public static function create(int $userId, string $type, string $title, ?string $deviceModel, ?string $category, string $description, string $measurements, array $steps = []): int
     {
         $stmt = self::db()->prepare(
-            "INSERT INTO issues (user_id, content_type, title, device_model, category, description, measurements, status)
-             VALUES (?, ?, ?, ?, ?, ?, ?, 'open')"
+            "INSERT INTO issues (user_id, content_type, title, device_model, category, description, measurements, steps_json, status)
+             VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'open')"
         );
         $stmt->execute([
             $userId,
@@ -71,6 +71,7 @@ final class Issue extends Model
             $category !== '' ? $category : null,
             $description,
             $measurements !== '' ? $measurements : null,
+            $steps !== [] ? json_encode($steps, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null,
         ]);
         return (int) self::db()->lastInsertId();
     }
@@ -159,7 +160,7 @@ final class Issue extends Model
         string $fromDate = '',
         string $toDate = ''
     ): array {
-        $allowedTypes = ['help_request', 'technical_post', 'discussion'];
+        $allowedTypes = ['help_request', 'knowledge_share'];
         $allowedStatuses = ['open', 'in_progress', 'awaiting_confirmation', 'resolved', 'closed_unresolved'];
         $where = ['i.user_id = ?', 'i.deleted_at IS NULL'];
         $params = [$userId];

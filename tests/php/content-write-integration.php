@@ -85,7 +85,7 @@ try {
     $successTitle = 'Content write success ' . bin2hex(random_bytes(4));
     $issueId = $service->createIssue(
         $ownerId,
-        'technical_post',
+        'help_request',
         $successTitle,
         null,
         null,
@@ -119,7 +119,7 @@ try {
     try {
         $failingService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $failureTitle,
             null,
             null,
@@ -159,7 +159,7 @@ try {
     try {
         $moveReportedFailureService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $moveReportedFailureTitle,
             null,
             null,
@@ -194,7 +194,7 @@ try {
     try {
         $moveThrewService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $moveThrewTitle,
             null,
             null,
@@ -230,7 +230,7 @@ try {
     try {
         $moveFailureService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $moveFailureTitle,
             null,
             null,
@@ -257,7 +257,7 @@ try {
     try {
         $service->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $duplicateTitle,
             null,
             null,
@@ -322,7 +322,7 @@ try {
     try {
         $orphanService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $orphanTitle,
             null,
             null,
@@ -522,18 +522,30 @@ try {
     expectContentWrite((int) $diagnosticHistoryCount->fetchColumn() === 0, 'Diagnostic edit history insert must roll back after media failure.');
     expectContentWrite(count(glob($storageRoot . '/issues/*/*') ?: []) === 2, 'Failed diagnostic edit must compensate the moved file.');
 
+    $knowledgeIssueId = $service->createIssue(
+        $ownerId,
+        'knowledge_share',
+        'Knowledge share diagnostic exclusion ' . bin2hex(random_bytes(4)),
+        null,
+        null,
+        'A knowledge share must not receive help-request diagnostic timeline events.',
+        '',
+        []
+    );
+    $createdIssueIds[] = $knowledgeIssueId;
+
     $wrongTypeRejected = false;
     try {
         $diagnosticService->createDiagnosticUpdate(
-            $issueId,
+            $knowledgeIssueId,
             $ownerId,
-            'A technical post cannot receive diagnostic timeline events.',
+            'A knowledge share cannot receive diagnostic timeline events.',
             []
         );
     } catch (DomainException $error) {
         $wrongTypeRejected = $error->getMessage() === 'diagnostic_only_for_help_request';
     }
-    expectContentWrite($wrongTypeRejected, 'Diagnostic timeline must only accept help_request posts.');
+    expectContentWrite($wrongTypeRejected, 'Diagnostic timeline must only accept help_request posts; knowledge_share must be rejected.');
 
     // A concurrent resolve/close transition must prevent new replies.
     $pdo->prepare("UPDATE issues SET status = 'resolved' WHERE id = ?")->execute([$issueId]);
@@ -568,7 +580,7 @@ try {
     try {
         $commitRollbackService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $commitRollbackTitle,
             null,
             null,
@@ -607,7 +619,7 @@ try {
     try {
         $ambiguousCommitService->createIssue(
             $ownerId,
-            'technical_post',
+            'help_request',
             $ambiguousCommitTitle,
             null,
             null,

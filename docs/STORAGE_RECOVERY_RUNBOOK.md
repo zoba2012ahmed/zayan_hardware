@@ -2,7 +2,7 @@
 
 ## Purpose and limits
 
-Migration 018 creates `storage_recovery_tasks`. This table is a durable **journal of filesystem recovery situations**. It records relative paths, reason codes, attempts, and status; it does not run a worker, restore files, or delete files.
+The canonical `database/fresh_install.sql` creates `storage_recovery_tasks`. This table is a durable **journal of filesystem recovery situations**. It records relative paths, reason codes, attempts, and status; it does not run a worker, restore files, or delete files.
 
 There is currently **no automatic recovery worker**. Treat every task as an investigation record, not an instruction to unlink a file.
 
@@ -124,7 +124,7 @@ Until that tool has been reviewed and tested, retain the file and task rather th
 
 ## Current implementation state
 
-- Migration 018 creates the journal table and a trigger preventing physical deletion of recovery-task rows.
+- The canonical fresh-install schema creates the journal table and a trigger preventing physical deletion of recovery-task rows.
 - `ContentWriteService`, `DraftPublishingService`, `PostDraft`, and `HelpRequestMediaService` write recovery tasks through separate database connections so the journal can survive a failed content transaction.
 - `PostDraft` has specific cleanup paths that can complete a draft cleanup task after its guarded cleanup check succeeds. This is not a general worker and must not be generalized without tests.
 - No Phase 1 claim is made that all pending tasks have been reconciled or that an automated cleanup worker exists.
