@@ -44,9 +44,5 @@ $editorExistingMediaJson = json_encode(
         <small class="muted">حتى 8 ملفات، بحد أقصى 8 ميجابايت لكل ملف. الصور وPDF فقط.</small>
     </label>
     <div class="content-editor__previews" data-content-previews></div>
-    <section class="content-editor__live-preview" data-content-live-preview hidden aria-label="معاينة النص مع الصور">
-        <strong>معاينة النص مع الصور</strong>
-        <div data-content-live-preview-body></div>
-    </section>
     <div data-content-token-inputs></div>
 </div>
