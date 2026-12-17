@@ -684,6 +684,36 @@ try {
         && (int) $portfolioEntry['viewer_liked'] === 1, 'Portfolio listing must expose image IDs, like count and viewer like state.');
     $stats = Issue::profileCommunityStats($ownerId);
     expectContentWrite($stats['likes_received'] >= 1 && $stats['likes_given'] === 0, 'Profile stats must count received and given likes separately.');
+
+    expectContentWrite($stats['reputation_score'] === 0.0, 'A member must start with zero reputation stars.');
+    $moderatorName = 'mod_' . bin2hex(random_bytes(4));
+    $pdo->prepare("INSERT INTO users (username, display_name, email, password_hash, role) VALUES (?, ?, ?, ?, 'moderator')")
+        ->execute([$moderatorName, 'Fixture Moderator', $moderatorName . '@fresh.test', 'synthetic-test-hash']);
+    $moderatorId = (int) $pdo->lastInsertId();
+    Issue::recordConfirmedReputationViolation($ownerId, $moderatorId, 'Confirmed abusive conduct in the test fixture.');
+    $afterViolation = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($afterViolation['reputation_score'] === 0.0, 'A negative event must not reduce the score below zero.');
+    $violationAudit = $pdo->prepare("SELECT COUNT(*) FROM security_audit_logs WHERE actor_user_id = ? AND target_user_id = ? AND action = 'reputation.violation_confirmed'");
+    $violationAudit->execute([$moderatorId, $ownerId]);
+    expectContentWrite((int) $violationAudit->fetchColumn() === 1, 'A confirmed violation must create an audit-log record.');
+    $selfViolationRejected = false;
+    try {
+        Issue::recordConfirmedReputationViolation($moderatorId, $moderatorId, 'A moderator cannot penalize their own account.');
+    } catch (DomainException $error) {
+        $selfViolationRejected = $error->getMessage() === 'invalid_reputation_violation';
+    }
+    expectContentWrite($selfViolationRejected, 'A moderator must not be able to record a violation against their own account.');
+    $positiveEvents = $pdo->prepare("INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, 0.10, 'Approved solution score fixture')");
+    for ($scoreEvent = 0; $scoreEvent < 12; $scoreEvent++) {
+        $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
+    }
+    $afterPositive = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($afterPositive['reputation_score'] === 0.7, 'Approved-solution score increments must recover reputation by 0.1 each.');
+    for ($scoreEvent = 12; $scoreEvent < 70; $scoreEvent++) {
+        $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
+    }
+    $afterCap = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($afterCap['reputation_score'] === 5.0, 'The public reputation score must never exceed five stars.');
     $viewerStats = Issue::profileCommunityStats($viewerId);
     expectContentWrite($viewerStats['likes_given'] === 1 && $viewerStats['likes_received'] === 0, 'A viewer profile must count the likes they have given.');
 
