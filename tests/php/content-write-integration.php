@@ -690,6 +690,18 @@ try {
     $pdo->prepare("INSERT INTO users (username, display_name, email, password_hash, role) VALUES (?, ?, ?, ?, 'moderator')")
         ->execute([$moderatorName, 'Fixture Moderator', $moderatorName . '@fresh.test', 'synthetic-test-hash']);
     $moderatorId = (int) $pdo->lastInsertId();
+    $pdo->prepare('INSERT INTO issue_replies (issue_id, user_id, body) VALUES (?, ?, ?)')
+        ->execute([$issueId, $viewerId, 'Synthetic approved repair solution for reputation integration.']);
+    $approvedReplyId = (int) $pdo->lastInsertId();
+    $pdo->prepare("INSERT INTO issue_results (issue_id, submitted_by, was_repaired, final_cause, helpful_reply_id, review_status) VALUES (?, ?, 1, 'Synthetic confirmed cause', ?, 'pending')")
+        ->execute([$issueId, $ownerId, $approvedReplyId]);
+    $approvedResultId = (int) $pdo->lastInsertId();
+    Issue::reviewResult($issueId, $approvedResultId, $moderatorId, true);
+    $approvedEvent = $pdo->prepare("SELECT score_delta FROM reputation_events WHERE event_key = ?");
+    $approvedEvent->execute(['issue_result:' . $approvedResultId . ':approved']);
+    expectContentWrite((float) $approvedEvent->fetchColumn() === 0.1, 'Approving a confirmed repair solution must award +0.1 stars to its helper.');
+    $afterApprovedSolution = Issue::profileCommunityStats($viewerId);
+    expectContentWrite($afterApprovedSolution['reputation_score'] === 0.1, 'An approved repair helper must gain 0.1 reputation stars.');
     Issue::recordConfirmedReputationViolation($ownerId, $moderatorId, 'Confirmed abusive conduct in the test fixture.');
     $afterViolation = Issue::profileCommunityStats($ownerId);
     expectContentWrite($afterViolation['reputation_score'] === 0.0, 'A negative event must not reduce the score below zero.');
