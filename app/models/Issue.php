@@ -239,7 +239,10 @@ final class Issue extends Model
             $target->execute([$targetUserId]);
             if (!$target->fetchColumn()) throw new \DomainException('reputation_target_not_found');
 
-            $eventKey = 'moderation_violation:' . $targetUserId . ':' . bin2hex(random_bytes(16));
+            $eventKey = 'moderation_violation:' . $targetUserId . ':' . hash('sha256', mb_strtolower($reason, 'UTF-8'));
+            $duplicate = $pdo->prepare('SELECT id FROM reputation_events WHERE event_key = ? FOR UPDATE');
+            $duplicate->execute([$eventKey]);
+            if ($duplicate->fetchColumn()) throw new \DomainException('duplicate_reputation_violation');
             $pdo->prepare('INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, -0.50, ?)')
                 ->execute([$targetUserId, $eventKey, mb_substr($reason, 0, 255)]);
             $pdo->prepare(
