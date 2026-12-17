@@ -83,6 +83,12 @@ foreach ($replies as $reply) {
         <?php elseif (!empty($issue['description'])) : ?>
             <div class="issue-description" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $issue['description'], $attachments, $baseUrl) ?></div>
         <?php endif; ?>
+
+        <div class="issue-original__social">
+            <?php if ($currentUser && !$isOwner && !$paused && in_array($issue['status'], ['open', 'in_progress'], true)) : ?>
+                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/like"><?= $csrf() ?><button class="btn btn--secondary" type="submit"><?= !empty($likeState['viewer_liked']) ? 'إلغاء الإعجاب' : 'إعجاب' ?> (<?= (int) $likeState['like_count'] ?>)</button></form>
+            <?php else : ?><span class="muted">♥ <?= (int) ($likeState['like_count'] ?? 0) ?> إعجاب</span><?php endif; ?>
+        </div>
         <?php if ($isHelpRequest && $steps) : ?>
             <section class="issue-tested-steps">
                 <h2>الخطوات والفحوصات المجربة</h2>

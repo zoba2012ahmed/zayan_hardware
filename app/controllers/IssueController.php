@@ -123,6 +123,7 @@ final class IssueController extends Controller
             'composerToken' => (string) ($_SESSION['post_composer_token'] ?? ''),
             'isEditing' => $issue !== null,
             'issue' => $issue,
+            'likeState' => Issue::likeState($id, (int) $user['id']),
             'attachments' => $issue ? Issue::attachments((int) $issue['id']) : [],
         ]);
     }
@@ -564,6 +565,20 @@ final class IssueController extends Controller
         }
         return $this->redirect('/issues/' . $id . '/edit');
     }
+    public function like(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.like', (int) $user['id'], 30, 300, 100)) return $this->fail('/issues/' . $id, 'عدد الإعجابات في فترة قصيرة تجاوز الحد المسموح.');
+        try {
+            Issue::toggleLike($id, (int) $user['id']);
+        } catch (\DomainException) {
+            $this->flash('error', 'لا يمكن الإعجاب بهذا المنشور.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
     public function vote(int $id): Response
     {
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
