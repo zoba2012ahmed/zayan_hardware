@@ -13,7 +13,7 @@ final class Issue extends Model
             'SELECT i.*, u.username, u.display_name AS author_name, u.role AS author_role,
                     u.avatar_key AS author_avatar_key, u.avatar_path AS author_avatar_path,
                     (SELECT accepted.user_id FROM issue_replies accepted WHERE accepted.id = i.accepted_reply_id LIMIT 1) AS accepted_reply_user_id,
-                    (SELECT reward.points FROM reputation_events reward WHERE reward.event_key = CONCAT('issue_solution:', i.id, ':accepted') LIMIT 1) AS accepted_solution_points,
+                    (SELECT reward.points FROM reputation_events reward WHERE reward.event_key = CONCAT(\'issue_solution:\', i.id, \':accepted\') LIMIT 1) AS accepted_solution_points,
                     dm.display_name AS manufacturer_name, dm.slug AS manufacturer_slug,
                     dm.logo_path AS manufacturer_logo_path,
                     m.commercial_name AS model_commercial_name, m.model_code AS model_code,
