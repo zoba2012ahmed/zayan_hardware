@@ -42,6 +42,7 @@ final class ContentEditorService
         $finfo = new \finfo(FILEINFO_MIME_TYPE);
         $uploads = [];
         $seenTokens = [];
+        $seenFiles = [];
         foreach ($files['name'] as $index => $name) {
             $error = (int) ($files['error'][$index] ?? UPLOAD_ERR_NO_FILE);
             if ($error === UPLOAD_ERR_NO_FILE) continue;
@@ -53,6 +54,15 @@ final class ContentEditorService
             }
             $mime = $finfo->file($tmp) ?: '';
             if (!isset($allowed[$mime])) throw new \DomainException('invalid_upload_type');
+            $actualSize = filesize($tmp);
+            if (!is_int($actualSize) || $actualSize !== $size || $actualSize < 1 || $actualSize > 8 * 1024 * 1024) {
+                throw new \\DomainException('invalid_upload_size');
+            }
+            $fileHash = hash_file('sha256', $tmp);
+            if (!is_string($fileHash) || isset($seenFiles[$fileHash])) {
+                throw new \\DomainException('duplicate_upload');
+            }
+            $seenFiles[$fileHash] = true;
             if (str_starts_with($mime, 'image/')) {
                 try {
                     ImageUploadPolicy::inspect($tmp);
