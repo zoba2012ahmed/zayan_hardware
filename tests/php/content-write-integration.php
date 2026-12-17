@@ -671,7 +671,7 @@ try {
     $portfolioRow = $portfolioType->fetch(\PDO::FETCH_ASSOC);
     expectContentWrite($portfolioRow['content_type'] === 'work_showcase' && $portfolioRow['description'] === '', 'A workshop entry must allow an image with no explanatory text.');
 
-    $raterName = 'portfolio_viewer_' . bin2hex(random_bytes(4));
+    $raterName = 'pv_' . bin2hex(random_bytes(4));
     $pdo->prepare('INSERT INTO users (username, display_name, email, password_hash) VALUES (?, ?, ?, ?)')
         ->execute([$raterName, 'Portfolio Viewer', $raterName . '@fresh.test', 'synthetic-test-hash']);
     $viewerId = (int) $pdo->lastInsertId();
