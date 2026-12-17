@@ -186,6 +186,23 @@
         <?php endif; ?>
     </section>
 
+
+    <section class="profile-activity profile-contributions" aria-labelledby="profile-contributions-title">
+        <div class="profile-activity__head"><h2 id="profile-contributions-title">مساهماتي · الحلول المعتمدة</h2><span class="badge"><?= count($contributions ?? []) ?></span></div>
+        <?php if (empty($contributions)) : ?>
+            <div class="card empty-state"><p class="empty-state__text">لم تُعتمد حلول لك بعد.</p></div>
+        <?php else : ?>
+            <?php foreach ($contributions as $contribution) : ?>
+                <article class="card profile-post profile-contribution">
+                    <div class="profile-post__meta"><span class="tag">حل أكد صاحبه نجاحه</span><span class="muted"><?= $e($contribution['created_at']) ?></span></div>
+                    <h3><a href="<?= $e($baseUrl) ?>/issues/<?= (int) $contribution['issue_id'] ?>#reply-<?= (int) $contribution['reply_id'] ?>"><?= $e($contribution['title']) ?></a></h3>
+                    <p><?= $e(mb_strimwidth((string) $contribution['body'], 0, 220, '…', 'UTF-8')) ?></p>
+                    <span class="muted"><?= (int) $contribution['helpful_votes'] ?> تقييم إفادة</span>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
+
     <section class="profile-activity">
         <div class="profile-activity__head"><h2>مساعدات منشورة</h2><a class="text-action text-action--primary" href="<?= $e($baseUrl) ?>/help-library">مكتبة المساعدات</a></div>
         <?php if (!$publicHelpPosts) : ?>

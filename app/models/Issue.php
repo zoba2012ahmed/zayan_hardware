@@ -137,6 +137,25 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
+    /** Only owner-confirmed repair solutions appear as member contributions. */
+    public static function acceptedSolutionsByUser(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT i.id AS issue_id, i.title, i.content_type, i.device_model,
+                    r.id AS reply_id, r.body, r.created_at,
+                    (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS helpful_votes
+             FROM issue_replies r
+             JOIN issues i ON i.accepted_reply_id = r.id
+             WHERE r.user_id = ? AND r.deleted_at IS NULL
+               AND i.content_type = 'help_request' AND i.status = 'resolved'
+               AND i.deleted_at IS NULL
+             ORDER BY r.created_at DESC, r.id DESC
+             LIMIT 50"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     public static function workbench(int $userId): array
     {
         $stmt = self::db()->prepare(
