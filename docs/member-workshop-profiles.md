@@ -3,8 +3,8 @@
 ## Product behavior
 
 - The public profile identifies the technician's technical specialization and keeps verified skill assessments distinct from community reputation.
-- The profile's overall community rating uses a five-star scale (1–5 per submitted review) and is displayed publicly as an aggregate average plus review count.
-- A member cannot rate their own profile. A member has one current rating per reviewed technician; changing a rating updates that record rather than inflating the count.
+- The profile's overall community reputation uses a system-calculated five-star scale, defaults to 5/5, and is displayed publicly. It is driven by verified positive and negative events, not peer-submitted star reviews.
+- Only verified system events may change the score. Positive events can restore a score reduced by penalties; the score is capped at 5 and cannot exceed the maximum.
 - The profile's contribution summary focuses on accepted/approved repair solutions. Ordinary replies, unresolved suggestions, and self-reported claims are not counted as confirmed solutions.
 - Reputation points remain backed by the append-only reputation event ledger. Profile display must not rewrite or delete historic events.
 
@@ -17,11 +17,11 @@
 - Uploads must use the established private-media validation, storage, compensation and authorization patterns. Never place private uploads under the public document root.
 - Comments and likes require authenticated users, CSRF validation, object-level authorization, and rate limiting. A user cannot like their own entry if the product rules prohibit self-engagement.
 
-## Rating policy
+## Five-star reputation policy
 
-- Individual ratings are integers from 1 through 5.
-- Aggregate score is the arithmetic mean of current ratings, rounded for display without changing stored values.
-- The system must prevent self-rating and duplicate current ratings from the same rater.
+- The default score is 5/5 and the public display always uses five stars.
+- The score is system-calculated from verified positive and negative reputation events, with a hard range of 0–5.
+- The owner has not yet approved the exact weight of each positive/negative event. Keep the weighting explicit and centrally defined; do not silently invent weights.
 - Skill assessment scores (currently represented on a 0–100 scale) remain a separate verified-skill metric and must not be converted into community stars.
 
 ## Data and security
