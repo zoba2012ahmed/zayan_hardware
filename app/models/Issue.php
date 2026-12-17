@@ -621,7 +621,8 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 'SELECT r.user_id FROM issue_replies r
                  INNER JOIN issues i ON i.id = r.issue_id
-                 WHERE r.id = ? AND r.deleted_at IS NULL AND i.deleted_at IS NULL
+                 WHERE r.id = ? AND r.deleted_at IS NULL AND i.paused_at IS NULL
+                   AND i.status IN ('open','in_progress') AND i.deleted_at IS NULL
                  FOR UPDATE'
             );
             $stmt->execute([$replyId]);

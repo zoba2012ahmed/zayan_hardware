@@ -8,9 +8,14 @@ $deviceLabel = trim((string) ($issue['manufacturer_name'] ?? '') . ' ' . (string
 $resolved = $issue['status'] === 'resolved';
 $awaitingConfirmation = $issue['status'] === 'awaiting_confirmation';
 $closed = in_array($issue['status'], ['resolved', 'closed_unresolved'], true);
+$paused = !empty($issue['paused_at']);
+$responseWait = $issue['owner_response_wait_minutes'] === null ? null : (int) $issue['owner_response_wait_minutes'];
+$responseIndicator = (!$paused && !$closed && in_array($issue['status'], ['open', 'in_progress'], true))
+    ? (($responseWait === null || $responseWait < 60) ? 'green' : ($responseWait >= 1440 ? 'red' : 'yellow'))
+    : null;
 $issueAvatarSrc = !empty($issue['author_avatar_path']) ? '/avatar/' . (int) $issue['user_id'] : '/assets/avatars/' . rawurlencode((string) ($issue['author_avatar_key'] ?? 'technician-blue')) . '.svg';
-$canReply = $currentUser !== null && in_array($issue['status'], ['open', 'in_progress'], true);
-$canAcceptSolution = $isHelpRequest && $isOwner && empty($issue['accepted_reply_id']) && in_array($issue['status'], ['open', 'in_progress'], true);
+$canReply = $currentUser !== null && !$paused && in_array($issue['status'], ['open', 'in_progress'], true);
+$canAcceptSolution = $isHelpRequest && $isOwner && !$paused && empty($issue['accepted_reply_id']) && in_array($issue['status'], ['open', 'in_progress'], true);
 $specializations = [
     'power' => 'Power', 'charging' => 'Charging', 'network' => 'Network',
     'display' => 'Display', 'schematics' => 'Schematics', 'audio' => 'Audio',
@@ -29,12 +34,29 @@ foreach ($replies as $reply) {
 <div class="page-head issue-page-head">
     <a class="issue-back" href="<?= $e($baseUrl) ?>/feed">← الرجوع للمنشورات</a>
     <span class="issue-state <?= $isHelpRequest && $resolved ? 'issue-state--resolved' : ($isHelpRequest && $closed ? 'issue-state--closed' : '') ?>">
-        <?= $isHelpRequest ? ($resolved ? 'تم الحل' : ($closed ? 'أُغلق دون حل' : ($awaitingConfirmation ? 'بانتظار تأكيد الإصلاح' : ($issue['status'] === 'in_progress' ? 'قيد التشخيص' : 'نقاش مفتوح')))) : $e($typeLabel) ?>
+        <?= $paused ? 'متوقف مؤقتًا' : ($isHelpRequest ? ($resolved ? 'تم الحل' : ($closed ? 'أُغلق دون حل' : ($awaitingConfirmation ? 'بانتظار تأكيد الإصلاح' : ($issue['status'] === 'in_progress' ? 'قيد التشخيص' : 'نقاش مفتوح')))) : $e($typeLabel)) ?>
     </span>
 </div>
+<?php if ($responseIndicator !== null) : ?>
+    <div class="response-activity response-activity--<?= $e($responseIndicator) ?>" role="status">
+        <span class="response-activity__dot" aria-hidden="true"></span>
+        <?= $responseIndicator === 'red' ? 'صاحب المنشور لم يتابع الردود منذ 24 ساعة' : ($responseIndicator === 'yellow' ? 'يوجد رد ينتظر متابعة صاحب المنشور منذ ساعة' : 'متابعة صاحب المنشور جيدة') ?>
+    </div>
+<?php elseif ($paused) : ?>
+    <div class="response-activity response-activity--paused" role="status">المنشور متوقف مؤقتًا؛ التفاعلات الجديدة معطلة.</div>
+<?php endif; ?>
 
 <div class="container issue-page <?= $isHelpRequest ? 'issue-page--help' : 'issue-page--knowledge' ?>">
     <section class="card issue-original <?= $isHelpRequest ? 'issue-original--help' : 'issue-original--knowledge' ?>">
+        <?php if ($isOwner && !$closed) : ?>
+            <details class="issue-owner-menu"><summary aria-label="إجراءات المنشور">⋮</summary>
+                <?php if ($paused) : ?>
+                    <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/resume"><?= $csrf() ?><button class="text-action" type="submit">إعادة تنشيط المنشور</button></form>
+                <?php else : ?>
+                    <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/pause"><?= $csrf() ?><button class="text-action" type="submit">إيقاف المنشور مؤقتًا</button></form>
+                <?php endif; ?>
+            </details>
+        <?php endif; ?>
         <div class="issue-original__author">
             <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $issue['username'])) ?>"><img class="avatar avatar-image" src="<?= $e($baseUrl . $issueAvatarSrc) ?>" alt="" width="48" height="48"></a>
             <div class="issue-original__identity">
@@ -352,10 +374,13 @@ foreach ($replies as $reply) {
                 $editorValue = ''; $editorMaxLength = 5000; $editorRows = 2; $editorRequired = true; $editorCompact = true;
                 require __DIR__ . '/../partials/content-editor.php';
                 ?>
+<?php if ($isHelpRequest) : ?><label class="field"><span class="field__label">حالة التجربة</span><select class="field__input" name="outcome_status"><option value="not_tested">لم تتم التجربة</option><option value="error_found">يوجد خطأ</option><option value="not_solved">لم ينجح</option><option value="solution_worked">نجح الحل</option></select></label><?php endif; ?>
                 <button class="btn btn--primary" type="submit">نشر الرد</button>
             </form>
         <?php elseif (!$currentUser && !$closed) : ?>
             <div class="card login-prompt"><p>سجّل الدخول للمشاركة في حل العطل.</p><a class="btn btn--primary" href="<?= $e($baseUrl) ?>/login">تسجيل الدخول</a></div>
+        <?php elseif ($paused) : ?>
+            <div class="card closed-note">المنشور متوقف مؤقتًا. أعد تنشيطه من قائمة الإجراءات لاستقبال ردود وتشخيصات جديدة.</div>
         <?php elseif ($awaitingConfirmation) : ?>
             <div class="card closed-note">الطلب بانتظار تأكيد صاحب الطلب لنجاح الإصلاح.</div>
         <?php else : ?>

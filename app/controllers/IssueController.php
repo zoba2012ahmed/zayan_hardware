@@ -446,12 +446,18 @@ final class IssueController extends Controller
             // a later read failure must not make a saved reply look unpublished.
             $issue = Issue::find($id);
             $replyTitle = $issue && $issue['content_type'] === 'help_request' ? 'رد جديد على طلب المساعدة' : 'تعليق جديد على مشاركتك';
+            $outcomeStatus = $this->string('outcome_status');
+            $allowedOutcomes = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
+            if (!$issue || $issue['content_type'] !== 'help_request' || !in_array($outcomeStatus, $allowedOutcomes, true)) {
+                $outcomeStatus = 'not_tested';
+            }
             $created = (new ContentWriteService(Database::connection()))->createReply(
                 $id,
                 (int) $user['id'],
                 $body,
                 $parentReplyId ? (int) $parentReplyId : null,
-                $uploads
+                $uploads,
+                $outcomeStatus
             );
             $replyId = $created['id'];
             $resolvedBody = $created['body'];
@@ -502,7 +508,7 @@ final class IssueController extends Controller
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
         $issue = Issue::find($id);
-        if (!$issue || (int) $issue['user_id'] !== (int) $user['id']
+        if (!$issue || (int) $issue['user_id'] !== (int) $user['id'] || !empty($issue['paused_at'])
             || !in_array($issue['status'], ['open', 'in_progress'], true)) {
             return $this->fail('/issues/' . $id, 'لا تملك صلاحية تعديل هذا المنشور أو أن النقاش مغلق.');
         }
@@ -675,6 +681,36 @@ final class IssueController extends Controller
             $this->flash('success', $decision === 'approve' ? ((int) ($issue['latest_was_repaired'] ?? 0) === 1 ? 'تم اعتماد النتيجة وإضافة نقاط السمعة مرة واحدة.' : 'تم اعتماد النتيجة دون إضافة نقاط سمعة لأن العطل لم يُحل.') : 'تم رفض النتيجة. لم تُضف نقاط سمعة.');
         } catch (\DomainException) {
             $this->flash('error', 'النتيجة غير موجودة أو تمت مراجعتها من قبل.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function pause(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.pause', (int) $user['id'], 10, 600, 20)) return $this->fail('/issues/' . $id, 'حاول مرة أخرى بعد قليل.');
+        try {
+            Issue::pause($id, (int) $user['id']);
+            $this->flash('success', 'تم إيقاف المنشور مؤقتًا. لن تُقبل تفاعلات جديدة حتى إعادة تنشيطه.');
+        } catch (\DomainException) {
+            $this->flash('error', 'لا يمكن إيقاف هذا المنشور.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function resume(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.resume', (int) $user['id'], 10, 600, 20)) return $this->fail('/issues/' . $id, 'حاول مرة أخرى بعد قليل.');
+        try {
+            Issue::resume($id, (int) $user['id']);
+            $this->flash('success', 'تمت إعادة تنشيط المنشور.');
+        } catch (\DomainException) {
+            $this->flash('error', 'لا يمكن إعادة تنشيط هذا المنشور.');
         }
         return $this->redirect('/issues/' . $id);
     }

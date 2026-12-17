@@ -67,6 +67,8 @@ return static function (Router $router): void {
     $router->post('/issues/{id}/vote', [IssueController::class, 'vote']);
     $router->post('/issues/{id}/accept', [IssueController::class, 'accept']);
     $router->post('/issues/{id}/close', [IssueController::class, 'close']);
+    $router->post('/issues/{id}/pause', [IssueController::class, 'pause']);
+    $router->post('/issues/{id}/resume', [IssueController::class, 'resume']);
     $router->post('/issues/{id}/reopen', [IssueController::class, 'reopen']);
     $router->post('/issues/{id}/review-result', [IssueController::class, 'reviewResult']);
     $router->get('/notifications', [NotificationController::class, 'index']);
