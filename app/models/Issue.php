@@ -752,11 +752,11 @@ final class Issue extends Model
             // Serialize toggles for the same reply so two concurrent clicks cannot
             // both observe "not voted" and race into the unique constraint.
             $stmt = $pdo->prepare(
-                'SELECT r.user_id FROM issue_replies r
+                "SELECT r.user_id FROM issue_replies r
                  INNER JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.deleted_at IS NULL AND i.paused_at IS NULL
                    AND i.status IN ('open','in_progress') AND i.deleted_at IS NULL
-                 FOR UPDATE'
+                 FOR UPDATE"
             );
             $stmt->execute([$replyId]);
             $owner = $stmt->fetchColumn();
