@@ -746,7 +746,7 @@ final class Issue extends Model
                 $helperId = $replyStmt->fetchColumn();
                 if ($helperId !== false) {
                     $pdo->prepare(
-                        "INSERT IGNORE INTO reputation_events (user_id, event_key, points, reason) VALUES (?, ?, 5, 'Approved confirmed repair solution')"
+                        "INSERT IGNORE INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 5, 0.10, 'Approved confirmed repair solution')"
                     )->execute([(int) $helperId, 'issue_result:' . $resultId . ':approved']);
                 }
             }
