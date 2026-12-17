@@ -112,12 +112,15 @@ final class WorkbenchItem extends Model
             if (!$item || $item['visibility'] !== 'public' || (int) $item['user_id'] === $userId) throw new \DomainException('workbench_like_not_allowed');
             $stmt = $pdo->prepare('SELECT id FROM workbench_item_likes WHERE item_id = ? AND user_id = ? FOR UPDATE');
             $stmt->execute([$itemId, $userId]);
-            if ($stmt->fetchColumn()) {
-                $pdo->prepare('DELETE FROM workbench_item_likes WHERE item_id = ? AND user_id = ?')->execute([$itemId, $userId]);
+            $existingLikeId = $stmt->fetchColumn();
+            if ($existingLikeId) {
+                InteractionRating::recordLikeRemovalPair($pdo, $userId, (int) $item['user_id'], 'workbench_item', $itemId, 'workbench-like:' . (int) $existingLikeId);
+                $pdo->prepare('DELETE FROM workbench_item_likes WHERE id = ?')->execute([(int) $existingLikeId]);
                 $liked = false;
             } else {
                 $pdo->prepare('INSERT INTO workbench_item_likes (item_id, user_id) VALUES (?, ?)')->execute([$itemId, $userId]);
-                InteractionRating::recordLikePair($pdo, $userId, (int) $item['user_id'], 'workbench_item', $itemId, 'workbench-like:' . $itemId . ':' . $userId);
+                $likeId = (int) $pdo->lastInsertId();
+                InteractionRating::recordLikePair($pdo, $userId, (int) $item['user_id'], 'workbench_item', $itemId, 'workbench-like:' . $likeId);
                 $liked = true;
             }
             $pdo->commit();

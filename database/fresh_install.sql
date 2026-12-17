@@ -1325,3 +1325,16 @@ CREATE TRIGGER trg_interaction_rating_events_no_delete
 BEFORE DELETE ON interaction_rating_events
 FOR EACH ROW
 SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Interaction rating events must be retained';
+
+
+CREATE TABLE issue_likes (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    issue_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_issue_like_issue_user (issue_id, user_id),
+    KEY idx_issue_likes_user (user_id, created_at),
+    CONSTRAINT fk_issue_like_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_like_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

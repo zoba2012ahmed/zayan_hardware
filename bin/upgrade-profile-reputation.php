@@ -173,6 +173,17 @@ try {
             CONSTRAINT fk_workbench_comment_item FOREIGN KEY (item_id) REFERENCES workbench_items(id) ON DELETE RESTRICT,
             CONSTRAINT fk_workbench_comment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
         ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+        'issue_likes' => "CREATE TABLE issue_likes (
+            id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+            issue_id BIGINT UNSIGNED NOT NULL,
+            user_id BIGINT UNSIGNED NOT NULL,
+            created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            UNIQUE KEY uq_issue_like_issue_user (issue_id, user_id),
+            KEY idx_issue_likes_user (user_id, created_at),
+            CONSTRAINT fk_issue_like_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+            CONSTRAINT fk_issue_like_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+        ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
         'interaction_rating_events' => "CREATE TABLE interaction_rating_events (
             id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
             user_id BIGINT UNSIGNED NOT NULL,

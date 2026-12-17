@@ -34,7 +34,8 @@ final class InteractionRating
             'INSERT IGNORE INTO interaction_rating_events
                 (user_id, source_user_id, event_type, source_type, source_id, source_event_key, score_delta, reason)
              VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
-        )->execute([
+        );
+        $stmt->execute([
             $userId,
             $sourceUserId,
             $eventType,
@@ -81,8 +82,8 @@ final class InteractionRating
         string $sourceType,
         int $sourceId,
         string $eventKey
-    ): void {
-        if ($actorId < 1 || $ownerId < 1 || $actorId === $ownerId) return;
+    ): bool {
+        if ($actorId < 1 || $ownerId < 1 || $actorId === $ownerId) return false;
 
         $pair = $pdo->prepare(
             "SELECT COUNT(*) FROM interaction_rating_events
@@ -91,7 +92,7 @@ final class InteractionRating
                AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 7 DAY)"
         );
         $pair->execute([$actorId, $ownerId, $ownerId, $actorId]);
-        if ((int) $pair->fetchColumn() > 0) return;
+        if ((int) $pair->fetchColumn() > 0) return false;
 
         $daily = $pdo->prepare(
             "SELECT COUNT(*) FROM interaction_rating_events
@@ -99,9 +100,20 @@ final class InteractionRating
                AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)"
         );
         $daily->execute([$actorId]);
-        if ((int) $daily->fetchColumn() >= 5) return;
+        if ((int) $daily->fetchColumn() >= 5) return false;
 
-        self::record($pdo, $actorId, $ownerId, 'like_given', $sourceType, $sourceId, $eventKey . ':given', 0.005, 'إعجاب مفيد تم منحه');
-        self::record($pdo, $ownerId, $actorId, 'like_received', $sourceType, $sourceId, $eventKey . ':received', 0.010, 'إعجاب مفيد تم استلامه');
+        $given = self::record($pdo, $actorId, $ownerId, 'like_given', $sourceType, $sourceId, $eventKey . ':given', 0.005, 'إعجاب مفيد تم منحه');
+        $received = self::record($pdo, $ownerId, $actorId, 'like_received', $sourceType, $sourceId, $eventKey . ':received', 0.010, 'إعجاب مفيد تم استلامه');
+        return $given && $received;
+    }
+
+    /** Reverse only a like bonus that was actually recorded for this like row. */
+    public static function recordLikeRemovalPair(PDO $pdo, int $actorId, int $ownerId, string $sourceType, int $sourceId, string $eventKey): void
+    {
+        $check = $pdo->prepare('SELECT COUNT(*) FROM interaction_rating_events WHERE source_event_key IN (?, ?)');
+        $check->execute([$eventKey . ':given', $eventKey . ':received']);
+        if ((int) $check->fetchColumn() !== 2) return;
+        self::record($pdo, $actorId, $ownerId, 'like_given', $sourceType, $sourceId, $eventKey . ':unliked:given', -0.005, 'إلغاء إعجاب تم منحه');
+        self::record($pdo, $ownerId, $actorId, 'like_received', $sourceType, $sourceId, $eventKey . ':unliked:received', -0.010, 'إلغاء إعجاب تم استلامه');
     }
 }
