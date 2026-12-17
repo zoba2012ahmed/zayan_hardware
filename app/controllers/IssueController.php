@@ -75,6 +75,7 @@ final class IssueController extends Controller
                 'too_many_uploads' => 'الحد الأقصى 8 صور للمنشور الواحد.',
                 'invalid_upload_size' => 'إحدى الصور غير صالحة أو أكبر من 8 ميجابايت.',
                 'invalid_image_dimensions' => 'أبعاد إحدى الصور كبيرة جدًا.',
+                'duplicate_upload' => 'لا يمكن إرفاق الصورة نفسها أكثر من مرة.',
                 'image_only', 'invalid_upload_type' => 'المسموح به صور JPG أو PNG أو WEBP أو GIF فقط.',
                 default => 'تعذر قراءة الصور. اختار الصور مرة أخرى.',
             };
