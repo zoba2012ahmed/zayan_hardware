@@ -183,6 +183,7 @@ CREATE TABLE IF NOT EXISTS reputation_events (
     user_id BIGINT UNSIGNED NOT NULL,
     event_key VARCHAR(190) NOT NULL,
     points INT NOT NULL,
+    score_delta DECIMAL(4,2) NOT NULL DEFAULT 0.00,
     reason VARCHAR(255) NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     PRIMARY KEY (id),
