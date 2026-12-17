@@ -39,13 +39,13 @@ The local pre-launch XAMPP database is not assumed disposable. Any additive upgr
 ## PROFILE_REPUTATION_V1 inventory
 - Canonical schema: 41 tables and 32 triggers after the additive profile/reputation objects.
 - New tables: workbench_items, workbench_item_likes, workbench_item_comments, interaction_rating_events, and issue_likes.
-- New user columns: community_rank_hidden, show_last_activity, technical_profile_public.
+- New user columns: community_rank_hidden, show_last_activity, technical_profile_public, social_bio.
 - New issue columns: paused_at, paused_by.
 - New reply columns: outcome_status, requires_owner_response, owner_response_started_at.
 - The upgrader also extends the rating event enum idempotently to include qualifying_comment.
 
 ## Existing-schema upgrade integration fixture
-The database CI matrix creates a synthetic pre-feature schema using tests/database/pre_profile_reputation_schema.sql, runs the upgrader twice to verify idempotency, asserts all eight new columns and five new tables, then restores the generated backup into a second disposable database. This exercises the actual additive DDL path rather than only running the upgrader against a fresh schema that already contains the new objects.
+The database CI matrix creates a synthetic pre-feature schema using tests/database/pre_profile_reputation_schema.sql, runs the upgrader twice to verify idempotency, asserts all nine new columns and five new tables, then restores the generated backup into a second disposable database. This exercises the actual additive DDL path rather than only running the upgrader against a fresh schema that already contains the new objects.
 
 
 ## Social identity separation

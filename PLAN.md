@@ -427,7 +427,7 @@
 - PHP lint workflow includes both policy tests.
 - Database workflow includes new table/column/trigger assertions, issue-like uniqueness, Workbench/rating constraints, and the backup-first upgrader.
 - Executed locally: None in this session.
-- CI: Not run; PR not opened.
+- CI: Draft PR #10 opened against the PR #9 feature branch; PHP lint, Graphify, and three-engine DB integration are being iterated. Latest-head final result pending.
 - Mobile/browser E2E: Not run.
 - Database: No local or production database was changed.
 

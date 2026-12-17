@@ -61,7 +61,7 @@ Show points gained/lost with reasons, qualifying overdue posts, rating trend, cu
 - reputation_events is the existing points ledger with unique event_key; preserve it and its history.
 - reply_votes are helpful votes on replies, not general post likes.
 - technician_profiles and user_device_specializations already hold technical-profile data; user_skill_ratings holds assessment-backed technical scores.
-- The canonical database has 36 tables and 29 triggers. database/fresh_install.sql is the sole schema definition; numbered migrations and the managed migration runner are retired. The existing local database cannot be upgraded by replaying fresh-install SQL.
+- The pre-feature canonical database had 36 tables and 29 triggers; PROFILE_REPUTATION_V1 adds five tables and three triggers (41 tables / 32 triggers total). `users.social_bio` is a fourth new user column. database/fresh_install.sql is the sole schema definition; numbered migrations and the managed migration runner are retired. The existing local database cannot be upgraded by replaying fresh-install SQL.
 - Any new gallery, privacy, or interaction-rating persistence needs additive schema changes in the canonical SQL, integration tests on supported DB engines, and a reviewed safe upgrade procedure for the existing local database before issuing a one-command update.
 
 ## Security and preservation requirements

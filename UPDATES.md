@@ -479,3 +479,9 @@ Use this format for future updates:
 - Profile identity now reads only the social biography; `technician_profiles.biography` remains technical-only and is shown only when technical-profile visibility permits it.
 - Added owner-only settings forms for social display name/biography and technical devices, skill domains, experience, workshop, and technical biography.
 - Added CSRF-protected, rate-limited save routes and regression-policy assertions. Automated execution is pending CI; no live database was changed.
+
+
+## 2026-12-17 — Preserve plan history and update release verification
+- Restored all 18 prior project task records, including completed and cancelled tasks, into their appropriate PLAN sections rather than dropping historical execution records.
+- Opened Draft PR #10 stacked on PR #9 to run CI; neither PR was merged and main remains unchanged.
+- Updated migration inventory for the fourth new user column, `social_bio`, and corrected the existing-schema integration test to assert nine added columns.
