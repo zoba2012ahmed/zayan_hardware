@@ -49,6 +49,8 @@ jobs:
         run: php tests/php/post-composer-policy.php
       - name: Verify profile/reputation and Workbench policy
         run: php tests/php/profile-reputation-policy.php
+      - name: Verify post lifecycle and interaction rating policy
+        run: php tests/php/post-lifecycle-policy.php
       - name: Check JavaScript syntax
         run: |
           find public/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check

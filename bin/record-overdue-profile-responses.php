@@ -22,6 +22,7 @@ if ($lock !== 1) {
 }
 
 $recorded = 0;
+$exitCode = 0;
 try {
     $stmt = $pdo->query(
         "SELECT i.id AS issue_id, i.user_id AS owner_id,
@@ -59,12 +60,9 @@ try {
     fwrite(STDOUT, "OVERDUE_RATING_EVENTS_RECORDED count={$recorded}\n");
 } catch (Throwable $error) {
     fwrite(STDERR, "OVERDUE_RATING_JOB_FAILED " . $error->getMessage() . "\n");
-    exitCode(1);
+    $exitCode = 1;
 } finally {
     try { $pdo->query("SELECT RELEASE_LOCK('{$lockName}')"); } catch (Throwable) {}
 }
 
-function exitCode(int $code): never
-{
-    exit($code);
-}
+exit($exitCode);

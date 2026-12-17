@@ -67,7 +67,7 @@ jobs:
 
           expected_tables=(
             users technician_profiles technician_profile_specialization_history storage_recovery_tasks
-            workbench_items workbench_item_likes workbench_item_comments interaction_rating_events
+            workbench_items workbench_item_likes workbench_item_comments interaction_rating_events issue_likes
             issues issue_attachments issue_replies reply_votes issue_edit_history issue_results reputation_events
             terms_acceptances user_device_specializations skill_domains user_skill_domains user_skill_ratings
             skill_tests skill_test_attempts admin_password_resets account_deletion_requests security_audit_logs

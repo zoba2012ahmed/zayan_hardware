@@ -1,3 +1,9 @@
+## 2026-12-17 — Interaction rating mechanics and private report
+- Added original-post likes and Workbench likes with reversible, capped reputation events; added one qualifying comment event per member per original post.
+- Added event scoring for timely replies, owner follow-up, owner-confirmed solutions, and 24-hour overdue response follow-up.
+- Added the private reputation report and daily overdue-response CLI job. Rank thresholds remain provisional pending product sign-off.
+- No local PHP/MySQL/mobile runtime verification has been performed; CI awaits a PR.
+
 ## 2026-12-17 — Profile and Workbench regression coverage
 - Added a static regression test for PROFILE_REPUTATION_V1 schema/upgrader, gallery authorization, profile rating, and privacy controls.
 - Profile now separates original posts, owner-confirmed solution contributions, and Workbench gallery content.

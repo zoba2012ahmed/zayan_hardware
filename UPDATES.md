@@ -1,3 +1,10 @@
+## 2026-12-17 — Interaction rating mechanics and private report
+- Added issue likes alongside Workbench likes; both give small, differentiated like-given/like-received events, and unlike reverses only bonuses that were actually recorded.
+- Added one qualifying comment event per member per original issue/Workbench item, regardless of comment volume. Added anti-farming pair cooldown and daily like cap.
+- Added owner-confirmed solution, timely-reply, owner-follow-up, and overdue-response event recording. Added a CLI job to record 24-hour actionable response delays idempotently.
+- Added a private `/settings/reputation` report with points gained/lost, current rank/next-rank progress, pending owner responses, rating event history, and monthly trend.
+- Documented provisional rank thresholds and the 90-day score decay. No local runtime tests or mobile E2E have been run.
+
 ## 2026-12-17 — Profile and Workbench regression coverage
 - Added a focused PHP policy test for schema/upgrader safeguards, private media authorization, gallery CSRF/rate limits, privacy settings, and rating bounds.
 - Profile contributions now show only owner-confirmed resolved solutions, separately from original posts and the Workbench image gallery.

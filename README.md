@@ -59,3 +59,11 @@ tail -f storage/logs/security-$(date -u +%F).log
 ```
 
 In production, set `APP_DEBUG=false` so visitors never receive internal exception details.
+
+
+## Profile, reputation, and Workbench
+The profile keeps social interaction stars (0–5) separate from technical skill assessments and community points/rank. The detailed points/rating report is private at `/settings/reputation`. The image Workbench gallery is separate from the help-request tracking page at `/workbench`.
+
+For an existing database, `php bin/upgrade-profile-reputation.php --confirm-database=DB_NAME --apply-profile-reputation-v1` performs a guarded additive upgrade after creating and verifying a private `mysqldump` backup. Never run `database/fresh_install.sql` against an existing database.
+
+Schedule `php bin/record-overdue-profile-responses.php` once daily (for example, via the host's cron/systemd scheduler). It records one idempotent negative interaction event for each active, unpaused help request whose oldest explicitly response-required reply has waited at least 24 hours. It does not modify closed or paused posts.

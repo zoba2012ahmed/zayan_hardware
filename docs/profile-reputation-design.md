@@ -69,3 +69,13 @@ Show points gained/lost with reasons, qualifying overdue posts, rating trend, cu
 - All writes require CSRF, authentication, server-side ownership checks, input validation, rate limiting, and transactional consistency where multiple records/events are written.
 - Workbench image uploads must use existing private-media validation/storage conventions. Public visibility must be enforced by the server, not only by hiding controls in the UI.
 - Preserve existing technical posts, replies, attachments, skill assessments, reputation events, and audit history. No destructive migration or live database change is authorized by this design document.
+
+
+## Implemented scoring mechanics (PROFILE_REPUTATION_V1)
+- Public interaction score starts at 5.0 and is clamped to 0.0–5.0. The score is calculated from the event ledger as 5.0 plus the sum of each event's delta multiplied by an exponential 90-day decay factor. Recent behavior therefore weighs more; old negative events gradually lose influence.
+- Positive event weights: owner-confirmed accepted solution +0.200; timely reply +0.050; owner follow-up on pending replies +0.050; one qualifying comment per member per original post +0.005; like given +0.005; like received +0.010.
+- Negative event weight: an actionable owner response left pending for 24 hours -0.100. A scheduled CLI task records it once per oldest pending reply. A later owner follow-up can restore score.
+- Like farming safeguards: a member cannot like their own content; reciprocal activity between the same two members has a 7-day cooldown; like-given credit is capped at five events per member per day; unlike actions reverse a previously recorded like bonus only when that bonus was actually issued.
+- Comment safeguards: only one qualifying comment event per member per original post, regardless of comment count. Nested discussion remains unrestricted and comments that do not request owner response do not create response-delay penalties.
+- Community rank thresholds currently configured as 0 / 10 / 30 / 75 / 150 community points for «عضو جديد»، «عضو مشارك»، «عضو متفاعل»، «عضو مميز»، «عضو مؤثر». These thresholds are provisional until product sign-off.
+- The detailed score/points ledger and monthly event trend are private to the account owner. Public profiles show only the current 0–5 stars and (unless hidden) the automatic community rank.
