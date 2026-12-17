@@ -45,7 +45,8 @@ final class PageController extends Controller
         return $this->view('pages/settings', [
             'title' => 'الإعدادات',
             'active' => 'profile',
-            'currentUser' => $account,\n            'technicalSettings' => User::technicalSettings((int) $user['id']),
+            'currentUser' => $account,
+            'technicalSettings' => User::technicalSettings((int) $user['id']),
         ]);
     }
 
