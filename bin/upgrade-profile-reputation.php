@@ -17,16 +17,21 @@ if ($confirmedDatabase === '' || !isset($options['apply-profile-reputation-v1'])
 }
 
 $root = dirname(__DIR__);
-require $root . '/app/core/App.php';
-App::boot($root);
-$configuredDatabase = (string) App::config('database.name', '');
-if ($configuredDatabase === '' || !hash_equals($configuredDatabase, $confirmedDatabase)) {
-    fwrite(STDERR, "Database confirmation does not match the configured DB_NAME. No changes were made.\n");
-    exit(2);
+try {
+    require $root . '/app/core/App.php';
+    App::boot($root);
+    $configuredDatabase = (string) App::config('database.name', '');
+    if ($configuredDatabase === '' || !hash_equals($configuredDatabase, $confirmedDatabase)) {
+        fwrite(STDERR, "Database confirmation does not match the configured DB_NAME. No changes were made.\n");
+        exit(2);
+    }
+    $databaseConfig = (array) App::config('database', []);
+    $pdo = Database::connection();
+} catch (\Throwable $error) {
+    fwrite(STDERR, "UPGRADE_INITIALIZATION_FAILED " . get_class($error) . ": " . $error->getMessage() . "\n");
+    exit(1);
 }
 
-$databaseConfig = (array) App::config('database', []);
-$pdo = Database::connection();
 $lockName = 'zayan_profile_reputation_upgrade_v1';
 $lockAcquired = false;
 $exitCode = 0;
