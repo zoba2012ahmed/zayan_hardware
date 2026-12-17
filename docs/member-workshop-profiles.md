@@ -21,7 +21,7 @@
 
 - The default score is 0/5 and the public display always uses five stars with a numeric value.
 - Each moderator/admin-confirmed approved repair solution adds +0.1; each moderator/admin-confirmed violation subtracts 0.5. The score is clamped to 0–5.
-- Unconfirmed reports do not affect reputation. A violation requires an authenticated active moderator/admin, CSRF protection, rate limiting, a 10–255 character reason, and an append-only audit record.
+- Unconfirmed reports do not affect reputation. A violation requires an authenticated active moderator/admin, CSRF protection, rate limiting, a 10–255 character reason, and an append-only audit record. Re-submitting the same normalized reason for the same member is idempotently rejected to prevent accidental duplicate deductions; include distinct incident context in each reason.
 - The append-only `reputation_events.score_delta` ledger is the sole source of the star score; the existing integer `points` ledger remains separate.
 - Skill assessment scores (currently represented on a 0–100 scale) remain a separate verified-skill metric and must not be converted into community stars.
 
