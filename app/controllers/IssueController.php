@@ -66,6 +66,7 @@ final class IssueController extends Controller
         if (count($steps) > 30) return $this->fail('/issues/create', 'الحد الأقصى 30 خطوة أو فحصًا.');
         $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', $steps), static fn (string $step): bool => $step !== ''));
         foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail('/issues/create', 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
+        if ($type === 'knowledge_share') { $deviceModel = ''; $steps = []; }
 
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
@@ -112,6 +113,7 @@ final class IssueController extends Controller
             $oldInput = [];
         }
         if (!is_array($oldInput)) $oldInput = [];
+        if ($issue !== null) { $oldInput = []; unset($_SESSION['_old_post_composer']); }
 
         return $this->view('issues/create', [
             'title' => $issue ? 'تعديل المنشور' : 'إنشاء منشور',
@@ -526,6 +528,7 @@ final class IssueController extends Controller
         foreach ($steps as $step) {
             if (mb_strlen($step) > 2000) return $this->fail('/issues/' . $id, 'كل خطوة يجب ألا تتجاوز 2000 حرف.');
         }
+        if ($type === 'knowledge_share') { $deviceModel = ''; $steps = []; }
 
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
@@ -608,7 +611,7 @@ final class IssueController extends Controller
                     'accepted-status:' . (int) $replyId . ':' . $recipientId . ':' . time()
                 );
             }
-            $this->flash('success', 'تم اعتماد الرد. الطلب الآن بانتظار تأكيد نجاح الإصلاح.');
+            $this->flash('success', 'تم اعتماد الحل نهائيًا وإضافة نقطة لصاحب الرد. تأكيد نجاح الإصلاح خطوة منفصلة.');
         } catch (\DomainException) {
             $this->flash('error', 'اعتماد الحل متاح لصاحب المنشور فقط، ويجب أن يكون الرد تابعًا لنفس العطل.');
         }
