@@ -70,6 +70,29 @@ final class User extends Model
         )->execute([$hideRank ? 1 : 0, $showLastActivity ? 1 : 0, $technicalProfilePublic ? 1 : 0, $userId]);
     }
 
+    public static function communityPointSummary(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT COALESCE(SUM(CASE WHEN points > 0 THEN points ELSE 0 END), 0) AS gained,
+                    COALESCE(SUM(CASE WHEN points < 0 THEN ABS(points) ELSE 0 END), 0) AS lost,
+                    COALESCE(SUM(points), 0) AS total
+             FROM reputation_events WHERE user_id = ?'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetch() ?: ['gained' => 0, 'lost' => 0, 'total' => 0];
+    }
+
+    public static function communityPointHistory(int $userId, int $limit = 50): array
+    {
+        $limit = max(1, min(100, $limit));
+        $stmt = self::db()->prepare(
+            'SELECT points, reason, created_at FROM reputation_events
+             WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . $limit
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     /** Returns the internal authentication version without exposing it to view data. */
     public static function authVersion(int $id): ?int
     {

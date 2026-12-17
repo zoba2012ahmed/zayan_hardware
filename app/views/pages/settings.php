@@ -17,6 +17,11 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
     <section class="help-section" aria-labelledby="settings-account-title">
         <div class="help-section__head"><div><h2 class="help-section__title" id="settings-account-title">الحساب والملف الشخصي</h2><p class="help-section__intro">راجع ملفك ومعلوماتك الظاهرة للأعضاء.</p></div></div>
         <div class="settings-list">
+            <a class="settings-row" href="<?= $e($baseUrl) ?>/settings/reputation">
+                <span class="settings-row__icon">★</span>
+                <span class="settings-row__copy"><strong>تقريري وسمعتي</strong><span>تقييم النجوم وسجل النقاط والرتبة والردود المنتظرة — خاص بك</span></span>
+                <span aria-hidden="true">←</span>
+            </a>
             <a class="settings-row" href="<?= $e($profileHref) ?>">
                 <span class="settings-row__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
                 <span class="settings-row__copy"><strong>ملفي الشخصي</strong><span>عرض ملفك ومشاركاتك</span></span>

@@ -28,6 +28,7 @@ return static function (Router $router): void {
     $router->getPublic('/help', [PageController::class, 'help']);
     $router->getPublic('/policies', [PageController::class, 'policies']);
     $router->get('/settings', [PageController::class, 'settings']);
+    $router->get('/settings/reputation', [PageController::class, 'reputationReport']);
     $router->post('/settings/help-availability', [PageController::class, 'saveHelpAvailability']);
     $router->post('/settings/profile-privacy', [PageController::class, 'saveProfilePrivacy']);
     $router->get('/feed', [FeedController::class, 'index']);

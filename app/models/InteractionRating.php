@@ -47,6 +47,32 @@ final class InteractionRating
         return $stmt->rowCount() === 1;
     }
 
+    public static function history(int $userId, int $limit = 50): array
+    {
+        $limit = max(1, min(100, $limit));
+        $stmt = self::db()->prepare(
+            'SELECT event_type, source_type, source_id, score_delta, reason, created_at
+             FROM interaction_rating_events WHERE user_id = ?
+             ORDER BY created_at DESC, id DESC LIMIT ' . $limit
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    public static function monthlyTrend(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT DATE_FORMAT(created_at, '%Y-%m') AS month,
+                    SUM(score_delta) AS net_change, COUNT(*) AS event_count
+             FROM interaction_rating_events
+             WHERE user_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 12 MONTH)
+             GROUP BY DATE_FORMAT(created_at, '%Y-%m')
+             ORDER BY month ASC"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     /** Award both sides of a like once, with pair cooldown and daily anti-farming caps. */
     public static function recordLikePair(
         PDO $pdo,

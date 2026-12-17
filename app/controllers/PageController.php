@@ -45,6 +45,29 @@ final class PageController extends Controller
         ]);
     }
 
+    /** Private, owner-only reputation and interaction-rating report. */
+    public function reputationReport(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $profile = User::findProfileByUsername((string) $user['username']);
+        if (!$profile) return $this->notFound();
+        $points = User::communityPointSummary((int) $user['id']);
+        $rank = CommunityRank::forPoints((int) $points['total']);
+        return $this->view('pages/reputation-report', [
+            'title' => 'تقريري وسمعتي',
+            'active' => 'profile',
+            'currentUser' => User::findById((int) $user['id']) ?? $user,
+            'rating' => (float) ($profile['interaction_rating'] ?? 5.0),
+            'rank' => $rank,
+            'points' => $points,
+            'pointHistory' => User::communityPointHistory((int) $user['id']),
+            'ratingHistory' => InteractionRating::history((int) $user['id']),
+            'ratingTrend' => InteractionRating::monthlyTrend((int) $user['id']),
+            'pendingResponses' => Issue::pendingOwnerResponsesForUser((int) $user['id']),
+        ]);
+    }
+
     /** Persist profile visibility preferences for the signed-in account. */
     public function saveProfilePrivacy(): Response
     {

@@ -157,6 +157,22 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
+    public static function pendingOwnerResponsesForUser(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT i.id, i.title, MIN(r.created_at) AS oldest_waiting_at,
+                    TIMESTAMPDIFF(MINUTE, MIN(r.created_at), UTC_TIMESTAMP()) AS wait_minutes
+             FROM issues i JOIN issue_replies r ON r.issue_id = i.id
+             WHERE i.user_id = ? AND i.status IN ('open','in_progress')
+               AND i.paused_at IS NULL AND i.deleted_at IS NULL
+               AND r.requires_owner_response = 1 AND r.deleted_at IS NULL
+             GROUP BY i.id, i.title
+             ORDER BY oldest_waiting_at ASC"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     public static function workbench(int $userId): array
     {
         $stmt = self::db()->prepare(
