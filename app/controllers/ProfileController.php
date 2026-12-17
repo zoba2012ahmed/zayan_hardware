@@ -7,7 +7,8 @@ use App\Core\Controller;
 use App\Core\Response;
 use App\Models\User;
 use App\Models\Issue;
-use App\Models\HelpRequest;\nuse App\Models\WorkbenchItem;
+use App\Models\HelpRequest;
+use App\Models\WorkbenchItem;
 use App\Services\AuthService;
 
 final class ProfileController extends Controller
@@ -40,6 +41,8 @@ final class ProfileController extends Controller
         }
         $deviceLabels = ['iphone' => 'iPhone', 'android' => 'Android'];
         $deviceLabel = implode(' و ', array_map(static fn (string $type): string => $deviceLabels[$type] ?? '', $deviceTypes));
+        $workbenchItems = WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null);
+        $workbenchComments = WorkbenchItem::commentsForItems(array_map(static fn (array $item): int => (int) $item['id'], $workbenchItems));
 
         return $this->view('profile/show', [
             'title' => $profile['display_name'],
@@ -63,7 +66,10 @@ final class ProfileController extends Controller
                 'is_owner' => $isOwner,
             ],
             'profilePosts' => Issue::profilePosts((int) $profile['id']),
-            'publicHelpPosts' => HelpRequest::publicPostsByUser((int) $profile['id']),\n            'workbenchItems' => WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null),\n            'workbenchComments' => WorkbenchItem::commentsForItems(array_map(static fn (array $item): int => (int) $item['id'], WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null))),
+            'publicHelpPosts' => HelpRequest::publicPostsByUser((int) $profile['id']),
+            'currentUser' => $me,
+            'workbenchItems' => $workbenchItems,
+            'workbenchComments' => $workbenchComments,
         ], 200, $me !== null ? 'app' : 'guest');
     }
 }
