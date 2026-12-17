@@ -606,7 +606,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT accepted_reply_id FROM issues
                  WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                   AND status = 'awaiting_confirmation' AND deleted_at IS NULL FOR UPDATE"
+                   AND status IN ('awaiting_confirmation','open','in_progress') AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             $acceptedReplyId = $stmt->fetchColumn();
@@ -641,7 +641,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare(
                 "SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                 AND status = 'awaiting_confirmation' AND deleted_at IS NULL FOR UPDATE"
+                 AND status IN ('awaiting_confirmation','open','in_progress') AND accepted_reply_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_awaiting_confirmation');
