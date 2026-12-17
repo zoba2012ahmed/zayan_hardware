@@ -40,8 +40,6 @@ $checks = [
         str_contains($layout, '/js/post-composer.js" defer'),
     'restored optional sections synchronize toggle accessibility state' =>
         str_contains($script, 'const active=!!s&&!s.hidden') && str_contains($script, "setAttribute('aria-pressed',String(active))"),
-];
-
     'edit route reuses the create composer view' =>
         str_contains($routes, "get('/issues/{id}/edit'") && str_contains($controller, 'renderComposer($user, $issue)') && str_contains($view, '$isEditing'),
     'edit preserves existing attachments and enforces combined limit' =>
@@ -54,7 +52,7 @@ $checks = [
         str_contains($issueView, 'issue-page--knowledge') && str_contains($issueView, 'discussion--knowledge') && str_contains($issueView, 'تعليقات'),
     'live text preview is removed while attachment preview remains' =>
         !str_contains($editorView, 'data-content-live-preview') && !str_contains($editorScript, 'renderLivePreview') && str_contains($editorScript, 'function renderPreviews'),
-
+];
 $failed = [];
 foreach ($checks as $label => $passed) {
     if (!$passed) $failed[] = $label;
