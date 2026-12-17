@@ -11,11 +11,11 @@
 ## “طاولتي” workshop portfolio
 
 - This is a distinct image-first portfolio, not a help request or knowledge-sharing article.
-- A work entry may contain one or more validated images and an optional short caption; an explanatory paragraph is not mandatory.
-- Entries are displayed in a separate profile section and retain their own comments and likes.
-- Only the owner may create, edit, or hide their entries. Hiding must preserve records and referenced media according to the repository retention rules.
+- A work entry is represented by the `work_showcase` content type and may contain one or more validated images and an optional short caption; an explanatory paragraph is not mandatory.
+- Entries are displayed in a separate profile section, excluded from the general feed, and retain their own comments through the existing issue discussion flow and likes through the `issue_likes` ledger.
+- Only the owner may create or hide their entries. Hiding must preserve records and referenced media according to the repository retention rules. The existing post owner controls remain the authority for hide operations.
 - Uploads must use the established private-media validation, storage, compensation and authorization patterns. Never place private uploads under the public document root.
-- Comments and likes require authenticated users, CSRF validation, object-level authorization, and rate limiting. A user cannot like their own entry if the product rules prohibit self-engagement.
+- Comments require authenticated users through the existing issue discussion flow. Likes require authentication, CSRF validation, object-level type checks, per-user rate limiting, and a unique per-user record. A user cannot like their own entry.
 
 ## Five-star reputation policy
 
@@ -27,12 +27,12 @@
 ## Data and security
 
 - The canonical schema source is `database/fresh_install.sql`; there is no incremental migration runner.
-- Any new tables must use foreign keys and indexes appropriate to profile listing and per-member uniqueness.
+- The new `issue_likes` table uses a composite primary key and foreign keys. The issue content enum includes `work_showcase` in the canonical schema.
 - Preserve historical posts, replies, technical results, attachments, edit history, and reputation events. Prefer soft hiding where moderation/owner actions require removal from normal display.
 - Public profile visibility does not imply public filesystem access. Media delivery must pass through an authorized controller and canonical-path/MIME checks.
 
 ## Acceptance and verification
 
-- Verify image-only portfolio publishing, multiple images, optional caption, per-entry comments and likes, duplicate-like/rating prevention, self-rating rejection, rating updates, profile visibility, and owner-only controls.
+- Verify image-only portfolio publishing, multiple images, optional caption, per-entry comments and likes, duplicate-like prevention, self-like rejection, profile visibility, and owner-only controls.
 - Verify accepted-solution counts and reputation aggregation against synthetic fixtures.
 - Run PHP syntax checks, focused PHP integration tests, and the disposable fresh-install DB matrix. Mobile/browser acceptance on the owner's XAMPP instance remains a separate gate.
