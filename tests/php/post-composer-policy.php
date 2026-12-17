@@ -8,8 +8,13 @@ $view = file_get_contents($root . '/app/views/issues/create.php');
 $service = file_get_contents($root . '/app/services/ContentEditorService.php');
 $script = file_get_contents($root . '/public/js/post-composer.js');
 $layout = file_get_contents($root . '/app/views/layouts/app.php');
+$issueModel = file_get_contents($root . '/app/models/Issue.php');
+$issueView = file_get_contents($root . '/app/views/issues/show.php');
+$routes = file_get_contents($root . '/config/routes.php');
+$editorView = file_get_contents($root . '/app/views/partials/content-editor.php');
+$editorScript = file_get_contents($root . '/public/js/content-editor.js');
 
-foreach (['controller' => $controller, 'view' => $view, 'service' => $service, 'script' => $script, 'layout' => $layout] as $name => $source) {
+foreach (['controller' => $controller, 'view' => $view, 'service' => $service, 'script' => $script, 'layout' => $layout, 'issue model' => $issueModel, 'issue view' => $issueView, 'routes' => $routes, 'editor view' => $editorView, 'editor script' => $editorScript] as $name => $source) {
     if (!is_string($source)) {
         fwrite(STDERR, "Unable to read composer source: {$name}.\n");
         exit(1);
@@ -36,6 +41,19 @@ $checks = [
     'restored optional sections synchronize toggle accessibility state' =>
         str_contains($script, 'const active=!!s&&!s.hidden') && str_contains($script, "setAttribute('aria-pressed',String(active))"),
 ];
+
+    'edit route reuses the create composer view' =>
+        str_contains($routes, "get('/issues/{id}/edit'") && str_contains($controller, 'renderComposer($user, $issue)') && str_contains($view, '$isEditing'),
+    'edit preserves existing attachments and enforces combined limit' =>
+        str_contains($view, 'data-existing-count') && str_contains($script, 'existingCount+files.length+incoming.length>8') && str_contains($controller, 'count(Issue::attachments($id)) + count($uploads) > 8'),
+    'solution acceptance awards one point through the unique existing ledger' =>
+        str_contains($issueModel, "'issue_solution:' . $issueId . ':accepted") && str_contains($issueModel, "VALUES (?, ?, 1, 'Accepted help-request solution')") && str_contains($issueModel, 'solution_reward_already_recorded'),
+    'accepted replies are immutable and cannot be re-awarded' =>
+        str_contains($issueModel, 'solution_already_accepted') && str_contains($issueModel, 'accepted_reply_immutable'),
+    'help and knowledge detail views use distinct layouts' =>
+        str_contains($issueView, 'issue-page--knowledge') && str_contains($issueView, 'discussion--knowledge') && str_contains($issueView, 'تعليقات'),
+    'live text preview is removed while attachment preview remains' =>
+        !str_contains($editorView, 'data-content-live-preview') && !str_contains($editorScript, 'renderLivePreview') && str_contains($editorScript, 'function renderPreviews'),
 
 $failed = [];
 foreach ($checks as $label => $passed) {
