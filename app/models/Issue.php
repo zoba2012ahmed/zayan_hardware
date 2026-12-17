@@ -213,7 +213,48 @@ final class Issue extends Model
             'likes_given' => (int) ($row['likes_given'] ?? 0),
             'approved_solutions' => (int) ($row['approved_solutions'] ?? 0),
             'points' => (int) ($row['points'] ?? 0),
+            'reputation_score' => round((float) ($row['reputation_score'] ?? 0), 2),
         ];
+    }
+
+    /** Record one moderator/admin-confirmed violation; the unique event key preserves the audit trail. */
+    public static function recordConfirmedReputationViolation(int $targetUserId, int $actorUserId, string $reason): void
+    {
+        $reason = trim($reason);
+        if ($targetUserId < 1 || $actorUserId < 1 || $targetUserId === $actorUserId
+            || mb_strlen($reason) < 10 || mb_strlen($reason) > 255) {
+            throw new \\DomainException('invalid_reputation_violation');
+        }
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $actor = $pdo->prepare("SELECT role, account_status FROM users WHERE id = ? FOR UPDATE");
+            $actor->execute([$actorUserId]);
+            $actorRow = $actor->fetch();
+            if (!$actorRow || $actorRow['account_status'] !== 'active'
+                || !in_array($actorRow['role'], ['moderator', 'admin'], true)) {
+                throw new \\DomainException('reputation_actor_not_authorized');
+            }
+            $target = $pdo->prepare("SELECT id FROM users WHERE id = ? AND account_status <> 'deleted' FOR UPDATE");
+            $target->execute([$targetUserId]);
+            if (!$target->fetchColumn()) throw new \\DomainException('reputation_target_not_found');
+
+            $eventKey = 'moderation_violation:' . $targetUserId . ':' . bin2hex(random_bytes(16));
+            $pdo->prepare('INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, -0.50, ?)')
+                ->execute([$targetUserId, $eventKey, mb_substr($reason, 0, 255)]);
+            $pdo->prepare(
+                "INSERT INTO security_audit_logs (actor_user_id, target_user_id, action, details_json, ip_hash)
+                 VALUES (?, ?, 'reputation.violation_confirmed', ?, ?)"
+            )->execute([
+                $actorUserId, $targetUserId,
+                json_encode(['event_key' => $eventKey, 'score_delta' => -0.50, 'reason' => $reason], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown')),
+            ]);
+            $pdo->commit();
+        } catch (\\Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
     }
 
     public static function workbench(int $userId): array
