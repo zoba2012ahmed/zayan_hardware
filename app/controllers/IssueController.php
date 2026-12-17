@@ -19,9 +19,13 @@ final class IssueController extends Controller
 {
     public function attachment(int $id): Response
     {
-        if (!AuthService::user()) return $this->redirect('/login');
+        $user = AuthService::user();
         $attachment = Issue::attachmentById($id);
         if (!$attachment) return $this->notFound();
+        if ($user === null && (($attachment['content_type'] ?? '') !== 'work_showcase'
+            || !str_starts_with((string) ($attachment['mime_type'] ?? ''), 'image/'))) {
+            return $this->redirect('/login');
+        }
         return $this->privateFileResponse(
             (string) $attachment['file_path'],
             'attachment-' . $id,
@@ -128,6 +132,33 @@ final class IssueController extends Controller
             return $this->redirect('/my-posts');
         } catch (\DomainException) {
             return $this->fail('/issues/' . $id, 'لا تملك صلاحية حذف هذا المنشور أو أنه محذوف بالفعل.');
+        }
+    }
+
+    /** Toggle a like on a photo-first workshop portfolio entry. */
+    public function toggleWorkshopLike(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        }
+        if (!RateLimiter::allowForUser('workshop.like', (int) $user['id'], 30, 600, 60)) {
+            return $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
+        }
+        try {
+            Issue::toggleWorkshopLike($id, (int) $user['id']);
+            $issue = Issue::find($id);
+            $this->flash('success', 'تم تحديث إعجابك.');
+            if ($issue && !empty($issue['username'])) {
+                return $this->redirect('/profile/' . rawurlencode((string) $issue['username']) . '#workshop');
+            }
+            return $this->redirect('/issues/' . $id);
+        } catch (\DomainException $error) {
+            $message = $error->getMessage() === 'cannot_like_own_work'
+                ? 'لا يمكنك الإعجاب بعملك أنت.'
+                : 'العمل غير متاح أو لم يعد موجودًا.';
+            return $this->fail('/issues/' . $id, $message);
         }
     }
 
