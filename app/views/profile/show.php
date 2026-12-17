@@ -12,12 +12,18 @@
                 <h1 class="profile__name"><?= $e($profile['display_name']) ?></h1>
                 <p class="profile__user tech">@<?= $e($profile['username']) ?></p>
             </div>
-            <span class="badge"><?= $e($profile['role_label']) ?></span>
+            <?php if (!$profile['rank_hidden']) : ?><span class="badge"><?= $e($profile['community_rank']) ?></span><?php endif; ?>
         </header>
+        <div class="profile-interaction-rating" aria-label="تقييم التفاعل <?= number_format($profile['interaction_rating'], 1) ?> من 5">
+            <span class="profile-interaction-rating__stars" aria-hidden="true"><?= str_repeat('★', (int) round($profile['interaction_rating'])) . str_repeat('☆', 5 - (int) round($profile['interaction_rating'])) ?></span>
+            <strong><?= number_format($profile['interaction_rating'], 1) ?>/5</strong><span>تقييم التفاعل</span>
+        </div>
+        <?php if ($profile['last_activity'] !== null) : ?><p class="muted profile-last-activity">آخر نشاط: <?= $e($profile['last_activity']) ?></p><?php endif; ?>
 
         <?php if ($profile['biography'] !== '') : ?><p class="public-profile__bio"><?= $e($profile['biography']) ?></p><?php endif; ?>
         </div>
 
+        <?php if ($profile['technical_visible']) : ?>
         <section class="profile-details" aria-labelledby="profile-details-title">
             <h2 id="profile-details-title" class="profile-section-title">المعلومات الفنية</h2>
         <dl class="profile__list">
@@ -25,6 +31,7 @@
             <?php if ($profile['level'] !== '') : ?>
                 <div><dt>المستوى</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div>
             <?php endif; ?>
+        <?php endif; ?>
             <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
             <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
             <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
