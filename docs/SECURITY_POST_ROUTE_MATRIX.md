@@ -10,6 +10,10 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 - Authentication is not a substitute for object authorization. Content, personal-help, admin, and private-media operations must still validate ownership, participant status, state transitions, and model/service invariants at the write boundary. Draft endpoints are no longer registered.
 - The static test establishes CSRF coverage and public-route allow-list only. It does not prove all authorization rules; the focused database integration tests and manual review remain necessary.
 
+## Media access policy
+
+- `GET /attachments/{id}` is a public router entry only so workshop portfolio images can load on public profiles. Guests may receive only image attachments whose parent issue has `content_type = 'work_showcase'`; other media requires an authenticated issue participant or moderator/admin. File delivery still validates canonical private-storage containment and detected MIME type.
+
 ## Current route inventory
 
 | Method | Route | Handler | Access | CSRF |
