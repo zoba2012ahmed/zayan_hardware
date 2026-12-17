@@ -1,3 +1,9 @@
+## 2026-12-17 — Profile/reputation/Workbench redesign audit in progress
+- Working branch: `feat/profile-reputation-workbench-20261217`, based on the unmerged PR #9 head `e9eb486cc75a6bf664cb271b7b73a2c271c716a0`.
+- Owner confirmed Workbench gallery items are public by default, with per-item hide/show, edit, and delete.
+- Source findings: `/workbench` is the existing help-request tracking dashboard and must remain intact; profile view currently mixes social identity with technical information and skill assessments; `reputation_events` is a points ledger and `reply_votes` are helpful-reply votes, not general likes.
+- Implementation and verification have not started. GitHub source review only; local PHP/MySQL/browser access is unavailable through this connection.
+
 ## 2026-12-17 — Post details and shared edit flow in progress
 - Branch: `fix/post-composer-reliability-20261217`; PR #9 remains draft/open/unmerged and targets `main`.
 - Implemented in source: type-specific post details and discussion; one-time solution acceptance with a +1 event in the existing `reputation_events` ledger; accepted reply immutability across repair rejection/reopen; shared create/edit composer; preservation of existing attachments with a combined attachment cap; removal of only the live text preview.
