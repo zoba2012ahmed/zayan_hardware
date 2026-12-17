@@ -23,7 +23,7 @@ install -d -m 0755 "${UNIT_DIR}"
 sed -e "s|@PROJECT_ROOT@|${PROJECT_ROOT}|g" -e "s|@PHP_BIN@|${PHP_BIN}|g" \
     "${PROJECT_ROOT}/deploy/systemd/zayan-overdue-profile-responses.service" \
     > "${UNIT_DIR}/zayan-overdue-profile-responses.service"
-install -m 0644 "${UNIT_DIR}/zayan-overdue-profile-responses.service" "${UNIT_DIR}/zayan-overdue-profile-responses.service"
+chmod 0644 "${UNIT_DIR}/zayan-overdue-profile-responses.service"
 install -m 0644 "${PROJECT_ROOT}/deploy/systemd/zayan-overdue-profile-responses.timer" \
     "${UNIT_DIR}/zayan-overdue-profile-responses.timer"
 
