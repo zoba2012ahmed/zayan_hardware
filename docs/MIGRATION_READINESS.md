@@ -23,7 +23,7 @@ For an existing local database, do not attempt to upgrade it by replaying old SQ
 
 A non-empty database is not a valid target for `fresh_install.sql`. Do not infer that it is disposable from its name, contents, or environment variables. Confirm the exact host, port, database name, and local project path before any destructive local reset.
 
-The owner's current authorization is restricted to the confirmed local XAMPP development environment. It is not authorization to delete future production/customer data. No production migration or automatic database mutation is part of this project workflow.
+The owner explicitly authorizes dropping/replacing the current pre-launch local experimental database and recreating it from the canonical `database/fresh_install.sql`; preserving the old experimental rows is not required. This permission is restricted to the local development database only. Verify the exact local project path, DB host/port, and active `DB_NAME` before executing; never infer disposability from the name alone, and stop on ambiguity. This is not authorization to modify hosted/shared/production databases or future customer data. No production migration or automatic database mutation is part of this project workflow.
 
 ## Security and integrity
 
