@@ -18,6 +18,8 @@ final class Issue extends Model
                     dm.logo_path AS manufacturer_logo_path,
                     m.commercial_name AS model_commercial_name, m.model_code AS model_code,
                     (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.deleted_at IS NULL) AS reply_count,
+                    (SELECT COUNT(*) FROM issue_likes il WHERE il.issue_id = i.id) AS like_count,
+                    (SELECT TIMESTAMPDIFF(MINUTE, MIN(COALESCE(waiting.owner_response_started_at, waiting.created_at)), UTC_TIMESTAMP()) FROM issue_replies waiting WHERE waiting.issue_id = i.id AND waiting.requires_owner_response = 1 AND waiting.deleted_at IS NULL) AS owner_response_wait_minutes,
                     (SELECT ir.id FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_result_id,
                     (SELECT ir.review_status FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_result_review,
                     (SELECT ir.was_repaired FROM issue_results ir WHERE ir.issue_id = i.id ORDER BY ir.created_at DESC, ir.id DESC LIMIT 1) AS latest_was_repaired,
@@ -137,6 +139,41 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
+    /** Only owner-confirmed repair solutions appear as member contributions. */
+    public static function acceptedSolutionsByUser(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT i.id AS issue_id, i.title, i.content_type, i.device_model,
+                    r.id AS reply_id, r.body, r.created_at,
+                    (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS helpful_votes
+             FROM issue_replies r
+             JOIN issues i ON i.accepted_reply_id = r.id
+             WHERE r.user_id = ? AND r.deleted_at IS NULL
+               AND i.content_type = 'help_request' AND i.status = 'resolved'
+               AND i.deleted_at IS NULL
+             ORDER BY r.created_at DESC, r.id DESC
+             LIMIT 50"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
+    public static function pendingOwnerResponsesForUser(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT i.id, i.title, MIN(COALESCE(r.owner_response_started_at, r.created_at)) AS oldest_waiting_at,
+                    TIMESTAMPDIFF(MINUTE, MIN(COALESCE(r.owner_response_started_at, r.created_at)), UTC_TIMESTAMP()) AS wait_minutes
+             FROM issues i JOIN issue_replies r ON r.issue_id = i.id
+             WHERE i.user_id = ? AND i.status IN ('open','in_progress')
+               AND i.paused_at IS NULL AND i.deleted_at IS NULL
+               AND r.requires_owner_response = 1 AND r.deleted_at IS NULL
+             GROUP BY i.id, i.title
+             ORDER BY oldest_waiting_at ASC"
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
+    }
+
     public static function workbench(int $userId): array
     {
         $stmt = self::db()->prepare(
@@ -193,6 +230,49 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
+    public static function pause(int $issueId, int $ownerId): void
+    {
+        $stmt = self::db()->prepare(
+            "UPDATE issues SET paused_at = UTC_TIMESTAMP(), paused_by = ?, updated_at = UTC_TIMESTAMP()
+             WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation')
+               AND paused_at IS NULL AND deleted_at IS NULL"
+        );
+        $stmt->execute([$ownerId, $issueId, $ownerId]);
+        if ($stmt->rowCount() !== 1) throw new \DomainException('issue_not_pausable');
+    }
+
+    public static function resume(int $issueId, int $ownerId): void
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $lock = $pdo->prepare(
+                "SELECT paused_at FROM issues WHERE id = ? AND user_id = ? AND paused_at IS NOT NULL
+                 AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE"
+            );
+            $lock->execute([$issueId, $ownerId]);
+            if (!$lock->fetchColumn()) throw new \DomainException('issue_not_resumable');
+
+            $pdo->prepare(
+                "UPDATE issue_replies r JOIN issues i ON i.id = r.issue_id
+                 SET r.owner_response_started_at = DATE_ADD(
+                     COALESCE(r.owner_response_started_at, r.created_at),
+                     INTERVAL TIMESTAMPDIFF(SECOND, i.paused_at, UTC_TIMESTAMP()) SECOND
+                 )
+                 WHERE i.id = ? AND r.requires_owner_response = 1 AND r.deleted_at IS NULL"
+            )->execute([$issueId]);
+
+            $pdo->prepare(
+                "UPDATE issues SET paused_at = NULL, paused_by = NULL, updated_at = UTC_TIMESTAMP()
+                 WHERE id = ? AND user_id = ? AND paused_at IS NOT NULL"
+            )->execute([$issueId, $ownerId]);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
     public static function deleteIssue(int $issueId, int $ownerId): void
     {
         $stmt = self::db()->prepare(
@@ -201,6 +281,86 @@ final class Issue extends Model
         );
         $stmt->execute([$issueId, $ownerId]);
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
+    }
+
+    public static function likeState(int $issueId, ?int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT COUNT(*) AS like_count,
+                    EXISTS(SELECT 1 FROM issue_likes mine WHERE mine.issue_id = ? AND mine.user_id = ?) AS viewer_liked
+             FROM issue_likes WHERE issue_id = ?'
+        );
+        $stmt->execute([$issueId, $viewerId ?? 0, $issueId]);
+        return $stmt->fetch() ?: ['like_count' => 0, 'viewer_liked' => 0];
+    }
+
+    public static function toggleLike(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                "SELECT user_id FROM issues WHERE id = ? AND status IN ('open','in_progress')
+                 AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
+            );
+            $stmt->execute([$issueId]);
+            $ownerId = $stmt->fetchColumn();
+            if ($ownerId === false || (int) $ownerId === $userId) throw new \DomainException('issue_like_not_allowed');
+
+            $stmt = $pdo->prepare('SELECT id FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            $likeId = $stmt->fetchColumn();
+            if ($likeId) {
+                InteractionRating::recordLikeRemovalPair($pdo, $userId, (int) $ownerId, 'issue', $issueId, 'issue-like:' . (int) $likeId);
+                $pdo->prepare('DELETE FROM issue_likes WHERE id = ?')->execute([(int) $likeId]);
+                $liked = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_likes (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $newLikeId = (int) $pdo->lastInsertId();
+                InteractionRating::recordLikePair($pdo, $userId, (int) $ownerId, 'issue', $issueId, 'issue-like:' . $newLikeId);
+                $liked = true;
+            }
+            $pdo->commit();
+            return $liked;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    public static function setReplyOutcome(int $issueId, int $replyId, int $ownerId, string $outcomeStatus): void
+    {
+        $allowed = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
+        if (!in_array($outcomeStatus, $allowed, true)) throw new \DomainException('invalid_reply_outcome');
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $lock = $pdo->prepare(
+                "SELECT accepted_reply_id FROM issues WHERE id = ? AND user_id = ?
+                 AND status IN ('open','in_progress','awaiting_confirmation') AND paused_at IS NULL
+                 AND deleted_at IS NULL FOR UPDATE"
+            );
+            $lock->execute([$issueId, $ownerId]);
+            $acceptedReplyId = $lock->fetchColumn();
+            if ($acceptedReplyId === false) throw new \DomainException('not_owner_or_closed');
+            if ($outcomeStatus === 'solution_worked' && (int) $acceptedReplyId !== $replyId) {
+                throw new \DomainException('solution_must_be_accepted_first');
+            }
+            $update = $pdo->prepare(
+                'UPDATE issue_replies SET outcome_status = ?, updated_at = UTC_TIMESTAMP()
+                 WHERE id = ? AND issue_id = ? AND deleted_at IS NULL'
+            );
+            $update->execute([$outcomeStatus, $replyId, $issueId]);
+            if ($update->rowCount() < 1) {
+                $exists = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
+                $exists->execute([$replyId, $issueId]);
+                if (!$exists->fetchColumn()) throw new \DomainException('reply_not_in_issue');
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function replies(int $issueId, string $sort): array
@@ -212,7 +372,7 @@ final class Issue extends Model
             'newest' => 'r.created_at DESC',
             default => 'CASE WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC',
         };
-        $sql = 'SELECT r.id, r.issue_id, r.user_id, r.parent_reply_id, r.body, r.created_at, r.updated_at, r.deleted_at,
+        $sql = 'SELECT r.id, r.issue_id, r.user_id, r.parent_reply_id, r.body, r.outcome_status, r.requires_owner_response, r.created_at, r.updated_at, r.deleted_at,
                        u.username, u.display_name, u.role,
                        u.avatar_key, u.avatar_path,
                        parent_user.display_name AS parent_author_name, parent.user_id AS parent_author_id,
@@ -296,7 +456,7 @@ final class Issue extends Model
                  WHERE d.id = ? AND d.issue_id = ? AND d.user_id = ? AND i.user_id = ?
                    AND i.content_type = 'help_request'
                    AND i.status IN ('open','in_progress','awaiting_confirmation')
-                   AND i.deleted_at IS NULL AND d.deleted_at IS NULL FOR UPDATE"
+                   AND i.paused_at IS NULL AND i.deleted_at IS NULL AND d.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$updateId, $issueId, $userId, $userId]);
             $oldBody = $stmt->fetchColumn();
@@ -322,7 +482,7 @@ final class Issue extends Model
              SET d.deleted_at = UTC_TIMESTAMP(), d.updated_at = UTC_TIMESTAMP()
              WHERE d.id = ? AND d.issue_id = ? AND d.user_id = ? AND i.user_id = ?
                AND i.status IN ('open','in_progress','awaiting_confirmation')
-               AND i.deleted_at IS NULL AND d.deleted_at IS NULL"
+               AND i.paused_at IS NULL AND i.deleted_at IS NULL AND d.deleted_at IS NULL"
         );
         $stmt->execute([$updateId, $issueId, $userId, $userId]);
         if ($stmt->rowCount() !== 1) throw new \DomainException('diagnostic_update_not_deletable');
@@ -336,7 +496,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare(
                 "SELECT status, content_type FROM issues WHERE id = ? AND user_id = ?
-                 AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE"
+                 AND status IN ('open','in_progress','awaiting_confirmation') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $userId]);
             $issue = $stmt->fetch();
@@ -372,22 +532,33 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
-    public static function addReply(int $issueId, int $userId, string $body, ?int $parentReplyId = null): int
-    {
+    public static function addReply(
+        int $issueId,
+        int $userId,
+        string $body,
+        ?int $parentReplyId = null,
+        string $outcomeStatus = 'not_tested',
+        bool $requiresOwnerResponseRequested = true
+    ): int {
+        $allowedOutcomes = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
+        if (!in_array($outcomeStatus, $allowedOutcomes, true)) throw new \DomainException('invalid_reply_outcome');
+        // New replies always start as untested. Only the issue owner may later set a result.
+        $outcomeStatus = 'not_tested';
         $pdo = self::db();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) $pdo->beginTransaction();
 
         try {
-            // Lock the issue first so reply creation cannot race a concurrent
-            // close/resolve/delete transition.
             $issueStmt = $pdo->prepare(
-                "SELECT id FROM issues
-                 WHERE id = ? AND status IN ('open','in_progress') AND deleted_at IS NULL
+                "SELECT id, user_id, created_at FROM issues
+                 WHERE id = ? AND status IN ('open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL
                  FOR UPDATE"
             );
             $issueStmt->execute([$issueId]);
-            if (!$issueStmt->fetchColumn()) throw new \DomainException('discussion_closed');
+            $issue = $issueStmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$issue) throw new \DomainException('discussion_closed');
+            $ownerId = (int) $issue['user_id'];
+            $isOwnerReply = $ownerId === $userId;
 
             if ($parentReplyId !== null) {
                 $parentStmt = $pdo->prepare(
@@ -399,12 +570,61 @@ final class Issue extends Model
                 if (!$parentStmt->fetchColumn()) throw new \DomainException('invalid_parent_reply');
             }
 
+            $requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null && $requiresOwnerResponseRequested) ? 1 : 0;
             $stmt = $pdo->prepare(
-                'INSERT INTO issue_replies (issue_id, parent_reply_id, user_id, body)
-                 VALUES (?, ?, ?, ?)'
+                'INSERT INTO issue_replies (issue_id, parent_reply_id, user_id, body, outcome_status, requires_owner_response, owner_response_started_at)
+                 VALUES (?, ?, ?, ?, ?, ?, IF(?, UTC_TIMESTAMP(), NULL))'
             );
-            $stmt->execute([$issueId, $parentReplyId, $userId, $body]);
+            $stmt->execute([$issueId, $parentReplyId, $userId, $body, $outcomeStatus, $requiresOwnerResponse, $requiresOwnerResponse]);
             $replyId = (int) $pdo->lastInsertId();
+
+            if (!$isOwnerReply) {
+                InteractionRating::record(
+                    $pdo, $userId, $ownerId, 'qualifying_comment', 'issue', $issueId,
+                    'issue:' . $issueId . ':qualifying-comment:user:' . $userId, 0.005,
+                    'مساهمة نقاشية واحدة محتسبة على المنشور'
+                );
+            }
+
+            if ($isOwnerReply) {
+                $pending = $pdo->prepare(
+                    'SELECT user_id FROM issue_replies
+                     WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL
+                     ORDER BY created_at ASC, id ASC LIMIT 1 FOR UPDATE'
+                );
+                $pending->execute([$issueId]);
+                $waitingUserId = $pending->fetchColumn();
+                if ($waitingUserId !== false) {
+                    $followUpCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'owner_follow_up' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+                    $followUpCap->execute([$userId, $issueId]);
+                    $pdo->prepare(
+                        'UPDATE issue_replies SET requires_owner_response = 0, owner_response_started_at = NULL
+                         WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL'
+                    )->execute([$issueId]);
+                    if ((int) $followUpCap->fetchColumn() === 0) InteractionRating::record(
+                        $pdo, $userId, (int) $waitingUserId, 'owner_follow_up', 'issue', $issueId,
+                        'issue-reply:' . $replyId . ':owner-follow-up', 0.050,
+                        'متابعة صاحب المنشور للردود المنتظرة'
+                    );
+                }
+            } elseif ($parentReplyId === null) {
+                $lastOwnerReply = $pdo->prepare(
+                    'SELECT MAX(created_at) FROM issue_replies WHERE issue_id = ? AND user_id = ? AND deleted_at IS NULL'
+                );
+                $lastOwnerReply->execute([$issueId, $ownerId]);
+                $lastOwnerAt = $lastOwnerReply->fetchColumn() ?: $issue['created_at'];
+                $elapsed = $pdo->prepare('SELECT TIMESTAMPDIFF(MINUTE, ?, UTC_TIMESTAMP())');
+                $elapsed->execute([$lastOwnerAt]);
+                $timelyCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'timely_reply' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+                $timelyCap->execute([$userId, $issueId]);
+                if ((int) $elapsed->fetchColumn() <= 60 && (int) $timelyCap->fetchColumn() === 0) {
+                    InteractionRating::record(
+                        $pdo, $userId, $ownerId, 'timely_reply', 'issue', $issueId,
+                        'issue-reply:' . $replyId . ':timely', 0.050,
+                        'رد فني سريع على طلب المساعدة'
+                    );
+                }
+            }
 
             if ($ownsTransaction) $pdo->commit();
             return $replyId;
@@ -432,7 +652,7 @@ final class Issue extends Model
                 "SELECT r.body, i.accepted_reply_id FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
-                   AND i.status IN ('open','in_progress') AND i.deleted_at IS NULL FOR UPDATE"
+                   AND i.status IN ('open','in_progress') AND i.paused_at IS NULL AND i.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$replyId, $userId]);
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -459,7 +679,7 @@ final class Issue extends Model
                 "SELECT r.issue_id, i.accepted_reply_id FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
-                   AND i.status IN ('open','in_progress','awaiting_confirmation') AND i.deleted_at IS NULL FOR UPDATE"
+                   AND i.status IN ('open','in_progress','awaiting_confirmation') AND i.paused_at IS NULL AND i.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$replyId, $userId]);
             $row = $stmt->fetch();
@@ -500,7 +720,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT title, description, measurements FROM issues
                  WHERE id = ? AND user_id = ? AND status IN ('open','in_progress')
-                   AND deleted_at IS NULL FOR UPDATE"
+                   AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $userId]);
             $old = $stmt->fetch();
@@ -532,10 +752,11 @@ final class Issue extends Model
             // Serialize toggles for the same reply so two concurrent clicks cannot
             // both observe "not voted" and race into the unique constraint.
             $stmt = $pdo->prepare(
-                'SELECT r.user_id FROM issue_replies r
+                "SELECT r.user_id FROM issue_replies r
                  INNER JOIN issues i ON i.id = r.issue_id
-                 WHERE r.id = ? AND r.deleted_at IS NULL AND i.deleted_at IS NULL
-                 FOR UPDATE'
+                 WHERE r.id = ? AND r.deleted_at IS NULL AND i.paused_at IS NULL
+                   AND i.status IN ('open','in_progress') AND i.deleted_at IS NULL
+                 FOR UPDATE"
             );
             $stmt->execute([$replyId]);
             $owner = $stmt->fetchColumn();
@@ -566,14 +787,14 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT id, accepted_reply_id FROM issues
                  WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                   AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE"
+                   AND status IN ('open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             $issue = $stmt->fetch(\PDO::FETCH_ASSOC);
             if (!$issue) throw new \DomainException('not_owner_or_closed');
             if ($issue['accepted_reply_id'] !== null) throw new \DomainException('solution_already_accepted');
             $stmt = $pdo->prepare(
-                'SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE'
+                'SELECT id, user_id, outcome_status FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE'
             );
             $stmt->execute([$replyId, $issueId]);
             $reply = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -591,6 +812,19 @@ final class Issue extends Model
             );
             $update->execute([$replyId, $issueId]);
             if ($update->rowCount() !== 1) throw new \DomainException('solution_already_accepted');
+            $pending = $pdo->prepare('SELECT user_id FROM issue_replies WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1 FOR UPDATE');
+            $pending->execute([$issueId]);
+            $waitingUserId = $pending->fetchColumn();
+            if ($waitingUserId !== false) {
+                $pdo->prepare('UPDATE issue_replies SET requires_owner_response = 0, owner_response_started_at = NULL WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL')->execute([$issueId]);
+                $followUpCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'owner_follow_up' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+                $followUpCap->execute([$ownerId, $issueId]);
+                if ((int) $followUpCap->fetchColumn() === 0) InteractionRating::record(
+                    $pdo, $ownerId, (int) $waitingUserId, 'owner_follow_up', 'issue', $issueId,
+                    'issue:' . $issueId . ':owner-follow-up:accept', 0.050,
+                    'تابع صاحب الطلب الرد بتأكيد الحل المقترح'
+                );
+            }
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -606,16 +840,18 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT accepted_reply_id FROM issues
                  WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                   AND status IN ('awaiting_confirmation','open','in_progress') AND deleted_at IS NULL FOR UPDATE"
+                   AND status IN ('awaiting_confirmation','open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             $acceptedReplyId = $stmt->fetchColumn();
             if ($acceptedReplyId === false || $acceptedReplyId === null) {
                 throw new \DomainException('accepted_reply_required');
             }
-            $stmt = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
+            $stmt = $pdo->prepare('SELECT id, user_id, outcome_status FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
             $stmt->execute([(int) $acceptedReplyId, $issueId]);
-            if (!$stmt->fetchColumn()) throw new \DomainException('accepted_reply_unavailable');
+            $acceptedReply = $stmt->fetch(\PDO::FETCH_ASSOC);
+            if (!$acceptedReply) throw new \DomainException('accepted_reply_unavailable');
+            if ($acceptedReply['outcome_status'] !== 'solution_worked') throw new \DomainException('solution_outcome_not_confirmed');
 
             $pdo->prepare(
                 'INSERT INTO issue_results (issue_id, submitted_by, was_repaired, final_cause, repair_action, helpful_reply_id)
@@ -627,6 +863,12 @@ final class Issue extends Model
                     repair_confirmed_by = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP()
                  WHERE id = ?"
             )->execute([$ownerId, $issueId]);
+            $pdo->prepare('UPDATE issue_replies SET requires_owner_response = 0, owner_response_started_at = NULL WHERE issue_id = ?')->execute([$issueId]);
+            InteractionRating::record(
+                $pdo, (int) $acceptedReply['user_id'], $ownerId, 'accepted_solution', 'issue', $issueId,
+                'issue:' . $issueId . ':owner-confirmed-solution', 0.200,
+                'أكد صاحب الطلب نجاح الحل'
+            );
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -641,7 +883,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare(
                 "SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                 AND status IN ('awaiting_confirmation','open','in_progress') AND accepted_reply_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE"
+                 AND status IN ('awaiting_confirmation','open','in_progress') AND paused_at IS NULL AND accepted_reply_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_awaiting_confirmation');
@@ -742,7 +984,7 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
             if ($helpfulReplyId !== null) {

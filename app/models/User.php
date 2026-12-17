@@ -52,13 +52,45 @@ final class User extends Model
     public static function findById(int $id): ?array
     {
         $stmt = self::db()->prepare(
-            'SELECT id, username, display_name, email, role, account_status, created_at,
-                   avatar_key, avatar_path, accept_help_requests
+            'SELECT id, username, display_name, social_bio, email, role, account_status, created_at,
+                   avatar_key, avatar_path, accept_help_requests,
+                   community_rank_hidden, show_last_activity, technical_profile_public
              FROM users WHERE id = ? LIMIT 1'
         );
         $stmt->execute([$id]);
 
         return $stmt->fetch() ?: null;
+    }
+
+    /** Save the member's public-profile visibility preferences. */
+    public static function saveProfilePrivacy(int $userId, bool $hideRank, bool $showLastActivity, bool $technicalProfilePublic): void
+    {
+        self::db()->prepare(
+            'UPDATE users SET community_rank_hidden = ?, show_last_activity = ?, technical_profile_public = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?'
+        )->execute([$hideRank ? 1 : 0, $showLastActivity ? 1 : 0, $technicalProfilePublic ? 1 : 0, $userId]);
+    }
+
+    public static function communityPointSummary(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT COALESCE(SUM(CASE WHEN points > 0 THEN points ELSE 0 END), 0) AS gained,
+                    COALESCE(SUM(CASE WHEN points < 0 THEN ABS(points) ELSE 0 END), 0) AS lost,
+                    COALESCE(SUM(points), 0) AS total
+             FROM reputation_events WHERE user_id = ?'
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetch() ?: ['gained' => 0, 'lost' => 0, 'total' => 0];
+    }
+
+    public static function communityPointHistory(int $userId, int $limit = 50): array
+    {
+        $limit = max(1, min(100, $limit));
+        $stmt = self::db()->prepare(
+            'SELECT points, reason, created_at FROM reputation_events
+             WHERE user_id = ? ORDER BY created_at DESC, id DESC LIMIT ' . $limit
+        );
+        $stmt->execute([$userId]);
+        return $stmt->fetchAll();
     }
 
     /** Returns the internal authentication version without exposing it to view data. */
@@ -72,12 +104,18 @@ final class User extends Model
 
     public static function findProfileByUsername(string $username): ?array
     {
-        $sql = 'SELECT u.id, u.username, u.display_name, u.role, u.account_status, u.created_at,
+        $sql = 'SELECT u.id, u.username, u.display_name, u.social_bio, u.role, u.account_status, u.created_at, u.last_login_at,
                        u.avatar_key, u.avatar_path, u.accept_help_requests,
+                       u.community_rank_hidden, u.show_last_activity, u.technical_profile_public,
+                       COALESCE((SELECT SUM(re.points) FROM reputation_events re WHERE re.user_id = u.id), 0) AS community_points,
+                       LEAST(5.0, GREATEST(0.0, 5.0 + COALESCE((
+                           SELECT SUM(ire.score_delta * EXP(-GREATEST(TIMESTAMPDIFF(DAY, ire.created_at, UTC_TIMESTAMP()), 0) / 90.0))
+                           FROM interaction_rating_events ire WHERE ire.user_id = u.id
+                       ), 0))) AS interaction_rating,
                        p.device_focus,
                        (SELECT GROUP_CONCAT(uds.device_type ORDER BY FIELD(uds.device_type, \'iphone\', \'android\') SEPARATOR \',\')
                         FROM user_device_specializations uds WHERE uds.user_id = u.id) AS device_specializations,
-                       p.tech_level, p.board_experience, p.level_verified, p.workshop_name, p.biography
+                       p.tech_level, p.board_experience, p.level_verified, p.workshop_name, p.biography AS technical_biography
                 FROM users u
                 LEFT JOIN technician_profiles p ON p.user_id = u.id
                 WHERE u.username = ? LIMIT 1';
@@ -143,6 +181,132 @@ final class User extends Model
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $e;
+        }
+    }
+
+
+
+
+    /** Verify the current password, update the hash, and revoke every existing session atomically. */
+    public static function changePassword(int $userId, string $currentPassword, string $newPasswordHash): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT password_hash FROM users WHERE id = ? AND account_status = \'active\' FOR UPDATE');
+            $stmt->execute([$userId]);
+            $hash = $stmt->fetchColumn();
+            if (!is_string($hash) || !password_verify($currentPassword, $hash)) {
+                $pdo->rollBack();
+                return false;
+            }
+            $pdo->prepare(
+                'UPDATE users SET password_hash = ?, auth_version = auth_version + 1, updated_at = UTC_TIMESTAMP() WHERE id = ?'
+            )->execute([$newPasswordHash, $userId]);
+            $pdo->commit();
+            return true;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    /** Revoke all active browser sessions for this account. */
+    public static function revokeAllSessions(int $userId): void
+    {
+        self::db()->prepare(
+            'UPDATE users SET auth_version = auth_version + 1, updated_at = UTC_TIMESTAMP() WHERE id = ? AND account_status = \'active\''
+        )->execute([$userId]);
+    }
+
+    /** Update social identity separately from the technical profile. */
+    public static function saveSocialProfile(int $userId, string $displayName, string $biography): void
+    {
+        self::db()->prepare(
+            'UPDATE users SET display_name = ?, social_bio = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?'
+        )->execute([$displayName, $biography !== '' ? $biography : null, $userId]);
+    }
+
+    /** Return the editable technical profile and active skill-domain choices. */
+    public static function technicalSettings(int $userId): array
+    {
+        $profile = self::db()->prepare(
+            'SELECT tech_level, board_experience, workshop_name, biography
+             FROM technician_profiles WHERE user_id = ? LIMIT 1'
+        );
+        $profile->execute([$userId]);
+        $technical = $profile->fetch() ?: [];
+
+        $devices = self::db()->prepare(
+            'SELECT device_type FROM user_device_specializations WHERE user_id = ? ORDER BY device_type'
+        );
+        $devices->execute([$userId]);
+
+        $skills = self::db()->prepare(
+            'SELECT sd.slug FROM user_skill_domains usd
+             JOIN skill_domains sd ON sd.id = usd.skill_domain_id
+             WHERE usd.user_id = ? AND sd.is_active = 1 ORDER BY sd.sort_order, sd.name_ar'
+        );
+        $skills->execute([$userId]);
+
+        $available = self::db()->query(
+            'SELECT slug, name_ar FROM skill_domains WHERE is_active = 1 ORDER BY sort_order, name_ar'
+        )->fetchAll();
+
+        return [
+            'profile' => $technical,
+            'devices' => array_column($devices->fetchAll(), 'device_type'),
+            'skills' => array_column($skills->fetchAll(), 'slug'),
+            'available_skills' => $available,
+        ];
+    }
+
+    /** Save editable technical details atomically without touching assessment history. */
+    public static function saveTechnicalSettings(int $userId, array $devices, array $skills, ?string $experience, string $workshop, string $biography): void
+    {
+        $validDevices = array_values(array_unique(array_filter(
+            $devices,
+            static fn ($device): bool => is_string($device) && in_array($device, ['iphone', 'android'], true)
+        )));
+        $validExperience = in_array($experience, ['lt1', '1-3', '3-5', '5-10', 'gt10'], true) ? $experience : null;
+        $validSkills = array_values(array_unique(array_filter(
+            $skills,
+            static fn ($skill): bool => is_string($skill) && preg_match('/^[a-z0-9_-]{1,80}$/D', $skill) === 1
+        )));
+
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare(
+                'UPDATE technician_profiles SET board_experience = ?, workshop_name = ?, biography = ? WHERE user_id = ?'
+            )->execute([
+                $validExperience,
+                $workshop !== '' ? $workshop : null,
+                $biography !== '' ? $biography : null,
+                $userId,
+            ]);
+
+            $pdo->prepare('DELETE FROM user_device_specializations WHERE user_id = ?')->execute([$userId]);
+            $deviceInsert = $pdo->prepare('INSERT INTO user_device_specializations (user_id, device_type) VALUES (?, ?)');
+            foreach ($validDevices as $device) $deviceInsert->execute([$userId, $device]);
+
+            $pdo->prepare('DELETE FROM user_skill_domains WHERE user_id = ?')->execute([$userId]);
+            $domainInsert = $pdo->prepare(
+                'INSERT INTO user_skill_domains (user_id, skill_domain_id)
+                 SELECT ?, id FROM skill_domains WHERE slug = ? AND is_active = 1'
+            );
+            $ratingInsert = $pdo->prepare(
+                'INSERT IGNORE INTO user_skill_ratings (user_id, skill_domain_id, rating)
+                 SELECT ?, id, 0 FROM skill_domains WHERE slug = ? AND is_active = 1'
+            );
+            foreach ($validSkills as $skill) {
+                $domainInsert->execute([$userId, $skill]);
+                $ratingInsert->execute([$userId, $skill]);
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
         }
     }
 

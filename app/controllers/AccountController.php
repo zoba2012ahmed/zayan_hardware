@@ -7,10 +7,62 @@ use App\Core\Controller;
 use App\Core\Csrf;
 use App\Core\Response;
 use App\Models\Database;
+use App\Models\User;
 use App\Services\AuthService;
+use App\Services\RateLimiter;
 
 final class AccountController extends Controller
 {
+
+    /** Change the password and invalidate all previously issued sessions. */
+    public function changePassword(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            $this->flash('error', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+            return $this->redirect('/settings');
+        }
+        if (!RateLimiter::allowForUser('account.change-password', (int) $user['id'], 5, 300, 60)) {
+            $this->flash('error', 'محاولات تغيير كلمة المرور كثيرة. حاول بعد قليل.');
+            return $this->redirect('/settings');
+        }
+        $current = $this->request->input('current_password');
+        $new = $this->request->input('new_password');
+        $confirm = $this->request->input('confirm_password');
+        if (!is_string($current) || !is_string($new) || !is_string($confirm)
+            || strlen($new) < 12 || strlen($new) > 256 || !hash_equals($new, $confirm)) {
+            $this->flash('error', 'كلمة المرور الجديدة يجب أن تكون 12 حرفًا على الأقل، وأن تتطابق مع التأكيد.');
+            return $this->redirect('/settings');
+        }
+        if (!User::changePassword((int) $user['id'], $current, password_hash($new, PASSWORD_DEFAULT))) {
+            $this->flash('error', 'كلمة المرور الحالية غير صحيحة.');
+            return $this->redirect('/settings');
+        }
+        $this->flash('success', 'تم تغيير كلمة المرور وتسجيل الخروج من الجلسات السابقة. سجل الدخول مجددًا.');
+        AuthService::logout();
+        return $this->redirect('/login');
+    }
+
+    /** Explicitly revoke every session, including the current browser. */
+    public function revokeSessions(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            $this->flash('error', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+            return $this->redirect('/settings');
+        }
+        if (!RateLimiter::allowForUser('account.revoke-sessions', (int) $user['id'], 3, 300, 60)) {
+            $this->flash('error', 'حاولت تسجيل الخروج من الأجهزة عدة مرات. حاول لاحقًا.');
+            return $this->redirect('/settings');
+        }
+        User::revokeAllSessions((int) $user['id']);
+        $this->flash('success', 'تم إنهاء جلسات الحساب. سجل الدخول مرة أخرى.');
+        AuthService::logout();
+        return $this->redirect('/login');
+    }
+
     public function requestDeletion(): Response
     {
         if (!Csrf::verify($this->request->input('_token'))) {

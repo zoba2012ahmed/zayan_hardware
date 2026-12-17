@@ -23,7 +23,7 @@ PHP 8.2+ MVC + MySQL. Document root must be `public/`.
 12. [Database backup and restore runbook](docs/DATABASE_BACKUP_RESTORE.md) — safe separate-database restore and read-only schema/row-count comparison.
 13. [Storage recovery triage](docs/STORAGE_RECOVERY_RUNBOOK.md) — safe handling of pending filesystem recovery records.
 14. [Brand identity and color system](docs/BRAND_IDENTITY.md) — canonical palette, semantic roles, and UI usage rules.
-15. [Graphify guide](docs/graphify.md) · [Security hardening](docs/security-hardening.md) · [Account retention policy](docs/account-retention.md) · [Post composer and drafts](docs/post-composer-and-drafts.md) · [Profiles and personal help](docs/profiles-personal-help.md)
+15. [Graphify guide](docs/graphify.md) · [Security hardening](docs/security-hardening.md) · [Account retention policy](docs/account-retention.md) · [Post composer and drafts](docs/post-composer-and-drafts.md) · [Profiles and personal help](docs/profiles-personal-help.md) · [Profile/reputation design](docs/profile-reputation-design.md)
 
 The documentation is a map, not a substitute for source inspection. Always verify the active branch, commit, local changes, runtime, and database before changing code. GitHub branches, local checkouts, CI results, and deployments are separate states.
 
@@ -59,3 +59,11 @@ tail -f storage/logs/security-$(date -u +%F).log
 ```
 
 In production, set `APP_DEBUG=false` so visitors never receive internal exception details.
+
+
+## Profile, reputation, and Workbench
+The profile keeps social interaction stars (0–5) separate from technical skill assessments and community points/rank. Social biography/display name are edited independently from the privacy-controlled technical biography, specialization, devices, experience, and workshop in the single account settings page. Password changes verify the current password and revoke existing sessions; members can also revoke all sessions explicitly. The detailed points/rating report is private at `/settings/reputation`. The image Workbench gallery is separate from the help-request tracking page at `/workbench`.
+
+For an existing database, `php bin/upgrade-profile-reputation.php --confirm-database=DB_NAME --apply-profile-reputation-v1` performs a guarded additive upgrade after creating and verifying a private `mysqldump` backup. Never run `database/fresh_install.sql` against an existing database.
+
+Install the included systemd timer once with `sudo bash bin/install-overdue-profile-response-timer.sh`; it runs `php bin/record-overdue-profile-responses.php` daily. The timer is local-host configuration and is not enabled automatically by a web request. It records one idempotent negative interaction event for each active, unpaused help request whose oldest explicitly response-required reply has waited at least 24 hours. It does not modify closed or paused posts.

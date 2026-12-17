@@ -33,6 +33,7 @@ CREATE TABLE users (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     username VARCHAR(20) NOT NULL,
     display_name VARCHAR(60) NOT NULL,
+    social_bio VARCHAR(500) NULL,
     email VARCHAR(190) NOT NULL,
     password_hash VARCHAR(255) NOT NULL,
     role ENUM('technician','expert','member','moderator','admin') NOT NULL DEFAULT 'technician',
@@ -1228,3 +1229,114 @@ ALTER TABLE users
 
 
 -- ============================================================================
+
+
+-- ============================================================================
+-- PROFILE / WORKBENCH / INTERACTION RATING (2026-12)
+-- These objects are additive. Existing posts, reputation points, and skill
+-- assessments remain separate and are never rewritten by this section.
+ALTER TABLE users
+    ADD COLUMN community_rank_hidden TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN show_last_activity TINYINT(1) NOT NULL DEFAULT 1,
+    ADD COLUMN technical_profile_public TINYINT(1) NOT NULL DEFAULT 1;
+
+ALTER TABLE issues
+    ADD COLUMN paused_at DATETIME NULL,
+    ADD COLUMN paused_by BIGINT UNSIGNED NULL;
+
+ALTER TABLE issue_replies
+    ADD COLUMN outcome_status ENUM('error_found','not_solved','solution_worked','not_tested') NULL,
+    ADD COLUMN requires_owner_response TINYINT(1) NOT NULL DEFAULT 0,
+    ADD COLUMN owner_response_started_at DATETIME NULL;
+
+CREATE TABLE workbench_items (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    caption VARCHAR(180) NULL,
+    description TEXT NULL,
+    image_path VARCHAR(500) NOT NULL,
+    mime_type VARCHAR(100) NOT NULL,
+    file_size BIGINT UNSIGNED NOT NULL,
+    visibility ENUM('public','private') NOT NULL DEFAULT 'public',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_workbench_user_visibility (user_id, visibility, deleted_at, created_at),
+    CONSTRAINT fk_workbench_item_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workbench_item_likes (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    item_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_workbench_like_item_user (item_id, user_id),
+    KEY idx_workbench_likes_user (user_id, created_at),
+    CONSTRAINT fk_workbench_like_item FOREIGN KEY (item_id) REFERENCES workbench_items(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_workbench_like_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE workbench_item_comments (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    item_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    body VARCHAR(2000) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NULL,
+    deleted_at DATETIME NULL,
+    PRIMARY KEY (id),
+    KEY idx_workbench_comments_item (item_id, deleted_at, created_at),
+    KEY idx_workbench_comments_user (user_id, created_at),
+    CONSTRAINT fk_workbench_comment_item FOREIGN KEY (item_id) REFERENCES workbench_items(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_workbench_comment_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE interaction_rating_events (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    user_id BIGINT UNSIGNED NOT NULL,
+    source_user_id BIGINT UNSIGNED NULL,
+    event_type ENUM('timely_reply','owner_follow_up','accepted_solution','like_given','like_received','qualifying_comment','response_overdue','manual_adjustment') NOT NULL,
+    source_type VARCHAR(40) NOT NULL,
+    source_id BIGINT UNSIGNED NULL,
+    source_event_key VARCHAR(190) NOT NULL,
+    score_delta DECIMAL(5,3) NOT NULL,
+    reason VARCHAR(255) NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_interaction_rating_source_event (source_event_key),
+    KEY idx_interaction_rating_user_created (user_id, created_at),
+    KEY idx_interaction_rating_source_user (source_user_id, created_at),
+    CONSTRAINT chk_interaction_rating_delta CHECK (score_delta >= -2.000 AND score_delta <= 2.000),
+    CONSTRAINT fk_interaction_rating_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_interaction_rating_source_user FOREIGN KEY (source_user_id) REFERENCES users(id) ON DELETE SET NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TRIGGER trg_workbench_items_no_physical_delete
+BEFORE DELETE ON workbench_items
+FOR EACH ROW
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Workbench items must be soft-deleted';
+
+CREATE TRIGGER trg_interaction_rating_events_no_update
+BEFORE UPDATE ON interaction_rating_events
+FOR EACH ROW
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Interaction rating events are immutable';
+
+CREATE TRIGGER trg_interaction_rating_events_no_delete
+BEFORE DELETE ON interaction_rating_events
+FOR EACH ROW
+SIGNAL SQLSTATE '45000' SET MESSAGE_TEXT = 'Interaction rating events must be retained';
+
+
+CREATE TABLE issue_likes (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    issue_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uq_issue_like_issue_user (issue_id, user_id),
+    KEY idx_issue_likes_user (user_id, created_at),
+    CONSTRAINT fk_issue_like_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_like_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

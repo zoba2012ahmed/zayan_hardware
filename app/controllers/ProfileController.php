@@ -6,13 +6,14 @@ namespace App\Controllers;
 use App\Core\Controller;
 use App\Core\Response;
 use App\Models\User;
+use App\Models\CommunityRank;
 use App\Models\Issue;
 use App\Models\HelpRequest;
+use App\Models\WorkbenchItem;
 use App\Services\AuthService;
 
 final class ProfileController extends Controller
 {
-    private const ROLES = ['member' => 'فنّي', 'moderator' => 'مشرف', 'admin' => 'مدير'];
     private const EXPERIENCE = [
         'lt1' => 'أقل من سنة',
         '1-3' => 'من 1 إلى 3 سنوات',
@@ -40,6 +41,11 @@ final class ProfileController extends Controller
         }
         $deviceLabels = ['iphone' => 'iPhone', 'android' => 'Android'];
         $deviceLabel = implode(' و ', array_map(static fn (string $type): string => $deviceLabels[$type] ?? '', $deviceTypes));
+        $workbenchItems = WorkbenchItem::forProfile((int) $profile['id'], $me !== null ? (int) $me['id'] : null);
+        $workbenchComments = WorkbenchItem::commentsForItems(array_map(static fn (array $item): int => (int) $item['id'], $workbenchItems));
+        $communityPoints = (int) ($profile['community_points'] ?? 0);
+        $communityRank = CommunityRank::forPoints($communityPoints)['label'];
+        $technicalVisible = $isOwner || (int) ($profile['technical_profile_public'] ?? 1) === 1;
 
         return $this->view('profile/show', [
             'title' => $profile['display_name'],
@@ -52,18 +58,27 @@ final class ProfileController extends Controller
                 'accept_help_requests' => (int) ($profile['accept_help_requests'] ?? 1) === 1,
                 'username' => $profile['username'],
                 'initials' => $initials,
-                'role_label' => self::ROLES[$profile['role']] ?? 'فنّي',
+                'community_rank' => $communityRank,
+                'rank_hidden' => (int) ($profile['community_rank_hidden'] ?? 0) === 1,
+                'interaction_rating' => max(0.0, min(5.0, (float) ($profile['interaction_rating'] ?? 5.0))),
+                'last_activity' => ((int) ($profile['show_last_activity'] ?? 1) === 1 && !empty($profile['last_login_at'])) ? $profile['last_login_at'] : null,
+                'technical_visible' => $technicalVisible,
                 'device' => $deviceLabel,
                 'level' => ['fast' => 'فني فاست', 'board' => 'فني بورد'][$profile['tech_level'] ?? ''] ?? '',
                 'level_verified' => (int) ($profile['level_verified'] ?? 0),
                 'experience' => $isBoard ? (self::EXPERIENCE[$profile['board_experience'] ?? ''] ?? '') : '',
                 'workshop' => (string) ($profile['workshop_name'] ?? ''),
-                'biography' => (string) ($profile['biography'] ?? ''),
+                'biography' => (string) ($profile['social_bio'] ?? ''),
+                'technical_biography' => (string) ($profile['technical_biography'] ?? ''),
                 'joined' => substr((string) $profile['created_at'], 0, 10),
                 'is_owner' => $isOwner,
             ],
             'profilePosts' => Issue::profilePosts((int) $profile['id']),
+            'contributions' => Issue::acceptedSolutionsByUser((int) $profile['id']),
             'publicHelpPosts' => HelpRequest::publicPostsByUser((int) $profile['id']),
+            'currentUser' => $me,
+            'workbenchItems' => $workbenchItems,
+            'workbenchComments' => $workbenchComments,
         ], 200, $me !== null ? 'app' : 'guest');
     }
 }

@@ -26,14 +26,16 @@
 - Help requests, messages and public sharing do not award Points.
 
 ## Database
-Run `database/migrations/011_profiles_personal_help_and_publication.sql` once after migration 010.
-It adds avatar and help-availability fields to `users`, private help request/message/attachment tables, read markers, consent records and public help references.
+The canonical schema is `database/fresh_install.sql`, imported only into a newly created empty database. The historical numbered migration files (including the former 011 profile/help migration) have been retired, and there is no incremental migration runner. The current schema already includes avatar/help-availability fields, private help request/message/attachment tables, read markers, consent records, and public help references. Never replay the retired SQL against an existing database.
 
 ## Routes
 - `/profile/{username}` — public member profile and help request entry point.
 - `/settings` — avatar selection/upload and help-request availability.
 - `/help-requests` and `/help-requests/{id}` — private inbox and conversation archive.
 - `/help-library` and `/help-library/{id}` — public references approved by both participants.
+
+## Profile redesign status
+The current profile implementation still mixes social identity with technical fields and assessment scores. See `docs/profile-reputation-design.md` for the approved separation, public-by-default Workbench gallery requirements, interaction-rating behavior, and post-lifecycle decisions. These are planned changes; this document does not imply they are implemented.
 
 ## Deployment notes
 - Ensure `storage/private` is writable by the PHP/Apache process and is not exposed as a public web directory.

@@ -123,6 +123,7 @@ final class IssueController extends Controller
             'composerToken' => (string) ($_SESSION['post_composer_token'] ?? ''),
             'isEditing' => $issue !== null,
             'issue' => $issue,
+            'likeState' => Issue::likeState($id, (int) $user['id']),
             'attachments' => $issue ? Issue::attachments((int) $issue['id']) : [],
         ]);
     }
@@ -446,12 +447,16 @@ final class IssueController extends Controller
             // a later read failure must not make a saved reply look unpublished.
             $issue = Issue::find($id);
             $replyTitle = $issue && $issue['content_type'] === 'help_request' ? 'رد جديد على طلب المساعدة' : 'تعليق جديد على مشاركتك';
+            $outcomeStatus = 'not_tested';
+            $requiresOwnerResponse = empty($parentReplyId) && $this->request->input('requires_owner_response') === '1';
             $created = (new ContentWriteService(Database::connection()))->createReply(
                 $id,
                 (int) $user['id'],
                 $body,
                 $parentReplyId ? (int) $parentReplyId : null,
-                $uploads
+                $uploads,
+                $outcomeStatus,
+                $requiresOwnerResponse
             );
             $replyId = $created['id'];
             $resolvedBody = $created['body'];
@@ -502,7 +507,7 @@ final class IssueController extends Controller
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
         $issue = Issue::find($id);
-        if (!$issue || (int) $issue['user_id'] !== (int) $user['id']
+        if (!$issue || (int) $issue['user_id'] !== (int) $user['id'] || !empty($issue['paused_at'])
             || !in_array($issue['status'], ['open', 'in_progress'], true)) {
             return $this->fail('/issues/' . $id, 'لا تملك صلاحية تعديل هذا المنشور أو أن النقاش مغلق.');
         }
@@ -558,6 +563,39 @@ final class IssueController extends Controller
         }
         return $this->redirect('/issues/' . $id . '/edit');
     }
+    public function setReplyOutcome(int $id, int $replyId): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.reply-outcome', (int) $user['id'], 20, 600, 40)) return $this->fail('/issues/' . $id, 'حاول مرة أخرى بعد قليل.');
+        $outcome = $this->string('outcome_status');
+        try {
+            Issue::setReplyOutcome($id, $replyId, (int) $user['id'], $outcome);
+            $this->flash('success', 'تم تحديث نتيجة تجربة الرد. تأكيد نجاح الإصلاح يظل إجراءً منفصلًا لصاحب المنشور.');
+        } catch (\DomainException $error) {
+            $message = $error->getMessage() === 'solution_must_be_accepted_first'
+                ? 'اعتمد الرد كحل أولًا قبل تسجيل نجاح التجربة.'
+                : 'لا يمكنك تغيير نتيجة هذا الرد.';
+            $this->flash('error', $message);
+        }
+        return $this->redirect('/issues/' . $id . '#reply-' . $replyId);
+    }
+
+    public function like(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.like', (int) $user['id'], 30, 300, 100)) return $this->fail('/issues/' . $id, 'عدد الإعجابات في فترة قصيرة تجاوز الحد المسموح.');
+        try {
+            Issue::toggleLike($id, (int) $user['id']);
+        } catch (\DomainException) {
+            $this->flash('error', 'لا يمكن الإعجاب بهذا المنشور.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
     public function vote(int $id): Response
     {
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
@@ -675,6 +713,36 @@ final class IssueController extends Controller
             $this->flash('success', $decision === 'approve' ? ((int) ($issue['latest_was_repaired'] ?? 0) === 1 ? 'تم اعتماد النتيجة وإضافة نقاط السمعة مرة واحدة.' : 'تم اعتماد النتيجة دون إضافة نقاط سمعة لأن العطل لم يُحل.') : 'تم رفض النتيجة. لم تُضف نقاط سمعة.');
         } catch (\DomainException) {
             $this->flash('error', 'النتيجة غير موجودة أو تمت مراجعتها من قبل.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function pause(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.pause', (int) $user['id'], 10, 600, 20)) return $this->fail('/issues/' . $id, 'حاول مرة أخرى بعد قليل.');
+        try {
+            Issue::pause($id, (int) $user['id']);
+            $this->flash('success', 'تم إيقاف المنشور مؤقتًا. لن تُقبل تفاعلات جديدة حتى إعادة تنشيطه.');
+        } catch (\DomainException) {
+            $this->flash('error', 'لا يمكن إيقاف هذا المنشور.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function resume(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.resume', (int) $user['id'], 10, 600, 20)) return $this->fail('/issues/' . $id, 'حاول مرة أخرى بعد قليل.');
+        try {
+            Issue::resume($id, (int) $user['id']);
+            $this->flash('success', 'تمت إعادة تنشيط المنشور.');
+        } catch (\DomainException) {
+            $this->flash('error', 'لا يمكن إعادة تنشيط هذا المنشور.');
         }
         return $this->redirect('/issues/' . $id);
     }

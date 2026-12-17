@@ -27,5 +27,6 @@ $pageTitle = isset($title) && $title !== '' ? $title . ' | ' . $appName : $appNa
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/pages.css">
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/responsive.css">
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/issue-discussion.css">
+<link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/workbench-gallery.css">
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/pwa-guide.css">
 <link rel="stylesheet" href="<?= $e($baseUrl) ?>/css/post-composer.css">

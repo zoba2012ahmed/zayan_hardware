@@ -17,12 +17,71 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
     <section class="help-section" aria-labelledby="settings-account-title">
         <div class="help-section__head"><div><h2 class="help-section__title" id="settings-account-title">الحساب والملف الشخصي</h2><p class="help-section__intro">راجع ملفك ومعلوماتك الظاهرة للأعضاء.</p></div></div>
         <div class="settings-list">
+            <a class="settings-row" href="<?= $e($baseUrl) ?>/settings/reputation">
+                <span class="settings-row__icon">★</span>
+                <span class="settings-row__copy"><strong>تقريري وسمعتي</strong><span>تقييم النجوم وسجل النقاط والرتبة والردود المنتظرة — خاص بك</span></span>
+                <span aria-hidden="true">←</span>
+            </a>
             <a class="settings-row" href="<?= $e($profileHref) ?>">
                 <span class="settings-row__icon"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/></svg></span>
                 <span class="settings-row__copy"><strong>ملفي الشخصي</strong><span>عرض ملفك ومشاركاتك</span></span>
                 <svg class="icon settings-row__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </a>
         </div>
+    </section>
+
+
+    <section class="help-section" aria-labelledby="settings-privacy-profile-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-privacy-profile-title">ظهور ملفك الشخصي</h2><p class="help-section__intro">تتحكم هنا في المعلومات التي تظهر للأعضاء. تقييم التفاعل بالنجوم يظل عامًا دائمًا.</p></div></div>
+        <form class="card settings-privacy-form" method="post" action="<?= $e($baseUrl) ?>/settings/profile-privacy">
+            <?= $csrf() ?>
+            <label class="settings-privacy-option"><span><strong>إخفاء رتبة المجتمع</strong><small>الرتبة تلقائية حسب نقاط المجتمع.</small></span><input type="checkbox" name="community_rank_hidden" value="1" <?= (int) ($currentUser['community_rank_hidden'] ?? 0) === 1 ? 'checked' : '' ?>></label>
+            <label class="settings-privacy-option"><span><strong>آخر نشاط</strong><small>السماح بظهور وقت آخر تسجيل دخول على ملفك.</small></span><input type="checkbox" name="show_last_activity" value="1" <?= (int) ($currentUser['show_last_activity'] ?? 1) === 1 ? 'checked' : '' ?>></label>
+            <label class="settings-privacy-option"><span><strong>الملف الفني</strong><small>إظهار التخصص والأجهزة والخبرة والورشة وتقييمات المهارات الفنية.</small></span><input type="checkbox" name="technical_profile_public" value="1" <?= (int) ($currentUser['technical_profile_public'] ?? 1) === 1 ? 'checked' : '' ?>></label>
+            <button class="btn btn--primary" type="submit">حفظ إعدادات الظهور</button>
+        </form>
+    </section>
+
+
+
+    <section class="help-section" aria-labelledby="settings-social-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-social-title">هويتك الاجتماعية</h2><p class="help-section__intro">الاسم والنبذة الظاهرة في ملفك ومنشوراتك، وهي مستقلة عن الملف الفني.</p></div></div>
+        <form class="card settings-social-form" method="post" action="<?= $e($baseUrl) ?>/settings/social-profile">
+            <?= $csrf() ?>
+            <label class="field"><span class="field__label">الاسم الظاهر</span><input class="field__input" name="display_name" minlength="2" maxlength="60" value="<?= $e((string) ($currentUser['display_name'] ?? '')) ?>" required></label>
+            <label class="field"><span class="field__label">نبذة عنك (اختياري)</span><textarea class="field__input" name="social_bio" maxlength="500" rows="3" placeholder="اكتب نبذة قصيرة عنك..."><?= $e((string) ($currentUser['social_bio'] ?? '')) ?></textarea></label>
+            <button class="btn btn--primary" type="submit">حفظ الهوية الاجتماعية</button>
+        </form>
+    </section>
+
+    <section class="help-section" aria-labelledby="settings-technical-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-technical-title">تعديل الملف الفني</h2><p class="help-section__intro">بيانات التخصص والأجهزة والخبرة منفصلة عن هويتك الاجتماعية، ويمكنك إخفاء ظهورها من إعداد الخصوصية أعلاه.</p></div></div>
+        <form class="card settings-technical-form" method="post" action="<?= $e($baseUrl) ?>/settings/technical-profile">
+            <?= $csrf() ?>
+            <fieldset class="settings-technical-form__group">
+                <legend>الأجهزة التي تعمل عليها</legend>
+                <?php foreach (['iphone' => 'iPhone', 'android' => 'Android'] as $device => $label) : ?>
+                    <label class="settings-privacy-option"><span><?= $e($label) ?></span><input type="checkbox" name="devices[]" value="<?= $e($device) ?>" <?= in_array($device, $technicalSettings['devices'] ?? [], true) ? 'checked' : '' ?>></label>
+                <?php endforeach; ?>
+            </fieldset>
+            <label class="field"><span class="field__label">سنوات الخبرة</span>
+                <select class="field__input" name="board_experience">
+                    <option value="">لم أحدد</option>
+                    <?php foreach (['lt1' => 'أقل من سنة', '1-3' => 'من سنة إلى 3 سنوات', '3-5' => 'من 3 إلى 5 سنوات', '5-10' => 'من 5 إلى 10 سنوات', 'gt10' => 'أكثر من 10 سنوات'] as $value => $label) : ?>
+                        <option value="<?= $e($value) ?>" <?= ($technicalSettings['profile']['board_experience'] ?? '') === $value ? 'selected' : '' ?>><?= $e($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="field"><span class="field__label">التخصصات الفنية</span></label>
+            <div class="settings-technical-form__skills">
+                <?php foreach (($technicalSettings['available_skills'] ?? []) as $skill) : ?>
+                    <label class="settings-privacy-option"><span><?= $e($skill['name_ar']) ?></span><input type="checkbox" name="skills[]" value="<?= $e($skill['slug']) ?>" <?= in_array($skill['slug'], $technicalSettings['skills'] ?? [], true) ? 'checked' : '' ?>></label>
+                <?php endforeach; ?>
+            </div>
+            <label class="field"><span class="field__label">اسم الورشة (اختياري)</span><input class="field__input" name="workshop_name" maxlength="100" value="<?= $e((string) ($technicalSettings['profile']['workshop_name'] ?? '')) ?>"></label>
+            <label class="field"><span class="field__label">نبذة فنية (اختياري)</span><textarea class="field__input" name="biography" maxlength="2000" rows="4"><?= $e((string) ($technicalSettings['profile']['biography'] ?? '')) ?></textarea></label>
+            <button class="btn btn--primary" type="submit">حفظ الملف الفني</button>
+        </form>
     </section>
 
     <section class="help-section" aria-labelledby="settings-avatar-title">
@@ -94,6 +153,23 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
                 <svg class="icon settings-row__arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
             </button>
         </div>
+    </section>
+
+
+    <section class="help-section" aria-labelledby="settings-security-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-security-title">الأمان والجلسات</h2><p class="help-section__intro">تغيير كلمة المرور ينهي الجلسات القديمة تلقائيًا. لا نخزن كلمات المرور بصيغة مقروءة.</p></div></div>
+        <form class="card settings-privacy-form" method="post" action="<?= $e($baseUrl) ?>/account/password-change">
+            <?= $csrf() ?>
+            <label class="field"><span class="field__label">كلمة المرور الحالية</span><input class="field__input" type="password" name="current_password" autocomplete="current-password" required></label>
+            <label class="field"><span class="field__label">كلمة المرور الجديدة</span><input class="field__input" type="password" name="new_password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+            <label class="field"><span class="field__label">تأكيد كلمة المرور الجديدة</span><input class="field__input" type="password" name="confirm_password" minlength="12" maxlength="256" autocomplete="new-password" required></label>
+            <button class="btn btn--primary" type="submit">تغيير كلمة المرور</button>
+        </form>
+        <form class="card settings-privacy-form" method="post" action="<?= $e($baseUrl) ?>/account/revoke-sessions">
+            <?= $csrf() ?>
+            <p>إنهاء تسجيل الدخول على جميع الأجهزة والمتصفحات، بما فيها هذا الجهاز.</p>
+            <button class="btn btn--secondary" type="submit">تسجيل الخروج من كل الأجهزة</button>
+        </form>
     </section>
 
     <section class="help-section settings-logout" aria-labelledby="settings-logout-title">

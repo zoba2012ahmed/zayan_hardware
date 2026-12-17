@@ -1,3 +1,40 @@
+## 2026-12-17 — Post lifecycle and database policy coverage
+- Added a focused post-lifecycle policy test for reply outcomes, owner-response flags, pause/resume authorization, response thresholds, rating caps, and the private report.
+- Extended the database matrix to assert the new `issue_likes` table and uniqueness behavior.
+- The PHP lint workflow now includes the new lifecycle policy test. No Actions run has been triggered yet; PR CI remains the verification gate.
+
+## 2026-12-17 — Interaction rating mechanics and private report
+- Added issue likes alongside Workbench likes; both give small, differentiated like-given/like-received events, and unlike reverses only bonuses that were actually recorded.
+- Added one qualifying comment event per member per original issue/Workbench item, regardless of comment volume. Added anti-farming pair cooldown and daily like cap.
+- Added owner-confirmed solution, timely-reply, owner-follow-up, and overdue-response event recording. Added a CLI job to record 24-hour actionable response delays idempotently.
+- Added a private `/settings/reputation` report with points gained/lost, current rank/next-rank progress, pending owner responses, rating event history, and monthly trend.
+- Documented provisional rank thresholds and the 90-day score decay. No local runtime tests or mobile E2E have been run.
+
+## 2026-12-17 — Profile and Workbench regression coverage
+- Added a focused PHP policy test for schema/upgrader safeguards, private media authorization, gallery CSRF/rate limits, privacy settings, and rating bounds.
+- Profile contributions now show only owner-confirmed resolved solutions, separately from original posts and the Workbench image gallery.
+- Runtime PHP/MySQL/mobile tests have not been run in this session; CI will execute when a PR is opened. The working branch remains unmerged.
+
+## 2026-12-17 — Profile/reputation schema foundation
+- Extended the canonical fresh-install schema with profile privacy preferences, pause/reply-outcome metadata, Workbench gallery/likes/comments tables, and an immutable interaction-rating event ledger.
+- Added `bin/upgrade-profile-reputation.php`, a CLI-only, explicitly confirmed, advisory-lock-protected, additive and rerunnable upgrader for existing local schemas. It checks required tables and each column/table/trigger before creation; it does not delete or rewrite existing records.
+- Updated the database lifecycle policy: a verified backup is mandatory before the manual CLI upgrade because MySQL/MariaDB DDL implicitly commits.
+- No live database was changed and no runtime tests were run in this GitHub-only session. The gallery endpoints/UI and rating calculation/event writers remain pending.
+
+## 2026-12-17 — Profile and post-lifecycle source audit expanded
+- Verified the current profile query and template: social identity, role label, technical specialization/experience/workshop, and skill-assessment percentages are currently combined. The redesign separates them without deleting skill history.
+- Verified /settings is currently an avatar/help-availability settings page with navigation shortcuts, not a unified account-settings center.
+- Verified the existing reputation_events table is the points ledger, reply_votes are helpful-reply votes, and the canonical schema has no general Workbench gallery or interaction-rating event store.
+- Added docs/profile-reputation-design.md as the confirmed behavior specification and added POST-LIFECYCLE-001 to PLAN.md for reply outcomes, owner pause/resume, and response-activity indicators.
+- No application source, schema, or tests changed in this documentation checkpoint. Implementation and verification remain pending; GitHub source inspection only.
+
+## 2026-12-17 — Profile, reputation, and Workbench redesign audit started
+- Confirmed Workbench privacy: public by default, with per-item hide/show, edit, and delete controls.
+- Source audit found `/workbench` is currently a help-request tracking dashboard; the new image gallery must be additive and must not replace that workflow.
+- Public profile currently combines social identity with technical profile/skill assessment. The redesign will separate these concepts while retaining technical assessment history.
+- `reputation_events` is the existing immutable points ledger; `reply_votes` are helpful votes on replies, not general likes. A distinct, explainable 0–5 interaction-rating design is required and must not erase historical points.
+- No source implementation or tests have been performed yet. Audit is on `feat/profile-reputation-workbench-20261217`, based on PR #9 head `e9eb486cc75a6bf664cb271b7b73a2c271c716a0`.
+
 ## 2026-12-17 — Post details and shared composer edit work
 - Added distinct help-request and knowledge-share presentation, including simpler knowledge-share comments and no diagnostic-only details for knowledge posts.
 - Made accepted solutions final: owner-only selection of a reply from the same help request, one point through the existing unique reputation ledger, and immutable accepted replies. Repair rejection and reopening no longer clear the accepted reply.
@@ -435,3 +472,25 @@ Use this format for future updates:
 - Extended `tests/php/issue-authorization-integration.php` to reject cross-user edits and soft-deletes of technical posts, edits/deletes of another author's replies, unauthorized diagnostic creation/edit/delete, and accepting a solution on another member's help request. Existing moderator/admin result-review and self-vote protections remain covered.
 - Extended `tests/php/help-request-media-integration.php` to verify requester/helper access to private request and attachment metadata, reject a nonparticipant, and reject a nonparticipant attachment write.
 - These are focused model/service integration cases, not a claim that every POST route has exhaustive end-to-end authorization coverage. The remaining route-by-route authorization review stays open until all handlers and state transitions are reconciled.
+
+
+## 2026-12-17 — Separate social identity from technical profile
+- Added a dedicated `users.social_bio` field in the canonical schema and idempotent existing-database upgrader.
+- Profile identity now reads only the social biography; `technician_profiles.biography` remains technical-only and is shown only when technical-profile visibility permits it.
+- Added owner-only settings forms for social display name/biography and technical devices, skill domains, experience, workshop, and technical biography.
+- Added CSRF-protected, rate-limited save routes and regression-policy assertions. Automated execution is pending CI; no live database was changed.
+
+
+## 2026-12-17 — Preserve plan history and update release verification
+- Restored all 18 prior project task records, including completed and cancelled tasks, into their appropriate PLAN sections rather than dropping historical execution records.
+- Opened Draft PR #10 stacked on PR #9 to run CI; neither PR was merged and main remains unchanged.
+- Updated migration inventory for the fourth new user column, `social_bio`, and corrected the existing-schema integration test to assert nine added columns.
+
+
+## 2026-12-17 — CI verification and account security
+- Latest tested feature SHA: `dc7536105733b93a22b0aed41da88af5ea22f8fc`.
+- PHP workflow run `50034440078`: success; 19 profile/reputation policy checks, 18 post-lifecycle policy checks, and scheduler installer `bash -n` passed.
+- Graphify run `50034440327`: success.
+- Database workflow run `50034440010`: success on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Each engine passed fresh-install smoke tests, 41-table backup restore, and legacy additive-upgrade restore (10 tables / 9 columns).
+- Added current-password-verified password changes and explicit all-session revocation through `auth_version`; local/browser acceptance remains pending.
+- PR #10 remains Draft and stacked on PR #9. No merge and no local database changes.

@@ -62,9 +62,37 @@ jobs:
 
           echo "Applying the single consolidated fresh-install schema"
           mysql --default-character-set=utf8mb4 -h 127.0.0.1 -uroot -proot "${DB_NAME}" < database/fresh_install.sql
+          echo "Verifying the guarded, backup-first profile/reputation upgrader is idempotent on the canonical schema"
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME="${DB_NAME}" DB_USER=root DB_PASS=root php bin/upgrade-profile-reputation.php --confirm-database="${DB_NAME}" --apply-profile-reputation-v1
+          backup_file="$(find storage/private/backups -type f -name 'pre-profile-reputation-v1-*.sql' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          test -n "${backup_file}" && test -s "${backup_file}"
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE zayan_profile_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -uroot -proot zayan_profile_restore_test < "${backup_file}"
+          restored_tables="$(mysql -N -h 127.0.0.1 -uroot -proot zayan_profile_restore_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'zayan_profile_restore_test' AND table_type = 'BASE TABLE';")"
+          test "${restored_tables}" -eq 41
+          mysql -h 127.0.0.1 -uroot -proot -e "DROP DATABASE zayan_profile_restore_test;"
+          echo "BACKUP_RESTORE_OK tables=${restored_tables}"
+          echo "Testing additive PROFILE_REPUTATION_V1 upgrade from a disposable legacy schema"
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE zayan_profile_upgrade_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_test < tests/database/pre_profile_reputation_schema.sql
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=zayan_profile_upgrade_test DB_USER=root DB_PASS=root php bin/upgrade-profile-reputation.php --confirm-database=zayan_profile_upgrade_test --apply-profile-reputation-v1
+          DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME=zayan_profile_upgrade_test DB_USER=root DB_PASS=root php bin/upgrade-profile-reputation.php --confirm-database=zayan_profile_upgrade_test --apply-profile-reputation-v1
+          upgrade_tables="$(mysql -N -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'zayan_profile_upgrade_test' AND table_type = 'BASE TABLE';")"
+          test "${upgrade_tables}" -eq 10
+          upgrade_columns="$(mysql -N -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_test -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = 'zayan_profile_upgrade_test' AND ((table_name = 'users' AND column_name IN ('community_rank_hidden','show_last_activity','technical_profile_public','social_bio')) OR (table_name = 'issues' AND column_name IN ('paused_at','paused_by')) OR (table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response','owner_response_started_at')));")"
+          test "${upgrade_columns}" -eq 9
+          upgrade_backup="$(find storage/private/backups -type f -name 'pre-profile-reputation-v1-*.sql' -printf '%T@ %p\n' | sort -nr | head -n 1 | cut -d' ' -f2-)"
+          test -n "${upgrade_backup}" && test -s "${upgrade_backup}"
+          mysql -h 127.0.0.1 -uroot -proot -e "CREATE DATABASE zayan_profile_upgrade_restore_test CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
+          mysql -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_restore_test < "${upgrade_backup}"
+          restored_upgrade_tables="$(mysql -N -h 127.0.0.1 -uroot -proot zayan_profile_upgrade_restore_test -e "SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = 'zayan_profile_upgrade_restore_test' AND table_type = 'BASE TABLE';")"
+          test "${restored_upgrade_tables}" -eq 10
+          mysql -h 127.0.0.1 -uroot -proot -e "DROP DATABASE zayan_profile_upgrade_restore_test; DROP DATABASE zayan_profile_upgrade_test;"
+          echo "ADDITIVE_UPGRADE_RESTORE_OK tables=${restored_upgrade_tables} columns=${upgrade_columns}"
 
           expected_tables=(
             users technician_profiles technician_profile_specialization_history storage_recovery_tasks
+            workbench_items workbench_item_likes workbench_item_comments interaction_rating_events issue_likes
             issues issue_attachments issue_replies reply_votes issue_edit_history issue_results reputation_events
             terms_acceptances user_device_specializations skill_domains user_skill_domains user_skill_ratings
             skill_tests skill_test_attempts admin_password_resets account_deletion_requests security_audit_logs
@@ -88,7 +116,15 @@ jobs:
 
           auth_version_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'users' AND column_name = 'auth_version';")"
           test "${auth_version_columns}" -eq 1
-
+          profile_privacy_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'users' AND column_name IN ('community_rank_hidden','show_last_activity','technical_profile_public');")"
+          test "${profile_privacy_columns}" -eq 3
+          social_bio_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'users' AND column_name = 'social_bio';")"
+          test "${social_bio_columns}" -eq 1
+          issue_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issues' AND column_name IN ('paused_at','paused_by');")"
+          test "${issue_lifecycle_columns}" -eq 2
+          reply_lifecycle_columns="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM information_schema.columns WHERE table_schema = '${DB_NAME}' AND table_name = 'issue_replies' AND column_name IN ('outcome_status','requires_owner_response','owner_response_started_at');")"
+          echo "FRESH_SCHEMA_COUNTS legacy_drafts=${legacy_draft_tables} legacy_profile_columns=${legacy_columns} profile_columns=${final_profile_columns} auth_version=${auth_version_columns} privacy=${profile_privacy_columns} social_bio=${social_bio_columns} issue_lifecycle=${issue_lifecycle_columns} reply_lifecycle=${reply_lifecycle_columns}"
+          test "${reply_lifecycle_columns}" -eq 3
           mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "
             INSERT INTO users (username, display_name, email, password_hash)
               VALUES ('fixture_owner', 'Fixture Owner', 'owner@fresh.test', 'not-a-real-hash');
@@ -117,7 +153,17 @@ jobs:
             UPDATE users SET email = NULL, phone = NULL, account_status = 'deleted' WHERE id = 2;
             INSERT INTO users (username, display_name, email, password_hash)
               VALUES ('fixture_second', 'Fixture Second', 'second@fresh.test', 'not-a-real-hash');
+            INSERT INTO issue_likes (issue_id, user_id) VALUES (1, 3);
+            INSERT INTO workbench_items (user_id, image_path, mime_type, file_size)
+              VALUES (1, 'workbench/1/aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa.jpg', 'image/jpeg', 128);
+            INSERT INTO workbench_item_likes (item_id, user_id) VALUES (1, 3);
+            INSERT INTO workbench_item_comments (item_id, user_id, body) VALUES (1, 3, 'Disposable Workbench comment');
+            INSERT INTO interaction_rating_events (user_id, source_user_id, event_type, source_type, source_id, source_event_key, score_delta, reason)
+              VALUES (1, 3, 'like_received', 'workbench_item', 1, 'ci:workbench:like:1:3', 0.015, 'Disposable rating event');
           "
+
+          privacy_defaults="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT CONCAT(community_rank_hidden, ',', show_last_activity, ',', technical_profile_public) FROM users WHERE id = 1;")"
+          test "${privacy_defaults}" = "0,1,1"
 
           DB_HOST=127.0.0.1 DB_PORT=3306 DB_NAME="${DB_NAME}" DB_USER=root DB_PASS=root php bin/bootstrap-first-admin.php --username=fixture_owner --confirm-database="${DB_NAME}" --confirm-first-admin
           first_admin_role="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT role FROM users WHERE id = 1;")"
@@ -155,6 +201,7 @@ jobs:
           done
 
           expected_triggers=(
+            trg_workbench_items_no_physical_delete trg_interaction_rating_events_no_update trg_interaction_rating_events_no_delete
             trg_users_block_physical_delete trg_technician_profiles_block_physical_delete
             trg_issues_block_physical_delete trg_issue_attachments_block_physical_delete
             trg_issue_replies_block_physical_delete trg_issue_edit_history_block_physical_delete
@@ -197,6 +244,28 @@ jobs:
           fi
           if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "DELETE FROM users WHERE id = 1;" 2>/dev/null; then
             echo "ERROR: physical account deletion unexpectedly succeeded"
+            exit 1
+          fi
+          if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "DELETE FROM workbench_items WHERE id = 1;" 2>/dev/null; then
+            echo "ERROR: physical Workbench deletion unexpectedly succeeded"
+            exit 1
+          fi
+          if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "UPDATE interaction_rating_events SET score_delta = 0.020 WHERE id = 1;" 2>/dev/null; then
+            echo "ERROR: interaction rating event mutation unexpectedly succeeded"
+            exit 1
+          fi
+          if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "DELETE FROM interaction_rating_events WHERE id = 1;" 2>/dev/null; then
+            echo "ERROR: interaction rating event deletion unexpectedly succeeded"
+            exit 1
+          fi
+          if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "INSERT INTO interaction_rating_events (user_id, source_user_id, event_type, source_type, source_id, source_event_key, score_delta, reason) VALUES (1, 3, 'like_received', 'workbench_item', 1, 'ci:workbench:like:1:3', 0.015, 'duplicate');" 2>/dev/null; then
+            echo "ERROR: duplicate rating source event key unexpectedly succeeded"
+            exit 1
+          fi
+          issue_like_count="$(mysql -N -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "SELECT COUNT(*) FROM issue_likes WHERE issue_id = 1 AND user_id = 3;")"
+          test "${issue_like_count}" -eq 1
+          if mysql -h 127.0.0.1 -uroot -proot "${DB_NAME}" -e "INSERT INTO issue_likes (issue_id, user_id) VALUES (1, 3);" 2>/dev/null; then
+            echo "ERROR: duplicate issue like unexpectedly succeeded"
             exit 1
           fi
           echo "Full fresh-install schema and content smoke test passed on ${{ matrix.database.label }} (FKs: ${fk_count})"

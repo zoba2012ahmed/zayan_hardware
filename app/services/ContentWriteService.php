@@ -99,7 +99,9 @@ final class ContentWriteService
         int $userId,
         string $body,
         ?int $parentReplyId,
-        array $uploads
+        array $uploads,
+        string $outcomeStatus = 'not_tested',
+        bool $requiresOwnerResponse = true
     ): array {
         $this->begin();
         $movedFiles = [];
@@ -107,7 +109,7 @@ final class ContentWriteService
         $replyId = null;
 
         try {
-            $replyId = Issue::addReply($issueId, $userId, $body, $parentReplyId);
+            $replyId = Issue::addReply($issueId, $userId, $body, $parentReplyId, $outcomeStatus, $requiresOwnerResponse);
             $map = $this->storeAttachments($issueId, $userId, $uploads, $body, $movedFiles);
             $resolvedBody = ContentEditorService::resolveInlineTokens($body, $map);
             Issue::updateReplyContent($replyId, $userId, $resolvedBody);
@@ -141,7 +143,7 @@ final class ContentWriteService
                 "SELECT content_type, status FROM issues
                  WHERE id = ? AND user_id = ?
                    AND status IN ('open','in_progress','awaiting_confirmation')
-                   AND deleted_at IS NULL FOR UPDATE"
+                   AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $userId]);
             $issue = $stmt->fetch(PDO::FETCH_ASSOC);

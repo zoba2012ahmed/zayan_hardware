@@ -12,38 +12,22 @@
                 <h1 class="profile__name"><?= $e($profile['display_name']) ?></h1>
                 <p class="profile__user tech">@<?= $e($profile['username']) ?></p>
             </div>
-            <span class="badge"><?= $e($profile['role_label']) ?></span>
+            <?php if (!$profile['rank_hidden']) : ?><span class="badge"><?= $e($profile['community_rank']) ?></span><?php endif; ?>
         </header>
+        <div class="profile-interaction-rating" aria-label="تقييم التفاعل <?= number_format($profile['interaction_rating'], 1) ?> من 5">
+            <span class="profile-interaction-rating__stars" aria-hidden="true"><?= str_repeat('★', (int) round($profile['interaction_rating'])) . str_repeat('☆', 5 - (int) round($profile['interaction_rating'])) ?></span>
+            <strong><?= number_format($profile['interaction_rating'], 1) ?>/5</strong><span>تقييم التفاعل</span>
+        </div>
+        <?php if ($profile['last_activity'] !== null) : ?><p class="muted profile-last-activity">آخر نشاط: <?= $e($profile['last_activity']) ?></p><?php endif; ?>
 
         <?php if ($profile['biography'] !== '') : ?><p class="public-profile__bio"><?= $e($profile['biography']) ?></p><?php endif; ?>
         </div>
 
-        <section class="profile-details" aria-labelledby="profile-details-title">
-            <h2 id="profile-details-title" class="profile-section-title">المعلومات الفنية</h2>
-        <dl class="profile__list">
-            <?php if ($profile['device'] !== '') : ?><div><dt>مجال التخصص</dt><dd><?= $e($profile['device']) ?></dd></div><?php endif; ?>
-            <?php if ($profile['level'] !== '') : ?>
-                <div><dt>المستوى</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div>
-            <?php endif; ?>
-            <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
-            <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
-            <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
-        </dl>
-        </section>
-
-        <?php if ($skillRatings) : ?>
-            <section class="profile-skills" aria-labelledby="profile-skills-title">
-                <h2 id="profile-skills-title" class="profile-section-title">تقييم المهارات</h2>
-                <?php foreach ($skillRatings as $skillRating) : ?>
-                    <div class="profile-skills__row"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small class="muted"><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div>
-                <?php endforeach; ?>
-            </section>
-        <?php endif; ?>
-
         <?php if ($profile['is_owner']) : ?>
             <div class="profile__actions">
             <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/settings">إعدادات الحساب والملف الشخصي</a>
-            <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/workbench">طاولة العمل</a>
+            <a class="btn btn--secondary btn--block" href="#workbench">طاولتي · معرض الأعمال</a>
+            <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/workbench">متابعة طلبات المساعدة</a>
             <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/drafts">المسودات المحفوظة</a>
             <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/my-posts">إدارة منشوراتي</a>
             <a class="btn btn--secondary btn--block" href="<?= $e($baseUrl) ?>/skills/tests">اختبارات المهارات</a>
@@ -110,6 +94,60 @@
         </section>
     <?php endif; ?>
 
+
+    <section class="profile-activity profile-workbench" id="workbench" aria-labelledby="workbench-title">
+        <div class="profile-activity__head"><h2 id="workbench-title">طاولتي · معرض الأعمال</h2><span class="badge"><?= count($workbenchItems ?? []) ?></span></div>
+        <?php if ($profile['is_owner']) : ?>
+            <form class="card workbench-upload" method="post" action="<?= $e($baseUrl) ?>/workbench/items" enctype="multipart/form-data">
+                <?= $csrf() ?>
+                <label class="field"><span class="field__label">صورة العمل</span><input class="field__input" type="file" name="images[]" accept="image/jpeg,image/png,image/webp,image/gif" required></label>
+                <label class="field"><span class="field__label">عنوان اختياري</span><input class="field__input" name="caption" maxlength="180" placeholder="مثال: إصلاح دائرة الشحن"></label>
+                <label class="field"><span class="field__label">وصف اختياري</span><textarea class="field__input" name="description" maxlength="2000" rows="2" placeholder="اكتب تفاصيل إضافية إن أردت"></textarea></label>
+                <p class="field__hint">تظهر الأعمال للجميع افتراضيًا، ويمكنك إخفاء كل عمل على حدة. الصور حتى 8 ميجابايت.</p>
+                <button class="btn btn--primary" type="submit">إضافة إلى طاولتي</button>
+            </form>
+        <?php endif; ?>
+        <?php if (empty($workbenchItems)) : ?>
+            <div class="card empty-state"><p class="empty-state__text">لا توجد أعمال في المعرض حتى الآن.</p></div>
+        <?php else : ?>
+            <div class="workbench-gallery">
+            <?php foreach ($workbenchItems as $work) : ?>
+                <article class="card workbench-item">
+                    <img class="workbench-item__image" src="<?= $e($baseUrl) ?>/workbench/items/<?= (int) $work['id'] ?>/image" alt="<?= $e($work['caption'] ?: 'صورة عمل فني') ?>" loading="lazy">
+                    <div class="workbench-item__body">
+                        <?php if ($work['caption'] !== null && $work['caption'] !== '') : ?><h3><?= $e($work['caption']) ?></h3><?php endif; ?>
+                        <?php if ($work['description'] !== null && $work['description'] !== '') : ?><p><?= nl2br($e($work['description'])) ?></p><?php endif; ?>
+                        <div class="workbench-item__meta"><span><?= (int) $work['like_count'] ?> إعجاب</span><span><?= (int) $work['comment_count'] ?> تعليق</span><?php if ($profile['is_owner'] && $work['visibility'] === 'private') : ?><span class="tag">مخفي</span><?php endif; ?></div>
+                        <?php if ($currentUser && !$profile['is_owner'] && $work['visibility'] === 'public') : ?>
+                            <form method="post" action="<?= $e($baseUrl) ?>/workbench/items/<?= (int) $work['id'] ?>/like"><?= $csrf() ?><button class="btn btn--secondary" type="submit"><?= !empty($work['viewer_liked']) ? 'إلغاء الإعجاب' : 'إعجاب' ?></button></form>
+                        <?php endif; ?>
+                        <?php if (!empty($workbenchComments[$work['id']])) : ?>
+                            <div class="workbench-item__comments">
+                                <?php foreach ($workbenchComments[$work['id']] as $comment) : ?>
+                                    <div><p><strong><?= $e($comment['display_name']) ?>:</strong> <?= $e($comment['body']) ?></p>
+                                    <?php if ($currentUser && ((int) $currentUser['id'] === (int) $comment['user_id'] || (int) $currentUser['id'] === (int) $comment['item_owner_id'])) : ?>
+                                        <form method="post" action="<?= $e($baseUrl) ?>/workbench/comments/<?= (int) $comment['id'] ?>/delete"><?= $csrf() ?><button class="text-action" type="submit">حذف التعليق</button></form>
+                                    <?php endif; ?></div>
+                                <?php endforeach; ?>
+                            </div>
+                        <?php endif; ?>
+                        <?php if ($currentUser && $work['visibility'] === 'public') : ?>
+                            <form class="workbench-comment-form" method="post" action="<?= $e($baseUrl) ?>/workbench/items/<?= (int) $work['id'] ?>/comments"><?= $csrf() ?><label class="sr-only" for="workbench-comment-<?= (int) $work['id'] ?>">أضف تعليقًا</label><input class="field__input" id="workbench-comment-<?= (int) $work['id'] ?>" name="body" maxlength="2000" placeholder="اكتب تعليقًا..." required><button class="btn btn--secondary" type="submit">إرسال</button></form>
+                        <?php endif; ?>
+                        <?php if ($profile['is_owner']) : ?>
+                            <details class="workbench-item__manage"><summary class="text-action">إدارة العمل</summary>
+                                <form method="post" action="<?= $e($baseUrl) ?>/workbench/items/<?= (int) $work['id'] ?>/edit"><?= $csrf() ?><label class="field"><span class="field__label">العنوان</span><input class="field__input" name="caption" maxlength="180" value="<?= $e((string) $work['caption']) ?>"></label><label class="field"><span class="field__label">الوصف</span><textarea class="field__input" name="description" maxlength="2000" rows="2"><?= $e((string) $work['description']) ?></textarea></label><button class="btn btn--secondary" type="submit">حفظ التعديل</button></form>
+                                <form method="post" action="<?= $e($baseUrl) ?>/workbench/items/<?= (int) $work['id'] ?>/visibility"><?= $csrf() ?><input type="hidden" name="visibility" value="<?= $work['visibility'] === 'public' ? 'private' : 'public' ?>"><button class="btn btn--secondary" type="submit"><?= $work['visibility'] === 'public' ? 'إخفاء العمل' : 'إظهار العمل' ?></button></form>
+                                <form method="post" action="<?= $e($baseUrl) ?>/workbench/items/<?= (int) $work['id'] ?>/delete" onsubmit="return confirm('حذف هذا العمل من المعرض؟')"><?= $csrf() ?><button class="btn btn--danger" type="submit">حذف العمل</button></form>
+                            </details>
+                        <?php endif; ?>
+                    </div>
+                </article>
+            <?php endforeach; ?>
+            </div>
+        <?php endif; ?>
+    </section>
+
     <section class="profile-activity">
         <div class="profile-activity__head"><h2>مشاركات <?= $e($profile['display_name']) ?></h2><span class="badge"><?= count($profilePosts) ?></span></div>
         <?php if (!$profilePosts) : ?>
@@ -124,6 +162,52 @@
             <?php endforeach; ?>
         <?php endif; ?>
     </section>
+
+
+    <section class="profile-activity profile-contributions" aria-labelledby="profile-contributions-title">
+        <div class="profile-activity__head"><h2 id="profile-contributions-title">مساهماتي · الحلول المعتمدة</h2><span class="badge"><?= count($contributions ?? []) ?></span></div>
+        <?php if (empty($contributions)) : ?>
+            <div class="card empty-state"><p class="empty-state__text">لم تُعتمد حلول لك بعد.</p></div>
+        <?php else : ?>
+            <?php foreach ($contributions as $contribution) : ?>
+                <article class="card profile-post profile-contribution">
+                    <div class="profile-post__meta"><span class="tag">حل أكد صاحبه نجاحه</span><span class="muted"><?= $e($contribution['created_at']) ?></span></div>
+                    <h3><a href="<?= $e($baseUrl) ?>/issues/<?= (int) $contribution['issue_id'] ?>#reply-<?= (int) $contribution['reply_id'] ?>"><?= $e($contribution['title']) ?></a></h3>
+                    <p><?= $e(mb_strimwidth((string) $contribution['body'], 0, 220, '…', 'UTF-8')) ?></p>
+                    <span class="muted"><?= (int) $contribution['helpful_votes'] ?> تقييم إفادة</span>
+                </article>
+            <?php endforeach; ?>
+        <?php endif; ?>
+    </section>
+    <?php if ($profile['technical_visible']) : ?>
+        <section class="profile-activity profile-technical" id="technical-profile" aria-labelledby="technical-profile-title">
+            <h2 id="technical-profile-title" class="profile-section-title">الملف الفني</h2>
+        <section class="profile-details" aria-labelledby="profile-details-title">
+            <h2 id="profile-details-title" class="profile-section-title">المعلومات الفنية</h2>
+        <dl class="profile__list">
+            <?php if ($profile['device'] !== '') : ?><div><dt>مجال التخصص</dt><dd><?= $e($profile['device']) ?></dd></div><?php endif; ?>
+            <?php if ($profile['level'] !== '') : ?>
+                <div><dt>المستوى</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div>
+            <?php endif; ?>
+            <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
+            <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
+            <?php if ($profile['technical_biography'] !== '') : ?><div><dt>نبذة فنية</dt><dd><?= nl2br($e($profile['technical_biography'])) ?></dd></div><?php endif; ?>
+            <div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
+        </dl>
+        </section>
+
+        <?php if ($profile['technical_visible'] && $skillRatings) : ?>
+            <section class="profile-skills" aria-labelledby="profile-skills-title">
+                <h2 id="profile-skills-title" class="profile-section-title">تقييم المهارات</h2>
+                <?php foreach ($skillRatings as $skillRating) : ?>
+                    <div class="profile-skills__row"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small class="muted"><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div>
+                <?php endforeach; ?>
+            </section>
+        <?php endif; ?>
+        </section>
+        </section>
+    <?php endif; ?>
+
 
     <section class="profile-activity">
         <div class="profile-activity__head"><h2>مساعدات منشورة</h2><a class="text-action text-action--primary" href="<?= $e($baseUrl) ?>/help-library">مكتبة المساعدات</a></div>
