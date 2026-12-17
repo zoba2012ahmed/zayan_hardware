@@ -102,7 +102,7 @@ final class IssueController extends Controller
         }
     }
 
-    private function renderComposer(array $user): Response
+    private function renderComposer(array $user, ?array $issue = null): Response
     {
         if (session_status() === PHP_SESSION_ACTIVE) {
             $_SESSION['post_composer_token'] = bin2hex(random_bytes(32));
@@ -114,11 +114,14 @@ final class IssueController extends Controller
         if (!is_array($oldInput)) $oldInput = [];
 
         return $this->view('issues/create', [
-            'title' => 'إنشاء منشور',
-            'active' => 'add',
+            'title' => $issue ? 'تعديل المنشور' : 'إنشاء منشور',
+            'active' => $issue ? 'home' : 'add',
             'currentUser' => $user,
             'oldInput' => $oldInput,
             'composerToken' => (string) ($_SESSION['post_composer_token'] ?? ''),
+            'isEditing' => $issue !== null,
+            'issue' => $issue,
+            'attachments' => $issue ? Issue::attachments((int) $issue['id']) : [],
         ]);
     }
 
@@ -494,48 +497,63 @@ final class IssueController extends Controller
 
     public function edit(int $id): Response
     {
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
+        $issue = Issue::find($id);
+        if (!$issue || (int) $issue['user_id'] !== (int) $user['id']
+            || !in_array($issue['status'], ['open', 'in_progress'], true)) {
+            return $this->fail('/issues/' . $id, 'لا تملك صلاحية تعديل هذا المنشور أو أن النقاش مغلق.');
+        }
+        if (!$this->request->isPost()) return $this->renderComposer($user, $issue);
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         if (!RateLimiter::allowForUser('issues.edit', (int) $user['id'], 10, 600, 30)) {
             return $this->fail('/issues/' . $id, 'عدد تعديلات المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
         }
-        $title = trim($this->string('title'));
+
+        $type = $this->string('content_type');
         $description = trim($this->string('description'));
-        $measurements = trim($this->string('measurements'));
-        if (mb_strlen($title) < 10 || mb_strlen($title) > 180 || mb_strlen($description) < 20
-            || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
-            return $this->fail('/issues/' . $id, 'راجع العنوان والوصف والقياسات. يوجد حقل خارج الحدود المسموحة.');
+        $deviceModel = trim($this->string('device_model'));
+        $steps = $this->request->input('steps', []);
+        if (!in_array($type, ['help_request', 'knowledge_share'], true)
+            || mb_strlen($description) < 10 || mb_strlen($description) > 10000
+            || mb_strlen($deviceModel) > 120 || !is_array($steps) || count($steps) > 30) {
+            return $this->fail('/issues/' . $id, 'راجع نوع المنشور والنص وبيانات الجهاز والخطوات.');
         }
+        $steps = array_values(array_filter(
+            array_map(static fn ($step): string => is_string($step) ? trim($step) : '', $steps),
+            static fn (string $step): bool => $step !== ''
+        ));
+        foreach ($steps as $step) {
+            if (mb_strlen($step) > 2000) return $this->fail('/issues/' . $id, 'كل خطوة يجب ألا تتجاوز 2000 حرف.');
+        }
+
         try {
-            $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, $this->request->input('attachment_tokens', []));
+            $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
+            foreach ($uploads as $upload) {
+                if (!str_starts_with((string) ($upload['mime'] ?? ''), 'image/')) throw new \DomainException('image_only');
+            }
+            if (count(Issue::attachments($id)) + count($uploads) > 8) throw new \DomainException('too_many_uploads');
         } catch (\DomainException) {
-            return $this->fail('/issues/' . $id, 'راجع المرفقات وحاول مرة أخرى.');
+            return $this->fail('/issues/' . $id, 'الحد الأقصى 8 مرفقات إجمالًا. المرفقات الحالية محفوظة.');
         }
+
+        $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
+        $title = trim(mb_substr($firstSentence, 0, 180));
+        if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
         try {
             (new ContentWriteService(Database::connection()))->editIssue(
-                $id,
-                (int) $user['id'],
-                $title,
-                $description,
-                $measurements,
-                $uploads
+                $id, (int) $user['id'], $type, $title, $description, $deviceModel, $steps, $uploads
             );
-            $this->flash('success', 'تم تحديث المنشور وحفظ النسخة السابقة وجميع المرفقات.');
+            $this->flash('success', 'تم تحديث المنشور وحفظ النسخة السابقة والمرفقات الحالية والجديدة.');
+            return $this->redirect('/issues/' . $id);
         } catch (\DomainException $error) {
-            App::logException('WARNING', 'issue.edit_failed', $error, [
-                'issue_id' => $id,
-                'user_id' => (int) $user['id'],
-            ]);
-            $this->flash('error', 'لا تملك صلاحية تعديل هذا المنشور أو أن النقاش مغلق، وتم التراجع عن أي تعديل غير مكتمل.');
+            App::logException('WARNING', 'issue.edit_failed', $error, ['issue_id' => $id, 'user_id' => (int) $user['id']]);
+            $this->flash('error', 'تعذر تعديل المنشور. لم يتم اعتماد أي جزء من العملية.');
         } catch (\Throwable $error) {
-            App::logException('ERROR', 'issue.edit_failed', $error, [
-                'issue_id' => $id,
-                'user_id' => (int) $user['id'],
-            ]);
-            $this->flash('error', 'حدث خطأ داخلي. لم يتم اعتماد تعديل المنشور أو مرفقاته.');
+            App::logException('ERROR', 'issue.edit_failed', $error, ['issue_id' => $id, 'user_id' => (int) $user['id']]);
+            $this->flash('error', 'حدث خطأ داخلي. لم يتم اعتماد التعديل أو مرفقاته.');
         }
-        return $this->redirect('/issues/' . $id);
+        return $this->redirect('/issues/' . $id . '/edit');
     }
     public function vote(int $id): Response
     {
