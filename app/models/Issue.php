@@ -811,6 +811,7 @@ final class Issue extends Model
                     repair_confirmed_by = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP()
                  WHERE id = ?"
             )->execute([$ownerId, $issueId]);
+            $pdo->prepare('UPDATE issue_replies SET requires_owner_response = 0, owner_response_started_at = NULL WHERE issue_id = ?')->execute([$issueId]);
             InteractionRating::record(
                 $pdo, (int) $acceptedReply['user_id'], $ownerId, 'accepted_solution', 'issue', $issueId,
                 'issue:' . $issueId . ':owner-confirmed-solution', 0.200,
