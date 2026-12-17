@@ -25,9 +25,12 @@ if ($configuredDatabase === '' || !hash_equals($configuredDatabase, $confirmedDa
     exit(2);
 }
 
+$databaseConfig = (array) App::config('database', []);
 $pdo = Database::connection();
 $lockName = 'zayan_profile_reputation_upgrade_v1';
 $lockAcquired = false;
+$exitCode = 0;
+
 try {
     $lockAcquired = (int) $pdo->query("SELECT GET_LOCK('{$lockName}', 10)")->fetchColumn() === 1;
     if (!$lockAcquired) throw new RuntimeException('Could not acquire the schema-upgrade lock.');
@@ -39,9 +42,70 @@ try {
     foreach ($requiredTables as $table) {
         $tableCheck->execute([$table]);
         if ((int) $tableCheck->fetchColumn() !== 1) {
-            throw new RuntimeException('The configured database is not a supported Zayan Hardware schema; missing required table: ' . $table);
+            throw new RuntimeException('Unsupported Zayan Hardware schema; missing required table: ' . $table);
         }
     }
+
+    // A restorable private backup is mandatory because MySQL/MariaDB DDL commits implicitly.
+    $backupDirectory = $root . '/storage/private/backups';
+    if (!is_dir($backupDirectory) && !mkdir($backupDirectory, 0700, true) && !is_dir($backupDirectory)) {
+        throw new RuntimeException('Cannot create the private database-backup directory.');
+    }
+    @chmod($backupDirectory, 0700);
+    $dumpBinary = (string) (getenv('MYSQLDUMP_BIN') ?: '');
+    if ($dumpBinary === '') {
+        $dumpBinary = is_executable('/opt/lampp/bin/mysqldump')
+            ? '/opt/lampp/bin/mysqldump'
+            : 'mysqldump';
+    }
+    $backupPath = $backupDirectory . '/pre-profile-reputation-v1-' . gmdate('Ymd-His') . '-' . bin2hex(random_bytes(4)) . '.sql';
+    $backupHandle = fopen($backupPath, 'xb');
+    if ($backupHandle === false) throw new RuntimeException('Cannot create the private database backup file.');
+    @chmod($backupPath, 0600);
+
+    $environment = getenv();
+    if (!is_array($environment)) $environment = [];
+    $environment['MYSQL_PWD'] = (string) ($databaseConfig['pass'] ?? '');
+    $dumpCommand = [
+        $dumpBinary,
+        '--single-transaction',
+        '--routines',
+        '--triggers',
+        '--hex-blob',
+        '--default-character-set=utf8mb4',
+        '--host=' . (string) ($databaseConfig['host'] ?? '127.0.0.1'),
+        '--port=' . (string) (int) ($databaseConfig['port'] ?? 3306),
+        '--user=' . (string) ($databaseConfig['user'] ?? ''),
+        $configuredDatabase,
+    ];
+    $pipes = [];
+    $process = proc_open(
+        $dumpCommand,
+        [0 => ['pipe', 'r'], 1 => $backupHandle, 2 => ['pipe', 'w']],
+        $pipes,
+        $root,
+        $environment
+    );
+    if (!is_resource($process)) {
+        fclose($backupHandle);
+        @unlink($backupPath);
+        throw new RuntimeException('Could not start mysqldump. Set MYSQLDUMP_BIN to the correct executable.');
+    }
+    fclose($pipes[0]);
+    $dumpError = stream_get_contents($pipes[2]);
+    fclose($pipes[2]);
+    $dumpExit = proc_close($process);
+    fflush($backupHandle);
+    fclose($backupHandle);
+    clearstatcache(true, $backupPath);
+    $backupSize = is_file($backupPath) ? (int) filesize($backupPath) : 0;
+    if ($dumpExit !== 0 || $backupSize < 1024) {
+        @unlink($backupPath);
+        throw new RuntimeException('Database backup failed or was unexpectedly small. ' . trim((string) $dumpError));
+    }
+    $backupHash = hash_file('sha256', $backupPath);
+    if (!is_string($backupHash)) throw new RuntimeException('Could not verify the generated database backup.');
+    fwrite(STDOUT, "BACKUP_OK file=storage/private/backups/" . basename($backupPath) . " bytes={$backupSize} sha256={$backupHash}\n");
 
     $columnExists = static function (string $table, string $column) use ($pdo): bool {
         $stmt = $pdo->prepare(
@@ -169,15 +233,12 @@ try {
     fwrite(STDOUT, "PROFILE_REPUTATION_SCHEMA_V1_OK database={$configuredDatabase}\n");
 } catch (Throwable $error) {
     fwrite(STDERR, "Profile/reputation schema upgrade failed: " . $error->getMessage() . "\n");
-    fwrite(STDERR, "DDL may have partially applied; rerun is safe because each column, table, and trigger is checked before creation.\n");
-    exitCode(1);
+    fwrite(STDERR, "No destructive statement is used. If DDL partially applied, rerun after resolving the reported issue.\n");
+    $exitCode = 1;
 } finally {
     if ($lockAcquired) {
         try { $pdo->query("SELECT RELEASE_LOCK('{$lockName}')"); } catch (Throwable) {}
     }
 }
 
-function exitCode(int $code): never
-{
-    exit($code);
-}
+exit($exitCode);

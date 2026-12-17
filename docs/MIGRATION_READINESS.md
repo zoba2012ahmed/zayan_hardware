@@ -13,7 +13,7 @@ A narrowly scoped, manually invoked CLI upgrade is now permitted for the profile
 - `bin/upgrade-profile-reputation.php` applies only additive columns, new tables, and integrity triggers for schema version PROFILE_REPUTATION_V1.
 - It verifies the configured database name against an explicit operator confirmation, verifies required Zayan tables exist, serializes concurrent execution with a database advisory lock, checks each column/table/trigger before creating it, and can be rerun after partial DDL completion.
 - The command does not drop, rename, truncate, rewrite, or backfill existing user/content/reputation/skill data.
-- Before running it, take and verify a database backup. MySQL/MariaDB DDL implicitly commits, so a failed run may leave a partial but rerunnable additive schema.
+- Before any DDL, the command creates a full private `mysqldump` backup under `storage/private/backups`, verifies a successful exit and non-trivial output, and prints its SHA-256. It refuses to proceed if the backup cannot be produced. MySQL/MariaDB DDL implicitly commits, so a failed run may leave a partial but rerunnable additive schema.
 - Do not run `fresh_install.sql` against an existing database.
 - The upgrader is CLI-only; never expose it through an HTTP route or the admin terminal.
 
