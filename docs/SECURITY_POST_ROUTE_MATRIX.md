@@ -54,6 +54,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/admin/users/{id}/password-reset` | `AdminUserController::resetPassword()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/users/{id}/status` | `AdminUserController::setStatus()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/users/{id}/role` | `AdminUserController::setRole()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/admin/users/{id}/reputation-violation` | `AdminUserController::confirmReputationViolation()` | Active moderator/admin; self-target prohibited | CSRF + per-user rate limit + 10–255 character reason + transactional role/target recheck + append-only reputation and security audit events |
 | POST | `/profile/avatar` | `AvatarController::update()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/help-requests/create` | `HelpRequestController::create()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/help-requests/{id}/accept` | `HelpRequestController::accept()` | Authenticated (Router default) | Delegated to CSRF-guarded method |
