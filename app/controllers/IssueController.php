@@ -22,9 +22,15 @@ final class IssueController extends Controller
         $user = AuthService::user();
         $attachment = Issue::attachmentById($id);
         if (!$attachment) return $this->notFound();
-        if ($user === null && (($attachment['content_type'] ?? '') !== 'work_showcase'
-            || !str_starts_with((string) ($attachment['mime_type'] ?? ''), 'image/'))) {
+        $isPublicShowcaseImage = ($attachment['content_type'] ?? '') === 'work_showcase'
+            && str_starts_with((string) ($attachment['mime_type'] ?? ''), 'image/');
+        if ($user === null && !$isPublicShowcaseImage) {
             return $this->redirect('/login');
+        }
+        if ($user !== null && !$isPublicShowcaseImage
+            && !in_array((int) $user['id'], Issue::participantIds((int) $attachment['issue_id']), true)
+            && !in_array((string) ($user['role'] ?? ''), ['admin', 'moderator'], true)) {
+            return $this->notFound();
         }
         return $this->privateFileResponse(
             (string) $attachment['file_path'],
