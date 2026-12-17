@@ -407,6 +407,9 @@ foreach ($replies as $reply) {
                 require __DIR__ . '/../partials/content-editor.php';
                 ?>
 
+                <?php if ($isHelpRequest) : ?>
+                    <label class="reply-needs-response"><input type="checkbox" name="requires_owner_response" value="1" checked><span><strong>يحتاج رد صاحب المنشور</strong><small>أزل العلامة إذا كانت مشاركتك معلومة لا تحتاج متابعة أو ردًا.</small></span></label>
+                <?php endif; ?>
                 <button class="btn btn--primary" type="submit">نشر الرد</button>
             </form>
         <?php elseif (!$currentUser && !$closed) : ?>

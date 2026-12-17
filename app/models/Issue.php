@@ -537,7 +537,8 @@ final class Issue extends Model
         int $userId,
         string $body,
         ?int $parentReplyId = null,
-        string $outcomeStatus = 'not_tested'
+        string $outcomeStatus = 'not_tested',
+        bool $requiresOwnerResponseRequested = true
     ): int {
         $allowedOutcomes = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
         if (!in_array($outcomeStatus, $allowedOutcomes, true)) throw new \DomainException('invalid_reply_outcome');
@@ -569,7 +570,7 @@ final class Issue extends Model
                 if (!$parentStmt->fetchColumn()) throw new \DomainException('invalid_parent_reply');
             }
 
-            $requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null) ? 1 : 0;
+            $requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null && $requiresOwnerResponseRequested) ? 1 : 0;
             $stmt = $pdo->prepare(
                 'INSERT INTO issue_replies (issue_id, parent_reply_id, user_id, body, outcome_status, requires_owner_response, owner_response_started_at)
                  VALUES (?, ?, ?, ?, ?, ?, IF(?, UTC_TIMESTAMP(), NULL))'

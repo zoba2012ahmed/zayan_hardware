@@ -448,13 +448,15 @@ final class IssueController extends Controller
             $issue = Issue::find($id);
             $replyTitle = $issue && $issue['content_type'] === 'help_request' ? 'رد جديد على طلب المساعدة' : 'تعليق جديد على مشاركتك';
             $outcomeStatus = 'not_tested';
+            $requiresOwnerResponse = empty($parentReplyId) && $this->request->input('requires_owner_response') === '1';
             $created = (new ContentWriteService(Database::connection()))->createReply(
                 $id,
                 (int) $user['id'],
                 $body,
                 $parentReplyId ? (int) $parentReplyId : null,
                 $uploads,
-                $outcomeStatus
+                $outcomeStatus,
+                $requiresOwnerResponse
             );
             $replyId = $created['id'];
             $resolvedBody = $created['body'];

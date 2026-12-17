@@ -33,6 +33,10 @@ $checks = [
     'only top-level non-owner replies require owner follow-up' =>
         str_contains($s['issue'], '$requiresOwnerResponse = (!$isOwnerReply && $parentReplyId === null) ? 1 : 0')
         && str_contains($s['issue'], 'owner_response_started_at'),
+    'only explicitly response-required top-level replies start an owner timer' =>
+        str_contains($s['issue'], '$parentReplyId === null && $requiresOwnerResponseRequested')
+        && str_contains($s['controller'], '$this->request->input(\'requires_owner_response\') === \'1\'')
+        && str_contains($s['view'], 'يحتاج رد صاحب المنشور'),
     'one qualifying comment event is recorded per user per issue' =>
         str_contains($s['issue'], 'qualifying-comment:user:'),
     'owner follow-up clears pending responses and has a daily cap' =>
