@@ -213,6 +213,28 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
+    public static function pause(int $issueId, int $ownerId): void
+    {
+        $stmt = self::db()->prepare(
+            "UPDATE issues SET paused_at = UTC_TIMESTAMP(), paused_by = ?, updated_at = UTC_TIMESTAMP()
+             WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation')
+               AND paused_at IS NULL AND deleted_at IS NULL"
+        );
+        $stmt->execute([$ownerId, $issueId, $ownerId]);
+        if ($stmt->rowCount() !== 1) throw new \DomainException('issue_not_pausable');
+    }
+
+    public static function resume(int $issueId, int $ownerId): void
+    {
+        $stmt = self::db()->prepare(
+            "UPDATE issues SET paused_at = NULL, paused_by = NULL, updated_at = UTC_TIMESTAMP()
+             WHERE id = ? AND user_id = ? AND paused_at IS NOT NULL
+               AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL"
+        );
+        $stmt->execute([$issueId, $ownerId]);
+        if ($stmt->rowCount() !== 1) throw new \DomainException('issue_not_resumable');
+    }
+
     public static function deleteIssue(int $issueId, int $ownerId): void
     {
         $stmt = self::db()->prepare(
@@ -497,7 +519,7 @@ final class Issue extends Model
                 "SELECT r.body, i.accepted_reply_id FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
-                   AND i.status IN ('open','in_progress') AND i.deleted_at IS NULL FOR UPDATE"
+                   AND i.status IN ('open','in_progress') AND i.paused_at IS NULL AND i.deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$replyId, $userId]);
             $row = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -631,7 +653,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT id, accepted_reply_id FROM issues
                  WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                   AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE"
+                   AND status IN ('open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             $issue = $stmt->fetch(\PDO::FETCH_ASSOC);
@@ -671,7 +693,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare(
                 "SELECT accepted_reply_id FROM issues
                  WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                   AND status IN ('awaiting_confirmation','open','in_progress') AND deleted_at IS NULL FOR UPDATE"
+                   AND status IN ('awaiting_confirmation','open','in_progress') AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             $acceptedReplyId = $stmt->fetchColumn();
@@ -693,6 +715,11 @@ final class Issue extends Model
                     repair_confirmed_by = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP()
                  WHERE id = ?"
             )->execute([$ownerId, $issueId]);
+            InteractionRating::record(
+                $pdo, (int) $acceptedReply['user_id'], $ownerId, 'accepted_solution', 'issue', $issueId,
+                'issue:' . $issueId . ':owner-confirmed-solution', 0.200,
+                'أكد صاحب الطلب نجاح الحل'
+            );
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -707,7 +734,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare(
                 "SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request'
-                 AND status IN ('awaiting_confirmation','open','in_progress') AND accepted_reply_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE"
+                 AND status IN ('awaiting_confirmation','open','in_progress') AND paused_at IS NULL AND accepted_reply_id IS NOT NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_awaiting_confirmation');

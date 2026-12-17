@@ -142,7 +142,7 @@ final class ContentWriteService
                 "SELECT content_type, status FROM issues
                  WHERE id = ? AND user_id = ?
                    AND status IN ('open','in_progress','awaiting_confirmation')
-                   AND deleted_at IS NULL FOR UPDATE"
+                   AND paused_at IS NULL AND deleted_at IS NULL FOR UPDATE"
             );
             $stmt->execute([$issueId, $userId]);
             $issue = $stmt->fetch(PDO::FETCH_ASSOC);
