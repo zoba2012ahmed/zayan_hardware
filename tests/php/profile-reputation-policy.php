@@ -80,7 +80,7 @@ $checks = [
     'technical ratings are separated from interaction stars' =>
         str_contains($source['profile_view'], 'technical_visible')
         && str_contains($source['profile_view'], 'profile-interaction-rating'),
-    'privacy settings are owner-controlled POST actions' =>
+    'technical profile settings are editable through a CSRF-protected rate-limited owner POST' =>\n        str_contains($source['settings'], 'settings/technical-profile')\n        && str_contains($source['settings'], 'name=\"devices[]\"')\n        && str_contains($source['controller'], 'public function saveTechnicalProfile')\n        && str_contains($source['controller'], 'RateLimiter::allowForUser')\n        && str_contains($source['model'], 'public static function saveTechnicalSettings')\n        && str_contains($source['model'], 'INSERT IGNORE INTO user_skill_ratings'),\n    'privacy settings are owner-controlled POST actions' =>
         str_contains($source['settings'], 'settings-privacy-form')
         && str_contains($source['routes'], '/settings/profile-privacy')
         && str_contains($source['routes'], 'saveProfilePrivacy'),

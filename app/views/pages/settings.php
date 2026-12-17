@@ -42,6 +42,37 @@ $avatarSrc = !empty($currentUser['avatar_path']) ? $baseUrl . '/avatar/' . (int)
         </form>
     </section>
 
+
+    <section class="help-section" aria-labelledby="settings-technical-title">
+        <div class="help-section__head"><div><h2 class="help-section__title" id="settings-technical-title">تعديل الملف الفني</h2><p class="help-section__intro">بيانات التخصص والأجهزة والخبرة منفصلة عن هويتك الاجتماعية، ويمكنك إخفاء ظهورها من إعداد الخصوصية أعلاه.</p></div></div>
+        <form class="card settings-technical-form" method="post" action="<?= $e($baseUrl) ?>/settings/technical-profile">
+            <?= $csrf() ?>
+            <fieldset class="settings-technical-form__group">
+                <legend>الأجهزة التي تعمل عليها</legend>
+                <?php foreach (['iphone' => 'iPhone', 'android' => 'Android'] as $device => $label) : ?>
+                    <label class="settings-privacy-option"><span><?= $e($label) ?></span><input type="checkbox" name="devices[]" value="<?= $e($device) ?>" <?= in_array($device, $technicalSettings['devices'] ?? [], true) ? 'checked' : '' ?>></label>
+                <?php endforeach; ?>
+            </fieldset>
+            <label class="field"><span class="field__label">سنوات الخبرة</span>
+                <select class="field__input" name="board_experience">
+                    <option value="">لم أحدد</option>
+                    <?php foreach (['lt1' => 'أقل من سنة', '1-3' => 'من سنة إلى 3 سنوات', '3-5' => 'من 3 إلى 5 سنوات', '5-10' => 'من 5 إلى 10 سنوات', 'gt10' => 'أكثر من 10 سنوات'] as $value => $label) : ?>
+                        <option value="<?= $e($value) ?>" <?= ($technicalSettings['profile']['board_experience'] ?? '') === $value ? 'selected' : '' ?>><?= $e($label) ?></option>
+                    <?php endforeach; ?>
+                </select>
+            </label>
+            <label class="field"><span class="field__label">التخصصات الفنية</span></label>
+            <div class="settings-technical-form__skills">
+                <?php foreach (($technicalSettings['available_skills'] ?? []) as $skill) : ?>
+                    <label class="settings-privacy-option"><span><?= $e($skill['name_ar']) ?></span><input type="checkbox" name="skills[]" value="<?= $e($skill['slug']) ?>" <?= in_array($skill['slug'], $technicalSettings['skills'] ?? [], true) ? 'checked' : '' ?>></label>
+                <?php endforeach; ?>
+            </div>
+            <label class="field"><span class="field__label">اسم الورشة (اختياري)</span><input class="field__input" name="workshop_name" maxlength="100" value="<?= $e((string) ($technicalSettings['profile']['workshop_name'] ?? '')) ?>"></label>
+            <label class="field"><span class="field__label">نبذة فنية (اختياري)</span><textarea class="field__input" name="biography" maxlength="2000" rows="4"><?= $e((string) ($technicalSettings['profile']['biography'] ?? '')) ?></textarea></label>
+            <button class="btn btn--primary" type="submit">حفظ الملف الفني</button>
+        </form>
+    </section>
+
     <section class="help-section" aria-labelledby="settings-avatar-title">
         <div class="help-section__head"><div><h2 class="help-section__title" id="settings-avatar-title">الصورة الشخصية</h2><p class="help-section__intro">ارفع صورتك واقصّها، أو اختر Avatar جاهزًا يناسب هويتك الفنية.</p></div></div>
         <form class="card avatar-settings" method="post" action="<?= $e($baseUrl) ?>/profile/avatar" enctype="multipart/form-data" data-avatar-form>

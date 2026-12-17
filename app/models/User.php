@@ -184,6 +184,90 @@ final class User extends Model
         }
     }
 
+
+    /** Return the editable technical profile and active skill-domain choices. */
+    public static function technicalSettings(int $userId): array
+    {
+        $profile = self::db()->prepare(
+            'SELECT tech_level, board_experience, workshop_name, biography
+             FROM technician_profiles WHERE user_id = ? LIMIT 1'
+        );
+        $profile->execute([$userId]);
+        $technical = $profile->fetch() ?: [];
+
+        $devices = self::db()->prepare(
+            'SELECT device_type FROM user_device_specializations WHERE user_id = ? ORDER BY device_type'
+        );
+        $devices->execute([$userId]);
+
+        $skills = self::db()->prepare(
+            'SELECT sd.slug FROM user_skill_domains usd
+             JOIN skill_domains sd ON sd.id = usd.skill_domain_id
+             WHERE usd.user_id = ? AND sd.is_active = 1 ORDER BY sd.sort_order, sd.name_ar'
+        );
+        $skills->execute([$userId]);
+
+        $available = self::db()->query(
+            'SELECT slug, name_ar FROM skill_domains WHERE is_active = 1 ORDER BY sort_order, name_ar'
+        )->fetchAll();
+
+        return [
+            'profile' => $technical,
+            'devices' => array_column($devices->fetchAll(), 'device_type'),
+            'skills' => array_column($skills->fetchAll(), 'slug'),
+            'available_skills' => $available,
+        ];
+    }
+
+    /** Save editable technical details atomically without touching assessment history. */
+    public static function saveTechnicalSettings(int $userId, array $devices, array $skills, ?string $experience, string $workshop, string $biography): void
+    {
+        $validDevices = array_values(array_unique(array_filter(
+            $devices,
+            static fn ($device): bool => is_string($device) && in_array($device, ['iphone', 'android'], true)
+        )));
+        $validExperience = in_array($experience, ['lt1', '1-3', '3-5', '5-10', 'gt10'], true) ? $experience : null;
+        $validSkills = array_values(array_unique(array_filter(
+            $skills,
+            static fn ($skill): bool => is_string($skill) && preg_match('/^[a-z0-9_-]{1,80}$/D', $skill) === 1
+        )));
+
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $pdo->prepare(
+                'UPDATE technician_profiles SET board_experience = ?, workshop_name = ?, biography = ? WHERE user_id = ?'
+            )->execute([
+                $validExperience,
+                $workshop !== '' ? $workshop : null,
+                $biography !== '' ? $biography : null,
+                $userId,
+            ]);
+
+            $pdo->prepare('DELETE FROM user_device_specializations WHERE user_id = ?')->execute([$userId]);
+            $deviceInsert = $pdo->prepare('INSERT INTO user_device_specializations (user_id, device_type) VALUES (?, ?)');
+            foreach ($validDevices as $device) $deviceInsert->execute([$userId, $device]);
+
+            $pdo->prepare('DELETE FROM user_skill_domains WHERE user_id = ?')->execute([$userId]);
+            $domainInsert = $pdo->prepare(
+                'INSERT INTO user_skill_domains (user_id, skill_domain_id)
+                 SELECT ?, id FROM skill_domains WHERE slug = ? AND is_active = 1'
+            );
+            $ratingInsert = $pdo->prepare(
+                'INSERT IGNORE INTO user_skill_ratings (user_id, skill_domain_id, rating)
+                 SELECT ?, id, 0 FROM skill_domains WHERE slug = ? AND is_active = 1'
+            );
+            foreach ($validSkills as $skill) {
+                $domainInsert->execute([$userId, $skill]);
+                $ratingInsert->execute([$userId, $skill]);
+            }
+            $pdo->commit();
+        } catch (\\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
     /** Save the selected built-in avatar or a validated uploaded avatar path. */
     public static function saveAvatar(int $userId, string $avatarKey, ?string $avatarPath = null): void
     {

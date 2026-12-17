@@ -44,7 +44,7 @@ final class PageController extends Controller
         return $this->view('pages/settings', [
             'title' => 'الإعدادات',
             'active' => 'profile',
-            'currentUser' => $account,
+            'currentUser' => $account,\n            'technicalSettings' => User::technicalSettings((int) $user['id']),
         ]);
     }
 
@@ -69,6 +69,42 @@ final class PageController extends Controller
             'ratingTrend' => InteractionRating::monthlyTrend((int) $user['id']),
             'pendingResponses' => Issue::pendingOwnerResponsesForUser((int) $user['id']),
         ]);
+    }
+
+
+    /** Save the signed-in member's editable technical profile. */
+    public function saveTechnicalProfile(): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            $this->flash('error', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+            return $this->redirect('/settings');
+        }
+        if (!RateLimiter::allowForUser('settings.technical-profile', (int) $user['id'], 8, 300, 60)) {
+            $this->flash('error', 'عدد مرات تعديل الملف الفني تجاوز الحد المسموح. حاول لاحقًا.');
+            return $this->redirect('/settings');
+        }
+
+        $devices = $this->request->input('devices', []);
+        $skills = $this->request->input('skills', []);
+        $experience = $this->request->input('board_experience');
+        $workshop = $this->request->input('workshop_name');
+        $biography = $this->request->input('biography');
+        $devices = is_array($devices) ? $devices : [];
+        $skills = is_array($skills) ? $skills : [];
+        $experience = is_string($experience) ? $experience : null;
+        $workshop = is_string($workshop) ? trim($workshop) : '';
+        $biography = is_string($biography) ? trim($biography) : '';
+
+        if (mb_strlen($workshop) > 100 || mb_strlen($biography) > 2000 || count($devices) > 2 || count($skills) > 30) {
+            $this->flash('error', 'راجع حدود طول البيانات والاختيارات ثم أعد الحفظ.');
+            return $this->redirect('/settings');
+        }
+
+        User::saveTechnicalSettings((int) $user['id'], $devices, $skills, $experience, $workshop, $biography);
+        $this->flash('success', 'تم حفظ الملف الفني.');
+        return $this->redirect('/settings');
     }
 
     /** Persist profile visibility preferences for the signed-in account. */
