@@ -122,3 +122,15 @@
 .reply-composer h3 { display:none; }
 .reply-to-comment form .content-editor--compact { min-width:0; }
 .reply-to-comment form .content-editor--compact [data-content-textarea] { min-height:2.4rem; }
+
+/* Type-specific post details: a reading-first article versus a troubleshooting thread. */
+.issue-page--knowledge .issue-original--knowledge { gap:1.35rem; padding:clamp(1rem,3vw,2rem); }
+.issue-original--knowledge .issue-title { margin-block:.35rem; font-size:clamp(1.55rem,4vw,2.1rem); line-height:1.45; }
+.issue-original--knowledge .issue-description { font-size:1.05rem; line-height:2.05; white-space:pre-wrap; }
+.discussion--knowledge .reply-card--knowledge { gap:.65rem; padding:1rem; box-shadow:none; }
+.discussion--knowledge .reply-card__body { line-height:1.9; }
+.discussion--knowledge .reply-card__actions { border-top:0; padding-top:.25rem; }
+.issue-edit-link { justify-self:start; }
+.accepted-solution__reward { color:var(--color-success-ink); font-size:var(--text-sm); }
+.post-composer__existing-media { display:grid; gap:.65rem; }
+.post-composer__existing-file { display:grid; place-items:center; min-height:6rem; color:var(--color-muted); font-weight:700; }
