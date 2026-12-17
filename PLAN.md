@@ -33,19 +33,19 @@
 ## 4. Active Tasks
 
 ### PROFILE-WORKSHOP-001 — Member profiles, workshop portfolio, ratings and reputation display
-- **Description:** Extend the existing public member profile with a distinct “طاولتي” workshop portfolio for image-first work samples, comments and likes; expose the member's technical specialization publicly; introduce a consistent five-star member rating with public aggregate display; and present contributions/reputation according to the owner's confirmed profile decisions.
+- **Description:** Extend the existing public member profile with a distinct “طاولتي” workshop portfolio for image-first work samples, comments and likes; expose the member's technical specialization publicly; introduce a consistent public, system-calculated five-star reputation score; and present contributions/reputation according to the owner's confirmed profile decisions.
 - **Priority:** P1
 - **State:** IN PROGRESS
 - **Acceptance Criteria:**
   - Preserve the current PHP MVC boundaries and existing profile, personal-help, posts, skills and reputation behavior.
   - “طاولتي” is separate from help requests and knowledge-sharing posts; work entries can be image-first without mandatory explanatory text, support multiple validated images, and show a caption only when supplied.
   - Members can comment on and like work entries; server-side authentication, CSRF, ownership checks, rate limits, safe media handling and data-retention protections apply.
-  - The profile publicly shows the member's technical specialization and the aggregate member rating as 0–5 stars; ratings are stored as individual 1–5 submissions, not 0–100 percentages. Prevent self-rating and duplicate ratings by the same rater; allow a rater to update their rating without creating duplicates.
+  - The profile publicly shows the member's technical specialization and a system-calculated 0–5 star reputation score, defaulting to 5 and responding to verified positive/negative events. This is not a peer-submitted rating system. Keep assessment-backed 0–100 skill ratings separate.
   - Contributions shown on the profile focus on accepted/approved solutions, not raw reply volume. Existing skill-assessment percentages remain a separate skill-verification concept and are not silently converted to stars.
   - Reputation/points display follows the confirmed “both” setting; do not delete or rewrite historical reputation events.
   - Update the canonical fresh-install schema and disposable DB CI inventory/integration tests; no incremental migration runner is reintroduced.
   - Update profile/workshop docs, UPDATES.md and CURRENT_STATE.md; retain old completed/cancelled task history.
-- **Dependencies:** Inspect existing profile controller/model/view, issue/reply/media pipelines, skill assessment model, reputation ledger, route security matrix, schema triggers and CI workflow. Confirm exact rating aggregation policy and avoid conflating skill test scores with member reviews.
+- **Dependencies:** Inspect existing profile controller/model/view, issue/reply/media pipelines, skill assessment model, reputation ledger, route security matrix, schema triggers and CI workflow. Confirm transparent positive/negative event weights before implementing score adjustments; do not conflate skill test scores with community reputation.
 - **Affected Files:** PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/profiles-personal-help.md, new docs/member-workshop-profiles.md, config/routes.php, app/controllers/ProfileController.php, app/controllers/IssueController.php or dedicated controller, app/models/User.php, app/models/Issue.php or dedicated model, app/services/ContentWriteService.php and upload services as needed, profile/settings views, public CSS/JS, database/fresh_install.sql, .github/workflows/database-migrations.yml, focused PHP integration tests and POST route security matrix.
 - **Test Results:** Not run yet for this task. The existing merged PR #8 checks are baseline evidence only and do not verify this feature. Local XAMPP/mobile runtime is not accessible through the GitHub connector.
 - **Commit/PR:** Branch `feat/member-workshop-profiles-20261218`, based on current `main`; no PR opened yet.
