@@ -1,0 +1,11 @@
+[Unit]
+Description=Daily Zayan Hardware overdue owner-response rating
+
+[Timer]
+OnCalendar=daily
+Persistent=true
+RandomizedDelaySec=5m
+Unit=zayan-overdue-profile-responses.service
+
+[Install]
+WantedBy=timers.target

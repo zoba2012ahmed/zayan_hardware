@@ -66,4 +66,4 @@ The profile keeps social interaction stars (0–5) separate from technical skill
 
 For an existing database, `php bin/upgrade-profile-reputation.php --confirm-database=DB_NAME --apply-profile-reputation-v1` performs a guarded additive upgrade after creating and verifying a private `mysqldump` backup. Never run `database/fresh_install.sql` against an existing database.
 
-Schedule `php bin/record-overdue-profile-responses.php` once daily (for example, via the host's cron/systemd scheduler). It records one idempotent negative interaction event for each active, unpaused help request whose oldest explicitly response-required reply has waited at least 24 hours. It does not modify closed or paused posts.
+Install the included systemd timer once with `sudo bash bin/install-overdue-profile-response-timer.sh`; it runs `php bin/record-overdue-profile-responses.php` daily. The timer is local-host configuration and is not enabled automatically by a web request. It records one idempotent negative interaction event for each active, unpaused help request whose oldest explicitly response-required reply has waited at least 24 hours. It does not modify closed or paused posts.

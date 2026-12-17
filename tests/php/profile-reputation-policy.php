@@ -9,6 +9,9 @@ $files = [
     'model' => $root . '/app/models/WorkbenchItem.php',
     'controller' => $root . '/app/controllers/WorkbenchController.php',
     'page_controller' => $root . '/app/controllers/PageController.php',
+    'scheduler_service' => $root . '/deploy/systemd/zayan-overdue-profile-responses.service',
+    'scheduler_timer' => $root . '/deploy/systemd/zayan-overdue-profile-responses.timer',
+    'scheduler_installer' => $root . '/bin/install-overdue-profile-response-timer.sh',
     'profile' => $root . '/app/controllers/ProfileController.php',
     'user' => $root . '/app/models/User.php',
     'profile_view' => $root . '/app/views/profile/show.php',
@@ -99,6 +102,10 @@ $checks = [
         && str_contains($source['page_controller'], 'RateLimiter::allowForUser')
         && str_contains($source['user'], 'public static function saveTechnicalSettings')
         && str_contains($source['user'], 'INSERT IGNORE INTO user_skill_ratings'),
+    'overdue response penalties have a systemd timer installer' =>
+        str_contains($source['scheduler_service'], 'record-overdue-profile-responses.php')
+        && str_contains($source['scheduler_timer'], 'OnCalendar=daily')
+        && str_contains($source['scheduler_installer'], 'systemctl enable --now zayan-overdue-profile-responses.timer'),
     'privacy settings are owner-controlled POST actions' =>
         str_contains($source['settings'], 'settings-privacy-form')
         && str_contains($source['routes'], '/settings/profile-privacy')
