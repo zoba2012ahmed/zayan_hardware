@@ -791,7 +791,7 @@ final class Issue extends Model
             if (!$issue) throw new \DomainException('not_owner_or_closed');
             if ($issue['accepted_reply_id'] !== null) throw new \DomainException('solution_already_accepted');
             $stmt = $pdo->prepare(
-                'SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE'
+                'SELECT id, user_id, outcome_status FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE'
             );
             $stmt->execute([$replyId, $issueId]);
             $reply = $stmt->fetch(\PDO::FETCH_ASSOC);
