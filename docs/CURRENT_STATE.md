@@ -5,8 +5,9 @@
 - Added `PROFILE-WORKSHOP-001` to `PLAN.md` and created `docs/member-workshop-profiles.md` covering the photo-first “طاولتي” portfolio, comments/likes, public five-star rating, accepted-solution contributions, and append-only reputation display.
 - Implemented the first source slice: `work_showcase` is an image-first post type with optional caption, reuses the existing atomic private-media pipeline and discussion comments, is excluded from the general feed, and appears in a separate profile “طاولتي” gallery. Added per-member likes with self-like rejection, public image access limited to showcase attachments, public technical specializations, approved-solution/points/like statistics, and the new `issue_likes` table in `database/fresh_install.sql` plus CI table inventory.
 - Added regression cases to `tests/php/content-write-integration.php`; they are not yet executed. No Actions run was triggered because current Actions usage and spending-budget status could not be verified. Local XAMPP/mobile runtime remains inaccessible.
-- The public five-star reputation score is still pending its exact positive/negative event weights; no peer-review rating system was added. Existing skill-assessment percentages remain separate.
-- Next: finish the five-star score policy and remaining focused tests, review the complete branch diff, then run CI only after Actions budget status is verified.
+- Owner confirmed and source implementation now applies the 0–5 reputation policy: start at 0, +0.1 per approved confirmed repair solution, −0.5 per active moderator/admin-confirmed violation, clamp to 0–5, and no effect from unconfirmed reports. The score is derived from `reputation_events.score_delta` and displayed publicly as five stars plus a numeric value. Skill-assessment percentages remain separate.
+- Added a CSRF-protected, rate-limited moderator/admin violation action with transactional role/target checks and an audit log; added regression cases for baseline, deductions, authorization, audit, recovery and clamping. Tests are not run.
+- Next: inspect the complete branch diff and source for syntax/security regressions; run tests/CI only after Actions budget status is verified.
 
 ## 2026-12-14 — Final greenfield schema CI verification
 
