@@ -169,8 +169,8 @@ final class Issue extends Model
             );
             $stmt->execute([$issueId]);
             $ownerId = $stmt->fetchColumn();
-            if ($ownerId === false) throw new DomainException('workshop_post_not_found');
-            if ((int) $ownerId === $userId) throw new DomainException('cannot_like_own_work');
+            if ($ownerId === false) throw new \\DomainException('workshop_post_not_found');
+            if ((int) $ownerId === $userId) throw new \\DomainException('cannot_like_own_work');
 
             $stmt = $pdo->prepare('SELECT 1 FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
             $stmt->execute([$issueId, $userId]);
