@@ -51,6 +51,9 @@ jobs:
         run: php tests/php/profile-reputation-policy.php
       - name: Verify post lifecycle and interaction rating policy
         run: php tests/php/post-lifecycle-policy.php
+      - name: Check overdue-rating timer installer shell syntax
+        run: bash -n bin/install-overdue-profile-response-timer.sh
+
       - name: Check JavaScript syntax
         run: |
           find public/js -type f -name '*.js' -print0 | xargs -0 -n1 node --check
