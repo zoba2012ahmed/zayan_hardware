@@ -79,3 +79,11 @@ Show points gained/lost with reasons, qualifying overdue posts, rating trend, cu
 - Comment safeguards: only one qualifying comment event per member per original post, regardless of comment count. Nested discussion remains unrestricted and comments that do not request owner response do not create response-delay penalties.
 - Community rank thresholds currently configured as 0 / 10 / 30 / 75 / 150 community points for «عضو جديد»، «عضو مشارك»، «عضو متفاعل»، «عضو مميز»، «عضو مؤثر». These thresholds are provisional until product sign-off.
 - The detailed score/points ledger and monthly event trend are private to the account owner. Public profiles show only the current 0–5 stars and (unless hidden) the automatic community rank.
+
+## Final lifecycle clarifications
+- Reply outcomes are changed only by the original post owner after testing. New replies always start as «لم تتم التجربة». «نجح الحل» can be selected only for the already accepted reply; this label alone does not resolve the issue or award the interaction-rating reward.
+- The owner must then use the existing repair-confirmation action and provide the final cause and repair action. Only that owner-confirmed action resolves the issue and records the accepted-solution rating event.
+- Pausing a post blocks new replies, diagnostics, votes, likes, reply-outcome changes, and repair confirmation. Resuming shifts each pending response timer forward by the full paused duration, so paused time does not create a yellow/red indicator or overdue penalty.
+- Closing/resolving a post clears its pending-response flags. Nested discussion replies do not require a separate owner response; only qualifying top-level replies do.
+- Original help posts have their own issue_likes records. Workbench items have their own likes/comments. Both like surfaces feed the same low-weight given/received rating events with reciprocal-pair cooldown, daily caps, and compensating events when a like is removed.
+- A new reply/comment contributes at most one qualifying-comment event per member per original issue or Workbench item. Repeated comments remain allowed but do not multiply rating credit.
