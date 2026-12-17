@@ -328,6 +328,41 @@ final class Issue extends Model
         }
     }
 
+    public static function setReplyOutcome(int $issueId, int $replyId, int $ownerId, string $outcomeStatus): void
+    {
+        $allowed = ['error_found', 'not_solved', 'solution_worked', 'not_tested'];
+        if (!in_array($outcomeStatus, $allowed, true)) throw new \DomainException('invalid_reply_outcome');
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $lock = $pdo->prepare(
+                "SELECT accepted_reply_id FROM issues WHERE id = ? AND user_id = ?
+                 AND status IN ('open','in_progress','awaiting_confirmation') AND paused_at IS NULL
+                 AND deleted_at IS NULL FOR UPDATE"
+            );
+            $lock->execute([$issueId, $ownerId]);
+            $acceptedReplyId = $lock->fetchColumn();
+            if ($acceptedReplyId === false) throw new \DomainException('not_owner_or_closed');
+            if ($outcomeStatus === 'solution_worked' && (int) $acceptedReplyId !== $replyId) {
+                throw new \DomainException('solution_must_be_accepted_first');
+            }
+            $update = $pdo->prepare(
+                'UPDATE issue_replies SET outcome_status = ?, updated_at = UTC_TIMESTAMP()
+                 WHERE id = ? AND issue_id = ? AND deleted_at IS NULL'
+            );
+            $update->execute([$outcomeStatus, $replyId, $issueId]);
+            if ($update->rowCount() < 1) {
+                $exists = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
+                $exists->execute([$replyId, $issueId]);
+                if (!$exists->fetchColumn()) throw new \DomainException('reply_not_in_issue');
+            }
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
     public static function replies(int $issueId, string $sort): array
     {
         $order = match ($sort) {

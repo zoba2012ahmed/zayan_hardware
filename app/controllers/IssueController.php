@@ -565,6 +565,25 @@ final class IssueController extends Controller
         }
         return $this->redirect('/issues/' . $id . '/edit');
     }
+    public function setReplyOutcome(int $id, int $replyId): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.reply-outcome', (int) $user['id'], 20, 600, 40)) return $this->fail('/issues/' . $id, 'حاول مرة أخرى بعد قليل.');
+        $outcome = $this->string('outcome_status');
+        try {
+            Issue::setReplyOutcome($id, $replyId, (int) $user['id'], $outcome);
+            $this->flash('success', 'تم تحديث نتيجة تجربة الرد. تأكيد نجاح الإصلاح يظل إجراءً منفصلًا لصاحب المنشور.');
+        } catch (\DomainException $error) {
+            $message = $error->getMessage() === 'solution_must_be_accepted_first'
+                ? 'اعتمد الرد كحل أولًا قبل تسجيل نجاح التجربة.'
+                : 'لا يمكنك تغيير نتيجة هذا الرد.';
+            $this->flash('error', $message);
+        }
+        return $this->redirect('/issues/' . $id . '#reply-' . $replyId);
+    }
+
     public function like(int $id): Response
     {
         $user = AuthService::user();

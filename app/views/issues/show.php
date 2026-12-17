@@ -280,7 +280,20 @@ foreach ($replies as $reply) {
                                 <span class="muted">تم الاحتفاظ بالردود المرتبطة به للحفاظ على سياق النقاش.</span>
                             </div>
                         </header>
-                        <div class="reply-card__body"><p class="muted">نص التعليق الأصلي لم يعد معروضًا.</p></div>
+    <?php if ($isHelpRequest && $isOwner && !$paused && in_array($issue['status'], ['open', 'in_progress', 'awaiting_confirmation'], true)) : ?>
+                        <form class="reply-outcome-form" method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/outcome">
+                            <?= $csrf() ?>
+                            <label class="sr-only" for="reply-outcome-<?= (int) $reply['id'] ?>">نتيجة تجربة الرد</label>
+                            <select id="reply-outcome-<?= (int) $reply['id'] ?>" name="outcome_status">
+                                <option value="not_tested" <?= ($reply['outcome_status'] ?? 'not_tested') === 'not_tested' ? 'selected' : '' ?>>لم تتم التجربة</option>
+                                <option value="error_found" <?= ($reply['outcome_status'] ?? '') === 'error_found' ? 'selected' : '' ?>>يوجد خطأ</option>
+                                <option value="not_solved" <?= ($reply['outcome_status'] ?? '') === 'not_solved' ? 'selected' : '' ?>>لم ينجح</option>
+                                <option value="solution_worked" <?= ($reply['outcome_status'] ?? '') === 'solution_worked' ? 'selected' : '' ?> <?= (int) ($issue['accepted_reply_id'] ?? 0) === (int) $reply['id'] ? '' : 'disabled' ?>>نجح الحل</option>
+                            </select>
+                            <button class="btn btn--secondary" type="submit">حفظ نتيجة التجربة</button>
+                        </form>
+                    <?php endif; ?>
+                    <div class="reply-card__body"><p class="muted">نص التعليق الأصلي لم يعد معروضًا.</p></div>
                     <?php else : ?>
                     <header class="reply-card__head">
                         <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $reply['username'])) ?>"><img class="avatar avatar-image" src="<?= $e($baseUrl . (!empty($reply['avatar_path']) ? '/avatar/' . (int) $reply['user_id'] : '/assets/avatars/' . rawurlencode((string) ($reply['avatar_key'] ?? 'technician-blue')) . '.svg')) ?>" alt="" width="40" height="40" loading="lazy"></a>
@@ -386,7 +399,7 @@ foreach ($replies as $reply) {
                 $editorValue = ''; $editorMaxLength = 5000; $editorRows = 2; $editorRequired = true; $editorCompact = true;
                 require __DIR__ . '/../partials/content-editor.php';
                 ?>
-<?php if ($isHelpRequest) : ?><label class="field"><span class="field__label">حالة التجربة</span><select class="field__input" name="outcome_status"><option value="not_tested">لم تتم التجربة</option><option value="error_found">يوجد خطأ</option><option value="not_solved">لم ينجح</option><option value="solution_worked">نجح الحل</option></select></label><?php endif; ?>
+
                 <button class="btn btn--primary" type="submit">نشر الرد</button>
             </form>
         <?php elseif (!$currentUser && !$closed) : ?>
