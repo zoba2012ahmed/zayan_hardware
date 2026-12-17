@@ -16,6 +16,8 @@ $responseIndicator = (!$paused && !$closed && in_array($issue['status'], ['open'
 $issueAvatarSrc = !empty($issue['author_avatar_path']) ? '/avatar/' . (int) $issue['user_id'] : '/assets/avatars/' . rawurlencode((string) ($issue['author_avatar_key'] ?? 'technician-blue')) . '.svg';
 $canReply = $currentUser !== null && !$paused && in_array($issue['status'], ['open', 'in_progress'], true);
 $canAcceptSolution = $isHelpRequest && $isOwner && !$paused && empty($issue['accepted_reply_id']) && in_array($issue['status'], ['open', 'in_progress'], true);
+$acceptedReplyOutcome = null;
+foreach ($replies as $candidateReply) if ((int) $candidateReply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) $acceptedReplyOutcome = $candidateReply['outcome_status'] ?? 'not_tested';
 $specializations = [
     'power' => 'Power', 'charging' => 'Charging', 'network' => 'Network',
     'display' => 'Display', 'schematics' => 'Schematics', 'audio' => 'Audio',
@@ -234,16 +236,18 @@ foreach ($replies as $reply) {
         <?php endforeach; ?>
     <?php endif; ?>
 
-    <?php if ($isHelpRequest && $isOwner && !empty($issue['accepted_reply_id']) && !in_array($issue['status'], ['resolved', 'closed_unresolved'], true)) : ?>
+    <?php if ($isHelpRequest && $isOwner && !$paused && !empty($issue['accepted_reply_id']) && !in_array($issue['status'], ['resolved', 'closed_unresolved'], true)) : ?>
         <section class="card repair-confirmation">
             <h2>هل الإصلاح نجح فعلًا؟</h2>
-            <p class="muted">تم اعتماد رد فني. لن يظهر الطلب كـ «تم الحل» إلا بعد تأكيدك نجاح الإصلاح وتوثيق السبب والإجراء.</p>
+            <p class="muted">لن يظهر الطلب كـ «تم الحل» ولن تُحتسب مكافأة نجاح الحل إلا بعد تسجيل «نجح الحل» على الرد المعتمد ثم تأكيدك النهائي.</p>
+            <?php if ($acceptedReplyOutcome === 'solution_worked') : ?>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/confirm-repair" class="issue-form">
                 <?= $csrf() ?>
                 <label class="field"><span class="field__label">السبب النهائي للعطل</span><textarea class="field__input" name="final_cause" minlength="10" maxlength="5000" rows="3" required></textarea></label>
                 <label class="field"><span class="field__label">إجراء الإصلاح الذي نجح</span><textarea class="field__input" name="repair_action" minlength="5" maxlength="5000" rows="3" required></textarea></label>
                 <button class="btn btn--primary" type="submit">تأكيد نجاح الإصلاح</button>
             </form>
+            <?php else : ?><p class="muted">سجّل نتيجة التجربة على الرد المعتمد أولًا. خيار «نجح الحل» متاح لصاحب المنشور فقط.</p><?php endif; ?>
             <details class="repair-confirmation__reject">
                 <summary>الإصلاح لم ينجح</summary>
                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reject-repair" class="issue-form">
