@@ -774,6 +774,19 @@ final class Issue extends Model
             );
             $update->execute([$replyId, $issueId]);
             if ($update->rowCount() !== 1) throw new \DomainException('solution_already_accepted');
+            $pending = $pdo->prepare('SELECT user_id FROM issue_replies WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL ORDER BY created_at ASC LIMIT 1 FOR UPDATE');
+            $pending->execute([$issueId]);
+            $waitingUserId = $pending->fetchColumn();
+            if ($waitingUserId !== false) {
+                $pdo->prepare('UPDATE issue_replies SET requires_owner_response = 0, owner_response_started_at = NULL WHERE issue_id = ? AND requires_owner_response = 1 AND deleted_at IS NULL')->execute([$issueId]);
+                $followUpCap = $pdo->prepare("SELECT COUNT(*) FROM interaction_rating_events WHERE user_id = ? AND event_type = 'owner_follow_up' AND source_type = 'issue' AND source_id = ? AND created_at >= DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 DAY)");
+                $followUpCap->execute([$ownerId, $issueId]);
+                if ((int) $followUpCap->fetchColumn() === 0) InteractionRating::record(
+                    $pdo, $ownerId, (int) $waitingUserId, 'owner_follow_up', 'issue', $issueId,
+                    'issue:' . $issueId . ':owner-follow-up:accept', 0.050,
+                    'تابع صاحب الطلب الرد بتأكيد الحل المقترح'
+                );
+            }
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
