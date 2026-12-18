@@ -4,7 +4,7 @@ declare(strict_types=1);
 /**
  * Local XAMPP database updater.
  *
- * First bootstrap is restricted to the explicitly approved disposable test DB.
+ * The updater is restricted to the single canonical local XAMPP application database.
  * Existing non-empty databases are never imported or reset.
  */
 if (PHP_SAPI !== 'cli') {
@@ -16,21 +16,21 @@ $root = dirname(__DIR__);
 require_once $root . '/app/core/App.php';
 $options = getopt('', ['database:', 'confirm-database:', 'dry-run', 'help']);
 if (isset($options['help'])) {
-    echo "Usage: php bin/db-update.php --database=TEST_DB --confirm-database=TEST_DB [--dry-run]\n";
+    echo "Usage: php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db [--dry-run]\n";
     exit(0);
 }
 
 $databaseName = trim((string) ($options['database'] ?? ''));
 $confirmation = trim((string) ($options['confirm-database'] ?? ''));
-$allowedDatabases = ['zayan_retention_test_20261218_a'];
-$protectedDatabases = ['zayanhardware_db', 'zayan_fresh_install_test_20261218'];
+$allowedDatabases = ['zayanhardware_db'];
+$protectedDatabases = ['mysql', 'information_schema', 'performance_schema', 'sys'];
 
 if ($databaseName === '' || !hash_equals($databaseName, $confirmation)) {
     fwrite(STDERR, "STOP: pass --database and an identical --confirm-database value.\n");
     exit(2);
 }
 if (!in_array($databaseName, $allowedDatabases, true) || in_array($databaseName, $protectedDatabases, true)) {
-    fwrite(STDERR, "STOP: this updater is currently allowlisted for the isolated retention test database only.\n");
+    fwrite(STDERR, "STOP: this updater is allowlisted for zayanhardware_db on the verified local XAMPP instance only.\n");
     exit(2);
 }
 if (preg_match('/^[A-Za-z0-9_]{1,64}$/D', $databaseName) !== 1) {
@@ -120,6 +120,33 @@ try {
     $tableCount = (int) $tableQuery->fetchColumn();
     $schemaFile = $root . '/database/fresh_install.sql';
     if (!is_file($schemaFile) || !is_readable($schemaFile)) throw new RuntimeException('Canonical fresh-install schema is unavailable.');
+    $schemaSql = file_get_contents($schemaFile);
+    if ($schemaSql === false) throw new RuntimeException('Could not read canonical fresh-install schema.');
+    preg_match_all('/^\\s*CREATE\\s+TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?\\s+`?([A-Za-z0-9_]+)`?/im', $schemaSql, $tableMatches);
+    preg_match_all('/^\\s*CREATE\\s+TRIGGER\\s+`?([A-Za-z0-9_]+)`?/im', $schemaSql, $triggerMatches);
+    $expectedTables = array_values(array_unique($tableMatches[1] ?? []));
+    $expectedTriggers = array_values(array_unique($triggerMatches[1] ?? []));
+    if ($expectedTables === []) throw new RuntimeException('Canonical schema contains no detectable CREATE TABLE statements.');
+
+    $verifyCanonicalSchema = static function () use ($pdo, $databaseName, $expectedTables, $expectedTriggers): void {
+        $tableQuery = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> 'schema_update_log' ORDER BY TABLE_NAME");
+        $tableQuery->execute([$databaseName]);
+        $actualTables = array_map('strval', $tableQuery->fetchAll(PDO::FETCH_COLUMN));
+        $expected = $expectedTables;
+        sort($expected, SORT_STRING);
+        if ($actualTables !== $expected) {
+            throw new RuntimeException('Canonical table inventory mismatch. Refusing to mark this database current.');
+        }
+
+        $triggerQuery = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? ORDER BY TRIGGER_NAME');
+        $triggerQuery->execute([$databaseName]);
+        $actualTriggers = array_map('strval', $triggerQuery->fetchAll(PDO::FETCH_COLUMN));
+        $expectedTriggerNames = $expectedTriggers;
+        sort($expectedTriggerNames, SORT_STRING);
+        if ($actualTriggers !== $expectedTriggerNames) {
+            throw new RuntimeException('Canonical trigger inventory mismatch. Refusing to mark this database current.');
+        }
+    };
 
     if ($tableCount === 0) {
         if (isset($options['dry-run'])) {
@@ -131,9 +158,9 @@ try {
         $runSql($schemaFile, $databaseName);
         $tableQuery->execute([$databaseName]);
         $tableCount = (int) $tableQuery->fetchColumn();
-        if ($tableCount < 37) throw new RuntimeException("Fresh schema verification failed: {$tableCount} tables found; expected at least 37.");
+        if ($tableCount !== count($expectedTables)) throw new RuntimeException("Fresh schema verification failed: {$tableCount} application tables found; expected " . count($expectedTables) . '.');
         echo "[PASS] Fresh schema imported ({$tableCount} tables).\n";
-    } elseif ($tableCount < 37) {
+    } elseif ($tableCount < count($expectedTables)) {
         throw new RuntimeException("Refusing to update a partial/non-empty schema ({$tableCount} tables). No SQL was applied.");
     } else {
         echo "[PASS] Existing schema detected ({$tableCount} tables); fresh-install SQL was not replayed.\n";
@@ -161,6 +188,7 @@ try {
             $check->execute([$databaseName, $table]);
             if ((int) $check->fetchColumn() !== 1) throw new RuntimeException("Schema baseline check failed: missing {$table}.");
         }
+        $verifyCanonicalSchema();
         if (!isset($options['dry-run'])) {
             $pdo->prepare("INSERT INTO `{$databaseName}`.schema_update_log (update_id, checksum) VALUES (?, ?)")->execute([$baseline, hash_file('sha256', $schemaFile)]);
         }
@@ -211,6 +239,7 @@ try {
         }
     }
 
+    if (!isset($options['dry-run'])) $verifyCanonicalSchema();
     echo "DATABASE UPDATE CHECK PASSED for {$databaseName} on XAMPP " . (string) $identity['version'] . ".\n";
     $pdo->query("SELECT RELEASE_LOCK(" . $pdo->quote($lockName) . ")");
     @unlink($optionFile);
