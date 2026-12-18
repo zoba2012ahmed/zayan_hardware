@@ -19,7 +19,11 @@ if [[ -n "$(git status --porcelain)" ]]; then
   exit 2
 fi
 
-command -v php >/dev/null 2>&1 || { echo "STOP: PHP CLI is required."; exit 2; }
+PHP_BIN="/opt/lampp/bin/php"
+if [[ ! -x "$PHP_BIN" ]]; then
+  echo "STOP: XAMPP PHP CLI was not found at $PHP_BIN."
+  exit 2
+fi
 command -v git >/dev/null 2>&1 || { echo "STOP: Git is required."; exit 2; }
 
 echo "===== UPDATE SOURCE FROM GITHUB MAIN ====="
@@ -27,7 +31,7 @@ git pull --ff-only origin main
 
 echo
 echo "===== CHECK LOCAL XAMPP DATABASE UPDATE PLAN ====="
-php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db --dry-run
+$PHP_BIN bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db --dry-run
 
 echo
 echo "===== APPLY REVIEWED LOCAL DATABASE UPDATES ====="
