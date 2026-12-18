@@ -45,9 +45,9 @@
   - Add automated coverage for dry-run, target/server refusal, clean bootstrap, schema mismatch, backup failure, checksum drift, and repeat execution.
   - Provide one documented local update command only after lint and disposable MySQL/MariaDB integration tests pass.
 - **Dependencies:** Exact local XAMPP target verification, canonical schema review, and updater integration tests.
-- **Affected Files:** `bin/db-update.php`, `database/fresh_install.sql`, `database/updates/README.md`, `database/FRESH_INSTALL.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `PLAN.md`, updater tests.
+- **Affected Files:** `bin/db-update.php`, `database/fresh_install.sql`, `database/updates/README.md`, `database/FRESH_INSTALL.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `bin/update-local.sh`, `PLAN.md`, updater tests.
 - **Test Results:** Source updated to allow only `zayanhardware_db` and compare exact 37-table / 29-trigger inventories parsed from the current canonical schema. These are source-level checks only; PHP lint, automated updater tests, disposable MySQL/MariaDB integration, XAMPP execution, and backup/restore verification remain NOT RUN.
-- **Commit/PR:** `feat/local-database-update-20261218`; PR #11 (draft, open): https://github.com/zoba2012ahmed/zayan_hardware/pull/11. Latest known updater hardening commit: `c923ebc04b108087740075bfbd070d566853ce46`.
+- **Commit/PR:** `feat/local-database-update-20261218`; PR #11 (draft, open): https://github.com/zoba2012ahmed/zayan_hardware/pull/11. Latest updater target-guard commit: `12c557b905b3ac4c0e5c28fba484eb422b994d4c`; one-command local update script: `bin/update-local.sh`.
 - **Implementation Notes:** CLI-only; verifies XAMPP basedir/datadir, uses a private temporary MySQL option file, takes private mysqldump backups, and checksum-pins updates. This remains a review candidate and must not be run against the application database until all release gates pass.
 
 ### PROFILE-WORKSHOP-001 — Member profiles, workshop portfolio, ratings and reputation display
