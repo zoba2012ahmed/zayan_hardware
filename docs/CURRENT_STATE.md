@@ -1,3 +1,12 @@
+## 2026-12-18 — Local XAMPP update workflow proposal
+
+- Intended source of truth: GitHub `main` contains application code, the canonical `database/fresh_install.sql`, and reviewed forward SQL files under `database/updates/`.
+- The live database remains local to XAMPP and is named `zayanhardware_db`; GitHub is not a database host.
+- PR #11 consolidates the member/workshop profile feature and the local database updater proposal. It is draft/open and not merged.
+- The updater now targets only `zayanhardware_db`, verifies XAMPP identity, and compares the exact 37-table / 29-trigger inventory parsed from the canonical schema. It takes a backup before each pending forward update.
+- Release gates still open: PHP lint, updater regression tests, disposable MySQL/MariaDB integration, backup/restore verification, and owner-local XAMPP/browser checks. No local database or filesystem reset has been performed by the GitHub integration.
+- Next: add and run focused updater tests on disposable databases, inspect the full PR diff, then merge only after all checks pass.
+
 ## 2026-12-18 — Local integration checkpoint and retention-test correction
 
 - Owner verified the local checkout at `/opt/lampp/htdocs/zayan_community`, branch `feat/member-workshop-profiles-20261218`, tracking the matching origin branch.
