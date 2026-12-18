@@ -1,21 +1,13 @@
-# Versioned database updates
+# Forward database updates
 
-The canonical baseline remains `database/fresh_install.sql`. New schema changes may be delivered as reviewed, sequential SQL update files in this directory.
+This directory contains forward-only SQL updates for the local XAMPP application database `zayanhardware_db`.
 
-## Naming and execution
+- Keep `database/fresh_install.sql` as the only canonical clean-install schema.
+- Name each update `YYYYMMDD_HHMMSS_short_description.sql`.
+- Each update must move an already-installed supported schema toward the current canonical schema.
+- Never modify an update after it may have been applied. The updater pins SHA-256 checksums in `schema_update_log`.
+- The local updater backs up the target with XAMPP `mysqldump` before each pending SQL file.
+- Test changes against disposable MySQL/MariaDB databases and verify the resulting table/trigger inventory before merging to `main`.
+- Never put credentials, dumps, real user data, or local logs in this directory or GitHub.
 
-- Name each file `YYYYMMDD_HHMMSS_short_description.sql`.
-- Files are applied in lexical order by `php bin/db-update.php`.
-- The updater records each filename and SHA-256 checksum in `schema_update_log`.
-- Never edit a file after it has been applied. Add a new update file instead.
-- Keep each update focused and compatible with MySQL 8.0+ and MariaDB 10.4+.
-- Avoid destructive table/database operations. Any operation that can remove or rewrite user data requires a separately reviewed recovery plan and explicit owner approval.
-- SQL is executed by the local MySQL client so supported client directives and multi-statement files are handled consistently.
-
-## Baseline
-
-A new empty, allowlisted local test database is initialized from `../fresh_install.sql`. A pre-existing non-empty database is never re-imported. The updater verifies key canonical tables before recording the baseline.
-
-## Safety
-
-The current updater allowlist contains only `zayan_retention_test_20261218_a`. It explicitly refuses `zayanhardware_db` and the accumulated legacy test database. Expand the allowlist only after reviewing the exact local target and updating the tests/documentation. Do not put credentials or private data in this directory.
+The live database remains local to XAMPP. See [Local XAMPP database updates](../../docs/LOCAL_DATABASE_UPDATE.md).
