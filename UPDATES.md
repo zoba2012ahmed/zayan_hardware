@@ -1,3 +1,11 @@
+## 2026-12-18 — Local XAMPP updater hardening proposal
+
+- Restricted `bin/db-update.php` to the canonical local application database `zayanhardware_db`; it rejects other database names and still verifies the XAMPP basedir/datadir.
+- Added exact schema inventory validation based on the canonical SQL: 37 application tables and 29 triggers. The internal `schema_update_log` ledger is excluded from the application-table comparison.
+- Updated fresh-install, migration-readiness, updater, and README documentation to describe GitHub as the source of schema/forward SQL and XAMPP as the local database runtime.
+- Added PR #11 to consolidate this work toward `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/11.
+- Verification: source files were read back from GitHub and the canonical SQL was parsed to confirm 37 unique table declarations and 29 unique trigger declarations. PHP lint, updater regression tests, disposable MySQL/MariaDB integration, XAMPP execution, and backup/restore tests have NOT been run. Do not use the updater yet.
+
 ## 2026-12-18 — Correct account-retention attachment regression assertion
 
 - **Type:** Test / Documentation
