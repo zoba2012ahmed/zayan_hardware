@@ -1,0 +1,38 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || {
+  echo "STOP: run this command inside the Zayan Hardware Git repository."
+  exit 2
+}
+cd "$ROOT"
+
+BRANCH="$(git branch --show-current)"
+if [[ "$BRANCH" != "main" ]]; then
+  echo "STOP: local updates are supported only from main (current: $BRANCH)."
+  exit 2
+fi
+
+if [[ -n "$(git status --porcelain)" ]]; then
+  echo "STOP: local tracked/untracked changes exist. Commit or safely preserve them before updating."
+  git status --short
+  exit 2
+fi
+
+command -v php >/dev/null 2>&1 || { echo "STOP: PHP CLI is required."; exit 2; }
+command -v git >/dev/null 2>&1 || { echo "STOP: Git is required."; exit 2; }
+
+echo "===== UPDATE SOURCE FROM GITHUB MAIN ====="
+git pull --ff-only origin main
+
+echo
+echo "===== CHECK LOCAL XAMPP DATABASE UPDATE PLAN ====="
+php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db --dry-run
+
+echo
+echo "===== APPLY REVIEWED LOCAL DATABASE UPDATES ====="
+php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db
+
+echo
+echo "LOCAL UPDATE FINISHED. Source branch: main"
+git log -1 --oneline
