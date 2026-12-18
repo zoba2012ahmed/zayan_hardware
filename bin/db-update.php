@@ -13,6 +13,7 @@ if (PHP_SAPI !== 'cli') {
 }
 
 $root = dirname(__DIR__);
+require_once $root . '/app/core/App.php';
 $options = getopt('', ['database:', 'confirm-database:', 'dry-run', 'help']);
 if (isset($options['help'])) {
     echo "Usage: php bin/db-update.php --database=TEST_DB --confirm-database=TEST_DB [--dry-run]\n";
@@ -107,6 +108,8 @@ try {
     if (!$databaseExists) {
         if (isset($options['dry-run'])) {
             echo "[DRY RUN] Would create empty database {$databaseName} and import canonical schema.\n";
+            @unlink($optionFile);
+            $pdo->query("SELECT RELEASE_LOCK(" . $pdo->quote($lockName) . ")");
             exit(0);
         }
         $pdo->exec("CREATE DATABASE `{$databaseName}` CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci");
@@ -121,6 +124,8 @@ try {
     if ($tableCount === 0) {
         if (isset($options['dry-run'])) {
             echo "[DRY RUN] Would import database/fresh_install.sql into empty {$databaseName}.\n";
+            @unlink($optionFile);
+            $pdo->query("SELECT RELEASE_LOCK(" . $pdo->quote($lockName) . ")");
             exit(0);
         }
         $runSql($schemaFile, $databaseName);
@@ -136,16 +141,20 @@ try {
 
     $ledgerExists = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'schema_update_log'");
     $ledgerExists->execute([$databaseName]);
-    $pdo->exec("CREATE TABLE IF NOT EXISTS `{$databaseName}`.schema_update_log (
+    $hasLedger = (int) $ledgerExists->fetchColumn() === 1;
+    if (!$hasLedger && !isset($options['dry-run'])) {
+        $pdo->exec("CREATE TABLE `{$databaseName}`.schema_update_log (
         update_id VARCHAR(120) NOT NULL PRIMARY KEY,
         checksum CHAR(64) NOT NULL,
         applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
     ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci");
+        $hasLedger = true;
+    }
 
     $baseline = 'fresh_install_v1';
     $baselineCheck = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
-    $baselineCheck->execute([$baseline]);
-    if ($baselineCheck->fetchColumn() === false) {
+    if ($hasLedger) $baselineCheck->execute([$baseline]);
+    if (!$hasLedger || $baselineCheck->fetchColumn() === false) {
         $canonicalTables = ['users', 'issues', 'issue_likes', 'reputation_events', 'account_deletion_requests', 'security_audit_logs'];
         foreach ($canonicalTables as $table) {
             $check = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?");
@@ -166,6 +175,7 @@ try {
         if (preg_match('/^\d{8}_\d{6}_[a-z0-9_]+$/D', $id) !== 1) throw new RuntimeException("Invalid update filename: {$id}");
         $checksum = hash_file('sha256', $file);
         $check = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
+        if (!$hasLedger) { $pending[] = [$id, $file, $checksum]; continue; }
         $check->execute([$id]);
         $appliedChecksum = $check->fetchColumn();
         if ($appliedChecksum !== false) {
