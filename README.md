@@ -16,6 +16,7 @@ PHP 8.2+ MVC + MySQL. Document root must be `public/`.
 5. **[Architecture and dependency map](docs/architecture-code-map.md)** — how requests flow through routes, controllers, services, models, database, views, and frontend.
 6. **[AI start prompt](docs/AI_START_PROMPT.md)** — short reusable prompt for opening a new AI conversation.
 7. [Fresh database install](database/FRESH_INSTALL.md) — create the complete schema using one SQL file (`database/fresh_install.sql`).
+8. [Local XAMPP database updates](docs/LOCAL_DATABASE_UPDATE.md) — apply reviewed forward SQL updates to the local `zayanhardware_db` database.
 8. [Three-phase completion plan](docs/COMPLETION_PLAN.md) — phase scope, acceptance criteria, and remaining release gates.
 9. [POST route security matrix](docs/SECURITY_POST_ROUTE_MATRIX.md) — CSRF, guest access, and authorization review for every POST endpoint.
 10. [Admin database diagnostics](docs/ADMIN_DATABASE_DIAGNOSTICS.md) — read-only checks and clean-install safety boundary.
