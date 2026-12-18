@@ -57,6 +57,10 @@ try {
     }
 
     $config = require $root . '/config/database.php';
+    $configuredDatabase = (string) ($config['name'] ?? '');
+    if (!hash_equals($databaseName, $configuredDatabase)) {
+        throw new RuntimeException('The confirmed updater target must match DB_NAME in the private local .env file.');
+    }
     $host = (string) ($config['host'] ?? '127.0.0.1');
     $port = (int) ($config['port'] ?? 3306);
     $user = (string) ($config['user'] ?? '');
