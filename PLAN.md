@@ -1,6 +1,6 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-18.
 > Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
@@ -279,3 +279,15 @@
 ## 12. Next Priority
 
 Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
+
+
+### DB-UPDATE-ISOLATION-001 — Isolate and harden the local XAMPP database updater
+- **Description:** Rebuild the database-updater proposal on a clean branch from the current `main`, separate from unrelated application/profile changes, and fix source-reviewed safety defects before runtime testing.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** The branch is based directly on current `main`; only database-updater files and directly related documentation/PLAN changes are included; updater handles an existing canonical schema without a ledger (including dry-run) without preparing SQL against a missing table; backup files are private before dump data is written; XAMPP PHP is used consistently; PHP lint, shell syntax, disposable MySQL/MariaDB integration, refusal cases, and backup/restore tests pass before merge.
+- **Dependencies:** GitHub source access; local XAMPP/MariaDB runtime for final integration and backup/restore verification.
+- **Affected Files:** `bin/db-update.php`, `bin/update-local.sh`, `database/updates/README.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `PLAN.md`.
+- **Test Results:** Source-level review identified two prepare-before-ledger-existence defects and a backup-permission window. Fixes are being applied on the isolated branch. No runtime tests or database operations have been executed in this environment.
+- **Commit/PR:** Branch `feat/isolated-local-db-updater-20261218`; PR not yet opened.
+- **Implementation Notes:** The original PR #11 branch is 117 commits ahead of main and mixes unrelated application/profile changes. This task intentionally starts from main and does not copy those changes or alter `database/fresh_install.sql`. The updater remains a review candidate until disposable database and XAMPP tests pass.
