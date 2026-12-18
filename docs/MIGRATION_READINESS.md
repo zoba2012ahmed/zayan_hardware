@@ -2,33 +2,36 @@
 
 ## Current architecture
 
-Zayan Hardware is treated as a greenfield pre-launch application. The repository has one authoritative schema definition:
+Zayan Hardware has one authoritative clean-install schema and a controlled local update path:
 
-- `database/fresh_install.sql` — complete schema for a newly created empty database.
+- `database/fresh_install.sql` — complete canonical schema for a new empty database.
+- `database/updates/*.sql` — forward-only, checksum-pinned updates for existing local installations.
+- `bin/db-update.php` — CLI-only updater for the single local XAMPP application database, `zayanhardware_db`.
 
-The numbered historical SQL directory, managed-migration directory, migration ledger, CLI migration runner, and browser migration-file viewer have been retired. There is no incremental migration queue and the application never executes schema SQL automatically.
+The updater verifies the XAMPP server identity, requires an explicit database confirmation, takes a private `mysqldump` backup before each pending SQL update, and records applied update IDs/checksums in `schema_update_log`. It rejects remote servers, unexpected database names, partial schemas, and modified applied SQL files. It never drops or truncates a database.
 
 ## Making a schema change
 
-1. Update the canonical `database/fresh_install.sql` directly.
-2. Update the database integration workflow and fixtures when schema expectations change.
-3. Test the full schema on disposable MySQL 8.0 and supported MariaDB versions.
-4. Inspect the changed SQL, foreign keys, indexes, triggers, and constraints.
-5. Update the setup and architecture documentation.
-6. Merge only after review and passing CI.
+1. Update `database/fresh_install.sql` so new installations receive the complete current schema.
+2. Add a forward-only SQL file under `database/updates/` named `YYYYMMDD_HHMMSS_short_description.sql`.
+3. Update disposable database fixtures/inventory and updater regression tests.
+4. Test clean installation and upgrade paths on disposable MySQL 8.0 and supported MariaDB versions.
+5. Inspect SQL, foreign keys, indexes, triggers, constraints, data effects, and backup/restore behavior.
+6. Update setup documentation, `UPDATES.md`, `docs/CURRENT_STATE.md`, and `PLAN.md`.
+7. Merge to `main` only after review and passing verification.
 
-For an existing local database, do not attempt to upgrade it by replaying old SQL. Create a separate empty database, import the current complete schema, update the local `.env` to that exact database, and verify the application. The owner has authorized a clean reset of the pre-launch local XAMPP data after exact target verification.
+Never edit a forward SQL file after it may have been applied. Add a new forward update instead. Normal HTTP requests must never execute schema SQL.
 
-## Existing database and production boundary
+## Local pre-launch reset
 
-A non-empty database is not a valid target for `fresh_install.sql`. Do not infer that it is disposable from its name, contents, or environment variables. Confirm the exact host, port, database name, and local project path before any destructive local reset.
+The owner explicitly authorizes replacing the current pre-launch local experimental XAMPP database. Before any destructive reset, verify the exact project checkout, the active `DB_NAME`, host/port, and MariaDB's XAMPP basedir/datadir. Only the local `zayanhardware_db` target is in scope. Preserve XAMPP system databases and never apply this permission to hosted/shared/production databases or future customer data.
 
-The owner explicitly authorizes dropping/replacing the current pre-launch local experimental database and recreating it from the canonical `database/fresh_install.sql`; preserving the old experimental rows is not required. This permission is restricted to the local development database only. Verify the exact local project path, DB host/port, and active `DB_NAME` before executing; never infer disposability from the name alone, and stop on ambiguity. This is not authorization to modify hosted/shared/production databases or future customer data. No production migration or automatic database mutation is part of this project workflow.
+The updater itself is non-destructive. A reset is a separate, explicit local setup operation; after the empty database is created, the updater imports the canonical fresh-install schema. Do not run `fresh_install.sql` against a non-empty database.
 
 ## Security and integrity
 
-- Keep database credentials in private environment configuration.
+- Keep database credentials in private `.env`; never print or commit them.
 - Keep browser database diagnostics read-only.
-- Keep authentication, authorization, CSRF, rate limiting, FK integrity, physical-delete protection, and audit constraints in the canonical schema.
+- Preserve authentication, authorization, CSRF, rate limiting, FK integrity, physical-delete protection, and audit constraints.
 - Keep private uploads and logs outside the public document root.
-- Never run the fresh-install SQL against a non-empty schema.
+- Treat GitHub as source control for schema/SQL files, not as a database host.
