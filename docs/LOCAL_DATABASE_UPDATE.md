@@ -30,11 +30,10 @@ The updater itself is intentionally non-destructive; it is not the database rese
 From the project root, after pulling the reviewed `main` branch:
 
 ```bash
-php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db --dry-run
-php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db
+bash bin/update-local.sh
 ```
 
-The first command lists pending work. The second backs up and applies pending SQL. The command requires CLI PHP, PDO MySQL, and XAMPP's `mysql` and `mysqldump` clients.
+The script requires the checkout to be on a clean `main` branch, fast-forward pulls from `origin/main`, displays the database dry-run, and then applies pending SQL. It requires CLI PHP, PDO MySQL, Git, and XAMPP's `mysql` and `mysqldump` clients. If the working tree is not clean or the branch is not `main`, it stops without updating.
 
 ## Adding a schema change
 
