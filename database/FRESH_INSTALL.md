@@ -33,11 +33,13 @@ Use the exact database name selected in step 1. The CLI independently verifies t
 
 ## Schema lifecycle
 
-- `database/fresh_install.sql` is the only canonical schema source.
-- Numbered incremental migration files, managed migration manifests, and the migration runner are retired.
-- Schema changes are made directly to the canonical fresh-install SQL and verified against disposable MySQL/MariaDB databases before merging.
-- To adopt a schema change locally, create a separate empty database and import the updated complete schema. Never run the file against an existing non-empty database.
-- No application code automatically executes SQL or alters the connected database.
+- `database/fresh_install.sql` is the only canonical clean-install schema.
+- Forward-only, checksum-pinned SQL updates live in `database/updates/` and are applied locally by the CLI-only `bin/db-update.php` updater after a verified backup.
+- Every schema change updates the canonical fresh-install SQL and includes a forward SQL update for already-installed local databases.
+- Test schema changes against disposable MySQL/MariaDB databases before merging to `main`.
+- The updater only targets the verified local XAMPP database `zayanhardware_db`; it refuses other database names and remote/non-XAMPP servers.
+- The updater never drops, truncates, or recreates a non-empty database. A missing/empty target may be initialized from the canonical schema. A mismatched non-empty schema is rejected.
+- Normal web requests never execute schema SQL; database changes require the explicit local CLI command documented in `docs/LOCAL_DATABASE_UPDATE.md`.
 
 ## Safety
 
