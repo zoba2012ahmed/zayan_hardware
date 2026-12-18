@@ -33,7 +33,7 @@ From the project root, after pulling the reviewed `main` branch:
 bash bin/update-local.sh
 ```
 
-The script requires the checkout to be on a clean `main` branch, fast-forward pulls from `origin/main`, displays the database dry-run, and then applies pending SQL. It requires CLI PHP, PDO MySQL, Git, and XAMPP's `mysql` and `mysqldump` clients. If the working tree is not clean or the branch is not `main`, it stops without updating.
+The script requires the checkout to be on a clean `main` branch, fast-forward pulls from `origin/main`, displays the database dry-run, and then applies pending SQL. It requires XAMPP PHP at `/opt/lampp/bin/php` with PDO MySQL enabled, Git, and XAMPP's `mysql` and `mysqldump` clients. If the working tree is not clean or the branch is not `main`, it stops without updating.
 
 ## Adding a schema change
 
