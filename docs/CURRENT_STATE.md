@@ -1,3 +1,13 @@
+## 2026-12-18 — Local integration checkpoint and retention-test correction
+
+- Owner verified the local checkout at `/opt/lampp/htdocs/zayan_community`, branch `feat/member-workshop-profiles-20261218`, tracking the matching origin branch.
+- Owner explicitly authorized the reset of the local experimental DB; `127.0.0.1:3306/zayanhardware_db` was dropped/recreated and `database/fresh_install.sql` imported. Verification reported 37 tables. This was a local development DB only; no hosted/shared/production DB or private media was targeted.
+- Owner ran `bin/test-local-db.sh`: PHP syntax, JavaScript syntax, fresh schema, Git whitespace, repository and MariaDB basic checks passed. Integration tests 1–9 passed; test 10 (`account-retention-integration.php`) failed at an absolute table-count assertion after correctly receiving the expected cross-conversation rejection.
+- GitHub branch correction commit `3e0b4e5f1f64b613b990b65c7847797a9a05fe9b` changes that regression to capture the existing `help_request_attachments` count before the rejected operation and assert the count remains unchanged. This avoids assuming the whole table contains exactly one row.
+- PLAN and UPDATES record the diagnosis. The corrected test and complete integration suite have **not yet been rerun**. No fix, full-suite pass, browser/mobile acceptance, PR, merge, or deployment is claimed.
+- Local working tree currently contains owner-local modifications/untracked files observed by `git status`; they were not overwritten or copied to GitHub.
+- Next: pull the GitHub correction without overwriting local changes, rerun `bin/test-local-db.sh`, then proceed to browser/mobile acceptance if the suite passes.
+
 ## 2026-12-18 — Local experimental database reset authorization reconfirmed
 
 - Owner explicitly authorizes dropping/replacing the current pre-launch local experimental database and creating a fresh one from the canonical `database/fresh_install.sql`; preserving old experimental rows is not required.
