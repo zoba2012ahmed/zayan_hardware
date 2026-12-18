@@ -1,3 +1,15 @@
+## 2026-12-18 — Correct account-retention attachment regression assertion
+
+- **Type:** Test / Documentation
+- **Summary:** Corrected the cross-conversation attachment regression so it compares the attachment-row count before and after the rejected association, instead of assuming the entire table contains exactly one row. The production `HelpRequest::addAttachment()` implementation already uses a constrained `INSERT … SELECT` and raises `attachment_message_mismatch` when no matching conversation/message row can be inserted.
+- **Code areas:** `tests/php/account-retention-integration.php`.
+- **Database:** No schema change. The owner separately reset only the authorized local experimental database `127.0.0.1:3306/zayanhardware_db` from `database/fresh_install.sql`; the import verification reported 37 tables.
+- **Safety:** No production/shared database or private media was touched. Existing owner-local working-tree modifications were preserved and not copied to GitHub.
+- **Verification:** Owner's local run of `bin/test-local-db.sh` reported basic PHP/JS/schema checks passing and integration tests 1–9 passing; test 10 failed on the absolute count assertion. The corrected regression and full suite have not yet been rerun. No full-suite pass is claimed.
+- **Git:** Commit `3e0b4e5f1f64b613b990b65c7847797a9a05fe9b` on `feat/member-workshop-profiles-20261218`.
+- **Documentation:** `PLAN.md` and `docs/CURRENT_STATE.md`.
+- **Status:** Regression correction committed on the feature branch; pending local rerun. No PR, merge, or deployment.
+
 ## 2026-12-18 — Owner authorization: replace the local experimental database
 
 - The owner explicitly reconfirmed that the current pre-launch local experimental database may be dropped/replaced and recreated from `database/fresh_install.sql`; preserving its old experimental rows is not required.
