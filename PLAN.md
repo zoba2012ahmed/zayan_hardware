@@ -33,22 +33,22 @@
 ## 4. Active Tasks
 
 ### DB-UPDATE-LOCAL-001 — Guarded local XAMPP schema updater
-- **Description:** Provide a repository-managed, local-only command that bootstraps an explicitly allowlisted disposable test database from the canonical fresh-install SQL and applies future checksum-pinned SQL updates after a verified backup. This is a newly requested workflow and supersedes the older no-runner decision only within the approved local test-database scope; it does not authorize the application database.
+- **Description:** Provide one repository-managed local command that initializes and updates the canonical XAMPP application database from GitHub-controlled schema and forward SQL files.
 - **Priority:** P1
 - **State:** IN PROGRESS
 - **Acceptance Criteria:**
-  - Preserve `database/fresh_install.sql` as the sole canonical fresh-install schema; do not fork duplicate schema definitions.
-  - Permit only the exact disposable test database `zayan_retention_test_20261218_a`; explicitly refuse `zayanhardware_db` and the contaminated legacy test database.
-  - Verify local XAMPP MariaDB identity, require an explicit target confirmation, and never drop/recreate/truncate any database.
-  - Import the canonical schema only into a missing or truly empty allowlisted database; refuse partial non-empty schemas.
-  - Back up before each pending incremental SQL file, record update ID and SHA-256 checksum, and reject modified previously applied updates.
-  - Add automated tests for dry-run, allowlist/protected-target refusal, empty bootstrap, existing-schema baseline, backup failure, update checksum drift, and repeat execution.
-  - Update README/runbook/PLAN and provide a single safe local update command only after tests pass.
-- **Dependencies:** Review current XAMPP configuration, canonical schema, local DB identity, current working tree, and migration-retirement decision; preserve all local changes.
-- **Affected Files:** `bin/db-update.php`, `database/updates/README.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `PLAN.md`, future updater tests.
-- **Test Results:** GitHub source files were created and read back successfully. No PHP lint, updater integration test, local XAMPP execution, backup/restore verification, or GitHub Actions run has been performed. Do not run against any local DB yet. Code review identified that the updater must be validated and hardened before use.
-- **Commit/PR:** Branch `feat/local-database-update-20261218`; commits `4a5d29b1eef33394ee8884d4a821bc297e5d14f1` and `7e96800ef9d69ed010a451f81e7080948dfa263a`; no PR opened or merge performed.
-- **Implementation Notes:** The updater is CLI-only, checks the XAMPP basedir/datadir, uses a private temporary MySQL option file, and has an explicit database allowlist. It reuses `database/fresh_install.sql` and expects sequential SQL files in `database/updates/`. The initial implementation is a review candidate, not a verified tool. Existing application DB access remains intentionally blocked.
+  - Keep `database/fresh_install.sql` as the sole clean-install schema and `database/updates/*.sql` as immutable forward-only updates.
+  - Permit only `zayanhardware_db` on the verified local XAMPP MariaDB instance; refuse system databases, all other database names, and remote/non-XAMPP servers.
+  - Import the canonical schema only into a missing or empty target; never drop, truncate, or replay fresh-install SQL over a non-empty database.
+  - Verify the exact canonical application-table and trigger inventories, not a minimum table count or a small sample of tables.
+  - Back up before every pending update, record update ID and SHA-256 checksum, and reject modified previously applied updates.
+  - Add automated coverage for dry-run, target/server refusal, clean bootstrap, schema mismatch, backup failure, checksum drift, and repeat execution.
+  - Provide one documented local update command only after lint and disposable MySQL/MariaDB integration tests pass.
+- **Dependencies:** Exact local XAMPP target verification, canonical schema review, and updater integration tests.
+- **Affected Files:** `bin/db-update.php`, `database/fresh_install.sql`, `database/updates/README.md`, `database/FRESH_INSTALL.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `PLAN.md`, updater tests.
+- **Test Results:** Source updated to allow only `zayanhardware_db` and compare exact 37-table / 29-trigger inventories parsed from the current canonical schema. These are source-level checks only; PHP lint, automated updater tests, disposable MySQL/MariaDB integration, XAMPP execution, and backup/restore verification remain NOT RUN.
+- **Commit/PR:** `feat/local-database-update-20261218`; PR #11 (draft, open): https://github.com/zoba2012ahmed/zayan_hardware/pull/11. Latest known updater hardening commit: `c923ebc04b108087740075bfbd070d566853ce46`.
+- **Implementation Notes:** CLI-only; verifies XAMPP basedir/datadir, uses a private temporary MySQL option file, takes private mysqldump backups, and checksum-pins updates. This remains a review candidate and must not be run against the application database until all release gates pass.
 
 ### PROFILE-WORKSHOP-001 — Member profiles, workshop portfolio, ratings and reputation display
 - **Description:** Extend the existing public member profile with a distinct “طاولتي” workshop portfolio for image-first work samples, comments and likes; expose the member's technical specialization publicly; introduce a consistent public, system-calculated five-star reputation score; and present contributions/reputation according to the owner's confirmed profile decisions.
@@ -290,7 +290,7 @@
 - Default Git workflow is a dedicated feature branch. For MIG-OPEN-001 only, the owner explicitly overrode that rule and requested direct commits to `main`; do not generalize this one-task override to future work.
 - Never overwrite owner-local changes or delete workspace folders before inventory, reconciliation, and verified archive.
 - Keep secrets in local environment only; commit only safe templates.
-- New owner request (2026-12-18): manage schema source and reviewed forward SQL updates in GitHub, then apply them locally to XAMPP with a single controlled command. Initial implementation is restricted to the isolated test database; the canonical fresh-install SQL remains the sole schema baseline. This scoped decision supersedes the earlier no-runner decision only after DB-UPDATE-LOCAL-001 passes review and tests; it does not authorize the application DB.
+- Owner request (2026-12-18): GitHub `main` is the source of truth for code, canonical schema, and forward SQL updates; the live database remains local to XAMPP. The local updater is restricted to `zayanhardware_db`, requires exact XAMPP identity, and is non-destructive. No updater is considered ready until automated tests and disposable database integration pass.
 - Owner-approved local experimental DB replacement is allowed only after exact target verification; no destructive operations against hosted/shared/production data.
 
 ## 10. Testing & Verification
