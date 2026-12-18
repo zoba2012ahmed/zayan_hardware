@@ -183,6 +183,10 @@
 - **Commit/PR:** None.
 - **Implementation Notes:** Do not delete folders during initial inventory or reconciliation.
 
+## 5. Backlog
+
+- No additional backlog items are approved beyond the active tasks. Keep future feature requests and defects here with the required task fields; do not create parallel task ledgers.
+
 ## 6. Bugs & Technical Debt
 
 - **DB-name drift:** Tracked default and sample environment previously used `zayan_hardware`; primary defaults were changed on the current branch, but full-tree/local audit remains pending.
@@ -285,7 +289,7 @@
 ## 9. Technical Decisions
 
 - Canonical GitHub repository: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` (verified against the connected GitHub account and merged PR history on 2026-11-03). Historical references to `zayanfordesign/ZayanHardwareWebsite` are stale and superseded.
-- Official local folder, per owner: `/opt/lampp/htdocs/zayan_hardware`.
+- Active local checkout observed on 2026-12-18: `/opt/lampp/htdocs/zayan_community`. Reconfirm the path after the clean reinstall before any destructive operation.
 - Canonical database name requested by owner: `zayanhardware_db`.
 - Default Git workflow is a dedicated feature branch. For MIG-OPEN-001 only, the owner explicitly overrode that rule and requested direct commits to `main`; do not generalize this one-task override to future work.
 - Never overwrite owner-local changes or delete workspace folders before inventory, reconciliation, and verified archive.
@@ -300,7 +304,7 @@
 - Graphify dependency graph passed: GitHub Actions run `49201991857`.
 - Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
 - Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
-- XAMPP database identity, local `.env`, upload root, browser behavior, and local reset have not been verified or changed.
+- Main baseline verification above applies only to its recorded 36-table commit. The current feature branch canonical schema has 37 application tables and 29 triggers (source-parsed); the new updater and feature branch have no PHP lint, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
@@ -317,4 +321,4 @@
 
 ## 12. Next Priority
 
-Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
+Next priority: complete updater regression tests and disposable MySQL/MariaDB integration for PR #11, review the full profile/security diff, then merge to `main` only after all release gates pass. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
