@@ -34,8 +34,16 @@ echo "===== CHECK LOCAL XAMPP DATABASE UPDATE PLAN ====="
 $PHP_BIN bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db --dry-run
 
 echo
+echo "===== CONFIRM LOCAL DATABASE UPDATE ====="
+read -r -p "Type zayanhardware_db to apply updates to the verified local XAMPP database: " DB_CONFIRM
+if [[ "$DB_CONFIRM" != "zayanhardware_db" ]]; then
+  echo "STOP: database confirmation did not match; no updates were applied."
+  exit 2
+fi
+
+echo
 echo "===== APPLY REVIEWED LOCAL DATABASE UPDATES ====="
-php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db
+"$PHP_BIN" bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db
 
 echo
 echo "LOCAL UPDATE FINISHED. Source branch: main"
