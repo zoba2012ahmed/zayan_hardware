@@ -174,6 +174,8 @@ try {
     $ledgerExists->execute([$databaseName]);
     $hasLedger = (int) $ledgerExists->fetchColumn() === 1;
     if (!$hasLedger && !isset($options['dry-run'])) {
+        // Validate an existing non-empty schema before adding updater metadata to it.
+        $verifyCanonicalSchema();
         $pdo->exec("CREATE TABLE `{$databaseName}`.schema_update_log (
         update_id VARCHAR(120) NOT NULL PRIMARY KEY,
         checksum CHAR(64) NOT NULL,
