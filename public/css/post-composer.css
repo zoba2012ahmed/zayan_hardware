@@ -140,4 +140,4 @@
 .post-composer__quick-nav a:hover,.post-composer__quick-nav a:focus-visible{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
 .post-composer__quick-nav a:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
 #composer-device-section,#composer-steps-section,#composer-images-section{scroll-margin-top:7rem}
-@media(max-width:600px){.post-composer__quick-nav{top:.5rem;justify-content:space-between}.post-composer__quick-nav a{flex:1;min-width:0}}
+@media(max-width:600px){.post-composer__quick-nav{top:calc(var(--header-height,4rem) + .5rem);justify-content:space-between}.post-composer__quick-nav a{flex:1;min-width:0}}
