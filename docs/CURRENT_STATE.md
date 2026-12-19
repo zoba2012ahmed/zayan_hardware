@@ -1,3 +1,9 @@
+## 2026-12-19 — Workshop add-photo action visibility
+- The owner-only «طاولتي» action is now a clearly labeled «إضافة صورة» control with a plus icon instead of a plus-only glyph.
+- It reuses the existing authenticated `work_showcase` composer; no database or upload-policy changes.
+- Source-level checks are pending; browser/mobile runtime and CI are not verified.
+- Branch: `fix/workshop-add-photo-cta-20261219`; PR pending.
+
 ## 2026-12-19 — Private runtime directories ignored at directory level
 - Git now ignores `storage/logs/`, `storage/cache/`, and `storage/private/` as whole directories rather than traversing their contents.
 - No local filesystem permissions, ACLs, files, or private data were changed. Exact PR #27 head passed PHP/security, Graphify, and database integration CI; local `git status` confirmation remains pending.
