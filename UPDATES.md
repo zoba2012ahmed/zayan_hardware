@@ -1,3 +1,13 @@
+## 2026-12-19 — Restore optional caption input for workshop uploads
+- **Type:** Bug fix / UI
+- **Summary:** Added the missing optional caption field to the dedicated «طاولتي» upload form and clarified that GIF images are accepted by the picker.
+- **Code areas:** `app/views/issues/create.php`.
+- **Database:** None.
+- **Safety:** Reuses the existing authenticated work_showcase endpoint, server-side upload validation, 1000-character description limit, and required-image rule.
+- **Verification:** Source contract checks passed for the caption field, counter, optional-caption server policy, and required image. Consolidated PR CI is pending; local browser/upload runtime remains pending.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Implemented on `fix/composer-edit-validation-20261219` (PR #27); not yet CI-verified or merged.
+
 ## 2026-12-19 — Align title-free post edit validation
 - **Type:** Bug fix / Composer
 - **Summary:** Matched the edit endpoint's minimum description length to the title-free create composer (10 characters) and removed the obsolete title reference from its validation error.
