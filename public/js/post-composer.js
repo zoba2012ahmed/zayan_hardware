@@ -53,6 +53,12 @@
         picker.files = transfer.files;
     }
 
+    function updateMediaStatus(message = '', isError = false) {
+        if (!mediaStatus) return;
+        mediaStatus.textContent = message || (files.length ? 'تم اختيار ' + files.length.toLocaleString('ar-EG') + ' من 8 صور.' : '');
+        mediaStatus.classList.toggle('is-error', isError);
+    }
+
     function renderFiles() {
         gallery.replaceChildren();
         files.forEach((file, index) => {
@@ -96,6 +102,7 @@
             card.append(image, footer);
             gallery.append(card);
         });
+        updateMediaStatus();
     }
 
     function drawCrop() {
@@ -179,7 +186,7 @@
             }
             // Ignore a late canvas callback if the user backed out of the crop dialog.
             if (activeIndex !== targetIndex || !files[targetIndex]) return;
-            files[targetIndex] = new File([blob], previous.name.replace(/\\.[^.]+$/, '') + '-cropped.jpg', {
+            files[targetIndex] = new File([blob], previous.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', {
                 type: 'image/jpeg',
                 lastModified: Date.now()
             });
@@ -192,24 +199,24 @@
     picker?.addEventListener('change', () => {
         const incoming = [...picker.files];
         if (files.length + incoming.length > 8) {
-            mediaStatus.textContent = 'الحد الأقصى 8 صور للمنشور الواحد.';
+            updateMediaStatus('الحد الأقصى 8 صور للمنشور الواحد.', true);
             syncFiles();
             return;
         }
         if (incoming.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type))) {
-            mediaStatus.textContent = 'اختار صور JPG أو PNG أو WEBP أو GIF فقط.';
+            updateMediaStatus('اختار صور JPG أو PNG أو WEBP أو GIF فقط.', true);
             syncFiles();
             return;
         }
         if (incoming.some((file) => file.size > 8 * 1024 * 1024)) {
-            mediaStatus.textContent = 'حجم الصورة الواحدة يجب ألا يتجاوز 8 ميجابايت.';
+            updateMediaStatus('حجم الصورة الواحدة يجب ألا يتجاوز 8 ميجابايت.', true);
             syncFiles();
             return;
         }
         files.push(...incoming);
         syncFiles();
         renderFiles();
-        if (mediaStatus) mediaStatus.textContent = '';
+        updateMediaStatus();
     });
 
     cards.forEach((card) => card.querySelector('input')?.addEventListener('change', updateType));

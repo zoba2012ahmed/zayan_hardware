@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
+> Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
 > Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
 > Composer interaction fix: `fix/composer-js-not-loading-20261219` (missing deferred script include in authenticated layout; review pending).
 > Focused bug-fix branch: fix/issue-feed-parse-error-20261219-r2, based on feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
@@ -34,6 +35,19 @@
 - No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### COMPOSER-WORKSHOP-MEDIA-UX-001 — Clarify post creation and workshop photo upload flow
+- **ID:** COMPOSER-WORKSHOP-MEDIA-UX-001
+- **Title:** Reorder and clarify the post composer and «طاولتي» photo upload experience
+- **Description:** Make the regular post workflow read in a clear device → details → tested steps → media sequence, expose every primary section in quick navigation, and make the workshop upload image-first with an optional caption afterward. Improve selected-image feedback and keyboard focus visibility without changing upload policy.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Regular composer quick navigation links to device, details, steps, and photos; section order and numbering are consistent; workshop upload starts with required photos and then optional caption with unique numbering; multiple image previews, crop, remove, and the eight-image limit remain available; selected-image count and validation feedback are announced accessibly; file picker is keyboard-focusable with visible focus; server authorization, CSRF, rate limits, MIME/size/dimension validation, private storage, and atomic writes remain unchanged.
+- **Dependencies:** Existing authenticated IssueController create flow, work_showcase route, private attachment pipeline, and post-composer.js.
+- **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
+- **Test Results:** GitHub source assertions verified details navigation target, image-first workshop section order, unique 01/02 workshop numbering, selected-image status handling, accessible focus styling, unchanged file type/size/count checks, and crop filename extension handling. Full PHP/JS lint, browser/mobile interaction, upload persistence, and CI have not been run on this branch.
+- **Commit/PR:** Branch `fix/composer-workshop-media-ux-20261219`; draft PR #32: https://github.com/zoba2012ahmed/zayan_hardware/pull/32.
+- **Implementation Notes:** UI and client-feedback changes only. No schema, route, controller, storage, or server validation changes. Existing server-side enforcement remains authoritative.
 
 ### PROFILE-SPECIALIZATION-BRAND-LOGOS-001 — Replace profile specialization symbols with brand logos
 - **ID:** PROFILE-SPECIALIZATION-BRAND-LOGOS-001

@@ -37,3 +37,10 @@
 - The legacy title column remains populated with a neutral type label for schema compatibility. It is not a second user-authored field and must never repeat the first sentence of the details.
 - Image previews provide a focused crop action. The crop dialog supports dragging and zooming, then only Back or Save Crop; the ordinary preview separately supports removing an image. The crop is client-side convenience only; server MIME, size, dimensions, and upload count checks remain authoritative.
 - Workshop photo uploads are entered from the profile's «طاولتي» heading or its empty-state CTA and remain separate from regular help/knowledge posts.
+
+
+## Composer and workshop media interaction contract — 2026-12-19
+- Regular help/knowledge composer navigation exposes all four content sections: device, details, tested steps, and photos. The form sequence remains type → device → details → steps → media.
+- The dedicated «طاولتي» upload is image-first: required work photos and previews come before the optional caption. Its section numbers are unique and ordered.
+- The picker reports the number of selected images and accessible validation feedback. It remains keyboard reachable with a visible focus indicator.
+- Multi-select, crop, removal, maximum eight images, and existing client-side type/size feedback remain; server-side authorization, CSRF, rate limiting, MIME/size/dimension checks, private storage, and atomic persistence remain authoritative.
