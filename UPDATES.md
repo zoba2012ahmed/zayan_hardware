@@ -1,3 +1,13 @@
+## 2026-12-19 — Restore optional caption input for workshop uploads
+- **Type:** Bug fix / UI
+- **Summary:** Added the missing optional caption field to the dedicated «طاولتي» upload form and clarified that GIF images are accepted by the picker.
+- **Code areas:** `app/views/issues/create.php`.
+- **Database:** None.
+- **Safety:** Reuses the existing authenticated work_showcase endpoint, server-side upload validation, 1000-character description limit, and required-image rule.
+- **Verification:** Source review confirms the caption posts as `description` and the existing composer script handles the field; follow-up CI and local browser/upload runtime are pending.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Implemented on `fix/workshop-caption-field-20261219`; not yet CI-verified or merged.
+
 ## 2026-12-19 — Unified profile, workshop and post composer UX (in review)
 - Reorganized the composer into a consistent card flow: post type, always-visible device name, one details/steps text field, then image selection and publish.
 - Removed separate optional device/steps toggles and the separate step-row UI; diagnostic details and attempted steps are now entered together in one guided field.
