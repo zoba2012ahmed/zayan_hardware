@@ -1,3 +1,8 @@
+## 2026-12-19 — Profile specialization uses Apple and Android brand marks
+- The «التخصص» chips now use inline Apple and Android brand silhouettes instead of generic device outlines. Existing specialization values, labels, conditional rendering, and server data remain unchanged.
+- No schema, route, or authorization changes. Source review only; PHP lint and local browser rendering remain pending.
+- Branch: fix/profile-specialization-brand-logos-20261219, stacked on PR #30.
+
 ## 2026-12-19 — Professional profile and composer refresh
 - Active branch: `feat/professional-profile-composer-20261219` (based on the workshop CTA branch).
 - Profile menu now uses an SVG icon; the workshop owner upload action is labeled and repeated in the empty state so the image-entry point is discoverable.
