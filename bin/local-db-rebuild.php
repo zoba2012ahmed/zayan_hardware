@@ -173,7 +173,7 @@ try {
             $fail('SQL import failed with mysql exit ' . $status . ': ' . trim((string) $err . ' ' . (string) $out));
         }
 
-        preg_match_all('/^\\s*CREATE\\s+TABLE\\s+`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTableMatches);
+        preg_match_all('/^\\s*CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTableMatches);
         preg_match_all('/^\\s*CREATE\\s+TRIGGER\\s+`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTriggerMatches);
         $expectedTables = array_values(array_unique($expectedTableMatches[1] ?? []));
         $expectedTriggers = array_values(array_unique($expectedTriggerMatches[1] ?? []));
