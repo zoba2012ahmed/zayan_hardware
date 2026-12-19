@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
-> Active database automation branch: `feat/xampp-auto-db-rebuild-20261219` (PR pending); historical composer PR #8 remains open/draft/unmerged.
+> Active database automation branch: `feat/xampp-auto-db-rebuild-20261219`; draft PR #13 is open. Historical composer PR #8 remains open/draft/unmerged.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -40,7 +40,7 @@
 - **Dependencies:** Local Kali checkout, running XAMPP MySQL, valid private .env, and PHP PDO MySQL.
 - **Affected Files:** `.gitignore`, `bin/local-db-rebuild.php`, `bin/update-local.sh`, `docs/LOCAL_DATABASE_UPDATE.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, `docs/architecture-code-map.md`, `README.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
 - **Test Results:** GitHub source files created; no PHP runtime, XAMPP MySQL, local backup, SQL import, or CI execution available from this GitHub connector. PHP lint, shell syntax, refusal tests, and disposable DB integration are pending on the owner checkout. Do not claim runtime-ready.
-- **Commit/PR:** Branch `feat/xampp-auto-db-rebuild-20261219`; draft PR #13: https://github.com/zoba2012ahmed/zayan_hardware/pull/13; current head `26173ad179192ac43f9c1d9c376f5a1409430ee4`.
+- **Commit/PR:** Branch `feat/xampp-auto-db-rebuild-20261219`; draft PR #13: https://github.com/zoba2012ahmed/zayan_hardware/pull/13.
 - **Implementation Notes:** Hash marker and backups live under ignored local `storage/`; first run rebuilds once after verifying the exact target. Schema changes intentionally discard local DB rows; a local SQL dump is retained before each rebuild. No uploads or unrelated files are deleted.
 
 
