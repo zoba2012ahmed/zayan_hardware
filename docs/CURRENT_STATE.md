@@ -3,7 +3,7 @@
 - Profile menu now uses an SVG icon; the workshop owner upload action is labeled and repeated in the empty state so the image-entry point is discoverable.
 - Composer now has a stable type/device/details/steps/media order, one user-authored details field, an open multiline ordered-steps field, and a crop/back/save image flow.
 - Existing DB schema and server-side upload/authentication safeguards are unchanged. Legacy title is an internal neutral type label, not a second user-authored field.
-- GitHub source contract checks and PR diff review passed; PHP lint, JavaScript syntax, browser/mobile runtime and CI remain unverified. This draft branch is not deployed.
+- GitHub source contract checks and PR diff review passed. `node --check` on the branch JS source copy, `php -l` on the composer view copy, and the PHP multiline-step parser sample passed (all exit 0). Full controller lint, browser/mobile runtime and CI remain unverified. This draft branch is not deployed.
 - PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
  
 ## 2026-12-19 — Workshop add-photo action visibility
