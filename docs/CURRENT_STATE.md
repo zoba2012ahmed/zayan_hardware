@@ -1,7 +1,7 @@
 ## 2026-12-19 — Professional profile and composer refresh
 - Active branch: `feat/professional-profile-composer-20261219` (based on the workshop CTA branch).
 - Profile menu now uses an SVG icon; the workshop owner upload action is labeled and repeated in the empty state so the image-entry point is discoverable.
-- Composer now has a stable type/device/details/steps/media order, one user-authored details field, an open multiline ordered-steps field, and a crop/back/save image flow.
+- Composer now has a stable type/device/details/steps/media order, quick links to device/steps/photos, one user-authored details field, an open multiline ordered-steps field, and a crop/back/save image flow.
 - Existing DB schema and server-side upload/authentication safeguards are unchanged. Legacy title is an internal neutral type label, not a second user-authored field.
 - GitHub source contract checks and PR diff review passed. `node --check` on the branch JS source copy, `php -l` on the composer view copy, and the PHP multiline-step parser sample passed (all exit 0). PHP syntax Actions run `50481429373` and Graphify run `50481429353` passed on code-equivalent head `99c1367a888a9e349a8d8d08bf4e58eea95347dc`; DB integration run `50481429356` was cancelled after the MariaDB 10.11 checks passed and the MariaDB 10.4.32 test steps passed, while MySQL 8.0's final backup/restore step was cancelled. Final head `fe93f3459011ff2b3636b31cddcfbecee8151209` only adds documentation whitespace cleanup and a JS final newline. Browser/mobile runtime remains pending; this draft branch is not deployed.
 - PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
