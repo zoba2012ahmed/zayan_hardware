@@ -1,3 +1,10 @@
+## 2026-12-19 — Professional profile and composer refresh
+- Active branch: `feat/professional-profile-composer-20261219` (based on the workshop CTA branch).
+- Profile menu now uses an SVG icon; the workshop owner upload action is labeled and repeated in the empty state so the image-entry point is discoverable.
+- Composer now has a stable type/device/details/steps/media order, one user-authored details field, an open multiline ordered-steps field, and a crop/back/save image flow.
+- Existing DB schema and server-side upload/authentication safeguards are unchanged. Legacy title is an internal neutral type label, not a second user-authored field.
+- Source-level review and runtime/CI verification remain pending; this branch is not deployed.
+ 
 ## 2026-12-19 — Workshop add-photo action visibility
 - The owner-only «طاولتي» action is now a clearly labeled «إضافة صورة» control with a plus icon instead of a plus-only glyph.
 - It reuses the existing authenticated `work_showcase` composer; no database or upload-policy changes.
