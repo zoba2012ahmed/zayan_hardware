@@ -131,8 +131,8 @@ $workshopPosts = $workshopPosts ?? [];
         <section class="profile-community-stats" aria-label="إحصائيات المجتمع">
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['approved_solutions'] ?></strong><span>حلول معتمدة</span></article>
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['points'] ?></strong><span>نقاط المساهمة</span></article>
-            <article class="profile-community-stats__item"><strong><?= (int) $communityStats['likes_received'] ?></strong><span>إعجابات أعمالي</span></article>
-            <article class="profile-community-stats__item"><strong><?= (int) $communityStats['likes_given'] ?></strong><span>إعجابات قدمتها</span></article>
+            <article class="profile-community-stats__item"><strong><?= !empty($communityStats['likes_available']) ? (int) $communityStats['likes_received'] : '—' ?></strong><span>إعجابات أعمالي</span></article>
+            <article class="profile-community-stats__item"><strong><?= !empty($communityStats['likes_available']) ? (int) $communityStats['likes_given'] : '—' ?></strong><span>إعجابات قدمتها</span></article>
         </section>
 
     <?php if (empty($communityStats['likes_available'])) : ?>
@@ -169,7 +169,7 @@ $workshopPosts = $workshopPosts ?? [];
                         </a>
                         <?php if (trim((string) $work['caption']) !== '') : ?><p class="workshop-card__caption"><?= nl2br($e((string) $work['caption'])) ?></p><?php endif; ?>
                         <div class="workshop-card__footer">
-                            <span class="muted">♥ <?= (int) $work['like_count'] ?> · تعليقات <?= (int) $work['reply_count'] ?></span>
+                            <span class="muted"><?= !empty($communityStats['likes_available']) ? '♥ ' . (int) $work['like_count'] : 'الإعجابات غير متاحة' ?> · تعليقات <?= (int) $work['reply_count'] ?></span>
                             <div class="workshop-card__actions">
                                 <?php if (empty($communityStats['likes_available'])) : ?>
                                     <span class="muted">الإعجاب غير متاح مؤقتًا</span>
