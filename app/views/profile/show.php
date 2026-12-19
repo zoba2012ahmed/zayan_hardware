@@ -1,9 +1,10 @@
 <?php
 $currentUser = $currentUser ?? null;
 $specializations = $specializations ?? [];
-$communityStats = $communityStats ?? ['likes_received' => 0, 'likes_given' => 0, 'approved_solutions' => 0, 'points' => 0, 'reputation_score' => 0];
-$reputationScore = min(5, max(0, (float) ($communityStats['reputation_score'] ?? 0)));
-$reputationFill = number_format(($reputationScore / 5) * 100, 2, '.', '');
+$communityStats = $communityStats ?? ['likes_received' => 0, 'likes_given' => 0, 'approved_solutions' => 0, 'points' => 0, 'reputation_score' => null, 'reputation_available' => false];
+$reputationAvailable = !empty($communityStats['reputation_available']);
+$reputationScore = $reputationAvailable ? min(5, max(0, (float) $communityStats['reputation_score'])) : null;
+$reputationFill = $reputationAvailable ? number_format(($reputationScore / 5) * 100, 2, '.', '') : '0';
 $workshopPosts = $workshopPosts ?? [];
 ?>
 <div class="page-head">
@@ -118,13 +119,17 @@ $workshopPosts = $workshopPosts ?? [];
     <?php endif; ?>
 
         <section class="profile-reputation" aria-label="تقييم السمعة">
-            <div class="profile-reputation__score">
-                <div class="profile-reputation__stars" role="img" aria-label="<?= $e(number_format($reputationScore, 1)) ?> من 5 نجوم">
-                    <span class="profile-reputation__stars-empty">★★★★★</span>
-                    <span class="profile-reputation__stars-fill" style="width: <?= $reputationFill ?>%">★★★★★</span>
+            <?php if ($reputationAvailable) : ?>
+                <div class="profile-reputation__score">
+                    <div class="profile-reputation__stars" role="img" aria-label="<?= $e(number_format($reputationScore, 1)) ?> من 5 نجوم">
+                        <span class="profile-reputation__stars-empty">★★★★★</span>
+                        <span class="profile-reputation__stars-fill" style="width: <?= $reputationFill ?>%">★★★★★</span>
+                    </div>
+                    <strong class="tech"><?= $e(number_format($reputationScore, 1)) ?> / 5</strong>
                 </div>
-                <strong class="tech"><?= $e(number_format($reputationScore, 1)) ?> / 5</strong>
-            </div>
+            <?php else : ?>
+                <strong class="tech">غير متاح مؤقتًا</strong>
+            <?php endif; ?>
             <div><h2>سمعة المجتمع</h2><p class="muted">تبدأ من صفر، وتزيد بالحلول المعتمدة وتُخصم بالمخالفات المثبتة.</p></div>
         </section>
 
@@ -135,11 +140,11 @@ $workshopPosts = $workshopPosts ?? [];
             <article class="profile-community-stats__item"><strong><?= !empty($communityStats['likes_available']) ? (int) $communityStats['likes_given'] : '—' ?></strong><span>إعجابات قدمتها</span></article>
         </section>
 
-    <?php if (empty($communityStats['likes_available'])) : ?>
-        <p class="field__hint" role="status">الإعجابات غير متاحة مؤقتًا بسبب نقص تحديث قاعدة البيانات؛ باقي بيانات الملف والأعمال ما زالت ظاهرة.</p>
+    <?php if (empty($communityStats['likes_available']) || !$reputationAvailable) : ?>
+        <p class="field__hint" role="status">بعض إحصائيات المجتمع غير متاحة مؤقتًا بسبب اختلاف مخطط قاعدة البيانات؛ باقي بيانات الملف والأعمال ما زالت ظاهرة.</p>
     <?php endif; ?>
 
-    <?php if ($currentUser && in_array($currentUser['role'] ?? '', ['moderator', 'admin'], true) && !$profile['is_owner']) : ?>
+    <?php if ($reputationAvailable && $currentUser && in_array($currentUser['role'] ?? '', ['moderator', 'admin'], true) && !$profile['is_owner']) : ?>
         <details class="card profile-reputation__moderation">
             <summary class="text-action">تسجيل مخالفة مثبتة لهذا العضو</summary>
             <form method="post" action="<?= $e($baseUrl) ?>/admin/users/<?= (int) $profile['id'] ?>/reputation-violation">
