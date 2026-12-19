@@ -1,3 +1,12 @@
+## 2026-12-19 — Profile identity and device-specialization refinement
+- **Type:** UI refinement
+- **Summary:** Removed the profile pencil shortcut and role badge; aligned avatar, name, username and biography; merged profile details and skills into the same card; replaced technical level with iPhone/Android specialization chips; moved join date into the owner three-dot menu.
+- **Files:** app/views/profile/show.php, app/controllers/ProfileController.php, public/css/pages.css.
+- **Database:** None.
+- **Verification:** GitHub source review only. PHP lint, browser/mobile runtime, and exact-head CI pending.
+- **Git:** Branch feat/profile-header-specialization-cleanup-20261219; PR pending.
+- **Status:** Implemented in branch; runtime verification pending.
+
 ## 2026-12-19 — Restore profile details and separate workshop photo uploads
 - **Type:** UI / Feature refinement
 - **Summary:** Restored technician details and available skill ratings in a clean responsive profile section; moved owner pencil and vertical three-dot actions beside the profile title; reduced «طاولتي» to its title and a plus-only action; created a dedicated work-photo/caption form and removed work_showcase from the regular two-option post composer. The composer recognizes the hidden workshop type, keeps validation errors on the dedicated form, and returns successful uploads to the profile.

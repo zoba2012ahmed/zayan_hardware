@@ -57,6 +57,7 @@ final class ProfileController extends Controller
                 'initials' => $initials,
                 'role_label' => self::ROLES[$profile['role']] ?? 'فنّي',
                 'device' => $deviceLabel,
+                'device_types' => array_values(array_filter($deviceTypes, static fn (string $type): bool => in_array($type, ['iphone', 'android'], true))),
                 'level' => ['fast' => 'فني فاست', 'board' => 'فني بورد'][$profile['tech_level'] ?? ''] ?? '',
                 'level_verified' => (int) ($profile['level_verified'] ?? 0),
                 'experience' => $isBoard ? (self::EXPERIENCE[$profile['board_experience'] ?? ''] ?? '') : '',
