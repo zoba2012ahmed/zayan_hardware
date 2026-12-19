@@ -24,7 +24,7 @@
 
 ## 3. Current Project Status
 
-- `main` remains unchanged. Current task is isolated on `feat/xampp-auto-db-rebuild-20261219`; it adds a guarded XAMPP-only local schema rebuild script and one-command updater. Source review confirms one 36-table/29-trigger canonical schema. Local XAMPP execution remains pending.
+- `main` remains unchanged. Current task is isolated on `feat/xampp-auto-db-rebuild-20261219`; it adds a guarded XAMPP-only local schema rebuild script and one-command updater. GitHub canonical SQL inventory is 36 tables / 29 triggers. Owner's read-only XAMPP inspection found 37 tables / 29 triggers, with legacy `issue_likes` as the extra local table; the refusal guard passed. No destructive DB operation has been run.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
@@ -39,7 +39,7 @@
 - **Acceptance Criteria:** CLI-only; refuse any host other than 127.0.0.1, port other than 3306, DB name other than zayanhardware_db, or datadir other than /opt/lampp/var/mysql; backup before dropping a non-empty target; import the canonical SQL; verify 36 base tables and 29 triggers; skip SQL execution when hash is unchanged; never print or commit credentials; updater refuses dirty Git worktrees and uses fast-forward-only pull.
 - **Dependencies:** Local Kali checkout, running XAMPP MySQL, valid private .env, and PHP PDO MySQL.
 - **Affected Files:** `.gitignore`, `bin/local-db-rebuild.php`, `bin/update-local.sh`, `docs/LOCAL_DATABASE_UPDATE.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, `docs/architecture-code-map.md`, `README.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Source review identified and corrected the CLI bootstrap dependency by loading `app/core/App.php` before `config/database.php` (commit `8923e74bea6ddd613bccd272a3f95c9ce4526169`). No PHP runtime, XAMPP MySQL, local backup, SQL import, or CI execution is available through this connector. PHP lint, shell syntax, refusal tests, and disposable DB integration remain pending on the owner checkout. Do not claim runtime-ready.
+- **Test Results:** Source review corrected CLI bootstrap (commit `8923e74bea6ddd613bccd272a3f95c9ce4526169`) and optional `IF NOT EXISTS` table parsing (commit `4352e8fa24d23d732c0872781bd29a703b5aa263`). Owner ran XAMPP PHP lint and shell syntax checks successfully; canonical SQL inventory is 36 unique tables / 29 unique triggers. On Kali/XAMPP, the wrong-database guard refused `DB_NAME=zayan_safety_refusal_test` with exit 1 and MariaDB remained alive. Read-only inspection confirmed `zayanhardware_db` currently has 37 base tables, 29 triggers, and 0 routines; `issue_likes` is the extra legacy table absent from the 36-table canonical SQL. Schema marker and backup directory are absent. No backup, SQL import, database drop/rebuild, or CI run has been performed. Live rebuild and backup-restore verification remain pending.
 - **Commit/PR:** Branch `feat/xampp-auto-db-rebuild-20261219`; draft PR #13: https://github.com/zoba2012ahmed/zayan_hardware/pull/13.
 - **Implementation Notes:** Hash marker and backups live under ignored local `storage/`; first run rebuilds once after verifying the exact target. Schema changes intentionally discard local DB rows; a local SQL dump is retained before each rebuild. No uploads or unrelated files are deleted.
 
@@ -294,4 +294,4 @@
 
 ## 12. Next Priority
 
-Next: run PHP lint, shell syntax/refusal checks, and a disposable XAMPP schema rebuild on the owner's Kali machine; only then mark DB-DEV-AUTO-001 complete.
+Next: validate a complete SQL backup and restore in an isolated disposable database, then review the local target backup before any authorized rebuild of `zayanhardware_db`.
