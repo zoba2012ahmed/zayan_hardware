@@ -35,6 +35,20 @@
 
 ## 4. Active Tasks
 
+### PROFILE-SPECIALIZATION-BRAND-LOGOS-001 — Replace profile specialization symbols with brand logos
+- **ID:** PROFILE-SPECIALIZATION-BRAND-LOGOS-001
+- **Title:** Show Apple and Android brand marks in profile specialization chips
+- **Description:** Replace generic device/robot outline icons in the profile «التخصص» row with recognizable inline Apple and Android brand marks; never use emoji or external font dependencies.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** iPhone specialization displays an Apple mark; Android specialization displays the Android robot mark; both retain existing conditional visibility, labels, RTL layout, accessible hidden-icon treatment, and consistent sizing.
+- **Dependencies:** Existing profile device_types values (iphone, android).
+- **Affected Files:** app/views/profile/show.php, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md.
+- **Test Results:** GitHub source assertions passed for both brand marks, existing iPhone/Android conditions, no emoji placeholders, currentColor CSS, and documentation; PR diff reviewed. PHP lint and local browser rendering remain pending. No database or route changes.
+- **Commit/PR:** Branch fix/profile-specialization-brand-logos-20261219; PR pending.
+- **Implementation Notes:** Inline SVG brand silhouettes inherit currentColor; no external assets or icon-font requests.
+
+
 ### PROFESSIONAL-COMPOSER-PROFILE-001 — Professional profile and title-free composer
 - **ID:** PROFESSIONAL-COMPOSER-PROFILE-001
 - **Title:** Rebuild the profile, workshop entry, and structured post composer as one consistent RTL experience

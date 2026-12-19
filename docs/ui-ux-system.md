@@ -51,3 +51,9 @@ This document is the durable design-review checklist for new and revised product
 | Menu and upload symbols used glyphs that looked inconsistent across devices. | Use consistent inline SVG icons with explicit dimensions, stroke, and accessible labels; never rely on font glyph alignment for primary actions. |
 | The same UI rules were appended to unrelated stylesheets and could be overridden by later CSS files. | Put component-specific final styles in the component stylesheet loaded last, and review the complete stylesheet order before declaring the UI consistent. |
 
+
+
+## Brand-specific specialization icons
+
+- The profile «التخصص» row must use recognizable inline Apple and Android brand marks, not generic phone/robot placeholders, emoji, or externally loaded icon fonts.
+- Keep the text labels (iPhone, Android) alongside the marks so meaning is never conveyed by a logo alone. Icons are decorative (aria-hidden) and inherit the chip text color.
