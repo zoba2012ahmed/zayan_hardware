@@ -1,7 +1,8 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
-> Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).\n> Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
+> Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
+> Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
 > Composer interaction fix: `fix/composer-js-not-loading-20261219` (missing deferred script include in authenticated layout; review pending).
 > Focused bug-fix branch: fix/issue-feed-parse-error-20261219-r2, based on feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
 > Active feature branch: `feat/local-database-update-20261218` (local DB updater work; based on `feat/member-workshop-profiles-20261218`); PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
