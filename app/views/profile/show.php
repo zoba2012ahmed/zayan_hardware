@@ -36,7 +36,8 @@ $workshopPosts = $workshopPosts ?? [];
 <?php elseif (!$profile['is_owner'] && !$currentUser && $profile['accept_help_requests']) : ?>
 <a class="btn btn--primary btn--block" href="<?= $e($baseUrl) ?>/login">سجّل الدخول لطلب مساعدة شخصية</a>
 <?php endif; ?>
-<section class="profile-details profile-details--organized" aria-label="التخصص ومعلومات الفني">
+<section class="profile-details profile-details--organized" aria-labelledby="profile-details-title">
+<h2 class="profile-details__heading" id="profile-details-title">معلومات وتخصصات الفني</h2>
 <dl class="profile-details__grid">
 <?php if (!empty($specializations)) : ?><div><dt>مجالات التخصص</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
 <?php if (!empty($profile['device_types'])) : ?><div><dt>التخصص</dt><dd class="profile-device-types">
