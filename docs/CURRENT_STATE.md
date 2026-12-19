@@ -1,3 +1,11 @@
+## 2026-12-19 — Profile details and dedicated workshop-photo flow
+- Profile information is visible in a responsive structured section, including available technician specializations, device focus, level, experience, workshop, join date, and skill ratings.
+- Owner pencil and vertical three-dot menu sit beside the profile page title.
+- «طاولتي» now has a title and plus-only add control. The plus opens a dedicated work-photo/caption form; regular «إنشاء منشور» exposes only help request and knowledge share.
+- The composer recognizes the hidden work-showcase type, validation errors retain the dedicated form, and successful workshop uploads return to the profile.
+- PHP syntax workflow passed on code-equivalent predecessor commit; Graphify/database workflows pending on this branch. Browser runtime not run.
+- Branch: feat/profile-details-and-separate-workshop-upload-20261219-r2; PR pending.
+
 ## 2026-12-19 — Assistant-first owner workflow
 - AGENTS.md and the reusable AI start prompt now require the assistant to inspect and execute all accessible work before asking the owner for local commands or diagnostics.
 - Normal owner handoff is limited to updating the local XAMPP checkout and testing; genuine external blockers and unverified states must be stated accurately.
