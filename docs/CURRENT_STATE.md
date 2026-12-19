@@ -1,3 +1,9 @@
+## 2026-12-19 — Workshop upload optional caption restored
+- The dedicated «طاولتي» upload screen now includes an optional description/caption field (maximum 1000 characters) alongside the required image selection.
+- Caption submission reuses the existing work_showcase description path; no database or endpoint changes.
+- Source review complete; follow-up CI and local browser/upload acceptance pending.
+- Branch: `fix/workshop-caption-field-20261219`.
+
 ## 2026-12-19 — Unified profile, workshop and post composer UX
 - The composer now presents the device field immediately, one combined details/steps field, and a separate image area below.
 - The feed and post detail render one user-authored body without a separate title; legacy title storage uses neutral labels for compatibility.
