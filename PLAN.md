@@ -35,6 +35,20 @@
 
 ## 4. Active Tasks
 
+### PROFILE-HEADER-REFINEMENT-003 — Consolidate profile identity and device specialization
+- **ID:** PROFILE-HEADER-REFINEMENT-003
+- **Title:** Remove pencil and merge profile identity with clean specialization details
+- **Description:** Remove the pencil shortcut; align avatar, display name, username and biography as one identity row; merge technician details into the same profile card; replace technical level with device specialization chips for iPhone, Android, or both; remove the role badge and move join date into the owner three-dot menu.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** No pencil shortcut or «معلومات الفني» role badge; avatar/name/username/bio align as one header; device specialization is clearly labeled «التخصص» with iPhone and/or Android icon chips; technical level and join date are absent from profile details; join date appears inside the owner menu; all profile details and skills share one coherent card; mobile layout remains responsive.
+- **Dependencies:** Existing normalized device_specializations data and profile view.
+- **Affected Files:** app/views/profile/show.php, app/controllers/ProfileController.php, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** GitHub source review only. PHP lint, browser/mobile runtime, and CI for this exact head pending.
+- **Commit/PR:** Pending PR creation.
+- **Implementation Notes:** Uses existing profile device-specialization records; no database changes or schema assumptions added.
+
+
 ### PROFILE-REFINEMENT-002 — Restore profile details and isolate workshop uploads
 - **ID:** PROFILE-REFINEMENT-002
 - **Title:** Organized profile details and a dedicated workshop-photo flow
