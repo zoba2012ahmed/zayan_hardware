@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-18.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
+> Focused bug-fix branch: fix/issue-feed-parse-error-20261219-r2, based on feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
 > Active feature branch: `feat/local-database-update-20261218` (local DB updater work; based on `feat/member-workshop-profiles-20261218`); PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
@@ -189,6 +190,20 @@
 
 ## 6. Bugs & Technical Debt
 
+### PHP-FEED-QUOTE-001 — Fix Issue feed SQL string parse error
+- **ID:** PHP-FEED-QUOTE-001
+- **Title:** Fix Issue feed SQL string parse error
+- **Description:** Issue::feed() used a PHP single-quoted string containing the SQL literal 'work_showcase', causing a PHP parse error. Change only the outer PHP SQL string delimiter while preserving the SQL filter and bounded LIMIT behavior.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** php -l app/models/Issue.php passes; git diff --check passes; source review confirms the work_showcase exclusion and 1–100 LIMIT clamp are unchanged; no database operation is required.
+- **Dependencies:** None.
+- **Affected Files:** app/models/Issue.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Not yet run. PHP lint and local diff checks are pending.
+- **Commit/PR:** Branch fix/issue-feed-parse-error-20261219-r2; PR pending.
+- **Implementation Notes:** Based on feature branch head a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120. No database, migrations, or unrelated source files changed.
+
+
 - **DB-name drift:** Tracked default and sample environment previously used `zayan_hardware`; primary defaults were changed on the current branch, but full-tree/local audit remains pending.
 - **Repository metadata drift:** `AI_CONTEXT.md` previously named a different GitHub owner; corrected to the owner-confirmed canonical repository on this branch.
 - **Local/GitHub divergence:** Historical handoff says local checkout is on `local/audit-update-20261031` with modified/untracked files. Re-verify before any local Git operation.
@@ -321,4 +336,4 @@
 
 ## 12. Next Priority
 
-Next priority: complete updater regression tests and disposable MySQL/MariaDB integration for PR #11, review the full profile/security diff, then merge to `main` only after all release gates pass. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
+Next priority: verify PHP syntax and diff integrity for PHP-FEED-QUOTE-001, then review the focused fix PR into feat/local-database-update-20261218; keep updater regression tests and disposable MySQL/MariaDB integration as a separate release gate. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
