@@ -67,10 +67,49 @@ if (!is_string($sql) || trim($sql) === '' || preg_match('/^\s*(CREATE\s+DATABASE
 }
 $hash = hash('sha256', $sql);
 $oldHash = is_file($marker) ? trim((string) file_get_contents($marker)) : '';
-if (hash_equals($oldHash, $hash)) {
+// --verify-only checks the already-imported schema and may write only the
+// local hash marker. It must never create a backup, drop a database, or import SQL.
+$verifyOnly = ($argv[1] ?? '') === '--verify-only';
+if (count($argv) > 1 && !$verifyOnly) {
+    $fail('Usage: php bin/local-db-rebuild.php [--verify-only].');
+}
+if (hash_equals($oldHash, $hash) && !$verifyOnly) {
     echo "LOCAL DB: schema unchanged; no SQL executed.\n";
     exit(0);
 }
+
+$readInventory = static function (PDO $pdo, string $database, string $schemaSql): array {
+    preg_match_all('/^\\s*CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?\x60?([A-Za-z0-9_]+)\x60?/im', $schemaSql, $tableMatches);
+    preg_match_all('/^\\s*CREATE\\s+TRIGGER\\s+\x60?([A-Za-z0-9_]+)\x60?/im', $schemaSql, $triggerMatches);
+    $expectedTables = array_values(array_unique($tableMatches[1] ?? []));
+    $expectedTriggers = array_values(array_unique($triggerMatches[1] ?? []));
+    sort($expectedTables, SORT_STRING);
+    sort($expectedTriggers, SORT_STRING);
+
+    $query = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'");
+    $query->execute([$database]);
+    $actualTables = array_map('strval', $query->fetchAll(PDO::FETCH_COLUMN));
+    $query = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ?');
+    $query->execute([$database]);
+    $actualTriggers = array_map('strval', $query->fetchAll(PDO::FETCH_COLUMN));
+    sort($actualTables, SORT_STRING);
+    sort($actualTriggers, SORT_STRING);
+
+    return [
+        'expected_tables' => $expectedTables,
+        'expected_triggers' => $expectedTriggers,
+        'actual_tables' => $actualTables,
+        'actual_triggers' => $actualTriggers,
+        'missing_tables' => array_values(array_diff($expectedTables, $actualTables)),
+        'extra_tables' => array_values(array_diff($actualTables, $expectedTables)),
+        'missing_triggers' => array_values(array_diff($expectedTriggers, $actualTriggers)),
+        'extra_triggers' => array_values(array_diff($actualTriggers, $expectedTriggers)),
+    ];
+};
+
+$formatNames = static function (array $names): string {
+    return $names === [] ? '(none)' : implode(', ', $names);
+};
 
 try {
     $pdo = new PDO(
@@ -83,6 +122,34 @@ try {
     if (rtrim((string) ($server['data_dir'] ?? ''), '/') !== '/opt/lampp/var/mysql'
         || (int) ($server['server_port'] ?? 0) !== 3306) {
         $fail('Connected server is not XAMPP at /opt/lampp/var/mysql:3306.');
+    }
+
+    if ($verifyOnly) {
+        $inventory = $readInventory($pdo, $db, $sql);
+        if ($inventory['expected_tables'] === [] || $inventory['expected_triggers'] === []
+            || $inventory['actual_tables'] !== $inventory['expected_tables']
+            || $inventory['actual_triggers'] !== $inventory['expected_triggers']) {
+            $fail(
+                'Read-only inventory verification failed. '
+                . 'Tables: expected ' . count($inventory['expected_tables']) . ', actual ' . count($inventory['actual_tables'])
+                . '; missing [' . $formatNames($inventory['missing_tables']) . ']'
+                . '; extra [' . $formatNames($inventory['extra_tables']) . ']. '
+                . 'Triggers: expected ' . count($inventory['expected_triggers']) . ', actual ' . count($inventory['actual_triggers'])
+                . '; missing [' . $formatNames($inventory['missing_triggers']) . ']'
+                . '; extra [' . $formatNames($inventory['extra_triggers']) . ']. Marker not updated.'
+            );
+        }
+        if (!is_dir(dirname($marker)) && !mkdir(dirname($marker), 0770, true) && !is_dir(dirname($marker))) {
+            $fail('Cannot create local schema marker directory.');
+        }
+        if (file_put_contents($marker, $hash . "\\n", LOCK_EX) === false) {
+            $fail('Existing schema verified, but marker write failed.');
+        }
+        chmod($marker, 0600);
+        echo "LOCAL DB: read-only verification passed; " . count($inventory['actual_tables'])
+            . " tables and " . count($inventory['actual_triggers']) . " triggers match canonical SQL.\\n";
+        echo "LOCAL DB: schema SHA-256 {$hash}; marker saved. No SQL executed.\\n";
+        exit(0);
     }
 
     $cnf = tempnam(sys_get_temp_dir(), 'zayan-mysql-');
@@ -173,30 +240,20 @@ try {
             $fail('SQL import failed with mysql exit ' . $status . ': ' . trim((string) $err . ' ' . (string) $out));
         }
 
-        preg_match_all('/^\\s*CREATE\\s+TABLE\\s+(?:IF\\s+NOT\\s+EXISTS\\s+)?`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTableMatches);
-        preg_match_all('/^\\s*CREATE\\s+TRIGGER\\s+`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTriggerMatches);
-        $expectedTables = array_values(array_unique($expectedTableMatches[1] ?? []));
-        $expectedTriggers = array_values(array_unique($expectedTriggerMatches[1] ?? []));
-        sort($expectedTables, SORT_STRING);
-        sort($expectedTriggers, SORT_STRING);
+        $inventory = $readInventory($pdo, $db, $sql);
+        $tableCount = count($inventory['actual_tables']);
+        $triggerCount = count($inventory['actual_triggers']);
 
-        $check = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME");
-        $check->execute([$db]);
-        $actualTables = array_map('strval', $check->fetchAll(PDO::FETCH_COLUMN));
-        $tableCount = count($actualTables);
-        $check = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? ORDER BY TRIGGER_NAME');
-        $check->execute([$db]);
-        $actualTriggers = array_map('strval', $check->fetchAll(PDO::FETCH_COLUMN));
-        $triggerCount = count($actualTriggers);
-
-        // MySQL's ORDER BY follows the database collation, which may order
-        // underscores differently from PHP's bytewise SORT_STRING ordering.
-        // Sort both inventories in PHP before comparing exact object-name sets.
-        sort($actualTables, SORT_STRING);
-        sort($actualTriggers, SORT_STRING);
-
-        if ($expectedTables === [] || $expectedTriggers === [] || $actualTables !== $expectedTables || $actualTriggers !== $expectedTriggers) {
-            $fail("Schema inventory mismatch: {$tableCount} tables / {$triggerCount} triggers; expected 36 / 29 and exact object names. Marker not updated.");
+        if ($inventory['expected_tables'] === [] || $inventory['expected_triggers'] === []
+            || $inventory['actual_tables'] !== $inventory['expected_tables']
+            || $inventory['actual_triggers'] !== $inventory['expected_triggers']) {
+            $fail(
+                "Schema inventory mismatch: {$tableCount} tables / {$triggerCount} triggers. "
+                . 'Missing tables [' . $formatNames($inventory['missing_tables']) . ']; '
+                . 'extra tables [' . $formatNames($inventory['extra_tables']) . ']; '
+                . 'missing triggers [' . $formatNames($inventory['missing_triggers']) . ']; '
+                . 'extra triggers [' . $formatNames($inventory['extra_triggers']) . ']. Marker not updated.'
+            );
         }
 
         if (!is_dir(dirname($marker)) && !mkdir(dirname($marker), 0770, true) && !is_dir(dirname($marker))) {
