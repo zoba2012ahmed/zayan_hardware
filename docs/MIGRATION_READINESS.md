@@ -8,6 +8,10 @@ Zayan Hardware is treated as a greenfield pre-launch application. The repository
 
 The numbered historical SQL directory, managed-migration directory, migration ledger, CLI migration runner, and browser migration-file viewer have been retired. There is no incremental migration queue and the application never executes schema SQL automatically.
 
+## Local XAMPP development behavior
+
+The owner-local updater compares the SHA-256 of `database/fresh_install.sql` after a fast-forward Git pull. When the file changes, it backs up and recreates only the guarded local XAMPP database `zayanhardware_db`, imports the complete schema, and verifies the expected 36 tables and 29 triggers. It does not run incremental migrations. See [LOCAL_DATABASE_UPDATE.md](LOCAL_DATABASE_UPDATE.md).
+
 ## Making a schema change
 
 1. Update the canonical `database/fresh_install.sql` directly.
