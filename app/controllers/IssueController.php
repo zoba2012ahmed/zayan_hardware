@@ -529,7 +529,7 @@ final class IssueController extends Controller
             return $this->fail('/issues/' . $id, 'عدد تعديلات المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
         }
         // The composer now uses one authored body; retain a neutral legacy title for the schema.
-        $title = 'محتوى فني';
+        $title = 'محتوى فني للمجتمع';
         $description = trim($this->string('description'));
         $measurements = trim($this->string('measurements'));
         if (mb_strlen($description) < 20 || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
