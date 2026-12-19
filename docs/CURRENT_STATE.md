@@ -1,3 +1,12 @@
+## 2026-12-19 — Workshop image integration fixture correction in progress
+
+- CI logs for the MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 jobs show the same failure in `tests/php/content-write-integration.php`: `DomainException image_invalid` during the image-first workshop case.
+- Root cause confirmed by source inspection: the test's generic upload helper writes plain text, but the workshop case labels that file as JPEG. The production `ImageUploadPolicy` correctly rejects it with `getimagesize()`.
+- Isolated test fix on `test/fix-workshop-image-fixture-20261219`: use a real minimal PNG and matching `.png` / `image/png` / `png` metadata. Production validation and schema are unchanged.
+- PHP lint and focused disposable-database integration are still pending. No Actions rerun, database operation, local filesystem change, or deployment was performed.
+- The independent Issue feed parse fix remains in PR #15; this test-fixture correction is tracked separately to avoid mixing unrelated changes.
+- Next: run PHP lint and the focused content-write integration against the disposable test database, then update this status and open a separate review PR.
+
 ## 2026-12-18 — Local XAMPP update workflow proposal
 
 - Intended source of truth: GitHub `main` contains application code, the canonical `database/fresh_install.sql`, and reviewed forward SQL files under `database/updates/`.
