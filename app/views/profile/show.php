@@ -5,12 +5,12 @@ $workshopPosts = $workshopPosts ?? [];
 <div class="page-head profile-page-head"><h2 class="page-head__title">الملف الشخصي</h2>
 <?php if ($profile['is_owner']) : ?>
 <div class="profile-page-actions">
-<a class="profile__edit" href="<?= $e($baseUrl) ?>/settings" aria-label="تعديل الملف الشخصي" title="تعديل الملف الشخصي">✎</a>
 <details class="profile-menu"><summary aria-label="الإعدادات والمزيد" title="الإعدادات والمزيد">⋮</summary><nav class="profile-menu__items">
 <a href="<?= $e($baseUrl) ?>/settings">إعدادات الحساب والملف الشخصي</a>
 <a href="<?= $e($baseUrl) ?>/workbench">طاولة العمل</a>
 <a href="<?= $e($baseUrl) ?>/my-posts">إدارة منشوراتي</a>
 <a href="<?= $e($baseUrl) ?>/skills/tests">اختبارات المهارات</a>
+<span class="profile-menu__meta">عضو منذ <?= $e($profile['joined']) ?></span>
 <?php if (($currentUser['role'] ?? '') === 'admin') : ?><a href="<?= $e($baseUrl) ?>/admin">لوحة الإدارة</a><?php endif; ?>
 </nav></details>
 </div>
@@ -21,8 +21,6 @@ $workshopPosts = $workshopPosts ?? [];
 <img class="avatar avatar--lg avatar-image" src="<?= $e($baseUrl . $profile['avatar_src']) ?>" alt="الصورة الشخصية لـ <?= $e($profile['display_name']) ?>" width="72" height="72">
 <div class="profile__who"><h1 class="profile__name"><?= $e($profile['display_name']) ?></h1><p class="profile__user tech">@<?= $e($profile['username']) ?></p>
 <?php if ($profile['biography'] !== '') : ?><p class="public-profile__bio"><?= $e($profile['biography']) ?></p><?php endif; ?></div>
-<span class="badge"><?= $e($profile['role_label']) ?></span>
-
 </header>
         <?php if (!$profile['is_owner'] && $currentUser && $profile['accept_help_requests']) : ?>
 <details class="profile-help-request"><summary class="btn btn--primary btn--block">طلب مساعدة شخصية</summary>
@@ -39,19 +37,33 @@ $workshopPosts = $workshopPosts ?? [];
 <a class="btn btn--primary btn--block" href="<?= $e($baseUrl) ?>/login">سجّل الدخول لطلب مساعدة شخصية</a>
 <?php endif; ?>
 </section>
-    <section class="card profile-details profile-details--organized" aria-labelledby="profile-details-title">
-<div class="profile-details__heading"><h2 id="profile-details-title">معلومات الفني</h2><span class="badge"><?= $e($profile['role_label']) ?></span></div>
+    <section class="profile-details profile-details--organized" aria-label="التخصص ومعلومات الفني">
 <dl class="profile-details__grid">
-<?php if (!empty($specializations)) : ?><div><dt>التخصص الفني</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
-<?php if ($profile['device'] !== '') : ?><div><dt>الأجهزة</dt><dd><?= $e($profile['device']) ?></dd></div><?php endif; ?>
-<?php if ($profile['level'] !== '') : ?><div><dt>المستوى الفني</dt><dd><?= $e($profile['level']) ?><?php if ((int) $profile['level_verified'] === 0) : ?> <span class="profile__unverified">غير مختبر</span><?php endif; ?></dd></div><?php endif; ?>
+<?php if (!empty($specializations)) : ?><div><dt>مجالات التخصص</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
+<?php if (!empty($profile['device_types'])) : ?><div><dt>التخصص</dt><dd class="profile-device-types">
+<?php if (in_array('iphone', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true"></span> iPhone</span><?php endif; ?>
+<?php if (in_array('android', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true">●</span> Android</span><?php endif; ?>
+</dd></div><?php endif; ?>
 <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
 <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
-<div><dt>تاريخ الانضمام</dt><dd class="tech"><?= $e($profile['joined']) ?></dd></div>
 </dl>
 <?php if (!empty($skillRatings)) : ?><div class="profile-details__skills"><h3>المهارات الفنية</h3><div class="profile-details__skill-list">
 <?php foreach ($skillRatings as $skillRating) : ?><div class="profile-details__skill"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div><?php endforeach; ?>
 </div></div><?php endif; ?>
+    <section class="profile-details profile-details--organized" aria-label="التخصص ومعلومات الفني">
+<dl class="profile-details__grid">
+<?php if (!empty($specializations)) : ?><div><dt>مجالات التخصص</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
+<?php if (!empty($profile['device_types'])) : ?><div><dt>التخصص</dt><dd class="profile-device-types">
+<?php if (in_array('iphone', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true"></span> iPhone</span><?php endif; ?>
+<?php if (in_array('android', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true">●</span> Android</span><?php endif; ?>
+</dd></div><?php endif; ?>
+<?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
+<?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
+</dl>
+<?php if (!empty($skillRatings)) : ?><div class="profile-details__skills"><h3>المهارات الفنية</h3><div class="profile-details__skill-list">
+<?php foreach ($skillRatings as $skillRating) : ?><div class="profile-details__skill"><span><?= $e($skillRating['skill_name']) ?></span><strong><?= $e((string) $skillRating['rating']) ?>%</strong><small><?= (int) $skillRating['approved_assessments'] ?> تقييمات مجتازة</small></div><?php endforeach; ?>
+</div></div><?php endif; ?>
+</section>
 </section>
     <section class="profile-activity workshop-portfolio" id="workshop">
         <div class="profile-activity__head workshop-portfolio__head">
