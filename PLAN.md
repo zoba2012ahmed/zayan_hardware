@@ -35,6 +35,19 @@
 
 ## 4. Active Tasks
 
+### PROFESSIONAL-COMPOSER-PROFILE-001 — Professional profile and title-free composer
+- **ID:** PROFESSIONAL-COMPOSER-PROFILE-001
+- **Title:** Rebuild the profile, workshop entry, and structured post composer as one consistent RTL experience
+- **Description:** Make profile ownership actions and workshop upload entry unmistakable; provide a clear empty-state upload action; standardize composer field order and styling; retain a single user-authored details field with no visible title field; collect optional ordered repair steps from one multiline input; provide a focused image crop/back/save flow without annotation or decorative editing tools.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Profile menu and workshop controls use consistent SVG icons and responsive spacing; owner can add work photos from the workshop heading and empty state; non-owners cannot see upload controls; composer always presents device, details, ordered steps, and media in a stable order; steps are stored as ordered entries and rendered separately; no user-entered title is requested or duplicated in details; image previews can be cropped, returned from without changing the original, and saved as a cropped upload; server-side auth, CSRF, rate limiting, upload validation, and storage transaction remain unchanged.
+- **Dependencies:** Existing work_showcase route, IssueController createIssue flow, issues.steps_json, private attachment storage, and profile ownership state.
+- **Affected Files:** app/views/profile/show.php, app/views/issues/create.php, app/views/partials/issue-card.php (reviewed; existing body-only excerpt retained), app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css, public/css/post-composer.css, docs/ui-ux-system.md, docs/post-composer-and-drafts.md, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** GitHub source checks and diff review pending. PHP lint, JavaScript syntax, browser/mobile interaction, and CI not yet run on this branch.
+- **Commit/PR:** Branch `feat/professional-profile-composer-20261219`; PR pending.
+- **Implementation Notes:** No schema or database changes. The existing legacy title column continues to receive a neutral content-type label only; user-authored text remains in description and is rendered once. Multiline `steps_text` is converted server-side into the existing ordered steps array.
+ 
 ### WORKSHOP-ADD-PHOTO-CTA-001 — Make the workshop photo action unmistakable
 - **ID:** WORKSHOP-ADD-PHOTO-CTA-001
 - **Title:** Restore a clearly visible add-photo action in «طاولتي»
