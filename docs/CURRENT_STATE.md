@@ -1,3 +1,11 @@
+## 2026-12-19 — Workshop image fixture corrected; focused DB verification pending
+- PR #15 (Issue::feed() PHP parse-error fix) was squash-merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777.
+- PR #16's workshop image fixture now uses a real minimal PNG with matching .png / image/png / png metadata. The production ImageUploadPolicy was not weakened or changed.
+- Owner verified PHP lint for tests/php/content-write-integration.php (exit 0), ImageUploadPolicy::inspect() accepted the PNG (1x1; exit 0), and git diff --check passed (exit 0).
+- The initial PR #16 CI results are not valid evidence for the corrected fixture: jobs ran against the pre-PR-15 base and stopped on the unrelated Issue::feed() parse error before reaching the image case.
+- Focused integration against disposable zayan_fresh_install_test remains pending. No CI rerun was triggered because Actions spending budget is unverified; no database or production environment was changed.
+- Next: run the focused integration on the synchronized PR #16 branch, then merge only after review and verification.
+
 ## 2026-12-19 — Issue feed PHP parse-error fix in verification
 
 - A focused fix branch fix/issue-feed-parse-error-20261219-r2 was created from feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.

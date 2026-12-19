@@ -1,3 +1,11 @@
+## 2026-12-19 — Workshop image integration fixture correction
+- **Type:** Test fixture correction
+- **Root cause:** The workshop integration test previously wrote plain text to a .jpg file while declaring image/jpeg. ImageUploadPolicy correctly rejected it as image_invalid.
+- **Correction:** Generate a real minimal 1x1 PNG and align filename, MIME, and extension (.png, image/png, png). Production validation was not changed.
+- **Verification:** Owner confirmed PHP lint passed (exit 0), ImageUploadPolicy::inspect() accepted the PNG and returned width=1, height=1, pixels=1 (exit 0), and git diff --check passed (exit 0). The focused disposable-database integration remains pending.
+- **CI:** The initial PR #16 workflow ran on the old base and failed on the unrelated Issue::feed() parse error before reaching this fixture. PR #15 has since been merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777. No Actions rerun was triggered because spending budget remains unverified.
+- **Git:** PR #16; branch test/fix-workshop-image-fixture-20261219. This branch is synchronized with the merged PR #15 base before further verification.
+
 ## 2026-12-19 — Fix Issue feed PHP string quoting
 
 - **Type:** Bug fix / PHP syntax

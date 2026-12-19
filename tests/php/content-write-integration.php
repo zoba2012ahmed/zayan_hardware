@@ -57,6 +57,20 @@ function makeUploadFile(string $sourceRoot, string $name): string
     return $path;
 }
 
+/** Create a real, minimal PNG for image-policy integration coverage. */
+function makeUploadImageFile(string $sourceRoot, string $name): string
+{
+    $path = $sourceRoot . '/' . $name;
+    $png = base64_decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p7sAAAAASUVORK5CYII=',
+        true
+    );
+    if (!is_string($png) || file_put_contents($path, $png) === false) {
+        throw new RuntimeException('Unable to create a valid PNG upload fixture.');
+    }
+    return $path;
+}
+
 $removeTree = static function (string $path) use (&$removeTree): void {
     if (is_link($path) || is_file($path)) {
         @unlink($path);
@@ -653,7 +667,7 @@ try {
     expectContentWrite(is_array($ambiguousTaskRow) && $ambiguousTaskRow['status'] === 'pending', 'Ambiguous commit must create a pending reconciliation task.');
 
     // Image-first workshop portfolio entries use the same atomic private-media pipeline.
-    $portfolioSource = makeUploadFile($sourceRoot, 'portfolio-showcase.jpg');
+    $portfolioSource = makeUploadImageFile($sourceRoot, 'portfolio-showcase.png');
     $portfolioTitle = 'عرض عمل';
     $portfolioId = $service->createIssue(
         $ownerId,
@@ -663,7 +677,7 @@ try {
         null,
         '',
         '',
-        [['tmp' => $portfolioSource, 'size' => filesize($portfolioSource), 'mime' => 'image/jpeg', 'ext' => 'jpg', 'token' => 'portfolio-0']]
+        [['tmp' => $portfolioSource, 'size' => filesize($portfolioSource), 'mime' => 'image/png', 'ext' => 'png', 'token' => 'portfolio-0']]
     );
     $createdIssueIds[] = $portfolioId;
     $portfolioType = $pdo->prepare('SELECT content_type, description FROM issues WHERE id = ?');

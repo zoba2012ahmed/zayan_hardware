@@ -33,6 +33,24 @@
 
 ## 4. Active Tasks
 
+### TEST-WORKSHOP-IMAGE-001 — Use a valid image in content-write integration fixture
+- **ID:** TEST-WORKSHOP-IMAGE-001
+- **Title:** Use a valid image in content-write integration fixture
+- **Description:** Correct the image-first workshop integration fixture, which previously wrote plain text to a .jpg file while declaring image/jpeg. The production image policy correctly rejected the invalid fixture.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Generate a real, decodable image fixture in the integration test.
+  - Keep the fixture filename, declared MIME type, and extension consistent.
+  - Preserve production image validation; do not weaken or bypass ImageUploadPolicy.
+  - Run PHP lint and the focused integration test against a disposable zayan_fresh_install_test database; record exact exit codes.
+- **Dependencies:** Disposable test database with the canonical fresh-install schema and the required fixture owner.
+- **Affected Files:** tests/php/content-write-integration.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Owner ran /opt/lampp/bin/php -l tests/php/content-write-integration.php successfully (exit 0). The exact 1x1 PNG was accepted by App\\Services\\ImageUploadPolicy::inspect() and returned width=1, height=1, pixels=1 (exit 0). git diff --check passed (exit 0). Focused database integration and full MySQL/MariaDB CI matrix remain NOT RUN / pending; prior PR #16 CI ran against the pre-PR-15 base and failed on the unrelated Issue::feed() PHP parse error before reaching this fixture.
+- **Commit/PR:** Branch test/fix-workshop-image-fixture-20261219; original implementation commit 6af6f97360115725780e88ff86ceee6c4af3b97e; PR #16.
+- **Implementation Notes:** Replaced the fake JPEG with a minimal valid 1x1 PNG and aligned .png / image/png / png metadata. Production validation remains unchanged. PR #15 was merged into this same base branch as 7d4995ba7f2b2e2c886d148549130b2360f9b777; this task branch is being synchronized with that base.
+
+
 ### DB-UPDATE-LOCAL-001 — Guarded local XAMPP schema updater
 - **Description:** Provide one repository-managed local command that initializes and updates the canonical XAMPP application database from GitHub-controlled schema and forward SQL files.
 - **Priority:** P1
@@ -336,4 +354,4 @@
 
 ## 12. Next Priority
 
-Next priority: verify PHP syntax and diff integrity for PHP-FEED-QUOTE-001, then review the focused fix PR into feat/local-database-update-20261218; keep updater regression tests and disposable MySQL/MariaDB integration as a separate release gate. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
+Next priority: run the focused content-write integration against the disposable zayan_fresh_install_test database on the synchronized PR #16 branch, then review and merge PR #16 if it passes; keep the updater regression tests and broader release gates separate. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
