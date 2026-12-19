@@ -44,10 +44,10 @@
 - **State:** IN REVIEW
 - **Acceptance Criteria:** Public profile shows biography, specializations, device focus, technical level, experience, workshop, join date, and available skill ratings in an organized layout; owner has pencil and vertical three-dot menu beside page title; workshop header contains only title and plus icon; plus opens a dedicated photo/caption form; regular create-post page offers exactly two types (help request and knowledge share); workshop type is not selectable in regular composer; backend upload validation, CSRF and image constraints remain enforced.
 - **Dependencies:** Existing profile data, workshopPosts query, work_showcase write validation, and composer upload handling.
-- **Affected Files:** app/views/profile/show.php, app/views/issues/create.php, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Affected Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
 - **Test Results:** Source-level review only; PHP/JS lint, automated tests, browser runtime and CI not run.
 - **Commit/PR:** Pending PR creation.
-- **Implementation Notes:** Dedicated workshop form posts to the existing authenticated controller and retains server-side work_showcase validation; no database changes.
+- **Implementation Notes:** Dedicated workshop form posts to the existing authenticated controller and retains server-side work_showcase validation; its hidden type is recognized by the composer script, and successful uploads return to the member profile. No database changes.
 
 
 ### PROFILE-COMPACT-PORTFOLIO-001 — Simplify profile and workshop-photo entry
