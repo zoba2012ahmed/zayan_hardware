@@ -1,3 +1,12 @@
+## 2026-12-19 — Restore profile details and separate workshop photo uploads
+- **Type:** UI / Feature refinement
+- **Summary:** Restored technician details and available skill ratings in an organized responsive profile section; moved owner pencil and three-dot actions beside the profile title; reduced «طاولتي» to its title and a plus-only action; created a dedicated work-photo/caption form and removed work_showcase from the regular two-option post composer.
+- **Files:** app/views/profile/show.php, app/views/issues/create.php, public/css/pages.css.
+- **Database:** None.
+- **Verification:** Source-level review only; PHP/JS lint, automated tests, browser runtime and CI not run.
+- **Git:** Branch feat/profile-details-and-separate-workshop-upload-20261219; PR pending.
+- **Status:** Implemented in branch; runtime verification pending.
+
 ## 2026-12-19 — Compact profile and dedicated workshop-photo entry
 - **Type:** UI / Feature
 - **Summary:** Simplified the profile to a concise identity header, grouped owner tools under ⋮, added a pencil shortcut, and made the workshop + action preselect work_showcase.
