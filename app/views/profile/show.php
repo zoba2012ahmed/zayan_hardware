@@ -41,7 +41,7 @@ $workshopPosts = $workshopPosts ?? [];
 <?php if (!empty($specializations)) : ?><div><dt>مجالات التخصص</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
 <?php if (!empty($profile['device_types'])) : ?><div><dt>التخصص</dt><dd class="profile-device-types">
 <?php if (in_array('iphone', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true"></span> iPhone</span><?php endif; ?>
-<?php if (in_array('android', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true">●</span> Android</span><?php endif; ?>
+<?php if (in_array('android', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true">🤖</span> Android</span><?php endif; ?>
 </dd></div><?php endif; ?>
 <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
 <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>
