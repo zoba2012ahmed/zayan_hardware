@@ -1,18 +1,18 @@
 ## 2026-12-19 — Private runtime directories ignored at directory level
 - Git now ignores `storage/logs/`, `storage/cache/`, and `storage/private/` as whole directories rather than traversing their contents.
-- No local filesystem permissions, ACLs, files, or private data were changed. Verify locally that Git no longer warns when checking status.
+- No local filesystem permissions, ACLs, files, or private data were changed. Exact PR #27 head passed PHP/security, Graphify, and database integration CI; local `git status` confirmation remains pending.
 - Branch: `fix/composer-edit-validation-20261219` (PR #27).
 
 ## 2026-12-19 — Workshop upload optional caption restored
 - The dedicated «طاولتي» upload screen now includes an optional description/caption field (maximum 1000 characters) alongside the required image selection.
 - Caption submission reuses the existing work_showcase description path; no database or endpoint changes.
-- Source contract checks passed; consolidated PR CI and local browser/upload acceptance remain pending.
+- Source contract checks passed. PHP/security, Graphify, and database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11). Local browser/upload acceptance remains pending.
 - Branch: `fix/composer-edit-validation-20261219` (PR #27).
 
 ## 2026-12-19 — Post edit validation parity fix
 - The title-free create composer accepts a body from 10 characters; the edit endpoint now uses the same 10-character minimum instead of rejecting 10–19 character content.
 - The maximum description and measurements limits and all existing authorization/CSRF/rate-limit checks are unchanged.
-- Source-level parity reviewed; follow-up CI and local browser editing remain pending.
+- Source-level parity reviewed. PHP/security, Graphify, and database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11). Local browser editing remains pending.
 - Branch: `fix/composer-edit-validation-20261219`.
 
 ## 2026-12-19 — Unified profile, workshop and post composer UX
