@@ -5,7 +5,7 @@
 - Existing DB schema and server-side upload/authentication safeguards are unchanged. Legacy title is an internal neutral type label, not a second user-authored field.
 - GitHub source contract checks and PR diff review passed. `node --check` on the branch JS source copy, `php -l` on the composer view copy, and the PHP multiline-step parser sample passed (all exit 0). Full controller lint, browser/mobile runtime and CI remain unverified. This draft branch is not deployed.
 - PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
- 
+
 ## 2026-12-19 — Workshop add-photo action visibility
 - The owner-only «طاولتي» action is now a clearly labeled «إضافة صورة» control with a plus icon instead of a plus-only glyph.
 - It reuses the existing authenticated `work_showcase` composer; no database or upload-policy changes.
