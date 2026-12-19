@@ -3,7 +3,7 @@
 - Reordered the dedicated «طاولتي» flow to select and preview required work photos first, followed by the optional caption; corrected the section numbering.
 - Added accessible selected-image count/error feedback, a visible keyboard focus treatment for the photo picker, and corrected cropped-image filename extension handling.
 - Kept multiple selection, preview, crop, removal, eight-image limit, accepted MIME types, and existing server-side upload/security enforcement unchanged. No schema, route, controller, or database changes.
-- Source assertions and diff review are pending final verification; PHP/JS lint, browser/mobile interaction, and upload persistence have not been run on this branch.
+- GitHub source assertions passed and the complete PR #32 diff was reviewed. PHP/JS lint, browser/mobile interaction, upload persistence, and CI have not been run on this branch.
 - Branch: fix/composer-workshop-media-ux-20261219 (based on PR #31 head).
 
 ## 2026-12-19 — Use Apple and Android brand marks in profile specialization
