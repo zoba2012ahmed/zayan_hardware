@@ -103,11 +103,13 @@ final class IssueController extends Controller
             return $this->fail($returnPath, 'أضف صورة واحدة على الأقل لعرض شغلك في طاولتك.');
         }
 
-        $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
-        $title = trim(mb_substr($firstSentence, 0, 180));
-        if ($type === 'work_showcase' && $title === '') $title = 'عرض عمل';
-        if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
-        if ($title === '') $title = 'عرض عمل';
+        // Keep a neutral type label in the legacy title column. The body is the
+        // single user-authored text source, preventing first-sentence duplication.
+        $title = match ($type) {
+            'help_request' => 'طلب مساعدة فنية',
+            'knowledge_share' => 'مشاركة فنية',
+            'work_showcase' => 'عرض عمل',
+        };
 
         try {
             $issueId = (new ContentWriteService(Database::connection()))->createIssue(
