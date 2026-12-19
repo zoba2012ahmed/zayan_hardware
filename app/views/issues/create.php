@@ -7,7 +7,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     <div><h1 class="page-head__title"><?= $isWorkshopUpload ? 'إضافة صورة من شغلي' : 'إنشاء منشور' ?></h1><p class="muted"><?= $isWorkshopUpload ? 'أضف صور شغلك إلى طاولتك. لن يظهر هذا المحتوى ضمن المنشورات العادية.' : 'اختر نوع المنشور واكتب التفاصيل الفنية.' ?></p></div>
 </div>
 <div class="container content-create">
-<form method="post" action="<?= $e($baseUrl) ?>/issues/create" enctype="multipart/form-data" class="card issue-form post-composer" data-post-composer>
+<form method="post" action="<?= $e($baseUrl) ?>/issues/create<?= $isWorkshopUpload ? '?type=work_showcase' : '' ?>" enctype="multipart/form-data" class="card issue-form post-composer" data-post-composer>
 <?= $csrf() ?>
 <?php if ($isWorkshopUpload) : ?>
 <input type="hidden" name="content_type" value="work_showcase">
