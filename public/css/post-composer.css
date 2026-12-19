@@ -139,7 +139,7 @@
 .post-composer__quick-nav a{display:inline-flex;align-items:center;justify-content:center;flex:1;min-width:5.5rem;min-height:2.55rem;padding:.45rem .8rem;border:1px solid transparent;border-radius:.7rem;background:var(--color-bg);color:var(--color-ink);font-size:.85rem;font-weight:750;text-decoration:none;white-space:nowrap}
 .post-composer__quick-nav a:hover,.post-composer__quick-nav a:focus-visible{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
 .post-composer__quick-nav a:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
-#composer-device-section,#composer-steps-section,#composer-images-section{scroll-margin-top:7rem}
+#composer-device-section,#composer-details-section,#composer-steps-section,#composer-images-section,#workshop-caption-section{scroll-margin-top:7rem}
 @media(max-width:600px){.post-composer__quick-nav{top:calc(var(--header-height,4rem) + .5rem);justify-content:space-between}.post-composer__quick-nav a{flex:1;min-width:0}}
 
 
