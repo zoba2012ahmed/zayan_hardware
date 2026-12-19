@@ -1,3 +1,11 @@
+## 2026-12-19 — Reorder post composer and workshop photo upload
+- Added the missing «التفاصيل» quick-navigation target to the regular composer and aligned the four navigation links with device, details, steps, and photos.
+- Reordered the dedicated «طاولتي» flow to select and preview required work photos first, followed by the optional caption; corrected the section numbering.
+- Added accessible selected-image count/error feedback, a visible keyboard focus treatment for the photo picker, and corrected cropped-image filename extension handling.
+- Kept multiple selection, preview, crop, removal, eight-image limit, accepted MIME types, and existing server-side upload/security enforcement unchanged. No schema, route, controller, or database changes.
+- Source assertions and diff review are pending final verification; PHP/JS lint, browser/mobile interaction, and upload persistence have not been run on this branch.
+- Branch: fix/composer-workshop-media-ux-20261219 (based on PR #31 head).
+
 ## 2026-12-19 — Use Apple and Android brand marks in profile specialization
 - Replaced generic device/robot outline drawings in the profile «التخصص» chips with recognizable inline Apple and Android brand marks; no emoji or external icon font dependency.
 - Kept the existing saved specialization conditions, labels, and Arabic/RTL layout unchanged. Brand marks inherit text color and use consistent 1.25rem sizing.
