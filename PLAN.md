@@ -38,9 +38,9 @@
 - **State:** IN PROGRESS
 - **Acceptance Criteria:** CLI-only; refuse any host other than 127.0.0.1, port other than 3306, DB name other than zayanhardware_db, or datadir other than /opt/lampp/var/mysql; backup before dropping a non-empty target; import the canonical SQL; verify 36 base tables and 29 triggers; skip SQL execution when hash is unchanged; never print or commit credentials; updater refuses dirty Git worktrees and uses fast-forward-only pull.
 - **Dependencies:** Local Kali checkout, running XAMPP MySQL, valid private .env, and PHP PDO MySQL.
-- **Affected Files:** `bin/local-db-rebuild.php`, `bin/update-local.sh`, `docs/LOCAL_DATABASE_UPDATE.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, `docs/architecture-code-map.md`, `README.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Affected Files:** `.gitignore`, `bin/local-db-rebuild.php`, `bin/update-local.sh`, `docs/LOCAL_DATABASE_UPDATE.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, `docs/architecture-code-map.md`, `README.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
 - **Test Results:** GitHub source files created; no PHP runtime, XAMPP MySQL, local backup, SQL import, or CI execution available from this GitHub connector. PHP lint, shell syntax, refusal tests, and disposable DB integration are pending on the owner checkout. Do not claim runtime-ready.
-- **Commit/PR:** Branch `feat/xampp-auto-db-rebuild-20261219`; PR pending.
+- **Commit/PR:** Branch `feat/xampp-auto-db-rebuild-20261219`; draft PR #13: https://github.com/zoba2012ahmed/zayan_hardware/pull/13; current head `26173ad179192ac43f9c1d9c376f5a1409430ee4`.
 - **Implementation Notes:** Hash marker and backups live under ignored local `storage/`; first run rebuilds once after verifying the exact target. Schema changes intentionally discard local DB rows; a local SQL dump is retained before each rebuild. No uploads or unrelated files are deleted.
 
 
@@ -295,6 +295,3 @@
 ## 12. Next Priority
 
 Next: run PHP lint, shell syntax/refusal checks, and a disposable XAMPP schema rebuild on the owner's Kali machine; only then mark DB-DEV-AUTO-001 complete.
-
-
-Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
