@@ -40,8 +40,8 @@ $workshopPosts = $workshopPosts ?? [];
 <dl class="profile-details__grid">
 <?php if (!empty($specializations)) : ?><div><dt>مجالات التخصص</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
 <?php if (!empty($profile['device_types'])) : ?><div><dt>التخصص</dt><dd class="profile-device-types">
-<?php if (in_array('iphone', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true"></span> iPhone</span><?php endif; ?>
-<?php if (in_array('android', $profile['device_types'], true)) : ?><span class="profile-device-type"><span aria-hidden="true">🤖</span> Android</span><?php endif; ?>
+<?php if (in_array('iphone', $profile['device_types'], true)) : ?><span class="profile-device-type"><span class="profile-device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><rect x="6" y="2.5" width="12" height="19" rx="2.5"></rect><path d="M10 5h4M11 18.5h2"></path></svg></span> iPhone</span><?php endif; ?>
+<?php if (in_array('android', $profile['device_types'], true)) : ?><span class="profile-device-type"><span class="profile-device-icon" aria-hidden="true"><svg viewBox="0 0 24 24" focusable="false"><path d="M7 9h10a2 2 0 0 1 2 2v7H5v-7a2 2 0 0 1 2-2ZM8 6 6.5 3.5M16 6l1.5-2.5M9 13v2m6-2v2M5 12H3v4h2m14-4h2v4h-2"></path><path d="M8 9a4 4 0 0 1 8 0"></path></svg></span> Android</span><?php endif; ?>
 </dd></div><?php endif; ?>
 <?php if ($profile['experience'] !== '') : ?><div><dt>سنوات الخبرة</dt><dd><?= $e($profile['experience']) ?></dd></div><?php endif; ?>
 <?php if ($profile['workshop'] !== '') : ?><div><dt>الورشة</dt><dd><?= $e($profile['workshop']) ?></dd></div><?php endif; ?>

@@ -1,3 +1,12 @@
+## 2026-12-19 — Unified profile, workshop and post composer UX (in review)
+- Reorganized the composer into a consistent card flow: post type, always-visible device name, one details/steps text field, then image selection and publish.
+- Removed separate optional device/steps toggles and the separate step-row UI; diagnostic details and attempted steps are now entered together in one guided field.
+- Removed the separate title from feed cards, post detail and post editing; legacy database title values are now neutral labels so the opening sentence is never duplicated.
+- Simplified image selection to preview and remove; retained the existing server-side upload validation. Professional crop/back/save is explicitly still pending and is not claimed as implemented.
+- Added responsive composer/profile/workshop layout rules and replaced broken profile device glyphs with inline SVG icons.
+- No schema changes. PHP/JS lint, automated tests, browser/mobile runtime and CI are pending.
+- Branch: `feat/unified-mobile-profile-composer-ux-20261219`.
+
 ## 2026-12-19 — Profile identity and device-specialization refinement
 - **Type:** UI refinement
 - **Summary:** Removed the profile pencil shortcut and role badge; aligned avatar, name, username and biography; merged profile details and skills into the same card; replaced technical level with iPhone/Android specialization chips; moved join date into the owner three-dot menu.

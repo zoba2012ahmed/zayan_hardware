@@ -103,11 +103,13 @@ final class IssueController extends Controller
             return $this->fail($returnPath, 'أضف صورة واحدة على الأقل لعرض شغلك في طاولتك.');
         }
 
-        $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
-        $title = trim(mb_substr($firstSentence, 0, 180));
-        if ($type === 'work_showcase' && $title === '') $title = 'عرض عمل';
-        if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
-        if ($title === '') $title = 'عرض عمل';
+        // Keep a neutral type label in the legacy title column. The body is the
+        // single user-authored text source, preventing first-sentence duplication.
+        $title = match ($type) {
+            'help_request' => 'طلب مساعدة فنية',
+            'knowledge_share' => 'مشاركة فنية',
+            'work_showcase' => 'عرض عمل',
+        };
 
         try {
             $issueId = (new ContentWriteService(Database::connection()))->createIssue(
@@ -526,11 +528,11 @@ final class IssueController extends Controller
         if (!RateLimiter::allowForUser('issues.edit', (int) $user['id'], 10, 600, 30)) {
             return $this->fail('/issues/' . $id, 'عدد تعديلات المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
         }
-        $title = trim($this->string('title'));
+        // The composer now uses one authored body; retain a neutral legacy title for the schema.
+        $title = 'محتوى فني للمجتمع';
         $description = trim($this->string('description'));
         $measurements = trim($this->string('measurements'));
-        if (mb_strlen($title) < 10 || mb_strlen($title) > 180 || mb_strlen($description) < 20
-            || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
+        if (mb_strlen($description) < 20 || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
             return $this->fail('/issues/' . $id, 'راجع العنوان والوصف والقياسات. يوجد حقل خارج الحدود المسموحة.');
         }
         try {

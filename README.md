@@ -23,7 +23,7 @@ PHP 8.2+ MVC + MySQL. Document root must be `public/`.
 11. [Database schema lifecycle](docs/MIGRATION_READINESS.md) — the single canonical fresh-install schema and safe greenfield database setup.
 12. [Database backup and restore runbook](docs/DATABASE_BACKUP_RESTORE.md) — safe separate-database restore and read-only schema/row-count comparison.
 13. [Storage recovery triage](docs/STORAGE_RECOVERY_RUNBOOK.md) — safe handling of pending filesystem recovery records.
-14. [Brand identity and color system](docs/BRAND_IDENTITY.md) — canonical palette, semantic roles, and UI usage rules.
+14. [Brand identity and color system](docs/BRAND_IDENTITY.md) · [UI/UX system rules](docs/ui-ux-system.md) — canonical palette, semantic roles, and UI usage rules.
 15. [Graphify guide](docs/graphify.md) · [Security hardening](docs/security-hardening.md) · [Account retention policy](docs/account-retention.md) · [Post composer and drafts](docs/post-composer-and-drafts.md) · [Profiles and personal help](docs/profiles-personal-help.md)
 
 The documentation is a map, not a substitute for source inspection. Always verify the active branch, commit, local changes, runtime, and database before changing code. GitHub branches, local checkouts, CI results, and deployments are separate states.

@@ -299,6 +299,20 @@
 - **Commit/PR:** None.
 - **Implementation Notes:** Do not delete folders during initial inventory or reconciliation.
 
+
+### UI-UX-CONSISTENCY-004 — Unify profile, workshop and post-composer experience
+- **ID:** UI-UX-CONSISTENCY-004
+- **Title:** Establish a consistent mobile-first profile and publishing experience
+- **Description:** Rework the profile, «طاولتي», and post composer around one field/card/icon/layout system; make device entry immediate; keep one user-authored details field so the first sentence is not copied into the visible post title; simplify image selection and workshop upload.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Device field is immediately visible; one details field carries the user's description and tested steps; title is not separately requested or duplicated from the first sentence; images are selected in a dedicated section below details; work-showcase images remain isolated to «طاولتي»; profile and workshop cards use consistent responsive spacing; device icons are legible vector icons; no schema changes; crop editor is reduced to crop/back/save only after its existing flow is inspected and regression-tested.
+- **Dependencies:** Existing IssueController createIssue pipeline, ContentEditorService upload validation, profile/workshop data, existing avatar/photo editor implementation.
+- **Affected Files:** app/controllers/IssueController.php, app/views/issues/create.php, app/views/issues/show.php, app/views/partials/issue-card.php, app/views/pages/settings.php, app/views/profile/show.php, public/js/post-composer.js, public/js/avatar-crop.js, public/css/post-composer.css, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md.
+- **Test Results:** GitHub source changes reviewed; PHP/JS syntax, browser/mobile interaction, upload/crop runtime and CI have not yet been executed. No database changes.
+- **Commit/PR:** Branch `feat/unified-mobile-profile-composer-ux-20261219`; PR pending.
+- **Implementation Notes:** The legacy title column receives a neutral content-type label while the full user-authored text remains in description; this avoids duplicating the opening sentence as both title and body. Device field is rendered open by default. Steps are entered naturally in the single details field. Existing server-side CSRF, rate limiting, MIME, size and image-dimension validation remain authoritative. Composer image previews support removal; the avatar editor was simplified to crop/back/save. Runtime interaction and output verification remain pending.
+
 ## 5. Backlog
 
 - No additional backlog items are approved beyond the active tasks. Keep future feature requests and defects here with the required task fields; do not create parallel task ledgers.

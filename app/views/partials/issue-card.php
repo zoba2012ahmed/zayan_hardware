@@ -50,7 +50,6 @@ for ($i = 0; $i < 32; $i++) {
             (string) ($issue['model_code'] ?? $issue['model_commercial_name'] ?? $issue['device'] ?? ''));
         ?>
         <?php if ($deviceLabel !== '') : ?><span class="tag tech"><?= $e($deviceLabel) ?></span><?php endif; ?>
-        <h3 class="issue-card__title" dir="auto"><a class="issue-card__title-link" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>"><?= $e($issue['title']) ?></a></h3>
         <p class="issue-card__excerpt" dir="auto"><?= $e($issue['excerpt']) ?></p>
     </div>
 

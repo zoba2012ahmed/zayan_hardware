@@ -47,7 +47,6 @@ foreach ($replies as $reply) {
             <?php if ($deviceLabel !== '') : ?><span class="tag tech"><?= $e($deviceLabel) ?></span><?php endif; ?>
             <?php if ($isHelpRequest && !empty($issue['category'])) : ?><span class="tag"><?= $e($specializations[$issue['category']] ?? $issue['category']) ?></span><?php endif; ?>
         </div>
-        <h1 class="issue-title" dir="auto"><?= $e($issue['title']) ?></h1>
         <?php if (($issue['details_mode'] ?? 'text') === 'audio' && !empty($issue['audio_path'])) : ?>
             <div class="issue-audio">
                 <audio controls preload="none" src="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/audio"
@@ -111,7 +110,6 @@ foreach ($replies as $reply) {
                 <summary>تعديل المنشور وإضافة آخر تجربة</summary>
                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
                     <?= $csrf() ?>
-                    <label class="field"><span class="field__label">عنوان العطل</span><input class="field__input" name="title" minlength="10" maxlength="180" required value="<?= $e($issue['title']) ?>"></label>
                     <?php
                     $editorFieldName = 'description';
                     $editorLabel = 'وصف العطل وآخر تجربة';
