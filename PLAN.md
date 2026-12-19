@@ -35,6 +35,20 @@
 
 ## 4. Active Tasks
 
+### PROFILE-COMPACT-PORTFOLIO-001 — Simplify profile and workshop-photo entry
+- **ID:** PROFILE-COMPACT-PORTFOLIO-001
+- **Title:** Compact profile with owner menu and dedicated workshop entry
+- **Description:** Replace the long profile dashboard with a concise identity header, pencil shortcut to settings, and one three-dot menu for owner tools. The workshop + action opens the composer with work_showcase preselected.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Concise identity header; owner settings/actions grouped under ⋮; pencil opens settings; work photos remain in the dedicated workshop gallery; + preselects work_showcase.
+- **Dependencies:** Existing profile settings, work_showcase type, and workshopPosts query.
+- **Affected Files:** app/views/profile/show.php, app/controllers/IssueController.php, app/views/issues/create.php, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** GitHub source review only. PHP/JS lint, automated tests, browser runtime and CI not run.
+- **Commit/PR:** Branch feat/minimal-profile-workshop-entry-20261219; PR pending.
+- **Implementation Notes:** Existing authenticated composer, CSRF and upload validation reused; no DB changes.
+
+
 ### COMPOSER-JS-INIT-001 — Restore interactive behavior on the create-post page
 - **ID:** COMPOSER-JS-INIT-001
 - **Title:** Load the post composer JavaScript on authenticated pages
