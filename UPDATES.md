@@ -1,3 +1,11 @@
+## 2026-12-19 — Professional profile and title-free composer refresh
+- Reorganized the composer into a stable RTL sequence: post type, device, one details field, open multiline tested-steps field, and image upload.
+- Added a focused per-image crop dialog with drag/zoom, back, and save-crop actions; removed unrelated image-annotation editing from this flow.
+- Made the workshop upload entry explicit in both the profile heading and empty state; replaced the vertical-menu glyph with inline SVG.
+- Server converts each non-empty `steps_text` line to the existing ordered steps array; no schema/database change. Existing server authorization, CSRF, rate limits, and upload validation remain in place.
+- Source checks, PHP/JS lint, browser/mobile runtime and CI are pending.
+- Branch: `feat/professional-profile-composer-20261219`; PR pending.
+
 ## 2026-12-19 — Make the «طاولتي» add-photo action visible
 - Replaced the plus-only owner link with a prominent plus icon and visible «إضافة صورة» label.
 - Kept the action restricted to the profile owner and linked it to the existing `work_showcase` upload composer; backend validation and authorization are unchanged.
