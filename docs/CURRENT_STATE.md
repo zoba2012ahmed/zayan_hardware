@@ -1,3 +1,24 @@
+## 2026-12-19 — Local XAMPP rebuild outcome and safe verification
+
+- Owner executed the guarded local rebuild twice. Both attempts created SQL backups; the canonical import left 36 base tables and 29 triggers, but the inventory check failed and the schema marker was not written. Do not repeat the destructive default rebuild until read-only verification is complete.
+- Branch commits `fcfdd4bccb58ac7cc28b2a5b2f73e9446eefbff9` and `98c9ae3d6cc19efa2cae4c2c9f0687198dd81f7d` add `php bin/local-db-rebuild.php --verify-only` and correct its output newlines. It compares exact object-name sets and writes the marker only on success without executing SQL or changing database objects.
+- Owner fetched the feature branch successfully, but the local worktree remains detached. Switch to `origin/feat/xampp-auto-db-rebuild-20261219` before running PHP lint and the verify-only command. Runtime verification of this new mode remains pending.
+
+## 2026-12-19 — CLI configuration bootstrap correction
+
+- `bin/local-db-rebuild.php` now loads `app/core/App.php` before `config/database.php`, satisfying the `App::env()` dependency.
+- Source correction committed as `8923e74bea6ddd613bccd272a3f95c9ce4526169` on `feat/xampp-auto-db-rebuild-20261219`.
+- Runtime verification remains pending; no local DB was accessed or changed.
+
+## 2026-12-19 — Local XAMPP schema auto-refresh implementation (runtime pending)
+
+- New feature branch: `feat/xampp-auto-db-rebuild-20261219`.
+- The canonical SQL remains `database/fresh_install.sql`; the local updater compares its SHA-256 and rebuilds only `zayanhardware_db` when the schema file changes.
+- The updater enforces 127.0.0.1:3306, XAMPP datadir `/opt/lampp/var/mysql`, backs up the existing DB before dropping it, imports the canonical SQL, and checks 36 tables / 29 triggers.
+- One-command entry point: `bash bin/update-local.sh` (requires clean Git worktree and configured upstream).
+- PHP lint, shell syntax, refusal tests, XAMPP execution, and disposable DB integration are NOT yet verified. No local database has been accessed or changed.
+- Draft PR #13 is open: https://github.com/zoba2012ahmed/zayan_hardware/pull/13. PR #12 was closed as superseded; PR #13 is not merged.
+
 ## 2026-12-14 — Final greenfield schema CI verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.

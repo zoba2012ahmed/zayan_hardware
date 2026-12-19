@@ -30,6 +30,8 @@ Help Request is the default type; Knowledge Sharing is the second type. The serv
 
 The CI workflow `.github/workflows/database-migrations.yml` retains its historical filename but tests the canonical fresh-install schema on disposable MySQL/MariaDB services. It does not replay incremental migrations.
 
+For local development only, `bin/update-local.sh` fast-forwards Git and invokes `bin/local-db-rebuild.php`. The CLI compares the canonical SQL SHA-256 and, on change, backs up and rebuilds only the guarded local XAMPP `zayanhardware_db`. It validates the XAMPP data directory and verifies the resulting 36 tables / 29 triggers. The web application never executes schema SQL. Full details: `docs/LOCAL_DATABASE_UPDATE.md`.
+
 ## Security boundaries
 
 - Mutations require authentication, CSRF, server-side validation, and rate limiting where appropriate.

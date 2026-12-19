@@ -2,6 +2,8 @@
 /vendor/
 /storage/logs/*
 /storage/cache/*
+/storage/db-backups/
+/storage/.local-db-schema.sha256
 /storage/private/*
 /public/uploads/*
 !/public/uploads/.htaccess

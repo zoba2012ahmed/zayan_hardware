@@ -1,3 +1,27 @@
+## 2026-12-19 — Add non-destructive XAMPP schema verification
+
+- Added `php bin/local-db-rebuild.php --verify-only`. It validates the exact local XAMPP target, compares canonical SQL table/trigger name sets using consistent PHP sorting, reports missing/extra names, and writes the schema marker only after a successful inventory check. This mode does not create a backup, drop/create a database, or execute SQL.
+- The normal rebuild path now uses the same inventory comparison and reports exact missing/extra object names on failure.
+- Owner's two earlier rebuild attempts each created a local SQL backup; the current local database has 36 base tables and 29 triggers, but the marker remains absent. The owner fetched the branch but has not yet switched the detached worktree to the fetched head. The new verification mode has not yet been run locally.
+- Commits: `fcfdd4bccb58ac7cc28b2a5b2f73e9446eefbff9` adds the mode; `98c9ae3d6cc19efa2cae4c2c9f0687198dd81f7d` corrects its output newlines on `feat/xampp-auto-db-rebuild-20261219`.
+
+## 2026-12-19 — Fix CLI database configuration bootstrap
+
+- Updated `bin/local-db-rebuild.php` to load `app/core/App.php` before requiring `config/database.php`, because the configuration calls `App::env()`.
+- This fixes the identified class-loading dependency in the CLI path. PHP lint, shell syntax, target-guard tests, and XAMPP execution remain unverified; no database was accessed.
+- Commit: `8923e74bea6ddd613bccd272a3f95c9ce4526169` on `feat/xampp-auto-db-rebuild-20261219`.
+
+## 2026-12-19 — Add automatic local XAMPP database refresh (runtime pending)
+
+- Added `bin/local-db-rebuild.php`: CLI-only schema-hash check, strict XAMPP host/port/datadir/database guards, local SQL backup before rebuild, canonical fresh-install import, and 36-table/29-trigger inventory verification.
+- Added `bin/update-local.sh`: clean-worktree check, fast-forward-only Git pull, then local schema refresh.
+- Added `docs/LOCAL_DATABASE_UPDATE.md` describing the one-command workflow and local-only destructive behavior.
+- Added `.gitignore` entries for the local schema hash marker and SQL backup directory so they cannot be accidentally committed or block later clean-worktree updates.
+- Draft PR #13 opened: https://github.com/zoba2012ahmed/zayan_hardware/pull/13. The earlier migrations/ledger-based PR #12 was closed as superseded; PR #13 is not merged.
+- The SQL source remains `database/fresh_install.sql`; no incremental migrations, migration ledger, or bridge were added.
+- Verification is pending: no local PHP/XAMPP runtime or disposable MySQL instance is available through GitHub. No database was touched and no tests/CI are claimed.
+- Branch: `feat/xampp-auto-db-rebuild-20261219`; draft PR #13 is open.
+
 ## 2026-12-14 — Final greenfield database and composer verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
