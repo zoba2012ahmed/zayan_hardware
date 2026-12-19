@@ -113,7 +113,7 @@
 - **Acceptance Criteria:** A 10–19 character body accepted by the create flow is not rejected solely for being shorter than 20 characters during edit; the maximum description and measurements limits remain unchanged; authentication, CSRF, rate limiting and ownership checks remain intact.
 - **Dependencies:** Existing title-free composer and IssueController edit flow.
 - **Affected Files:** app/controllers/IssueController.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
-- **Test Results:** Source-level validation parity reviewed. PHP/JS syntax and database integration for the follow-up head pending GitHub Actions; local browser edit flow remains pending.
+- **Test Results:** GitHub Actions passed on exact head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7`: PHP syntax/security run `50478830685`, Graphify run `50478830686`, and fresh-install database integration run `50478830721` across MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Local browser edit flow remains pending.
 - **Commit/PR:** PR #27: https://github.com/zoba2012ahmed/zayan_hardware/pull/27.
 - **Implementation Notes:** Changed only the minimum description length from 20 to 10 and corrected the Arabic error message. No schema or database changes.
 
@@ -322,7 +322,7 @@
 - **Acceptance Criteria:** Git ignore rules cover storage/logs, storage/cache, and storage/private directories; tracked application source and the public uploads .htaccess remain unaffected; no permissions or filesystem contents are changed.
 - **Dependencies:** Existing private storage layout and Git ignore policy.
 - **Affected Files:** .gitignore, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
-- **Test Results:** Pattern source review confirms directory-level ignore rules; local git status cannot be executed through GitHub and remains pending owner verification.
+- **Test Results:** Pattern source review confirms directory-level ignore rules. The same exact-head PHP/security, Graphify, and database integration workflows passed; local `git status` confirmation remains pending owner verification.
 - **Commit/PR:** PR #27: https://github.com/zoba2012ahmed/zayan_hardware/pull/27.
 - **Implementation Notes:** This prevents Git traversal warnings; it does not alter Apache/PHP filesystem permissions or log access.
 
@@ -335,7 +335,7 @@
 - **Acceptance Criteria:** Workshop upload shows an optional description field with a 1000-character limit; the field is submitted as description and stored through the existing work_showcase path; at least one image remains mandatory; regular post form still has one details field and no title; server-side image validation and authorization remain unchanged.
 - **Dependencies:** Existing work_showcase create endpoint and post-composer module.
 - **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
-- **Test Results:** Source contract checks confirm the field/counter, 1000-character server limit, required image, and optional-body handling. Final CI on the consolidated PR head pending; local browser/upload runtime pending.
+- **Test Results:** Source contract checks confirm the field/counter, 1000-character server limit, required image, and optional-body handling. GitHub Actions passed on exact head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7`: PHP syntax/security run `50478830685`, Graphify run `50478830686`, and fresh-install database integration run `50478830721` across MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Local browser/upload runtime remains pending.
 - **Commit/PR:** PR #27: https://github.com/zoba2012ahmed/zayan_hardware/pull/27.
 - **Implementation Notes:** Reuses the existing description input contract; no new endpoint, schema, or database change.
 
@@ -348,8 +348,8 @@
 - **Acceptance Criteria:** Device field is immediately visible; one details field carries the user's description and tested steps; title is not separately requested or duplicated from the first sentence; images are selected in a dedicated section below details; work-showcase images remain isolated to «طاولتي»; profile and workshop cards use consistent responsive spacing; device icons are legible vector icons; no schema changes; crop editor is reduced to crop/back/save only after its existing flow is inspected and regression-tested.
 - **Dependencies:** Existing IssueController createIssue pipeline, ContentEditorService upload validation, profile/workshop data, existing avatar/photo editor implementation.
 - **Affected Files:** app/controllers/IssueController.php, app/views/issues/create.php, app/views/issues/show.php, app/views/partials/issue-card.php, app/views/pages/settings.php, app/views/profile/show.php, public/js/post-composer.js, public/js/avatar-crop.js, public/css/post-composer.css, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md.
-- **Test Results:** GitHub source changes reviewed; PHP/JS syntax, browser/mobile interaction, upload/crop runtime and CI have not yet been executed. No database changes.
-- **Commit/PR:** Branch `feat/unified-mobile-profile-composer-ux-20261219`; PR pending.
+- **Test Results:** GitHub source review completed; PR #26 head `0995f0072394a2e2328d01e9b9f413df8a8a4c4a` passed PHP syntax, Graphify, and fresh-install DB integration. Follow-up composer fixes on PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` passed all three workflows. Browser/mobile interaction and upload/crop runtime remain pending. No database changes.
+- **Commit/PR:** PR #26: https://github.com/zoba2012ahmed/zayan_hardware/pull/26.
 - **Implementation Notes:** The legacy title column receives a neutral content-type label while the full user-authored text remains in description; this avoids duplicating the opening sentence as both title and body. Device field is rendered open by default. Steps are entered naturally in the single details field. Existing server-side CSRF, rate limiting, MIME, size and image-dimension validation remain authoritative. Composer image previews support removal; the avatar editor was simplified to crop/back/save. Runtime interaction and output verification remain pending.
 
 ## 5. Backlog
