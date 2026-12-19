@@ -1,3 +1,10 @@
+## 2026-12-19 — Add non-destructive XAMPP schema verification
+
+- Added `php bin/local-db-rebuild.php --verify-only`. It validates the exact local XAMPP target, compares canonical SQL table/trigger name sets using consistent PHP sorting, reports missing/extra names, and writes the schema marker only after a successful inventory check. This mode does not create a backup, drop/create a database, or execute SQL.
+- The normal rebuild path now uses the same inventory comparison and reports exact missing/extra object names on failure.
+- Owner's two earlier rebuild attempts each created a local SQL backup; the current local database has 36 base tables and 29 triggers, but the marker remains absent. The owner fetched the branch but has not yet switched the detached worktree to the fetched head. The new verification mode has not yet been run locally.
+- Commit: `fcfdd4bccb58ac7cc28b2a5b2f73e9446eefbff9` on `feat/xampp-auto-db-rebuild-20261219`.
+
 ## 2026-12-19 — Fix CLI database configuration bootstrap
 
 - Updated `bin/local-db-rebuild.php` to load `app/core/App.php` before requiring `config/database.php`, because the configuration calls `App::env()`.
