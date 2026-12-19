@@ -1,3 +1,21 @@
+## 2026-12-19 — Keep profiles available when reputation score column is missing
+- **Type:** Bug fix / Runtime compatibility
+- **Summary:** The profile query now checks whether the selected database contains reputation_events.score_delta before referencing it. If absent, the profile remains readable and shows reputation as temporarily unavailable instead of fabricating a 0/5 score.
+- **Safety:** Reputation-violation writes are rejected with a controlled domain error while the score column is absent. No schema is altered and no SQL update is run by a web request.
+- **Files:** app/models/Issue.php, app/views/profile/show.php.
+- **Verification:** Source review only. PHP lint, disposable database regression, CI and local browser runtime remain pending. No local database was accessed or changed.
+- **Git:** Branch fix/profile-reputation-schema-drift-20261219; PR pending.
+- **Limitation:** This compatibility guard does not add score_delta or restore reputation scoring. The canonical definition remains in database/fresh_install.sql.
+
+## 2026-12-19 — Prevent profile failure when issue_likes is missing
+- **Type:** Bug fix / Runtime compatibility
+- **Summary:** Public profile and workshop gallery reads now check whether the selected database contains the canonical `issue_likes` table before issuing like-related SQL. If it is absent, profiles, workshop images, comments and non-like statistics remain readable; like controls are suppressed with an explicit status note.
+- **Safety:** Like writes reject with a controlled domain error when the table is absent. No table is created, no data is changed, and no migration or backup is run by a web request.
+- **Files:** `app/models/Issue.php`, `app/views/profile/show.php`.
+- **Verification:** Source review only. PHP lint, database-backed regression tests, browser/runtime checks and CI have not been run. No local XAMPP database was accessed or changed.
+- **Git:** Branch `fix/profile-missing-issue-likes-20261219`; draft PR #17: https://github.com/zoba2012ahmed/zayan_hardware/pull/17. Latest commit: `b352b96f62a4fe3694d4639c1709a42be83321d7`.
+- **Limitation:** This prevents the profile crash but does not recreate `issue_likes`; actual likes remain unavailable until the local schema is repaired separately.
+
 ## 2026-12-19 — Workshop image integration fixture correction
 - **Type:** Test fixture correction
 - **Root cause:** The workshop integration test previously wrote plain text to a .jpg file while declaring image/jpeg. ImageUploadPolicy correctly rejected it as image_invalid.
