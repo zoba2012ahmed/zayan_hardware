@@ -100,7 +100,7 @@ try {
         $dbExists = (int) $exists->fetchColumn() === 1;
         $tables = 0;
         if ($dbExists) {
-            $count = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'");
+            $count = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ?");
             $count->execute([$db]);
             $tables = (int) $count->fetchColumn();
         }
@@ -110,7 +110,7 @@ try {
                 $fail('Cannot create local backup directory.');
             }
             $backup = $backupDir . '/before-schema-rebuild-' . gmdate('Ymd-His') . '.sql';
-            $cmd = [$dump, '--defaults-extra-file=' . $cnf, '--single-transaction', '--routines', '--triggers', '--events', '--hex-blob', '--databases', $db];
+            $cmd = [$dump, '--defaults-extra-file=' . $cnf, '--single-transaction', '--routines', '--triggers', '--events', '--hex-blob', '--no-tablespaces', '--databases', $db];
             $pipes = [];
             $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $backup, 'w'], 2 => ['pipe', 'w']], $pipes, $root);
             if (!is_resource($proc)) {
@@ -124,9 +124,12 @@ try {
                 @unlink($backup);
                 $fail('Backup failed; database was not dropped. ' . trim((string) $dumpError));
             }
-            file_put_contents($backup . '.sha256', hash_file('sha256', $backup) . '  ' . basename($backup) . "\n", LOCK_EX);
+            $checksumFile = $backup . '.sha256';
+            if (file_put_contents($checksumFile, hash_file('sha256', $backup) . '  ' . basename($backup) . "\n", LOCK_EX) === false) {
+                $fail('Backup was created but its checksum file could not be written; database was not dropped.');
+            }
             chmod($backup, 0600);
-            chmod($backup . '.sha256', 0600);
+            chmod($checksumFile, 0600);
             echo "LOCAL DB: backup saved: {$backup}\n";
         }
 
@@ -144,8 +147,12 @@ try {
             fclose($pipes[0]);
             $fail('Cannot read canonical SQL for import.');
         }
-        stream_copy_to_stream($input, $pipes[0]);
+        $copied = stream_copy_to_stream($input, $pipes[0]);
         fclose($input);
+        if ($copied === false || $copied !== filesize($sqlFile)) {
+            fclose($pipes[0]);
+            $fail('Could not stream the complete canonical SQL file into mysql.');
+        }
         fclose($pipes[0]);
         $out = stream_get_contents($pipes[1]);
         fclose($pipes[1]);
@@ -156,14 +163,23 @@ try {
             $fail('SQL import failed with mysql exit ' . $status . ': ' . trim((string) $err . ' ' . (string) $out));
         }
 
-        $check = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE'");
+        preg_match_all('/^\\s*CREATE\\s+TABLE\\s+`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTableMatches);
+        preg_match_all('/^\\s*CREATE\\s+TRIGGER\\s+`?([A-Za-z0-9_]+)`?/im', $sql, $expectedTriggerMatches);
+        $expectedTables = array_values(array_unique($expectedTableMatches[1] ?? []));
+        $expectedTriggers = array_values(array_unique($expectedTriggerMatches[1] ?? []));
+        sort($expectedTables, SORT_STRING);
+        sort($expectedTriggers, SORT_STRING);
+
+        $check = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' ORDER BY TABLE_NAME");
         $check->execute([$db]);
-        $tableCount = (int) $check->fetchColumn();
-        $check = $pdo->prepare('SELECT COUNT(*) FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ?');
+        $actualTables = array_map('strval', $check->fetchAll(PDO::FETCH_COLUMN));
+        $tableCount = count($actualTables);
+        $check = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? ORDER BY TRIGGER_NAME');
         $check->execute([$db]);
-        $triggerCount = (int) $check->fetchColumn();
-        if ($tableCount !== 36 || $triggerCount !== 29) {
-            $fail("Schema inventory mismatch: {$tableCount} tables / {$triggerCount} triggers; expected 36 / 29. Marker not updated.");
+        $actualTriggers = array_map('strval', $check->fetchAll(PDO::FETCH_COLUMN));
+        $triggerCount = count($actualTriggers);
+        if ($expectedTables === [] || $expectedTriggers === [] || $actualTables !== $expectedTables || $actualTriggers !== $expectedTriggers) {
+            $fail("Schema inventory mismatch: {$tableCount} tables / {$triggerCount} triggers; expected 36 / 29 and exact object names. Marker not updated.");
         }
 
         if (!is_dir(dirname($marker)) && !mkdir(dirname($marker), 0770, true) && !is_dir(dirname($marker))) {
