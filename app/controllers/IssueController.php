@@ -124,7 +124,10 @@ final class IssueController extends Controller
 
     private function renderComposer(array $user): Response
     {
-        return $this->view('issues/create', ['title' => 'إنشاء منشور', 'active' => 'add', 'currentUser' => $user]);
+        $requestedType = $this->request->query['type'] ?? '';
+        $requestedType = is_string($requestedType) ? $requestedType : '';
+        $initialContentType = $requestedType === 'work_showcase' ? 'work_showcase' : 'help_request';
+        return $this->view('issues/create', ['title' => 'إنشاء منشور', 'active' => 'add', 'currentUser' => $user, 'initialContentType' => $initialContentType]);
     }
 
     public function deleteIssue(int $id): Response
