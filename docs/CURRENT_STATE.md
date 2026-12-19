@@ -2,7 +2,7 @@
 - The composer now presents the device field immediately, one combined details/steps field, and a separate image area below.
 - The feed and post detail render one user-authored body without a separate title; legacy title storage uses neutral labels for compatibility.
 - Profile/workshop and composer styles now share responsive card, spacing, field and action patterns; device chips use inline SVG icons.
-- Image picker preview/removal is simplified. A dedicated crop/back/save interaction remains pending.
+- Image picker preview/removal is simplified. The profile-photo editor now exposes crop/back/save only; browser interaction and saved-image verification remain pending.
 - Source review only; syntax checks, upload/crop behavior, mobile browser runtime and CI have not been verified.
 - Branch: feat/unified-mobile-profile-composer-ux-20261219.
 
