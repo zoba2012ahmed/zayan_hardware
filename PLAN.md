@@ -337,4 +337,4 @@
 
 ## 12. Next Priority
 
-Next priority: complete updater regression tests and disposable MySQL/MariaDB integration for PR #11, review the full profile/security diff, then merge to `main` only after all release gates pass. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
+Next priority: verify the workshop image-fixture correction with XAMPP PHP lint and a focused integration run against the disposable `zayan_fresh_install_test` database. Do not rerun Actions until the account spending budget is confirmed; keep PR #15 and PR #16 separate and unmerged pending verification and owner review.
