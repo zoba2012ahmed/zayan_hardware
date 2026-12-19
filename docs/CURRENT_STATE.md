@@ -1,6 +1,6 @@
 ## 2026-12-19 — Unified profile, workshop and post composer UX
 - The composer now presents the device field immediately, one combined details/steps field, and a separate image area below.
-- User-authored opening text is no longer copied into the legacy title field; the backend stores a neutral content-type title label.
+- The feed and post detail render one user-authored body without a separate title; legacy title storage uses neutral labels for compatibility.
 - Profile/workshop and composer styles now share responsive card, spacing, field and action patterns; device chips use inline SVG icons.
 - Image picker preview/removal is simplified. A dedicated crop/back/save interaction remains pending.
 - Source review only; syntax checks, upload/crop behavior, mobile browser runtime and CI have not been verified.
