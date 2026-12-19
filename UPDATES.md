@@ -3,8 +3,8 @@
 - **Summary:** Restored technician details and available skill ratings in a clean responsive profile section; moved owner pencil and vertical three-dot actions beside the profile title; reduced «طاولتي» to its title and a plus-only action; created a dedicated work-photo/caption form and removed work_showcase from the regular two-option post composer. The composer recognizes the hidden workshop type, keeps validation errors on the dedicated form, and returns successful uploads to the profile.
 - **Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css.
 - **Database:** None.
-- **Verification:** PHP syntax workflow passed on code-equivalent predecessor commit; Graphify/database workflows pending on this branch. Browser runtime not run.
-- **Git:** Branch feat/profile-details-and-separate-workshop-upload-20261219-r2; PR pending.
+- **Verification:** Graphify passed on PR #24 head `d59ab03b2a482d2da5845e13ef424163a501de0a`; PHP syntax and database integration were in progress at last check. All three workflows passed on code-equivalent PR #23 head `3ce3cbd839a22cb201c5206c966dfdcd4b870c97`. Browser runtime not run.
+- **Git:** Branch feat/profile-details-and-separate-workshop-upload-20261219-r2; PR #24 open: https://github.com/zoba2012ahmed/zayan_hardware/pull/24.
 - **Status:** Implemented in branch; local runtime verification pending.
 
 ## 2026-12-19 — Assistant-first execution workflow
