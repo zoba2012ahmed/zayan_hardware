@@ -2,6 +2,7 @@
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
 > Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
+> Composer interaction fix: `fix/composer-js-not-loading-20261219` (missing deferred script include in authenticated layout; review pending).
 > Focused bug-fix branch: fix/issue-feed-parse-error-20261219-r2, based on feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
 > Active feature branch: `feat/local-database-update-20261218` (local DB updater work; based on `feat/member-workshop-profiles-20261218`); PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
@@ -33,6 +34,19 @@
 - No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### COMPOSER-JS-INIT-001 — Restore interactive behavior on the create-post page
+- **ID:** COMPOSER-JS-INIT-001
+- **Title:** Load the post composer JavaScript on authenticated pages
+- **Description:** The create-post view renders `data-post-composer`, type radios, optional-section toggles and a live character counter, but the authenticated app layout did not load `public/js/post-composer.js`. Load the existing module from the shared app layout so the controls initialize.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Selecting post types updates the selected card and form rules; typing updates the live character count; optional device/steps controls open and close; other pages remain unaffected.
+- **Dependencies:** Authenticated app layout and existing post-composer module.
+- **Affected Files:** app/views/layouts/app.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** GitHub source inspection confirmed the missing script include and matching data attributes. Browser runtime and JavaScript syntax checks have not been run in this environment.
+- **Commit/PR:** Pending.
+- **Implementation Notes:** Include the existing deferred script globally; the module exits immediately on pages without `[data-post-composer]`. No dependency or database changes.
 
 ### PROFILE-REPUTATION-DEGRADED-001 — Keep profiles available when reputation score column is missing
 - **ID:** PROFILE-REPUTATION-DEGRADED-001
