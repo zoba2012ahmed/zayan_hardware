@@ -1,3 +1,8 @@
+## 2026-12-19 — Assistant-first owner workflow
+- AGENTS.md and the reusable AI start prompt now require the assistant to inspect and execute all accessible work before asking the owner for local commands or diagnostics.
+- Normal owner handoff is limited to updating the local XAMPP checkout and testing; genuine external blockers and unverified states must be stated accurately.
+- Branch: docs/assistant-first-execution-20261219; PR pending.
+
 ## 2026-12-19 — Compact profile and workshop-photo entry
 - Compact profile header with pencil shortcut to account/profile settings and three-dot owner menu.
 - Workshop portfolio remains separate; its + action preselects work_showcase in the composer.

@@ -35,6 +35,20 @@
 
 ## 4. Active Tasks
 
+### ASSISTANT-FIRST-EXECUTION-001 — Make assistant-first delivery mandatory
+- **ID:** ASSISTANT-FIRST-EXECUTION-001
+- **Title:** Complete all assistant-accessible work before owner handoff
+- **Description:** Codify the owner's workflow rule: inspect and act through available tools first, finish implementation/review/verification/documentation/PR work where possible, then hand off only the exact local update command and runtime test.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** AGENTS.md and reusable AI start prompt state assistant-first execution; no unnecessary owner diagnostics; genuine blockers are disclosed without bypassing safeguards; PLAN/UPDATES/current state track the rule.
+- **Dependencies:** GitHub tool access and repository permissions.
+- **Affected Files:** AGENTS.md, docs/AI_START_PROMPT.md, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Documentation/source review; no application runtime test applicable.
+- **Commit/PR:** Branch docs/assistant-first-execution-20261219; PR pending.
+- **Implementation Notes:** This policy does not override security, backup, approval, branch, or data-preservation controls.
+
+
 ### PROFILE-COMPACT-PORTFOLIO-001 — Simplify profile and workshop-photo entry
 - **ID:** PROFILE-COMPACT-PORTFOLIO-001
 - **Title:** Compact profile with owner menu and dedicated workshop entry

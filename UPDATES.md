@@ -1,3 +1,11 @@
+## 2026-12-19 — Assistant-first execution workflow
+- **Type:** Project process / contributor policy
+- **Summary:** Made it mandatory to inspect and use available tools before asking the owner for commands or diagnostics, continue through all assistant-accessible delivery steps, and hand off only local update/runtime acceptance when blocked from testing locally.
+- **Files:** AGENTS.md, docs/AI_START_PROMPT.md, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Verification:** Reviewed policy consistency; no application test applicable.
+- **Git:** Branch docs/assistant-first-execution-20261219; PR pending.
+- **Status:** Implemented in branch; review pending.
+
 ## 2026-12-19 — Compact profile and dedicated workshop-photo entry
 - **Type:** UI / Feature
 - **Summary:** Simplified the profile to a concise identity header, grouped owner tools under ⋮, added a pencil shortcut, and made the workshop + action preselect work_showcase.
