@@ -1,3 +1,9 @@
+## 2026-12-19 profile schema-drift compatibility handoff
+- Branch: `fix/profile-missing-issue-likes-20261219`, based on `feat/local-database-update-20261218`; draft PR #17 is open (latest commit `b352b96f62a4fe3694d4639c1709a42be83321d7`).
+- `Issue::workshopPosts()` and `Issue::profileCommunityStats()` check for `issue_likes` in the currently selected database before issuing like-related SQL. If absent, profile/gallery reads remain available and like controls are explicitly marked unavailable; like writes reject with a controlled domain error.
+- This is a runtime compatibility guard only. It does not create the missing table or restore like functionality. The canonical table definition remains in `database/fresh_install.sql`.
+- PHP lint, database integration, browser runtime and CI are pending. No local database was accessed or changed.
+
 ## 2026-12-18 active profile/workshop feature handoff
 
 - Current working branch: `feat/member-workshop-profiles-20261218`, based on `main` at merged PR #8 commit `d1707300b60f0668a9ca6ebc0982411a27149c9b`.

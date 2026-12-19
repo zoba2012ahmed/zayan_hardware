@@ -131,9 +131,13 @@ $workshopPosts = $workshopPosts ?? [];
         <section class="profile-community-stats" aria-label="إحصائيات المجتمع">
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['approved_solutions'] ?></strong><span>حلول معتمدة</span></article>
             <article class="profile-community-stats__item"><strong><?= (int) $communityStats['points'] ?></strong><span>نقاط المساهمة</span></article>
-            <article class="profile-community-stats__item"><strong><?= (int) $communityStats['likes_received'] ?></strong><span>إعجابات أعمالي</span></article>
-            <article class="profile-community-stats__item"><strong><?= (int) $communityStats['likes_given'] ?></strong><span>إعجابات قدمتها</span></article>
+            <article class="profile-community-stats__item"><strong><?= !empty($communityStats['likes_available']) ? (int) $communityStats['likes_received'] : '—' ?></strong><span>إعجابات أعمالي</span></article>
+            <article class="profile-community-stats__item"><strong><?= !empty($communityStats['likes_available']) ? (int) $communityStats['likes_given'] : '—' ?></strong><span>إعجابات قدمتها</span></article>
         </section>
+
+    <?php if (empty($communityStats['likes_available'])) : ?>
+        <p class="field__hint" role="status">الإعجابات غير متاحة مؤقتًا بسبب نقص تحديث قاعدة البيانات؛ باقي بيانات الملف والأعمال ما زالت ظاهرة.</p>
+    <?php endif; ?>
 
     <?php if ($currentUser && in_array($currentUser['role'] ?? '', ['moderator', 'admin'], true) && !$profile['is_owner']) : ?>
         <details class="card profile-reputation__moderation">
@@ -165,9 +169,11 @@ $workshopPosts = $workshopPosts ?? [];
                         </a>
                         <?php if (trim((string) $work['caption']) !== '') : ?><p class="workshop-card__caption"><?= nl2br($e((string) $work['caption'])) ?></p><?php endif; ?>
                         <div class="workshop-card__footer">
-                            <span class="muted">♥ <?= (int) $work['like_count'] ?> · تعليقات <?= (int) $work['reply_count'] ?></span>
+                            <span class="muted"><?= !empty($communityStats['likes_available']) ? '♥ ' . (int) $work['like_count'] : 'الإعجابات غير متاحة' ?> · تعليقات <?= (int) $work['reply_count'] ?></span>
                             <div class="workshop-card__actions">
-                                <?php if ($currentUser && !$profile['is_owner']) : ?>
+                                <?php if (empty($communityStats['likes_available'])) : ?>
+                                    <span class="muted">الإعجاب غير متاح مؤقتًا</span>
+                                <?php elseif ($currentUser && !$profile['is_owner']) : ?>
                                     <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $work['id'] ?>/like">
                                         <?= $csrf() ?>
                                         <button class="text-action<?= (int) $work['viewer_liked'] === 1 ? ' is-active' : '' ?>" type="submit" aria-pressed="<?= (int) $work['viewer_liked'] === 1 ? 'true' : 'false' ?>"><?= (int) $work['viewer_liked'] === 1 ? 'أعجبني' : 'إعجاب' ?></button>

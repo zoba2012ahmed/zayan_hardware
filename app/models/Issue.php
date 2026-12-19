@@ -7,6 +7,20 @@ use App\Core\Model;
 
 final class Issue extends Model
 {
+    /** Check the optional likes table without making profile reads depend on it. */
+    private static ?bool $issueLikesAvailable = null;
+
+    private static function issueLikesTableExists(): bool
+    {
+        if (self::$issueLikesAvailable !== null) return self::$issueLikesAvailable;
+        $stmt = self::db()->query(
+            "SELECT COUNT(*) FROM information_schema.TABLES
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'issue_likes' AND TABLE_TYPE = 'BASE TABLE'"
+        );
+        self::$issueLikesAvailable = (int) $stmt->fetchColumn() === 1;
+        return self::$issueLikesAvailable;
+    }
+
     public static function find(int $id): ?array
     {
         $stmt = self::db()->prepare(
@@ -138,27 +152,33 @@ final class Issue extends Model
     /** Image-first workshop portfolio entries, separate from the public help/knowledge feed. */
     public static function workshopPosts(int $userId, ?int $viewerId = null): array
     {
-        $stmt = self::db()->prepare(
-            "SELECT i.id, i.title, i.description AS caption, i.created_at,
-                    GROUP_CONCAT(DISTINCT a.id ORDER BY a.sort_order, a.id SEPARATOR ',') AS attachment_ids,
-                    COUNT(DISTINCT l.user_id) AS like_count,
-                    COUNT(DISTINCT r.id) AS reply_count,
-                    MAX(CASE WHEN l.user_id = ? THEN 1 ELSE 0 END) AS viewer_liked
-             FROM issues i
-             LEFT JOIN issue_attachments a ON a.issue_id = i.id AND a.mime_type LIKE 'image/%'
-             LEFT JOIN issue_likes l ON l.issue_id = i.id
-             LEFT JOIN issue_replies r ON r.issue_id = i.id AND r.deleted_at IS NULL
-             WHERE i.user_id = ? AND i.content_type = 'work_showcase' AND i.deleted_at IS NULL
-             GROUP BY i.id
-             ORDER BY i.created_at DESC, i.id DESC LIMIT 60"
-        );
-        $stmt->execute([$viewerId ?? 0, $userId]);
+        $likesAvailable = self::issueLikesTableExists();
+        $likeJoin = $likesAvailable ? 'LEFT JOIN issue_likes l ON l.issue_id = i.id' : '';
+        $likeCount = $likesAvailable ? 'COUNT(DISTINCT l.user_id)' : '0';
+        $viewerLiked = $likesAvailable ? 'MAX(CASE WHEN l.user_id = ? THEN 1 ELSE 0 END)' : '0';
+        $sql = "SELECT i.id, i.title, i.description AS caption, i.created_at,
+                       GROUP_CONCAT(DISTINCT a.id ORDER BY a.sort_order, a.id SEPARATOR ',') AS attachment_ids,
+                       {$likeCount} AS like_count,
+                       COUNT(DISTINCT r.id) AS reply_count,
+                       {$viewerLiked} AS viewer_liked
+                FROM issues i
+                LEFT JOIN issue_attachments a ON a.issue_id = i.id AND a.mime_type LIKE 'image/%'
+                {$likeJoin}
+                LEFT JOIN issue_replies r ON r.issue_id = i.id AND r.deleted_at IS NULL
+                WHERE i.user_id = ? AND i.content_type = 'work_showcase' AND i.deleted_at IS NULL
+                GROUP BY i.id
+                ORDER BY i.created_at DESC, i.id DESC LIMIT 60";
+        $stmt = self::db()->prepare($sql);
+        $stmt->execute($likesAvailable ? [$viewerId ?? 0, $userId] : [$userId]);
         return $stmt->fetchAll();
     }
 
     /** Toggle a like on a workshop entry with row locking and owner protection. */
     public static function toggleWorkshopLike(int $issueId, int $userId): bool
     {
+        if (!self::issueLikesTableExists()) {
+            throw new \DomainException('workshop_likes_unavailable');
+        }
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
@@ -192,21 +212,28 @@ final class Issue extends Model
     /** Counts received/given workshop likes, accepted solutions and earned points. */
     public static function profileCommunityStats(int $userId): array
     {
-        $stmt = self::db()->prepare(
-            "SELECT
-                (SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id
-                 WHERE i.user_id = ? AND i.deleted_at IS NULL) AS likes_received,
-                (SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id
-                 WHERE l.user_id = ? AND i.deleted_at IS NULL) AS likes_given,
-                (SELECT COUNT(*) FROM issue_results ir
-                 JOIN issue_replies r ON r.id = ir.helpful_reply_id
-                 JOIN issues i ON i.id = ir.issue_id
-                 WHERE r.user_id = ? AND ir.review_status = 'approved'
-                   AND ir.was_repaired = 1 AND i.deleted_at IS NULL) AS approved_solutions,
-                (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points,
-                (SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?) AS reputation_score"
-        );
-        $stmt->execute([$userId, $userId, $userId, $userId, $userId]);
+        $likesAvailable = self::issueLikesTableExists();
+        $likesReceived = $likesAvailable
+            ? "(SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id WHERE i.user_id = ? AND i.deleted_at IS NULL)"
+            : '0';
+        $likesGiven = $likesAvailable
+            ? "(SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id WHERE l.user_id = ? AND i.deleted_at IS NULL)"
+            : '0';
+        $sql = "SELECT
+                    {$likesReceived} AS likes_received,
+                    {$likesGiven} AS likes_given,
+                    (SELECT COUNT(*) FROM issue_results ir
+                     JOIN issue_replies r ON r.id = ir.helpful_reply_id
+                     JOIN issues i ON i.id = ir.issue_id
+                     WHERE r.user_id = ? AND ir.review_status = 'approved'
+                       AND ir.was_repaired = 1 AND i.deleted_at IS NULL) AS approved_solutions,
+                    (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points,
+                    (SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?) AS reputation_score";
+        $stmt = self::db()->prepare($sql);
+        $params = $likesAvailable
+            ? [$userId, $userId, $userId, $userId, $userId]
+            : [$userId, $userId, $userId];
+        $stmt->execute($params);
         $row = $stmt->fetch() ?: [];
         return [
             'likes_received' => (int) ($row['likes_received'] ?? 0),
@@ -214,6 +241,7 @@ final class Issue extends Model
             'approved_solutions' => (int) ($row['approved_solutions'] ?? 0),
             'points' => (int) ($row['points'] ?? 0),
             'reputation_score' => round((float) ($row['reputation_score'] ?? 0), 2),
+            'likes_available' => $likesAvailable,
         ];
     }
 
