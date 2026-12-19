@@ -141,3 +141,21 @@
 .post-composer__quick-nav a:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
 #composer-device-section,#composer-steps-section,#composer-images-section{scroll-margin-top:7rem}
 @media(max-width:600px){.post-composer__quick-nav{top:calc(var(--header-height,4rem) + .5rem);justify-content:space-between}.post-composer__quick-nav a{flex:1;min-width:0}}
+
+
+/* Clearer media-first workshop upload and accessible file-picker feedback. */
+.post-composer__upload-zone{position:relative;min-height:9rem;padding:1.25rem;gap:.55rem}
+.post-composer__upload-zone:focus-within{outline:3px solid color-mix(in srgb,var(--color-primary) 35%,transparent);outline-offset:3px;border-color:var(--color-primary);background:var(--color-primary-soft)}
+.post-composer__upload-zone strong{font-size:.98rem;font-weight:800}
+.post-composer__upload-zone small{max-width:34rem;line-height:1.7}
+.post-composer__file-input{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+.post-composer__media-status{min-height:1.35rem;margin:0;color:var(--color-muted);font-size:.82rem;font-weight:650}
+.post-composer__media-status.is-error{color:var(--color-danger)}
+.post-composer__workshop-caption{padding-block-start:1.1rem;border-block-start:1px solid var(--color-border)}
+.post-composer__quick-nav{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.post-composer__quick-nav a{min-width:0}
+@media(max-width:600px){
+ .post-composer__quick-nav{grid-template-columns:repeat(4,minmax(0,1fr));gap:.35rem;padding:.4rem}
+ .post-composer__quick-nav a{min-height:2.7rem;padding:.4rem .25rem;font-size:.78rem}
+ .post-composer__upload-zone{min-height:8rem;padding:1rem}
+}
