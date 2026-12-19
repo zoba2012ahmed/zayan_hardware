@@ -4,7 +4,7 @@
 - **Code areas:** `.gitignore`.
 - **Database:** None.
 - **Safety:** No file, permission, ACL, owner, or private storage content was changed; public upload protection rules remain unchanged.
-- **Verification:** Ignore-pattern source review only. Local `git status` confirmation remains pending because the local filesystem is not accessible through GitHub.
+- **Verification:** Ignore-pattern source review; exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` passed PHP/security, Graphify, and database integration CI. Local `git status` confirmation remains pending because the local filesystem is not accessible through GitHub.
 - **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
 - **Status:** Implemented on `fix/composer-edit-validation-20261219` (PR #27); local confirmation pending.
 
@@ -14,9 +14,9 @@
 - **Code areas:** `app/views/issues/create.php`.
 - **Database:** None.
 - **Safety:** Reuses the existing authenticated work_showcase endpoint, server-side upload validation, 1000-character description limit, and required-image rule.
-- **Verification:** Source contract checks passed for the caption field, counter, optional-caption server policy, and required image. Consolidated PR CI is pending; local browser/upload runtime remains pending.
+- **Verification:** Source contract checks passed for the caption field, counter, optional-caption server policy, and required image. PHP syntax/security, Graphify, and fresh-install database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32 and 10.11). Local browser/upload runtime remains pending.
 - **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
-- **Status:** Implemented on `fix/composer-edit-validation-20261219` (PR #27); not yet CI-verified or merged.
+- **Status:** Implemented and CI-verified on `fix/composer-edit-validation-20261219` (PR #27 open, unmerged); local browser/upload runtime remains pending.
 
 ## 2026-12-19 — Align title-free post edit validation
 - **Type:** Bug fix / Composer
@@ -24,9 +24,9 @@
 - **Code areas:** `app/controllers/IssueController.php`.
 - **Database:** None.
 - **Safety:** Existing authentication, CSRF, rate limiting, ownership enforcement, and maximum-length checks are unchanged.
-- **Verification:** Source review confirms create/edit minimum-length parity. Follow-up PHP/JS syntax and database CI are pending; local browser edit behavior remains pending.
+- **Verification:** Source contract checks confirm create/edit minimum-length parity. PHP syntax/security, Graphify, and fresh-install database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32 and 10.11). Local browser edit behavior remains pending.
 - **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
-- **Status:** Implemented on `fix/composer-edit-validation-20261219`; not yet CI-verified or merged.
+- **Status:** Implemented and CI-verified on `fix/composer-edit-validation-20261219` (PR #27 open, unmerged); local browser runtime remains pending.
 
 ## 2026-12-19 — Unified profile, workshop and post composer UX (in review)
 - Reorganized the composer into a consistent card flow: post type, always-visible device name, one details/steps text field, then image selection and publish.
