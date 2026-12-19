@@ -28,7 +28,7 @@
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
-- No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
+- The owner queried and rebuilt the local XAMPP database during this task; the import left 36 base tables / 29 triggers, but exact-name verification and marker creation remain pending. The assistant cannot directly access the owner's XAMPP host. No new CI run was initiated; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
 
