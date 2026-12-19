@@ -1,3 +1,12 @@
+## 2026-12-19 — Keep profiles available when reputation score column is missing
+- **Type:** Bug fix / Runtime compatibility
+- **Summary:** The profile query now checks whether the selected database contains reputation_events.score_delta before referencing it. If absent, the profile remains readable and shows reputation as temporarily unavailable instead of fabricating a 0/5 score.
+- **Safety:** Reputation-violation writes are rejected with a controlled domain error while the score column is absent. No schema is altered and no SQL update is run by a web request.
+- **Files:** app/models/Issue.php, app/views/profile/show.php.
+- **Verification:** Source review only. PHP lint, disposable database regression, CI and local browser runtime remain pending. No local database was accessed or changed.
+- **Git:** Branch fix/profile-reputation-schema-drift-20261219; PR pending.
+- **Limitation:** This compatibility guard does not add score_delta or restore reputation scoring. The canonical definition remains in database/fresh_install.sql.
+
 ## 2026-12-19 — Prevent profile failure when issue_likes is missing
 - **Type:** Bug fix / Runtime compatibility
 - **Summary:** Public profile and workshop gallery reads now check whether the selected database contains the canonical `issue_likes` table before issuing like-related SQL. If it is absent, profiles, workshop images, comments and non-like statistics remain readable; like controls are suppressed with an explicit status note.
