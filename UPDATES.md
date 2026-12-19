@@ -1,6 +1,6 @@
 ## 2026-12-19 — Restore profile details and separate workshop photo uploads
 - **Type:** UI / Feature refinement
-- **Summary:** Restored technician details and available skill ratings in an organized responsive profile section; moved owner pencil and three-dot actions beside the profile title; reduced «طاولتي» to its title and a plus-only action; created a dedicated work-photo/caption form and removed work_showcase from the regular two-option post composer; the composer now recognizes its hidden workshop type and returns successful uploads to the profile.
+- **Summary:** Restored technician details and available skill ratings in an organized responsive profile section; moved owner pencil and three-dot actions beside the profile title; reduced «طاولتي» to its title and a plus-only action; created a dedicated work-photo/caption form and removed work_showcase from the regular two-option post composer; the composer now recognizes its hidden workshop type, keeps validation errors on the dedicated form, and returns successful uploads to the profile.
 - **Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css.
 - **Database:** None.
 - **Verification:** Source-level review only; PHP/JS lint, automated tests, browser runtime and CI not run.
