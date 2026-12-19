@@ -80,10 +80,22 @@ final class IssueController extends Controller
                 : 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
         }
 
-        $steps = $this->request->input('steps', []);
+        // The composer presents one open multiline steps field; each non-empty line
+        // becomes one ordered step. Keep the legacy steps[] input compatible.
+        $stepsText = $this->request->input('steps_text', '');
+        if (is_string($stepsText) && trim($stepsText) !== '') {
+            $steps = preg_split('/\\R/u', trim($stepsText)) ?: [];
+        } else {
+            $steps = $this->request->input('steps', []);
+        }
         if (!is_array($steps)) $steps = [];
-        $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', array_slice($steps, 0, 30)), static fn (string $step): bool => $step !== ''));
-        foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail($returnPath, 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
+        $steps = array_values(array_filter(
+            array_map(static fn ($step): string => is_string($step) ? trim($step) : '', array_slice($steps, 0, 30)),
+            static fn (string $step): bool => $step !== ''
+        ));
+        foreach ($steps as $step) {
+            if (mb_strlen($step) > 2000) return $this->fail($returnPath, 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
+        }
 
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
