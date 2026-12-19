@@ -3,7 +3,7 @@
 - Regular post creation now links directly to device, details, tested steps, and photos. The dedicated «طاولتي» upload is image-first, with the optional caption afterward and consistent numbering.
 - Media selection reports the selected count/errors accessibly and exposes keyboard focus on the picker; crop, removal, multi-select, and the existing eight-image/client type-size checks remain.
 - UI/JS/view source review only so far. PHP/JS lint, browser/mobile behavior, upload persistence, CI, and local XAMPP acceptance remain pending. No schema, route, controller, or database change.
-- PR creation and final source assertions are pending.
+- Draft PR #32: https://github.com/zoba2012ahmed/zayan_hardware/pull/32 (open, unmerged, stacked on PR #31). GitHub source assertions and complete PR diff review passed; PHP/JS lint, browser/mobile interaction, upload persistence, CI, and local XAMPP acceptance remain pending.
 
 ## 2026-12-19 — Profile specialization uses Apple and Android brand marks
 - The «التخصص» chips now use inline Apple and Android brand silhouettes instead of generic device outlines. Existing specialization values, labels, conditional rendering, and server data remain unchanged.
