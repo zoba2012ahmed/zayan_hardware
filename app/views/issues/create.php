@@ -11,6 +11,11 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 <?= $csrf() ?>
 <?php if ($isWorkshopUpload) : ?>
 <input type="hidden" name="content_type" value="work_showcase">
+<section class="post-composer__writing">
+<label class="field" for="composer-description"><span class="field__label">وصف العمل (اختياري)</span>
+<textarea id="composer-description" class="field__input post-composer__details" name="description" maxlength="1000" data-composer-description placeholder="اكتب نوع الإصلاح أو العطل والنتيجة التي وصلت لها (اختياري)..."></textarea></label>
+<div class="post-composer__writing-footer"><span class="muted" data-description-count>0 / 1000</span></div>
+</section>
 <?php else : ?>
 <fieldset class="post-composer__types" aria-label="نوع المنشور">
 <legend class="field__label">نوع المنشور</legend>
@@ -29,7 +34,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 <?php endif; ?>
 <section class="post-composer__attachments" aria-label="الصور المرفقة">
 <div class="post-composer__section-heading"><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور والمخططات' ?></h2><span class="muted">حتى 8 صور</span></div>
-<label class="post-composer__upload-zone" for="composer-images"><span class="post-composer__upload-icon" aria-hidden="true">＋</span><strong>إضافة صور</strong><small>JPG أو PNG أو WEBP — حتى 8 ميجابايت للصورة</small></label>
+<label class="post-composer__upload-zone" for="composer-images"><span class="post-composer__upload-icon" aria-hidden="true">＋</span><strong>إضافة صور</strong><small>JPG أو PNG أو WEBP أو GIF — حتى 8 ميجابايت للصورة</small></label>
 <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
 <div class="post-composer__media-grid" data-media-list></div>
 </section>
