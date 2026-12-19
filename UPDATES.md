@@ -3,7 +3,7 @@
 - Added a focused per-image crop dialog with drag/zoom, back, and save-crop actions; removed unrelated image-annotation editing from this flow.
 - Made the workshop upload entry explicit in both the profile heading and empty state; replaced the vertical-menu glyph with inline SVG.
 - Server converts each non-empty `steps_text` line to the existing ordered steps array; no schema/database change. Existing server authorization, CSRF, rate limits, and upload validation remain in place.
-- GitHub source contract checks and PR diff review passed. `node --check` on the branch JS source copy passed (exit 0), `php -l` on the composer view copy passed (exit 0), and the PHP multiline-step parser sample passed (exit 0). Full controller lint, browser/mobile runtime and CI remain unverified.
+- GitHub source contract checks and PR diff review passed. `node --check` on the branch JS source copy and `php -l` on the composer view copy passed (exit 0); the PHP multiline-step parser sample passed (exit 0). GitHub Actions on prior code-equivalent head `99c1367a888a9e349a8d8d08bf4e58eea95347dc`: PHP syntax run `50481429373` success; Graphify run `50481429353` success; DB integration run `50481429356` cancelled (MariaDB 10.11 checks passed; MySQL 8.0 final backup/restore step cancelled; MariaDB 10.4.32 checks passed but job cancelled). Final head `fe93f3459011ff2b3636b31cddcfbecee8151209` only adds docs whitespace cleanup and a JS final newline; browser/mobile runtime remains pending.
 - Branch: `feat/professional-profile-composer-20261219`; PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
 
 ## 2026-12-19 — Make the «طاولتي» add-photo action visible
