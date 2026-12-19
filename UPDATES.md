@@ -1,3 +1,12 @@
+## 2026-12-19 — Correct invalid workshop image integration fixture
+
+- **Type:** Test / Bug
+- **Diagnosis:** The image-first workshop case in `tests/php/content-write-integration.php` created `portfolio-showcase.jpg` using the generic helper that writes plain text, then declared the upload as `image/jpeg`. `ContentWriteService` correctly calls `ImageUploadPolicy::inspect()` for image MIME types; `getimagesize()` rejects the text file with `image_invalid`. This explains the same failure across the three database engines; it is a deterministic fixture defect, not evidence of an engine-specific schema failure.
+- **Correction:** Replaced the fake JPEG with a real minimal PNG fixture and aligned the filename, MIME type, and extension (`.png`, `image/png`, `png`). Production image validation was not weakened or bypassed.
+- **Verification:** Source change committed on `test/fix-workshop-image-fixture-20261219`. PHP lint and disposable-database integration have not yet been run. No CI rerun was triggered; Actions usage/budget remains unverified.
+- **Safety:** No production code, schema, database, local filesystem, or private media was changed.
+- **Git:** Commit `6af6f97360115725780e88ff86ceee6c4af3b97e`; documentation commit follows. PR pending.
+
 ## 2026-12-18 — Local XAMPP updater hardening proposal
 
 - Restricted `bin/db-update.php` to the canonical local application database `zayanhardware_db`; it rejects other database names and still verifies the XAMPP basedir/datadir.
