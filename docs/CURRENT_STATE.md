@@ -1,3 +1,10 @@
+## 2026-12-19 — Profile details and dedicated workshop-photo flow
+- Profile information is visible again in a responsive structured section, including available technician specializations, device focus, level, experience, workshop, join date, and skill ratings.
+- Owner pencil and vertical three-dot menu sit beside the profile page title.
+- «طاولتي» now has a title and plus-only add control. The plus opens a dedicated work-photo/caption form; regular «إنشاء منشور» exposes only help request and knowledge share.
+- Source review only; PHP/JS lint, automated tests, browser runtime and CI remain pending.
+- Branch: feat/profile-details-and-separate-workshop-upload-20261219; PR pending.
+
 ## 2026-12-19 — Compact profile and workshop-photo entry
 - Compact profile header with pencil shortcut to account/profile settings and three-dot owner menu.
 - Workshop portfolio remains separate; its + action preselects work_showcase in the composer.
