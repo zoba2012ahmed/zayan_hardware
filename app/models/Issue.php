@@ -37,7 +37,7 @@ final class Issue extends Model
     {
         $limit = max(1, min(100, $limit));
         $stmt = self::db()->prepare(
-            'SELECT i.id, i.user_id, i.title, i.content_type, i.device_model AS device, i.category, i.description,
+            "SELECT i.id, i.user_id, i.title, i.content_type, i.device_model AS device, i.category, i.description,
                     i.details_mode, i.audio_path, i.audio_duration_ms, i.audio_trim_start_ms, i.audio_trim_end_ms,
                     dm.display_name AS manufacturer_name, m.commercial_name AS model_commercial_name, m.model_code AS model_code,
                     i.status, i.created_at, u.display_name AS author, u.username, u.role,
@@ -50,7 +50,7 @@ final class Issue extends Model
               LEFT JOIN device_models m ON m.id = i.device_model_id
               WHERE i.deleted_at IS NULL AND i.content_type <> 'work_showcase'
               ORDER BY i.created_at DESC, i.id DESC
-             LIMIT ' . $limit
+             LIMIT " . $limit
         );
         $stmt->execute();
         return $stmt->fetchAll();
