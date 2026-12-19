@@ -1,3 +1,11 @@
+## 2026-12-19 — Profile identity and device-specialization refinement
+- Removed pencil shortcut and technician role badge.
+- Avatar, display name, username and biography align in one identity header; profile details and skill ratings are merged into the same card.
+- «التخصص» shows iPhone and/or Android icon chips based on saved device-specialization records. Technical level was removed.
+- Join date moved into the owner three-dot menu.
+- Source review only; PHP lint, browser/mobile runtime, and exact-head CI pending.
+- Branch: feat/profile-header-specialization-cleanup-20261219; PR pending.
+
 ## 2026-12-19 — Profile details and dedicated workshop-photo flow
 - Profile information is visible in a responsive structured section, including available technician specializations, device focus, level, experience, workshop, join date, and skill ratings.
 - Owner pencil and vertical three-dot menu sit beside the profile page title.
