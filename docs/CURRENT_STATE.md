@@ -1,3 +1,8 @@
+## 2026-12-19 — Private runtime directories ignored at directory level
+- Git now ignores `storage/logs/`, `storage/cache/`, and `storage/private/` as whole directories rather than traversing their contents.
+- No local filesystem permissions, ACLs, files, or private data were changed. Verify locally that Git no longer warns when checking status.
+- Branch: `fix/composer-edit-validation-20261219` (PR #27).
+
 ## 2026-12-19 — Workshop upload optional caption restored
 - The dedicated «طاولتي» upload screen now includes an optional description/caption field (maximum 1000 characters) alongside the required image selection.
 - Caption submission reuses the existing work_showcase description path; no database or endpoint changes.
