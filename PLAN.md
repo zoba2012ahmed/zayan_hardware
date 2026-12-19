@@ -311,7 +311,7 @@
 - **Affected Files:** app/controllers/IssueController.php, app/views/issues/create.php, app/views/profile/show.php, public/js/post-composer.js, public/css/post-composer.css, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md.
 - **Test Results:** GitHub source changes reviewed; PHP/JS syntax, browser/mobile interaction, upload/crop runtime and CI have not yet been executed. No database changes.
 - **Commit/PR:** Branch `feat/unified-mobile-profile-composer-ux-20261219`; PR pending.
-- **Implementation Notes:** The legacy title column receives a neutral content-type label while the full user-authored text remains in description; this avoids duplicating the opening sentence as both title and body. Device field is rendered open by default. Steps are entered naturally in the single details field. Existing server-side CSRF, rate limiting, MIME, size and image-dimension validation remain authoritative. The current client preview only supports remove; professional crop/back/save remains a follow-up acceptance item and must not be claimed as implemented.
+- **Implementation Notes:** The legacy title column receives a neutral content-type label while the full user-authored text remains in description; this avoids duplicating the opening sentence as both title and body. Device field is rendered open by default. Steps are entered naturally in the single details field. Existing server-side CSRF, rate limiting, MIME, size and image-dimension validation remain authoritative. The current client preview only supports remove; the existing avatar crop editor was inspected and remains separate work to simplify to crop/back/save; do not claim this is implemented.
 
 ## 5. Backlog
 
