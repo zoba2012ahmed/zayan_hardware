@@ -60,19 +60,22 @@ final class IssueController extends Controller
     {
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
+        $returnPath = (($this->request->query['type'] ?? '') === 'work_showcase')
+            ? '/issues/create?type=work_showcase'
+            : '/issues/create';
         if (!$this->request->isPost()) return $this->renderComposer($user);
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/create', 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
-        if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) return $this->fail('/issues/create', 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail($returnPath, 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!RateLimiter::allowForUser('issues.create', (int) $user['id'], 5, 600, 25)) return $this->fail($returnPath, 'عدد المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
 
         $type = $this->string('content_type');
         $description = trim($this->string('description'));
         $deviceModel = trim($this->string('device_model'));
-        if (!in_array($type, ['help_request', 'knowledge_share', 'work_showcase'], true)) return $this->fail('/issues/create', 'اختار نوع المنشور.');
+        if (!in_array($type, ['help_request', 'knowledge_share', 'work_showcase'], true)) return $this->fail($returnPath, 'اختار نوع المنشور.');
         $descriptionLength = mb_strlen($description);
         if (($type === 'work_showcase' && $descriptionLength > 1000)
             || ($type !== 'work_showcase' && ($descriptionLength < 10 || $descriptionLength > 10000))
             || mb_strlen($deviceModel) > 120) {
-            return $this->fail('/issues/create', $type === 'work_showcase'
+            return $this->fail($returnPath, $type === 'work_showcase'
                 ? 'الوصف المختصر اختياري ويجب ألا يتجاوز 1000 حرف.'
                 : 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
         }
@@ -80,7 +83,7 @@ final class IssueController extends Controller
         $steps = $this->request->input('steps', []);
         if (!is_array($steps)) $steps = [];
         $steps = array_values(array_filter(array_map(static fn ($step): string => is_string($step) ? trim($step) : '', array_slice($steps, 0, 30)), static fn (string $step): bool => $step !== ''));
-        foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail('/issues/create', 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
+        foreach ($steps as $step) if (mb_strlen($step) > 2000) return $this->fail($returnPath, 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
 
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, []);
@@ -93,11 +96,11 @@ final class IssueController extends Controller
                 'image_only', 'invalid_upload_type' => 'المسموح به صور JPG أو PNG أو WEBP أو GIF فقط.',
                 default => 'تعذر قراءة الصور. اختار الصور مرة أخرى.',
             };
-            return $this->fail('/issues/create', $message);
+            return $this->fail($returnPath, $message);
         }
 
         if ($type === 'work_showcase' && $uploads === []) {
-            return $this->fail('/issues/create', 'أضف صورة واحدة على الأقل لعرض شغلك في طاولتك.');
+            return $this->fail($returnPath, 'أضف صورة واحدة على الأقل لعرض شغلك في طاولتك.');
         }
 
         $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
@@ -115,10 +118,10 @@ final class IssueController extends Controller
             return $this->redirect($type === 'work_showcase' ? '/profile/' . rawurlencode((string) ($user['username'] ?? '')) : '/issues/' . $issueId);
         } catch (\DomainException $error) {
             App::logException('ERROR', 'issue.publish_failed', $error, ['user_id' => (int) $user['id']]);
-            return $this->fail('/issues/create', 'تعذر حفظ المنشور أو إحدى الصور. لم يتم اعتماد العملية؛ حاول مرة أخرى.');
+            return $this->fail($returnPath, 'تعذر حفظ المنشور أو إحدى الصور. لم يتم اعتماد العملية؛ حاول مرة أخرى.');
         } catch (\Throwable $error) {
             App::logException('ERROR', 'issue.publish_failed', $error, ['user_id' => (int) $user['id']]);
-            return $this->fail('/issues/create', 'تعذر نشر المنشور بسبب خطأ داخلي.');
+            return $this->fail($returnPath, 'تعذر نشر المنشور بسبب خطأ داخلي.');
         }
     }
 
