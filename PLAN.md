@@ -94,15 +94,28 @@
 ### COMPOSER-JS-INIT-001 — Restore interactive behavior on the create-post page
 - **ID:** COMPOSER-JS-INIT-001
 - **Title:** Load the post composer JavaScript on authenticated pages
-- **Description:** The create-post view renders `data-post-composer`, type radios, optional-section toggles and a live character counter, but the authenticated app layout did not load `public/js/post-composer.js`. Load the existing module from the shared app layout so the controls initialize.
+- **Description:** Ensure the authenticated app layout loads `public/js/post-composer.js` so the title-free composer initializes post-type selection, image previews/removal, and the live character counter.
 - **Priority:** P1
 - **State:** IN REVIEW
-- **Acceptance Criteria:** Selecting post types updates the selected card and form rules; typing updates the live character count; optional device/steps controls open and close; other pages remain unaffected.
+- **Acceptance Criteria:** The deferred composer module is present in the authenticated app layout; selecting post types updates the selected card and field rules; typing updates the live character count; pages without a composer remain unaffected. Browser interaction acceptance remains a separate runtime gate.
 - **Dependencies:** Authenticated app layout and existing post-composer module.
-- **Affected Files:** app/views/layouts/app.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
-- **Test Results:** GitHub source inspection confirmed the missing script include and matching data attributes. Browser runtime and JavaScript syntax checks have not been run in this environment.
-- **Commit/PR:** Pending.
-- **Implementation Notes:** Include the existing deferred script globally; the module exits immediately on pages without `[data-post-composer]`. No dependency or database changes.
+- **Affected Files:** app/views/layouts/app.php, public/js/post-composer.js, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Source inspection confirms the deferred script include and matching data attributes. PHP syntax, JavaScript syntax, Graphify, and fresh-install integration passed on PR #26 head `0995f0072394a2e2328d01e9b9f413df8a8a4c4a`; browser runtime remains pending.
+- **Commit/PR:** Included in PR #26: https://github.com/zoba2012ahmed/zayan_hardware/pull/26.
+- **Implementation Notes:** The shared deferred script exits immediately on pages without `[data-post-composer]`. No dependency or database changes.
+
+### COMPOSER-EDIT-VALIDATION-001 — Align post edit length validation with composer
+- **ID:** COMPOSER-EDIT-VALIDATION-001
+- **Title:** Allow the same minimum body length when editing and creating a post
+- **Description:** The title-free composer accepts descriptions from 10 characters, but the edit endpoint previously rejected descriptions shorter than 20 characters. Align server-side edit validation with the create form and remove the obsolete title wording from its validation error.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** A 10–19 character body accepted by the create flow is not rejected solely for being shorter than 20 characters during edit; the maximum description and measurements limits remain unchanged; authentication, CSRF, rate limiting and ownership checks remain intact.
+- **Dependencies:** Existing title-free composer and IssueController edit flow.
+- **Affected Files:** app/controllers/IssueController.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Source-level validation parity reviewed. PHP/JS syntax and database integration for the follow-up head pending GitHub Actions; local browser edit flow remains pending.
+- **Commit/PR:** Branch `fix/composer-edit-validation-20261219`; PR pending.
+- **Implementation Notes:** Changed only the minimum description length from 20 to 10 and corrected the Arabic error message. No schema or database changes.
 
 ### PROFILE-REPUTATION-DEGRADED-001 — Keep profiles available when reputation score column is missing
 - **ID:** PROFILE-REPUTATION-DEGRADED-001
