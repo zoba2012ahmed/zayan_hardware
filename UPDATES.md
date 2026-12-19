@@ -1,3 +1,12 @@
+## 2026-12-19 — Compact profile and dedicated workshop-photo entry
+- **Type:** UI / Feature
+- **Summary:** Simplified the profile to a concise identity header, grouped owner tools under ⋮, added a pencil shortcut, and made the workshop + action preselect work_showcase.
+- **Files:** app/views/profile/show.php, app/controllers/IssueController.php, app/views/issues/create.php, public/css/pages.css.
+- **Database:** None.
+- **Verification:** Source review only; PHP/JS lint, automated tests, browser runtime and CI not run.
+- **Git:** Branch feat/minimal-profile-workshop-entry-20261219; PR pending.
+- **Status:** Implemented in branch; runtime verification pending.
+
 ## 2026-12-19 — Restore JavaScript initialization on the create-post page
 - **Type:** Bug fix / UI
 - **Summary:** The authenticated app layout now loads the existing deferred `post-composer.js` module. The create-post page already exposes its data hooks, but the module was never included, so type-selection cards, optional-section buttons and the live character counter remained inert.
