@@ -2,7 +2,7 @@
 - Replaced the plus-only owner link with a prominent plus icon and visible «إضافة صورة» label.
 - Kept the action restricted to the profile owner and linked it to the existing `work_showcase` upload composer; backend validation and authorization are unchanged.
 - GitHub source contract checks and PR diff review passed; PHP lint, browser/mobile runtime and CI have not been run.
-- Branch: `fix/workshop-add-photo-cta-20261219`.
+- Branch: `fix/workshop-add-photo-cta-20261219`; PR #29 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/29.
 
 ## 2026-12-19 — Ignore private storage directories at their roots
 - **Type:** Infrastructure / Git hygiene
