@@ -1,3 +1,12 @@
+## 2026-12-19 — Add automatic local XAMPP database refresh (runtime pending)
+
+- Added `bin/local-db-rebuild.php`: CLI-only schema-hash check, strict XAMPP host/port/datadir/database guards, local SQL backup before rebuild, canonical fresh-install import, and 36-table/29-trigger inventory verification.
+- Added `bin/update-local.sh`: clean-worktree check, fast-forward-only Git pull, then local schema refresh.
+- Added `docs/LOCAL_DATABASE_UPDATE.md` describing the one-command workflow and local-only destructive behavior.
+- The SQL source remains `database/fresh_install.sql`; no incremental migrations, migration ledger, or bridge were added.
+- Verification is pending: no local PHP/XAMPP runtime or disposable MySQL instance is available through GitHub. No database was touched and no tests/CI are claimed.
+- Branch: `feat/xampp-auto-db-rebuild-20261219`; PR not yet opened.
+
 ## 2026-12-14 — Final greenfield database and composer verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
