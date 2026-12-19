@@ -1,3 +1,9 @@
+## 2026-12-19 — Use Apple and Android brand marks in profile specialization
+- Replaced generic device/robot outline drawings in the profile «التخصص» chips with recognizable inline Apple and Android brand marks; no emoji or external icon font dependency.
+- Kept the existing saved specialization conditions, labels, and Arabic/RTL layout unchanged. Brand marks inherit text color and use consistent 1.25rem sizing.
+- Source-level replacement and diff review; browser rendering remains pending. No database, route, or authorization changes.
+- Branch: fix/profile-specialization-brand-logos-20261219 (stacked on PR #30).
+
 ## 2026-12-19 — Professional profile and title-free composer refresh
 - Reorganized the composer into a stable RTL sequence: post type, quick links for device/steps/photos, device, one details field, open multiline tested-steps field, and image upload.
 - Added a focused per-image crop dialog with drag/zoom, back, and save-crop actions; removed unrelated image-annotation editing from this flow.
