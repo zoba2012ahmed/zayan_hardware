@@ -9,6 +9,18 @@ final class Issue extends Model
 {
     /** Check the optional likes table without making profile reads depend on it. */
     private static ?bool $issueLikesAvailable = null;
+    private static ?bool $reputationScoreAvailable = null;
+
+    private static function reputationScoreColumnExists(): bool
+    {
+        if (self::$reputationScoreAvailable !== null) return self::$reputationScoreAvailable;
+        $stmt = self::db()->query(
+            "SELECT COUNT(*) FROM information_schema.COLUMNS
+             WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'reputation_events' AND COLUMN_NAME = 'score_delta'"
+        );
+        self::$reputationScoreAvailable = (int) $stmt->fetchColumn() === 1;
+        return self::$reputationScoreAvailable;
+    }
 
     private static function issueLikesTableExists(): bool
     {
@@ -213,12 +225,16 @@ final class Issue extends Model
     public static function profileCommunityStats(int $userId): array
     {
         $likesAvailable = self::issueLikesTableExists();
+        $reputationAvailable = self::reputationScoreColumnExists();
         $likesReceived = $likesAvailable
             ? "(SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id WHERE i.user_id = ? AND i.deleted_at IS NULL)"
             : '0';
         $likesGiven = $likesAvailable
             ? "(SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id WHERE l.user_id = ? AND i.deleted_at IS NULL)"
             : '0';
+        $reputationScore = $reputationAvailable
+            ? "(SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?)"
+            : 'NULL';
         $sql = "SELECT
                     {$likesReceived} AS likes_received,
                     {$likesGiven} AS likes_given,
@@ -228,11 +244,14 @@ final class Issue extends Model
                      WHERE r.user_id = ? AND ir.review_status = 'approved'
                        AND ir.was_repaired = 1 AND i.deleted_at IS NULL) AS approved_solutions,
                     (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points,
-                    (SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?) AS reputation_score";
+                    {$reputationScore} AS reputation_score";
         $stmt = self::db()->prepare($sql);
-        $params = $likesAvailable
-            ? [$userId, $userId, $userId, $userId, $userId]
-            : [$userId, $userId, $userId];
+        $params = [];
+        if ($likesAvailable) $params[] = $userId;
+        if ($likesAvailable) $params[] = $userId;
+        $params[] = $userId;
+        $params[] = $userId;
+        if ($reputationAvailable) $params[] = $userId;
         $stmt->execute($params);
         $row = $stmt->fetch() ?: [];
         return [
@@ -240,7 +259,8 @@ final class Issue extends Model
             'likes_given' => (int) ($row['likes_given'] ?? 0),
             'approved_solutions' => (int) ($row['approved_solutions'] ?? 0),
             'points' => (int) ($row['points'] ?? 0),
-            'reputation_score' => round((float) ($row['reputation_score'] ?? 0), 2),
+            'reputation_score' => $reputationAvailable ? round((float) ($row['reputation_score'] ?? 0), 2) : null,
+            'reputation_available' => $reputationAvailable,
             'likes_available' => $likesAvailable,
         ];
     }
@@ -248,6 +268,9 @@ final class Issue extends Model
     /** Record one moderator/admin-confirmed violation; the unique event key preserves the audit trail. */
     public static function recordConfirmedReputationViolation(int $targetUserId, int $actorUserId, string $reason): void
     {
+        if (!self::reputationScoreColumnExists()) {
+            throw new \\DomainException('reputation_scoring_unavailable');
+        }
         $reason = trim($reason);
         if ($targetUserId < 1 || $actorUserId < 1 || $targetUserId === $actorUserId
             || mb_strlen($reason) < 10 || mb_strlen($reason) > 255) {
