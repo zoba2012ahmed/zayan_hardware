@@ -44,7 +44,7 @@
 - **Dependencies:** Canonical issue_likes definition remains in database/fresh_install.sql; local schema repair remains a separate database operation.
 - **Affected Files:** app/models/Issue.php, app/views/profile/show.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, AI_CONTEXT.md.
 - **Test Results:** Source-level review only; PHP lint, database-backed regression tests, CI and browser runtime are pending. No local database was modified.
-- **Commit/PR:** Branch fix/profile-missing-issue-likes-20261219; PR pending.
+- **Commit/PR:** Branch `fix/profile-missing-issue-likes-20261219`; PR #17 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/17. Latest commit: `b352b96f62a4fe3694d4639c1709a42be83321d7`.
 - **Implementation Notes:** Runtime table detection is scoped to the currently selected database via information_schema. Profile and gallery reads degrade without querying a missing table. This is a compatibility guard, not a schema repair.
 
 ### TEST-WORKSHOP-IMAGE-001 — Use a valid image in content-write integration fixture
