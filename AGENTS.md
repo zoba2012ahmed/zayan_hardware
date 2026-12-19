@@ -2,6 +2,14 @@
 
 Before any work, read [AI_CONTEXT.md](AI_CONTEXT.md), [Current Project State](docs/CURRENT_STATE.md), [the Update Log](UPDATES.md), [the architecture map](docs/architecture-code-map.md), and the feature-specific documentation relevant to the task. Preserve and follow all existing rules below.
 
+## Assistant-first execution — mandatory owner workflow
+
+- **Act before asking.** For every owner request, first inspect the repository, current branch/PR, available GitHub and project tools, and relevant source/docs. Execute every safe, authorized step that can be completed through available tools; do not ask the owner to run commands or collect diagnostics that the assistant can obtain itself.
+- **Do not stop at a plan or partial implementation.** Continue through implementation, focused verification, source/diff review, required documentation, and PR creation/update where permitted. Keep working until all assistant-accessible parts of the requested task are completed or a genuine external blocker prevents further progress.
+- **Owner's local role is update and runtime acceptance.** When changes are ready, provide the exact minimal Termius update command(s) and ask the owner only to pull/update and test on their local XAMPP device. Do not request routine logs or environment output unless a specific unresolved failure cannot be investigated from repository/tool access.
+- **Never fabricate completion.** If local runtime, database, credentials, CI quota, approval, or another external dependency blocks a step, state exactly what remains unverified and why; complete all independent work first. Never bypass security, backup, branch, approval, or data-protection rules to avoid a blocker.
+- **Close with the update path.** The normal handoff is the branch/PR link and exact update command, followed by a concise statement of what remains for owner-side testing. Do not end with an unnecessary question or a progress-only message.
+
 ## Product scope
 - Build an Arabic-first RTL mobile-hardware technical community for board repair, diagnosis, measurements, schematics, and repair outcomes.
 - Do not add CRM/customer-management or mobile software-repair scope without explicit owner approval.
