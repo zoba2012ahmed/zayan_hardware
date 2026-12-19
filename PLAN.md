@@ -1,6 +1,6 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-18.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
 > Active feature branch: `feat/local-database-update-20261218` (local DB updater work; based on `feat/member-workshop-profiles-20261218`); PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
@@ -31,6 +31,22 @@
 - No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### TEST-WORKSHOP-IMAGE-001 — Use a valid image in content-write integration fixture
+- **Description:** Correct the image-first workshop integration fixture: it currently writes plain text to a `.jpg` file while declaring `image/jpeg`, so the production image policy correctly rejects it as `image_invalid`.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Generate a real, decodable image fixture in the integration test.
+  - Keep the fixture filename, declared MIME type, and extension consistent.
+  - Preserve production image validation; do not weaken or bypass `ImageUploadPolicy`.
+  - Run PHP lint and the focused integration test against a disposable `zayan_fresh_install_test` database; record exact exit codes.
+- **Dependencies:** Disposable test database with the canonical fresh-install schema and fixture owner ID 1.
+- **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Source fixture corrected on the isolated branch. PHP lint, focused database integration, and full MySQL/MariaDB CI matrix have not been rerun.
+- **Commit/PR:** Branch `test/fix-workshop-image-fixture-20261219`; commit `6af6f97360115725780e88ff86ceee6c4af3b97e`; PR pending.
+- **Implementation Notes:** Added a minimal valid 1×1 PNG fixture and aligned its `.png` filename, `image/png` MIME, and `png` extension. Production validation remains unchanged.
+
 
 ### DB-UPDATE-LOCAL-001 — Guarded local XAMPP schema updater
 - **Description:** Provide one repository-managed local command that initializes and updates the canonical XAMPP application database from GitHub-controlled schema and forward SQL files.
