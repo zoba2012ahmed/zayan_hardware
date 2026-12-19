@@ -1,3 +1,9 @@
+## 2026-12-19 — CLI configuration bootstrap correction
+
+- `bin/local-db-rebuild.php` now loads `app/core/App.php` before `config/database.php`, satisfying the `App::env()` dependency.
+- Source correction committed as `8923e74bea6ddd613bccd272a3f95c9ce4526169` on `feat/xampp-auto-db-rebuild-20261219`.
+- Runtime verification remains pending; no local DB was accessed or changed.
+
 ## 2026-12-19 — Local XAMPP schema auto-refresh implementation (runtime pending)
 
 - New feature branch: `feat/xampp-auto-db-rebuild-20261219`.
