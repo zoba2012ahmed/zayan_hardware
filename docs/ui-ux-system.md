@@ -1,0 +1,40 @@
+# UI/UX System Rules — Zayan Hardware
+
+This document is the durable design-review checklist for new and revised product features. It records the concrete usability failures identified during the December 19, 2026 profile and publishing review so they are not repeated.
+
+## Non-negotiable consistency rules
+
+1. **One field, one purpose.** Do not ask for the same information in multiple fields or render the first sentence of a body as a duplicate title. If the legacy schema requires a title, derive a neutral type label or a deliberate short summary without copying the body verbatim.
+2. **Primary task first.** The first required input for a workflow must be visible on entry. Do not hide essential fields behind optional toggles or tabs.
+3. **Progressive, not fragmented.** Group inputs in the order people use them: device/context, details and attempted steps, media, final action. Avoid scattering one task across several controls.
+4. **Stable visual grammar.** Reuse the same field height, label style, spacing scale, card radius, border, button hierarchy, icon size and mobile breakpoints. Do not invent a new style per page.
+5. **Icons must be real and legible.** Prefer consistent inline SVG or the project's approved icon system. Do not use unsupported private-use glyphs, mixed emoji, or symbols that render as empty boxes.
+6. **Media flow stays simple.** Selecting media must show clear previews and removal. Editing must expose only the actions needed for the task; photo crop should have a clear crop surface and exactly three actions: crop, back, save. Do not claim crop exists until its interaction and saved output are verified.
+7. **Portfolio is not a post feed.** Workshop/portfolio uploads remain separate from ordinary help requests and knowledge shares. The owner must understand where the media will appear before saving.
+8. **Mobile is a first-class layout.** Test narrow widths, RTL alignment, long Arabic text, large device names, keyboard focus, touch target size, sticky navigation overlap and bottom safe areas.
+9. **Server validation is authoritative.** Client previews and validation improve usability only; preserve server-side authorization, CSRF, rate limiting, MIME, size and image-dimension checks.
+10. **Review the complete journey.** Before calling a UI task done, inspect entry, validation failure, success, back navigation, empty state, populated state and mobile layout—not just the first screenshot.
+
+## Recorded mistakes and prevention
+
+| Mistake observed | Prevention rule |
+|---|---|
+| Device and steps were hidden behind extra buttons | Put the device field and details workflow directly in the page |
+| The same opening sentence appeared as title and details | Keep one authored body; never duplicate its first sentence |
+| Mixed emoji/private-use glyphs rendered inconsistently | Use inline SVG/project icon tokens |
+| Image controls exposed replace/delete actions without a focused edit flow | Keep selection controls minimal; implement crop/back/save as one coherent editor |
+| Profile, portfolio and composer spacing felt unrelated | Use shared card, field, spacing and responsive tokens |
+| Workshop upload destination was not obvious enough | Label the destination and keep workshop upload separate |
+
+## Acceptance checklist for every future feature
+
+- [ ] Primary action and first required field are obvious without opening a menu.
+- [ ] No duplicated data entry or repeated rendered content.
+- [ ] Labels, helper text, errors and empty states are in Arabic and RTL-safe.
+- [ ] Icons render consistently on Android and iOS browsers.
+- [ ] Desktop and mobile spacing follow existing tokens.
+- [ ] Loading, disabled, validation-error and success states are designed.
+- [ ] Keyboard and touch interaction are usable.
+- [ ] Server-side security and validation remain intact.
+- [ ] The full journey has been source-reviewed and runtime-tested.
+- [ ] Any mistake found is added to this document with a prevention rule.
