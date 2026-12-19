@@ -1,3 +1,9 @@
+## 2026-12-19 — Profile compatibility guard for missing reputation_events.score_delta
+- The profile model now checks the selected database for reputation_events.score_delta before calculating the five-star score.
+- If the column is missing, the public profile still renders; reputation is labeled temporarily unavailable, not misrepresented as 0/5. Moderator violation writes are guarded with a controlled domain error.
+- No database object is created or modified. Canonical schema remains database/fresh_install.sql; local schema repair is still pending.
+- Branch: fix/profile-reputation-schema-drift-20261219. Source review only; PHP lint, disposable DB integration, CI and local browser runtime pending.
+
 ## 2026-12-19 — Profile compatibility guard for missing issue_likes
 - Added a guarded profile/workshop read path so a missing `issue_likes` table no longer causes the public profile query to fail.
 - Workshop images/comments and reputation, points and approved-solution statistics remain available; like metrics and controls are explicitly marked unavailable while the table is absent.
