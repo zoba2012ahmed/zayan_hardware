@@ -57,3 +57,11 @@ This document is the durable design-review checklist for new and revised product
 
 - The profile «التخصص» row must use recognizable inline Apple and Android brand marks, not generic phone/robot placeholders, emoji, or externally loaded icon fonts.
 - Keep the text labels (iPhone, Android) alongside the marks so meaning is never conveyed by a logo alone. Icons are decorative (aria-hidden) and inherit the chip text color.
+
+
+## Additional regression lessons — composer and workshop media flow
+| Observed failure | Permanent prevention rule |
+|---|---|
+| The regular composer quick navigation skipped the required details section. | Every primary composer section must have a matching quick-navigation destination, in the same order as the form. |
+| The workshop photo form asked for a caption before the images and reused the same step number. | A portfolio upload is image-first; the optional caption follows the required media and every section number is unique. |
+| A selected file count was not visible and the hidden picker had no reliable focus treatment. | Announce selected-image count and validation status, and keep the keyboard file-picker focus visibly associated with its upload zone. |
