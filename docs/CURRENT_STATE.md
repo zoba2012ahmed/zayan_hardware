@@ -1,3 +1,10 @@
+## 2026-12-19 — Composer and workshop photo flow refinement
+- New review branch: `fix/composer-workshop-media-ux-20261219`, based on PR #31 head `e661d5db013033a9b1315f67298a2b6891d2964e`.
+- Regular post creation now links directly to device, details, tested steps, and photos. The dedicated «طاولتي» upload is image-first, with the optional caption afterward and consistent numbering.
+- Media selection reports the selected count/errors accessibly and exposes keyboard focus on the picker; crop, removal, multi-select, and the existing eight-image/client type-size checks remain.
+- UI/JS/view source review only so far. PHP/JS lint, browser/mobile behavior, upload persistence, CI, and local XAMPP acceptance remain pending. No schema, route, controller, or database change.
+- PR creation and final source assertions are pending.
+
 ## 2026-12-19 — Profile specialization uses Apple and Android brand marks
 - The «التخصص» chips now use inline Apple and Android brand silhouettes instead of generic device outlines. Existing specialization values, labels, conditional rendering, and server data remain unchanged.
 - No schema, route, or authorization changes. Source review only; PHP lint and local browser rendering remain pending.
