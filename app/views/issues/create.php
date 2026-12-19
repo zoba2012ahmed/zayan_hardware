@@ -58,9 +58,9 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 <section class="post-composer__section post-composer__steps">
     <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">04</span><h2>الخطوات والفحوصات</h2></div><span class="muted">اختياري · مفتوح تلقائيًا</span></div>
     <label class="field" for="composer-steps"><span class="field__label">اكتب كل خطوة في سطر مستقل</span>
-        <textarea id="composer-steps" class="field__input post-composer__steps-input" name="steps_text" maxlength="60000" placeholder="1. فحصت الجهاز ومصدر التغذية...
-2. قست الجهد على مدخل الشحن...
-3. جرّبت تغيير القطعة وكانت النتيجة..."></textarea>
+        <textarea id="composer-steps" class="field__input post-composer__steps-input" name="steps_text" maxlength="60000" placeholder="فحصت الجهاز ومصدر التغذية...
+قست الجهد على مدخل الشحن...
+جرّبت تغيير القطعة وكانت النتيجة..."></textarea>
     </label>
     <p class="field__hint">هنعرض الخطوات في المنشور بشكل مرتب ومرقّم، من غير ما نكررها داخل التفاصيل.</p>
 </section>
@@ -73,6 +73,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <small>JPG أو PNG أو WEBP أو GIF — حتى 8 ميجابايت للصورة</small>
     </label>
     <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
+    <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
     <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
 </section>
 <dialog class="post-composer__crop-dialog" data-crop-dialog aria-labelledby="composer-crop-title">
