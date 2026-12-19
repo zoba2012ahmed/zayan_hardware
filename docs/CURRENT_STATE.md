@@ -1,3 +1,10 @@
+## 2026-12-19 — Issue feed PHP parse-error fix in verification
+
+- A focused fix branch fix/issue-feed-parse-error-20261219-r2 was created from feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
+- Issue::feed() now uses a double-quoted outer PHP SQL string so the SQL literal 'work_showcase' remains inside the query. The exclusion filter and bounded LIMIT logic are unchanged.
+- PHP lint, diff checks, and runtime behavior remain pending; do not call this runtime-verified or deployed.
+- No database, migration, or filesystem operation was performed. The fix is intended for review into feat/local-database-update-20261218, not directly into main.
+
 ## 2026-12-18 — Local XAMPP update workflow proposal
 
 - Intended source of truth: GitHub `main` contains application code, the canonical `database/fresh_install.sql`, and reviewed forward SQL files under `database/updates/`.
