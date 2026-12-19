@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
-> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
+> Active database automation branch: `feat/xampp-auto-db-rebuild-20261219` (PR pending); historical composer PR #8 remains open/draft/unmerged.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -20,17 +20,29 @@
 - Canonical intended database name: `zayanhardware_db`.
 - Environment template: `.env.example`; real `.env` is local/private and must never be committed or exposed.
 - Private uploads/logs remain outside `public/`; the repository has no incremental migration runner or upgrade SQL. The canonical fresh-install schema is imported manually into a new empty database.
-- Fresh install: `database/fresh_install.sql` only against a newly created empty database. Existing-database adoption requires backup, isolated restore, schema comparison, and explicit reviewed plan.
+- Fresh install: `database/fresh_install.sql` is the sole schema source. The local XAMPP updater rebuilds only `zayanhardware_db` when the SQL SHA-256 changes; no migrations or application-side SQL execution.
 
 ## 3. Current Project Status
 
-- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
+- `main` remains unchanged. Current task is isolated on `feat/xampp-auto-db-rebuild-20261219`; it adds a guarded XAMPP-only local schema rebuild script and one-command updater. Source review confirms one 36-table/29-trigger canonical schema. Local XAMPP execution remains pending.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
 - No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### DB-DEV-AUTO-001 — Automatically rebuild local XAMPP DB when canonical SQL changes
+- **Description:** Keep `database/fresh_install.sql` as the only schema source. After a fast-forward Git update, compare its SHA-256 with a local marker; when changed, back up and recreate only the owner's local XAMPP `zayanhardware_db`, then import the complete schema. No migrations, bridge, ledger, or GitHub-hosted live database.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** CLI-only; refuse any host other than 127.0.0.1, port other than 3306, DB name other than zayanhardware_db, or datadir other than /opt/lampp/var/mysql; backup before dropping a non-empty target; import the canonical SQL; verify 36 base tables and 29 triggers; skip SQL execution when hash is unchanged; never print or commit credentials; updater refuses dirty Git worktrees and uses fast-forward-only pull.
+- **Dependencies:** Local Kali checkout, running XAMPP MySQL, valid private .env, and PHP PDO MySQL.
+- **Affected Files:** `bin/local-db-rebuild.php`, `bin/update-local.sh`, `docs/LOCAL_DATABASE_UPDATE.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, `docs/architecture-code-map.md`, `README.md`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** GitHub source files created; no PHP runtime, XAMPP MySQL, local backup, SQL import, or CI execution available from this GitHub connector. PHP lint, shell syntax, refusal tests, and disposable DB integration are pending on the owner checkout. Do not claim runtime-ready.
+- **Commit/PR:** Branch `feat/xampp-auto-db-rebuild-20261219`; PR pending.
+- **Implementation Notes:** Hash marker and backups live under ignored local `storage/`; first run rebuilds once after verifying the exact target. Schema changes intentionally discard local DB rows; a local SQL dump is retained before each rebuild. No uploads or unrelated files are deleted.
+
 
 ### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
 - **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.
@@ -144,6 +156,10 @@
 - **Test Results:** Not run.
 - **Commit/PR:** None.
 - **Implementation Notes:** Do not delete folders during initial inventory or reconciliation.
+
+## 5. Backlog
+
+- No separate backlog item added for this task; tracked as active task DB-DEV-AUTO-001.
 
 ## 6. Bugs & Technical Debt
 
@@ -277,5 +293,8 @@
 - PR #48 (audio recording/trimming): source was integrated on `integration/audio-feature-merge-20261103` as merge commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`. PR #51 merged the integration branch into `main` as `7437b190335dc4bffba3d6a542b0372a4e85dbca` on 2026-11-03. GitHub also marks source PR #48 merged through the second parent commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`.
 
 ## 12. Next Priority
+
+Next: run PHP lint, shell syntax/refusal checks, and a disposable XAMPP schema rebuild on the owner's Kali machine; only then mark DB-DEV-AUTO-001 complete.
+
 
 Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
