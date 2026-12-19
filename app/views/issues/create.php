@@ -42,7 +42,12 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         </label>
     </fieldset>
 </section>
-<section class="post-composer__section post-composer__device">
+<nav class="post-composer__quick-nav" aria-label="انتقال سريع لأقسام المنشور">
+    <a href="#composer-device-section">الجهاز</a>
+    <a href="#composer-steps-section">الخطوات</a>
+    <a href="#composer-images-section">الصور</a>
+</nav>
+<section class="post-composer__section post-composer__device" id="composer-device-section">
     <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">02</span><h2>الجهاز</h2></div><span class="muted">اختياري</span></div>
     <label class="field" for="composer-device"><span class="field__label">اسم الجهاز والموديل</span>
         <input id="composer-device" class="field__input" type="text" name="device_model" maxlength="120" placeholder="مثال: iPhone 11 أو Samsung A52" autocomplete="off">
@@ -55,7 +60,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     </label>
     <div class="post-composer__writing-footer"><span class="muted">لن نطلب منك عنوانًا منفصلًا ولن نكرر كلامك في المنشور.</span><span class="muted" data-description-count>0 / 10000</span></div>
 </section>
-<section class="post-composer__section post-composer__steps">
+<section class="post-composer__section post-composer__steps" id="composer-steps-section">
     <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">04</span><h2>الخطوات والفحوصات</h2></div><span class="muted">اختياري · مفتوح تلقائيًا</span></div>
     <label class="field" for="composer-steps"><span class="field__label">اكتب كل خطوة في سطر مستقل</span>
         <textarea id="composer-steps" class="field__input post-composer__steps-input" name="steps_text" maxlength="60000" placeholder="فحصت الجهاز ومصدر التغذية...
@@ -65,7 +70,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     <p class="field__hint">هنعرض الخطوات في المنشور بشكل مرتب ومرقّم، من غير ما نكررها داخل التفاصيل.</p>
 </section>
 <?php endif; ?>
-<section class="post-composer__section post-composer__attachments" aria-label="الصور المرفقة">
+<section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
     <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '05' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور والمخططات' ?></h2></div><span class="muted">حتى 8 صور</span></div>
     <label class="post-composer__upload-zone" for="composer-images">
         <span class="post-composer__upload-icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2l1.3-1.5h4.4L15.5 5h2A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"/><circle cx="12" cy="12.5" r="3.5"/><path d="M18 8h.01"/></svg></span>
