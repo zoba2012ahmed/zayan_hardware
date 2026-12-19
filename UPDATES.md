@@ -1,3 +1,9 @@
+## 2026-12-19 — Make the «طاولتي» add-photo action visible
+- Replaced the plus-only owner link with a prominent plus icon and visible «إضافة صورة» label.
+- Kept the action restricted to the profile owner and linked it to the existing `work_showcase` upload composer; backend validation and authorization are unchanged.
+- Source review and focused checks are pending; browser/mobile runtime and CI have not been run.
+- Branch: `fix/workshop-add-photo-cta-20261219`.
+
 ## 2026-12-19 — Ignore private storage directories at their roots
 - **Type:** Infrastructure / Git hygiene
 - **Summary:** Changed Git ignore rules to ignore the private logs, cache, and storage directories themselves, avoiding unnecessary traversal of runtime-only directories.
