@@ -528,11 +528,11 @@ final class IssueController extends Controller
         if (!RateLimiter::allowForUser('issues.edit', (int) $user['id'], 10, 600, 30)) {
             return $this->fail('/issues/' . $id, 'عدد تعديلات المنشورات في فترة قصيرة تجاوز الحد المسموح. انتظر قليلًا ثم حاول مرة أخرى.');
         }
-        $title = trim($this->string('title'));
+        // The composer now uses one authored body; retain a neutral legacy title for the schema.
+        $title = 'محتوى فني';
         $description = trim($this->string('description'));
         $measurements = trim($this->string('measurements'));
-        if (mb_strlen($title) < 10 || mb_strlen($title) > 180 || mb_strlen($description) < 20
-            || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
+        if (mb_strlen($description) < 20 || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
             return $this->fail('/issues/' . $id, 'راجع العنوان والوصف والقياسات. يوجد حقل خارج الحدود المسموحة.');
         }
         try {
