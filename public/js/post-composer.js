@@ -13,6 +13,7 @@
     const cropImage = form.querySelector('[data-crop-image]');
     const cropZoom = form.querySelector('[data-crop-zoom]');
     const cropStatus = form.querySelector('[data-crop-status]');
+    const mediaStatus = form.querySelector('[data-media-status]');
     const cropBack = form.querySelector('[data-crop-back]');
     const cropSave = form.querySelector('[data-crop-save]');
     const publishButton = form.querySelector('[data-publish-button]');
@@ -189,24 +190,24 @@
     picker?.addEventListener('change', () => {
         const incoming = [...picker.files];
         if (files.length + incoming.length > 8) {
-            cropStatus.textContent = 'الحد الأقصى 8 صور للمنشور الواحد.';
+            mediaStatus.textContent = 'الحد الأقصى 8 صور للمنشور الواحد.';
             syncFiles();
             return;
         }
         if (incoming.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type))) {
-            cropStatus.textContent = 'اختار صور JPG أو PNG أو WEBP أو GIF فقط.';
+            mediaStatus.textContent = 'اختار صور JPG أو PNG أو WEBP أو GIF فقط.';
             syncFiles();
             return;
         }
         if (incoming.some((file) => file.size > 8 * 1024 * 1024)) {
-            cropStatus.textContent = 'حجم الصورة الواحدة يجب ألا يتجاوز 8 ميجابايت.';
+            mediaStatus.textContent = 'حجم الصورة الواحدة يجب ألا يتجاوز 8 ميجابايت.';
             syncFiles();
             return;
         }
         files.push(...incoming);
         syncFiles();
         renderFiles();
-        if (cropStatus) cropStatus.textContent = '';
+        if (mediaStatus) mediaStatus.textContent = '';
     });
 
     cards.forEach((card) => card.querySelector('input')?.addEventListener('change', updateType));
