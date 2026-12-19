@@ -54,6 +54,7 @@ $unreadHelpCount = is_array($currentUser) && isset($currentUser['id'])
 <script src="<?= $e($baseUrl) ?>/js/image-viewer.js" defer></script>
 <script src="<?= $e($baseUrl) ?>/js/avatar-crop.js" defer></script>
 <script src="<?= $e($baseUrl) ?>/js/app.js" defer></script>
+<script src="<?= $e($baseUrl) ?>/js/post-composer.js" defer></script>
 <script src="<?= $e($baseUrl) ?>/js/pwa-guide.js" defer></script>
 </body>
 </html>
