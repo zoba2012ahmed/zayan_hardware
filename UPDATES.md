@@ -1,3 +1,13 @@
+## 2026-12-19 — Ignore private storage directories at their roots
+- **Type:** Infrastructure / Git hygiene
+- **Summary:** Changed Git ignore rules to ignore the private logs, cache, and storage directories themselves, avoiding unnecessary traversal of runtime-only directories.
+- **Code areas:** `.gitignore`.
+- **Database:** None.
+- **Safety:** No file, permission, ACL, owner, or private storage content was changed; public upload protection rules remain unchanged.
+- **Verification:** Ignore-pattern source review only. Local `git status` confirmation remains pending because the local filesystem is not accessible through GitHub.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Implemented on `fix/composer-edit-validation-20261219` (PR #27); local confirmation pending.
+
 ## 2026-12-19 — Restore optional caption input for workshop uploads
 - **Type:** Bug fix / UI
 - **Summary:** Added the missing optional caption field to the dedicated «طاولتي» upload form and clarified that GIF images are accepted by the picker.
