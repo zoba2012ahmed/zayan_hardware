@@ -27,3 +27,13 @@ The script requires a clean Git working tree, fast-forwards the configured upstr
 The first run has no schema marker, so after target verification and backup it rebuilds the local development database once. Start XAMPP MySQL first.
 
 Manual schema-only command: `php bin/local-db-rebuild.php`.
+
+## Verify an already-imported schema without rebuilding
+
+If an earlier rebuild completed the SQL import but failed its final inventory check, do **not** run the default rebuild command again. First update the checkout to the intended feature-branch commit, then run:
+
+```bash
+php bin/local-db-rebuild.php --verify-only
+```
+
+This mode verifies the same guarded local XAMPP target, compares the exact base-table and trigger name sets with `database/fresh_install.sql`, and writes the local schema hash marker only when both sets match. It does not create a backup, drop or create a database, or execute SQL. If verification fails, it prints the missing and extra names and leaves the marker unchanged.
