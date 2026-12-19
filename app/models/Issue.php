@@ -37,7 +37,7 @@ final class Issue extends Model
     {
         $limit = max(1, min(100, $limit));
         $stmt = self::db()->prepare(
-            'SELECT i.id, i.user_id, i.title, i.content_type, i.device_model AS device, i.category, i.description,
+            "SELECT i.id, i.user_id, i.title, i.content_type, i.device_model AS device, i.category, i.description,
                     i.details_mode, i.audio_path, i.audio_duration_ms, i.audio_trim_start_ms, i.audio_trim_end_ms,
                     dm.display_name AS manufacturer_name, m.commercial_name AS model_commercial_name, m.model_code AS model_code,
                     i.status, i.created_at, u.display_name AS author, u.username, u.role,
@@ -48,9 +48,9 @@ final class Issue extends Model
               JOIN users u ON u.id = i.user_id
               LEFT JOIN device_manufacturers dm ON dm.id = i.manufacturer_id
               LEFT JOIN device_models m ON m.id = i.device_model_id
-              WHERE i.deleted_at IS NULL
+              WHERE i.deleted_at IS NULL AND i.content_type <> 'work_showcase'
               ORDER BY i.created_at DESC, i.id DESC
-             LIMIT ' . $limit
+             LIMIT " . $limit
         );
         $stmt->execute();
         return $stmt->fetchAll();
@@ -128,11 +128,136 @@ final class Issue extends Model
             "SELECT i.id, i.title, i.content_type, i.device_model, i.category, i.status, i.created_at,
                     (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.deleted_at IS NULL) AS reply_count
              FROM issues i
-             WHERE i.user_id = ? AND i.deleted_at IS NULL
+             WHERE i.user_id = ? AND i.deleted_at IS NULL AND i.content_type <> 'work_showcase'
              ORDER BY i.created_at DESC, i.id DESC LIMIT 50"
         );
         $stmt->execute([$userId]);
         return $stmt->fetchAll();
+    }
+
+    /** Image-first workshop portfolio entries, separate from the public help/knowledge feed. */
+    public static function workshopPosts(int $userId, ?int $viewerId = null): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT i.id, i.title, i.description AS caption, i.created_at,
+                    GROUP_CONCAT(DISTINCT a.id ORDER BY a.sort_order, a.id SEPARATOR ',') AS attachment_ids,
+                    COUNT(DISTINCT l.user_id) AS like_count,
+                    COUNT(DISTINCT r.id) AS reply_count,
+                    MAX(CASE WHEN l.user_id = ? THEN 1 ELSE 0 END) AS viewer_liked
+             FROM issues i
+             LEFT JOIN issue_attachments a ON a.issue_id = i.id AND a.mime_type LIKE 'image/%'
+             LEFT JOIN issue_likes l ON l.issue_id = i.id
+             LEFT JOIN issue_replies r ON r.issue_id = i.id AND r.deleted_at IS NULL
+             WHERE i.user_id = ? AND i.content_type = 'work_showcase' AND i.deleted_at IS NULL
+             GROUP BY i.id
+             ORDER BY i.created_at DESC, i.id DESC LIMIT 60"
+        );
+        $stmt->execute([$viewerId ?? 0, $userId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Toggle a like on a workshop entry with row locking and owner protection. */
+    public static function toggleWorkshopLike(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                "SELECT user_id FROM issues
+                 WHERE id = ? AND content_type = 'work_showcase' AND deleted_at IS NULL
+                 FOR UPDATE"
+            );
+            $stmt->execute([$issueId]);
+            $ownerId = $stmt->fetchColumn();
+            if ($ownerId === false) throw new \DomainException('workshop_post_not_found');
+            if ((int) $ownerId === $userId) throw new \DomainException('cannot_like_own_work');
+
+            $stmt = $pdo->prepare('SELECT 1 FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            if ($stmt->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_likes WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $liked = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_likes (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $liked = true;
+            }
+            $pdo->commit();
+            return $liked;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    /** Counts received/given workshop likes, accepted solutions and earned points. */
+    public static function profileCommunityStats(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            "SELECT
+                (SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id
+                 WHERE i.user_id = ? AND i.deleted_at IS NULL) AS likes_received,
+                (SELECT COUNT(*) FROM issue_likes l JOIN issues i ON i.id = l.issue_id
+                 WHERE l.user_id = ? AND i.deleted_at IS NULL) AS likes_given,
+                (SELECT COUNT(*) FROM issue_results ir
+                 JOIN issue_replies r ON r.id = ir.helpful_reply_id
+                 JOIN issues i ON i.id = ir.issue_id
+                 WHERE r.user_id = ? AND ir.review_status = 'approved'
+                   AND ir.was_repaired = 1 AND i.deleted_at IS NULL) AS approved_solutions,
+                (SELECT COALESCE(SUM(points), 0) FROM reputation_events WHERE user_id = ?) AS points,
+                (SELECT LEAST(5.00, GREATEST(0.00, COALESCE(SUM(score_delta), 0.00))) FROM reputation_events WHERE user_id = ?) AS reputation_score"
+        );
+        $stmt->execute([$userId, $userId, $userId, $userId, $userId]);
+        $row = $stmt->fetch() ?: [];
+        return [
+            'likes_received' => (int) ($row['likes_received'] ?? 0),
+            'likes_given' => (int) ($row['likes_given'] ?? 0),
+            'approved_solutions' => (int) ($row['approved_solutions'] ?? 0),
+            'points' => (int) ($row['points'] ?? 0),
+            'reputation_score' => round((float) ($row['reputation_score'] ?? 0), 2),
+        ];
+    }
+
+    /** Record one moderator/admin-confirmed violation; the unique event key preserves the audit trail. */
+    public static function recordConfirmedReputationViolation(int $targetUserId, int $actorUserId, string $reason): void
+    {
+        $reason = trim($reason);
+        if ($targetUserId < 1 || $actorUserId < 1 || $targetUserId === $actorUserId
+            || mb_strlen($reason) < 10 || mb_strlen($reason) > 255) {
+            throw new \DomainException('invalid_reputation_violation');
+        }
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $actor = $pdo->prepare("SELECT role, account_status FROM users WHERE id = ? FOR UPDATE");
+            $actor->execute([$actorUserId]);
+            $actorRow = $actor->fetch();
+            if (!$actorRow || $actorRow['account_status'] !== 'active'
+                || !in_array($actorRow['role'], ['moderator', 'admin'], true)) {
+                throw new \DomainException('reputation_actor_not_authorized');
+            }
+            $target = $pdo->prepare("SELECT id FROM users WHERE id = ? AND account_status <> 'deleted' FOR UPDATE");
+            $target->execute([$targetUserId]);
+            if (!$target->fetchColumn()) throw new \DomainException('reputation_target_not_found');
+
+            $eventKey = 'moderation_violation:' . $targetUserId . ':' . hash('sha256', mb_strtolower($reason, 'UTF-8'));
+            $duplicate = $pdo->prepare('SELECT id FROM reputation_events WHERE event_key = ? FOR UPDATE');
+            $duplicate->execute([$eventKey]);
+            if ($duplicate->fetchColumn()) throw new \DomainException('duplicate_reputation_violation');
+            $pdo->prepare('INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, -0.50, ?)')
+                ->execute([$targetUserId, $eventKey, mb_substr($reason, 0, 255)]);
+            $pdo->prepare(
+                "INSERT INTO security_audit_logs (actor_user_id, target_user_id, action, details_json, ip_hash)
+                 VALUES (?, ?, 'reputation.violation_confirmed', ?, ?)"
+            )->execute([
+                $actorUserId, $targetUserId,
+                json_encode(['event_key' => $eventKey, 'score_delta' => -0.50, 'reason' => $reason], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR),
+                hash('sha256', (string) ($_SERVER['REMOTE_ADDR'] ?? 'unknown')),
+            ]);
+            $pdo->commit();
+        } catch (\Throwable $e) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $e;
+        }
     }
 
     public static function workbench(int $userId): array
@@ -160,7 +285,7 @@ final class Issue extends Model
         string $fromDate = '',
         string $toDate = ''
     ): array {
-        $allowedTypes = ['help_request', 'knowledge_share'];
+        $allowedTypes = ['help_request', 'knowledge_share', 'work_showcase'];
         $allowedStatuses = ['open', 'in_progress', 'awaiting_confirmation', 'resolved', 'closed_unresolved'];
         $where = ['i.user_id = ?', 'i.deleted_at IS NULL'];
         $params = [$userId];
@@ -246,7 +371,7 @@ final class Issue extends Model
 
     public static function attachmentById(int $attachmentId): ?array
     {
-        $stmt = self::db()->prepare('SELECT a.id, a.file_path, a.original_file_path, a.rendered_file_path, a.editor_state, a.mime_type, a.file_size, a.issue_id FROM issue_attachments a JOIN issues i ON i.id = a.issue_id WHERE a.id = ? AND i.deleted_at IS NULL LIMIT 1');
+        $stmt = self::db()->prepare('SELECT a.id, a.file_path, a.original_file_path, a.rendered_file_path, a.editor_state, a.mime_type, a.file_size, a.issue_id, i.content_type FROM issue_attachments a JOIN issues i ON i.id = a.issue_id WHERE a.id = ? AND i.deleted_at IS NULL LIMIT 1');
         $stmt->execute([$attachmentId]);
         return $stmt->fetch() ?: null;
     }
@@ -665,7 +790,7 @@ final class Issue extends Model
                 $helperId = $replyStmt->fetchColumn();
                 if ($helperId !== false) {
                     $pdo->prepare(
-                        "INSERT IGNORE INTO reputation_events (user_id, event_key, points, reason) VALUES (?, ?, 5, 'Approved confirmed repair solution')"
+                        "INSERT IGNORE INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 5, 0.10, 'Approved confirmed repair solution')"
                     )->execute([(int) $helperId, 'issue_result:' . $resultId . ':approved']);
                 }
             }

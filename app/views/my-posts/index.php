@@ -1,5 +1,5 @@
 <?php
-$typeLabels = ['help_request' => 'طلب مساعدة', 'technical_post' => 'معلومة فنية', 'discussion' => 'نقاش عام', 'knowledge_share' => 'مشاركة معلومة'];
+$typeLabels = ['help_request' => 'طلب مساعدة', 'technical_post' => 'معلومة فنية', 'discussion' => 'نقاش عام', 'knowledge_share' => 'مشاركة معلومة', 'work_showcase' => 'من طاولتي'];
 $statusLabels = ['open' => 'مفتوح', 'in_progress' => 'قيد التشخيص', 'awaiting_confirmation' => 'بانتظار التأكيد', 'resolved' => 'تم الحل', 'closed_unresolved' => 'أُغلق دون حل'];
 ?>
 <div class="page-head">

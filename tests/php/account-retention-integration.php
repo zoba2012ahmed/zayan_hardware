@@ -450,6 +450,9 @@ $pdo->prepare(
     'INSERT INTO help_request_messages (request_id, sender_id, body) VALUES (?, ?, ?)'
 )->execute([$secondPublic['request_id'], $helperId, 'Message in a separate conversation']);
 $foreignMessageId = (int) $pdo->lastInsertId();
+$attachmentCountBeforeRejectedAssociation = (int) $pdo
+    ->query('SELECT COUNT(*) FROM help_request_attachments')
+    ->fetchColumn();
 try {
     \App\Models\HelpRequest::addAttachment(
         $firstPublic['request_id'],
@@ -467,7 +470,8 @@ try {
     );
 }
 retentionExpect(
-    (int) $pdo->query('SELECT COUNT(*) FROM help_request_attachments')->fetchColumn() === 1,
+    (int) $pdo->query('SELECT COUNT(*) FROM help_request_attachments')->fetchColumn()
+        === $attachmentCountBeforeRejectedAssociation,
     'Rejected cross-conversation attachment must not create an attachment row.'
 );
 

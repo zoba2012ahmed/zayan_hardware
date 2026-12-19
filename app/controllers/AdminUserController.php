@@ -9,6 +9,7 @@ use App\Core\Response;
 use App\Models\Database;
 use App\Services\AuthService;
 use App\Services\AdminRosterService;
+use App\Services\RateLimiter;
 
 final class AdminUserController extends Controller
 {
@@ -30,6 +31,32 @@ final class AdminUserController extends Controller
             'active' => '',
             'users' => $stmt->fetchAll(),
         ]);
+    }
+
+    public function confirmReputationViolation(int $id): Response
+    {
+        $actor = AuthService::user();
+        if (!$actor || !in_array($actor['role'] ?? '', ['moderator', 'admin'], true)) return $this->redirect('/login');
+        $stmt = Database::connection()->prepare('SELECT username FROM users WHERE id = ?');
+        $stmt->execute([$id]);
+        $username = $stmt->fetchColumn();
+        $returnPath = $username ? '/profile/' . rawurlencode((string) $username) : '/admin/users';
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail($returnPath, 'انتهت صلاحية الصفحة. حدّث الصفحة وحاول مرة أخرى.');
+        if (!RateLimiter::allowForUser('reputation.violation', (int) $actor['id'], 5, 3600, 10)) {
+            return $this->fail($returnPath, 'تجاوزت الحد المسموح لتسجيل المخالفات. حاول لاحقًا.');
+        }
+        $reason = $this->text('reason');
+        try {
+            \App\Models\Issue::recordConfirmedReputationViolation($id, (int) $actor['id'], $reason);
+        } catch (\DomainException $e) {
+            return $this->fail($returnPath, match ($e->getMessage()) {
+                'reputation_actor_not_authorized' => 'لا تملك صلاحية تسجيل مخالفة مؤكدة.',
+                'reputation_target_not_found' => 'العضو غير موجود أو محذوف.',
+                'duplicate_reputation_violation' => 'تم تسجيل مخالفة بنفس السبب لهذا العضو من قبل؛ تجنب الخصم المكرر.',
+                default => 'اكتب سببًا واضحًا من 10 إلى 255 حرفًا، ولا يمكنك تسجيل مخالفة على حسابك.',
+            });
+        }
+        return $this->redirect($returnPath);
     }
 
     public function resetPassword(int $id): Response

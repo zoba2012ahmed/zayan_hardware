@@ -35,7 +35,7 @@ $cases = [
     ['GET', '/help-library/51', true],
     ['GET', '/feed', false],
     ['GET', '/issues/51', false],
-    ['GET', '/attachments/51', false],
+    ['GET', '/attachments/51', true],
     ['GET', '/drafts', false],
     ['GET', '/help-requests', false],
     ['GET', '/help-requests/attachments/51', false],
@@ -62,4 +62,4 @@ if (!$avatarType instanceof ReflectionNamedType || $avatarType->getName() !== 's
     exit(1);
 }
 
-echo "Public route policy and avatar route parameter contract passed." . PHP_EOL;
+echo "Public route policy (including controller-guarded showcase media) and avatar route parameter contract passed." . PHP_EOL;

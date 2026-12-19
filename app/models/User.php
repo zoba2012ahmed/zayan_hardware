@@ -86,6 +86,20 @@ final class User extends Model
         return $stmt->fetch() ?: null;
     }
 
+    /** Public, member-selected technical specializations (not assessment scores). */
+    public static function profileSpecializations(int $userId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT d.name_ar
+             FROM user_skill_domains usd
+             JOIN skill_domains d ON d.id = usd.skill_domain_id
+             WHERE usd.user_id = ? AND d.is_active = 1
+             ORDER BY d.sort_order, d.name_ar'
+        );
+        $stmt->execute([$userId]);
+        return array_values(array_map('strval', $stmt->fetchAll(\PDO::FETCH_COLUMN)));
+    }
+
     public static function skillRatings(int $userId): array
     {
         $stmt = self::db()->prepare(

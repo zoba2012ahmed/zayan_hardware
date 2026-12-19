@@ -19,9 +19,19 @@ final class IssueController extends Controller
 {
     public function attachment(int $id): Response
     {
-        if (!AuthService::user()) return $this->redirect('/login');
+        $user = AuthService::user();
         $attachment = Issue::attachmentById($id);
         if (!$attachment) return $this->notFound();
+        $isPublicShowcaseImage = ($attachment['content_type'] ?? '') === 'work_showcase'
+            && str_starts_with((string) ($attachment['mime_type'] ?? ''), 'image/');
+        if ($user === null && !$isPublicShowcaseImage) {
+            return $this->redirect('/login');
+        }
+        if ($user !== null && !$isPublicShowcaseImage
+            && !in_array((int) $user['id'], Issue::participantIds((int) $attachment['issue_id']), true)
+            && !in_array((string) ($user['role'] ?? ''), ['admin', 'moderator'], true)) {
+            return $this->notFound();
+        }
         return $this->privateFileResponse(
             (string) $attachment['file_path'],
             'attachment-' . $id,
@@ -57,8 +67,15 @@ final class IssueController extends Controller
         $type = $this->string('content_type');
         $description = trim($this->string('description'));
         $deviceModel = trim($this->string('device_model'));
-        if (!in_array($type, ['help_request', 'knowledge_share'], true)) return $this->fail('/issues/create', 'اختار نوع المنشور.');
-        if (mb_strlen($description) < 10 || mb_strlen($description) > 10000 || mb_strlen($deviceModel) > 120) return $this->fail('/issues/create', 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
+        if (!in_array($type, ['help_request', 'knowledge_share', 'work_showcase'], true)) return $this->fail('/issues/create', 'اختار نوع المنشور.');
+        $descriptionLength = mb_strlen($description);
+        if (($type === 'work_showcase' && $descriptionLength > 1000)
+            || ($type !== 'work_showcase' && ($descriptionLength < 10 || $descriptionLength > 10000))
+            || mb_strlen($deviceModel) > 120) {
+            return $this->fail('/issues/create', $type === 'work_showcase'
+                ? 'الوصف المختصر اختياري ويجب ألا يتجاوز 1000 حرف.'
+                : 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
+        }
 
         $steps = $this->request->input('steps', []);
         if (!is_array($steps)) $steps = [];
@@ -79,9 +96,15 @@ final class IssueController extends Controller
             return $this->fail('/issues/create', $message);
         }
 
+        if ($type === 'work_showcase' && $uploads === []) {
+            return $this->fail('/issues/create', 'أضف صورة واحدة على الأقل لعرض شغلك في طاولتك.');
+        }
+
         $firstSentence = preg_split('/[.!?؟\n]+/u', $description, 2)[0] ?? $description;
         $title = trim(mb_substr($firstSentence, 0, 180));
+        if ($type === 'work_showcase' && $title === '') $title = 'عرض عمل';
         if (mb_strlen($title) < 5) $title = trim(mb_substr($description, 0, 180));
+        if ($title === '') $title = 'عرض عمل';
 
         try {
             $issueId = (new ContentWriteService(Database::connection()))->createIssue(
@@ -115,6 +138,33 @@ final class IssueController extends Controller
             return $this->redirect('/my-posts');
         } catch (\DomainException) {
             return $this->fail('/issues/' . $id, 'لا تملك صلاحية حذف هذا المنشور أو أنه محذوف بالفعل.');
+        }
+    }
+
+    /** Toggle a like on a photo-first workshop portfolio entry. */
+    public function toggleWorkshopLike(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) {
+            return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        }
+        if (!RateLimiter::allowForUser('workshop.like', (int) $user['id'], 30, 600, 60)) {
+            return $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
+        }
+        try {
+            Issue::toggleWorkshopLike($id, (int) $user['id']);
+            $issue = Issue::find($id);
+            $this->flash('success', 'تم تحديث إعجابك.');
+            if ($issue && !empty($issue['username'])) {
+                return $this->redirect('/profile/' . rawurlencode((string) $issue['username']) . '#workshop');
+            }
+            return $this->redirect('/issues/' . $id);
+        } catch (\DomainException $error) {
+            $message = $error->getMessage() === 'cannot_like_own_work'
+                ? 'لا يمكنك الإعجاب بعملك أنت.'
+                : 'العمل غير متاح أو لم يعد موجودًا.';
+            return $this->fail('/issues/' . $id, $message);
         }
     }
 

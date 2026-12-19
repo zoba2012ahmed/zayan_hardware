@@ -10,6 +10,10 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 - Authentication is not a substitute for object authorization. Content, personal-help, admin, and private-media operations must still validate ownership, participant status, state transitions, and model/service invariants at the write boundary. Draft endpoints are no longer registered.
 - The static test establishes CSRF coverage and public-route allow-list only. It does not prove all authorization rules; the focused database integration tests and manual review remain necessary.
 
+## Media access policy
+
+- `GET /attachments/{id}` is a public router entry only so workshop portfolio images can load on public profiles. Guests may receive only image attachments whose parent issue has `content_type = 'work_showcase'`; other media requires an authenticated issue participant or moderator/admin. File delivery still validates canonical private-storage containment and detected MIME type.
+
 ## Current route inventory
 
 | Method | Route | Handler | Access | CSRF |
@@ -29,6 +33,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/issues/{id}/edit` | `IssueController::edit()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/delete` | `IssueController::deleteIssue()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/vote` | `IssueController::vote()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/issues/{id}/like` | `IssueController::toggleWorkshopLike()` | Authenticated (Router default) | CSRF + per-user rate limit + work_showcase ownership/type check + unique per-user like |
 | POST | `/issues/{id}/accept` | `IssueController::accept()` | Authenticated (Router default) | Delegated to CSRF-guarded method |
 | POST | `/issues/{id}/close` | `IssueController::close()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/issues/{id}/reopen` | `IssueController::reopen()` | Authenticated (Router default) | Direct or delegate checked by CI |
@@ -49,6 +54,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/admin/users/{id}/password-reset` | `AdminUserController::resetPassword()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/users/{id}/status` | `AdminUserController::setStatus()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/users/{id}/role` | `AdminUserController::setRole()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/admin/users/{id}/reputation-violation` | `AdminUserController::confirmReputationViolation()` | Active moderator/admin; self-target prohibited | CSRF + per-user rate limit + 10–255 character reason + transactional role/target recheck + append-only reputation and security audit events |
 | POST | `/profile/avatar` | `AvatarController::update()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/help-requests/create` | `HelpRequestController::create()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/help-requests/{id}/accept` | `HelpRequestController::accept()` | Authenticated (Router default) | Delegated to CSRF-guarded method |

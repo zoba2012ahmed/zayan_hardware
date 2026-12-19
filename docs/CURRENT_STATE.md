@@ -1,3 +1,54 @@
+## 2026-12-19 — Workshop image fixture corrected; focused DB verification pending
+- PR #15 (Issue::feed() PHP parse-error fix) was squash-merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777.
+- PR #16's workshop image fixture now uses a real minimal PNG with matching .png / image/png / png metadata. The production ImageUploadPolicy was not weakened or changed.
+- Owner verified PHP lint for tests/php/content-write-integration.php (exit 0), ImageUploadPolicy::inspect() accepted the PNG (1x1; exit 0), and git diff --check passed (exit 0).
+- The initial PR #16 CI results are not valid evidence for the corrected fixture: jobs ran against the pre-PR-15 base and stopped on the unrelated Issue::feed() parse error before reaching the image case.
+- Focused integration against disposable zayan_fresh_install_test remains pending. No CI rerun was triggered because Actions spending budget is unverified; no database or production environment was changed.
+- Next: run the focused integration on the synchronized PR #16 branch, then merge only after review and verification.
+
+## 2026-12-19 — Issue feed PHP parse-error fix in verification
+
+- A focused fix branch fix/issue-feed-parse-error-20261219-r2 was created from feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
+- Issue::feed() now uses a double-quoted outer PHP SQL string so the SQL literal 'work_showcase' remains inside the query. The exclusion filter and bounded LIMIT logic are unchanged.
+- PHP lint, diff checks, and runtime behavior remain pending; do not call this runtime-verified or deployed.
+- No database, migration, or filesystem operation was performed. The fix is intended for review into feat/local-database-update-20261218, not directly into main.
+
+## 2026-12-18 — Local XAMPP update workflow proposal
+
+- Intended source of truth: GitHub `main` contains application code, the canonical `database/fresh_install.sql`, and reviewed forward SQL files under `database/updates/`.
+- The live database remains local to XAMPP and is named `zayanhardware_db`; GitHub is not a database host.
+- PR #11 consolidates the member/workshop profile feature and the local database updater proposal. It is draft/open and not merged.
+- The updater now targets only `zayanhardware_db`, verifies XAMPP identity, and compares the exact 37-table / 29-trigger inventory parsed from the canonical schema. It takes a backup before each pending forward update.
+- Release gates still open: PHP lint, updater regression tests, disposable MySQL/MariaDB integration, backup/restore verification, and owner-local XAMPP/browser checks. No local database or filesystem reset has been performed by the GitHub integration.
+- Next: add and run focused updater tests on disposable databases, inspect the full PR diff, then merge only after all checks pass.
+
+## 2026-12-18 — Local integration checkpoint and retention-test correction
+
+- Owner verified the local checkout at `/opt/lampp/htdocs/zayan_community`, branch `feat/member-workshop-profiles-20261218`, tracking the matching origin branch.
+- Owner explicitly authorized the reset of the local experimental DB; `127.0.0.1:3306/zayanhardware_db` was dropped/recreated and `database/fresh_install.sql` imported. Verification reported 37 tables. This was a local development DB only; no hosted/shared/production DB or private media was targeted.
+- Owner ran `bin/test-local-db.sh`: PHP syntax, JavaScript syntax, fresh schema, Git whitespace, repository and MariaDB basic checks passed. Integration tests 1–9 passed; test 10 (`account-retention-integration.php`) failed at an absolute table-count assertion after correctly receiving the expected cross-conversation rejection.
+- GitHub branch correction commit `3e0b4e5f1f64b613b990b65c7847797a9a05fe9b` changes that regression to capture the existing `help_request_attachments` count before the rejected operation and assert the count remains unchanged. This avoids assuming the whole table contains exactly one row.
+- PLAN and UPDATES record the diagnosis. The corrected test and complete integration suite have **not yet been rerun**. No fix, full-suite pass, browser/mobile acceptance, PR, merge, or deployment is claimed.
+- Local working tree currently contains owner-local modifications/untracked files observed by `git status`; they were not overwritten or copied to GitHub.
+- Next: pull the GitHub correction without overwriting local changes, rerun `bin/test-local-db.sh`, then proceed to browser/mobile acceptance if the suite passes.
+
+## 2026-12-18 — Local experimental database reset authorization reconfirmed
+
+- Owner explicitly authorizes dropping/replacing the current pre-launch local experimental database and creating a fresh one from the canonical `database/fresh_install.sql`; preserving old experimental rows is not required.
+- Before execution, verify the exact local project path, active DB host/port, and `DB_NAME` without exposing credentials. Stop if the target is ambiguous or is not the local experimental database. This does not authorize touching hosted/shared/production data or future customer records.
+- Policy recorded in `AGENTS.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, and `PLAN.md`. This is authorization only; no local DB operation has yet been performed.
+
+## 2026-12-18 — Member workshop profile feature started
+
+- PR #8 is confirmed merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`; the prior handoff's “open/draft” status was stale.
+- Created feature branch `feat/member-workshop-profiles-20261218` from `main`.
+- Added `PROFILE-WORKSHOP-001` to `PLAN.md` and created `docs/member-workshop-profiles.md` covering the photo-first “طاولتي” portfolio, comments/likes, public five-star rating, accepted-solution contributions, and append-only reputation display.
+- Implemented the first source slice: `work_showcase` is an image-first post type with optional caption, reuses the existing atomic private-media pipeline and discussion comments, is excluded from the general feed, and appears in a separate profile “طاولتي” gallery. Added per-member likes with self-like rejection, public image access limited to showcase attachments, public technical specializations, approved-solution/points/like statistics, and the new `issue_likes` table in `database/fresh_install.sql` plus CI table inventory.
+- Added regression cases to `tests/php/content-write-integration.php`; they are not yet executed. No Actions run was triggered because current Actions usage and spending-budget status could not be verified. Local XAMPP/mobile runtime remains inaccessible.
+- Owner confirmed and source implementation now applies the 0–5 reputation policy: start at 0, +0.1 per approved confirmed repair solution, −0.5 per active moderator/admin-confirmed violation, clamp to 0–5, and no effect from unconfirmed reports. The score is derived from `reputation_events.score_delta` and displayed publicly as five stars plus a numeric value. Skill-assessment percentages remain separate.
+- Added a CSRF-protected, rate-limited moderator/admin violation action with transactional role/target checks, duplicate-reason protection and an audit log; added regression cases for baseline, actual approved-solution awards, deductions, duplicate prevention, authorization, audit, recovery and clamping. Tests are not run.
+- Follow-up review confirmed the reputation ledger and audit columns match the canonical schema, the moderator fixture explicitly uses the moderator role, and decimal assertions were hardened with a tolerance. PHP lint, disposable-database integration, CI, and mobile runtime are still unverified. Next: run the full PHP integration suite against `zayan_fresh_install_test` in a disposable environment; do not use the live XAMPP database or trigger Actions until the spending budget is confirmed.
+
 ## 2026-12-14 — Final greenfield schema CI verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.

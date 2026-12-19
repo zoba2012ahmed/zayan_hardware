@@ -1,3 +1,68 @@
+## 2026-12-19 — Workshop image integration fixture correction
+- **Type:** Test fixture correction
+- **Root cause:** The workshop integration test previously wrote plain text to a .jpg file while declaring image/jpeg. ImageUploadPolicy correctly rejected it as image_invalid.
+- **Correction:** Generate a real minimal 1x1 PNG and align filename, MIME, and extension (.png, image/png, png). Production validation was not changed.
+- **Verification:** Owner confirmed PHP lint passed (exit 0), ImageUploadPolicy::inspect() accepted the PNG and returned width=1, height=1, pixels=1 (exit 0), and git diff --check passed (exit 0). The focused disposable-database integration remains pending.
+- **CI:** The initial PR #16 workflow ran on the old base and failed on the unrelated Issue::feed() parse error before reaching this fixture. PR #15 has since been merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777. No Actions rerun was triggered because spending budget remains unverified.
+- **Git:** PR #16; branch test/fix-workshop-image-fixture-20261219. This branch is synchronized with the merged PR #15 base before further verification.
+
+## 2026-12-19 — Fix Issue feed PHP string quoting
+
+- **Type:** Bug fix / PHP syntax
+- **Summary:** Corrected the outer PHP string delimiter in Issue::feed() so the SQL literal 'work_showcase' no longer terminates the PHP string early.
+- **Behavior:** The SQL exclusion for work_showcase, the 1–100 limit clamp, query ordering, and result handling are unchanged.
+- **Files:** app/models/Issue.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Branch/commit:** fix/issue-feed-parse-error-20261219-r2; see the PR for the exact head commit.
+- **Verification:** PHP lint and git diff --check have not yet been run. No database operation or CI run was performed.
+- **Status:** Implemented; verification pending. This focused branch targets feat/local-database-update-20261218, not main.
+
+## 2026-12-18 — Local XAMPP updater hardening proposal
+
+- Restricted `bin/db-update.php` to the canonical local application database `zayanhardware_db`; it rejects other database names and still verifies the XAMPP basedir/datadir.
+- Added exact schema inventory validation based on the canonical SQL: 37 application tables and 29 triggers. The internal `schema_update_log` ledger is excluded from the application-table comparison.
+- Updated fresh-install, migration-readiness, updater, and README documentation to describe GitHub as the source of schema/forward SQL and XAMPP as the local database runtime.
+- Added PR #11 to consolidate this work toward `main`: https://github.com/zoba2012ahmed/zayan_hardware/pull/11.
+- Verification: source files were read back from GitHub and the canonical SQL was parsed to confirm 37 unique table declarations and 29 unique trigger declarations. PHP lint, updater regression tests, disposable MySQL/MariaDB integration, XAMPP execution, and backup/restore tests have NOT been run. Do not use the updater yet.
+
+## 2026-12-18 — Correct account-retention attachment regression assertion
+
+- **Type:** Test / Documentation
+- **Summary:** Corrected the cross-conversation attachment regression so it compares the attachment-row count before and after the rejected association, instead of assuming the entire table contains exactly one row. The production `HelpRequest::addAttachment()` implementation already uses a constrained `INSERT … SELECT` and raises `attachment_message_mismatch` when no matching conversation/message row can be inserted.
+- **Code areas:** `tests/php/account-retention-integration.php`.
+- **Database:** No schema change. The owner separately reset only the authorized local experimental database `127.0.0.1:3306/zayanhardware_db` from `database/fresh_install.sql`; the import verification reported 37 tables.
+- **Safety:** No production/shared database or private media was touched. Existing owner-local working-tree modifications were preserved and not copied to GitHub.
+- **Verification:** Owner's local run of `bin/test-local-db.sh` reported basic PHP/JS/schema checks passing and integration tests 1–9 passing; test 10 failed on the absolute count assertion. The corrected regression and full suite have not yet been rerun. No full-suite pass is claimed.
+- **Git:** Commit `3e0b4e5f1f64b613b990b65c7847797a9a05fe9b` on `feat/member-workshop-profiles-20261218`.
+- **Documentation:** `PLAN.md` and `docs/CURRENT_STATE.md`.
+- **Status:** Regression correction committed on the feature branch; pending local rerun. No PR, merge, or deployment.
+
+## 2026-12-18 — Owner authorization: replace the local experimental database
+
+- The owner explicitly reconfirmed that the current pre-launch local experimental database may be dropped/replaced and recreated from `database/fresh_install.sql`; preserving its old experimental rows is not required.
+- Mandatory execution guard: immediately before any destructive command, verify the exact local project path, DB host/port, and active `DB_NAME`; proceed only when it is confirmed to be the intended local experimental database. Stop on ambiguity or any hosted/shared/production target.
+- Updated `AGENTS.md`, `database/FRESH_INSTALL.md`, `docs/MIGRATION_READINESS.md`, and `PLAN.md`. No database has been dropped or created by this documentation change.
+
+### 2026-12-18 — Implement zero-based five-star community reputation
+
+- **Type:** Feature / Security / Tests / Documentation
+- **Summary:** Implemented the owner-confirmed 0–5 community reputation score: new accounts start at 0; each approved confirmed repair solution adds 0.1; each active moderator/admin-confirmed violation deducts 0.5; the score is clamped to 0–5. Unconfirmed reports do not change reputation.
+- **Implementation:** Added `reputation_events.score_delta` to the canonical fresh-install schema, award +0.10 atomically with the existing approved-solution event, aggregate the clamped score in public profile statistics, and display five stars plus the exact numeric score. Added a CSRF-protected, rate-limited moderation POST action with role/target checks, reason validation, transactional event insertion and security audit logging. Skill-test scores remain separate.
+- **Tests:** Added synthetic integration coverage for zero baseline, confirmed deduction, duplicate-submission rejection, audit record, self-target and non-moderator rejection, actual approved-result +0.1 award, positive recovery and score cap. Tests have not been executed. Hardened the new decimal-score assertions to use a 0.001 tolerance rather than strict float equality.
+- **Safety:** No peer-rating endpoint, public report-to-deduction path, or automatic penalty for unconfirmed reports. No live DB, local XAMPP files, or uploads changed.
+- **Git:** Branch `feat/member-workshop-profiles-20261218`; latest source commit `0f8db7da29a23db19e957022835cae8f287f077f`; no PR or merge.
+- **Verification:** No PHP lint, integration test, CI, or mobile runtime check executed. GitHub Actions remain deferred until the spending budget can be verified.
+
+### 2026-12-18 — Start member workshop profile and five-star reputation work
+
+- **Type:** Feature / Planning / Documentation
+- **Summary:** Confirmed PR #8 is merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b` and started the follow-up profile/workshop feature. Implemented the image-first `work_showcase` type, optional caption, separate “طاولتي” profile gallery, comments through existing discussions, likes, public specialization labels, and profile contribution/points/like statistics.
+- **Code areas:** `config/routes.php`, `app/controllers/IssueController.php`, `app/controllers/ProfileController.php`, `app/models/Issue.php`, `app/models/User.php`, `app/views/issues/create.php`, `app/views/issues/show.php`, `app/views/profile/show.php`, `app/views/my-posts/index.php`, `public/js/post-composer.js`, `public/css/pages.css`, `database/fresh_install.sql`, `.github/workflows/database-migrations.yml`, `tests/php/content-write-integration.php`, security/profile docs and `PLAN.md`.
+- **Database:** Added `issue_likes` and `work_showcase` to the canonical fresh-install schema; updated the disposable CI table inventory. No live database was changed.
+- **Safety:** Workshop images reuse the validated transactional private-media pipeline. Guest media access is limited to image attachments belonging to `work_showcase` entries. Likes require authentication, CSRF, rate limiting, and reject self-likes. No local XAMPP database, `.env`, filesystem, private uploads, or deployment was accessed or changed.
+- **Verification:** Regression cases were added but not executed. No Actions run was triggered because current Actions usage/spending-budget status could not be verified. Local browser/mobile behavior remains unverified.
+- **Documentation:** `docs/member-workshop-profiles.md`, `docs/profiles-personal-help.md`, `docs/SECURITY_POST_ROUTE_MATRIX.md`, `PLAN.md`, `docs/CURRENT_STATE.md`.
+- **Status:** Source implementation is in progress on `feat/member-workshop-profiles-20261218`. The public calculated five-star score is still pending owner confirmation of positive/negative event weights; no peer-rating system was introduced.
+
 ## 2026-12-14 — Final greenfield database and composer verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.

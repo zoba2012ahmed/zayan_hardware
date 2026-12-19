@@ -1,3 +1,11 @@
+## 2026-12-18 active profile/workshop feature handoff
+
+- Current working branch: `feat/member-workshop-profiles-20261218`, based on `main` at merged PR #8 commit `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
+- The first implementation slice adds the image-first `work_showcase` type, a separate profile “طاولتي” gallery, likes, existing issue-discussion comments, public technical specializations, and contribution/points/like statistics. `issue_likes` is included in the canonical fresh-install schema and CI inventory.
+- Regression cases were added to `tests/php/content-write-integration.php` but have not been run. No CI was triggered because current GitHub Actions usage and spending-budget status were not available to verify. Local XAMPP/browser/mobile behavior is unverified.
+- Owner confirmed the public 0–5 reputation formula: start at 0, +0.1 per approved confirmed repair solution, −0.5 per moderator/admin-confirmed violation, clamp to 0–5; unconfirmed reports have no effect. Implemented via `reputation_events.score_delta`, public five-star display, and a CSRF/rate-limited moderator/admin violation action with audit logging. Do not add peer-submitted reviews; preserve skill assessment scores as a separate 0–100 metric. Focused tests were added but not run.
+- Read `PLAN.md`, `docs/CURRENT_STATE.md`, and `UPDATES.md` for the current task ledger and exact status.
+
 ## 2026-12-14 final verification handoff
 
 - Active branch: `feat/simplified-help-composer-20261214`; PR #8 open/draft/unmerged.

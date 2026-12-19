@@ -57,6 +57,20 @@ function makeUploadFile(string $sourceRoot, string $name): string
     return $path;
 }
 
+/** Create a real, minimal PNG for image-policy integration coverage. */
+function makeUploadImageFile(string $sourceRoot, string $name): string
+{
+    $path = $sourceRoot . '/' . $name;
+    $png = base64_decode(
+        'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+/p7sAAAAASUVORK5CYII=',
+        true
+    );
+    if (!is_string($png) || file_put_contents($path, $png) === false) {
+        throw new RuntimeException('Unable to create a valid PNG upload fixture.');
+    }
+    return $path;
+}
+
 $removeTree = static function (string $path) use (&$removeTree): void {
     if (is_link($path) || is_file($path)) {
         @unlink($path);
@@ -652,7 +666,112 @@ try {
     $ambiguousTaskRow = $ambiguousTask->fetch(\PDO::FETCH_ASSOC);
     expectContentWrite(is_array($ambiguousTaskRow) && $ambiguousTaskRow['status'] === 'pending', 'Ambiguous commit must create a pending reconciliation task.');
 
-    echo "Atomic issue/reply/diagnostic write integration passed: commit, rollback, media compensation and durable recovery.\n";
+    // Image-first workshop portfolio entries use the same atomic private-media pipeline.
+    $portfolioSource = makeUploadImageFile($sourceRoot, 'portfolio-showcase.png');
+    $portfolioTitle = 'عرض عمل';
+    $portfolioId = $service->createIssue(
+        $ownerId,
+        'work_showcase',
+        $portfolioTitle,
+        null,
+        null,
+        '',
+        '',
+        [['tmp' => $portfolioSource, 'size' => filesize($portfolioSource), 'mime' => 'image/png', 'ext' => 'png', 'token' => 'portfolio-0']]
+    );
+    $createdIssueIds[] = $portfolioId;
+    $portfolioType = $pdo->prepare('SELECT content_type, description FROM issues WHERE id = ?');
+    $portfolioType->execute([$portfolioId]);
+    $portfolioRow = $portfolioType->fetch(\PDO::FETCH_ASSOC);
+    expectContentWrite($portfolioRow['content_type'] === 'work_showcase' && $portfolioRow['description'] === '', 'A workshop entry must allow an image with no explanatory text.');
+
+    $raterName = 'pv_' . bin2hex(random_bytes(4));
+    $pdo->prepare('INSERT INTO users (username, display_name, email, password_hash) VALUES (?, ?, ?, ?)')
+        ->execute([$raterName, 'Portfolio Viewer', $raterName . '@fresh.test', 'synthetic-test-hash']);
+    $viewerId = (int) $pdo->lastInsertId();
+
+    $liked = Issue::toggleWorkshopLike($portfolioId, $viewerId);
+    expectContentWrite($liked === true, 'A different member must be able to like a workshop entry.');
+    $portfolioPosts = Issue::workshopPosts($ownerId, $viewerId);
+    $portfolioEntry = array_values(array_filter($portfolioPosts, static fn (array $row): bool => (int) $row['id'] === $portfolioId))[0] ?? null;
+    expectContentWrite(is_array($portfolioEntry) && (int) $portfolioEntry['like_count'] === 1
+        && (int) $portfolioEntry['viewer_liked'] === 1, 'Portfolio listing must expose image IDs, like count and viewer like state.');
+    $stats = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($stats['likes_received'] >= 1 && $stats['likes_given'] === 0, 'Profile stats must count received and given likes separately.');
+
+    expectContentWrite($stats['reputation_score'] === 0.0, 'A member must start with zero reputation stars.');
+    $moderatorName = 'mod_' . bin2hex(random_bytes(4));
+    $pdo->prepare("INSERT INTO users (username, display_name, email, password_hash, role) VALUES (?, ?, ?, ?, 'moderator')")
+        ->execute([$moderatorName, 'Fixture Moderator', $moderatorName . '@fresh.test', 'synthetic-test-hash']);
+    $moderatorId = (int) $pdo->lastInsertId();
+    $pdo->prepare('INSERT INTO issue_replies (issue_id, user_id, body) VALUES (?, ?, ?)')
+        ->execute([$issueId, $viewerId, 'Synthetic approved repair solution for reputation integration.']);
+    $approvedReplyId = (int) $pdo->lastInsertId();
+    $pdo->prepare("INSERT INTO issue_results (issue_id, submitted_by, was_repaired, final_cause, helpful_reply_id, review_status) VALUES (?, ?, 1, 'Synthetic confirmed cause', ?, 'pending')")
+        ->execute([$issueId, $ownerId, $approvedReplyId]);
+    $approvedResultId = (int) $pdo->lastInsertId();
+    Issue::reviewResult($issueId, $approvedResultId, $moderatorId, true);
+    $approvedEvent = $pdo->prepare("SELECT score_delta FROM reputation_events WHERE event_key = ?");
+    $approvedEvent->execute(['issue_result:' . $approvedResultId . ':approved']);
+    expectContentWrite(abs((float) $approvedEvent->fetchColumn() - 0.10) < 0.001, 'Approving a confirmed repair solution must award +0.1 stars to its helper.');
+    $afterApprovedSolution = Issue::profileCommunityStats($viewerId);
+    expectContentWrite(abs($afterApprovedSolution['reputation_score'] - 0.10) < 0.001, 'An approved repair helper must gain 0.1 reputation stars.');
+    Issue::recordConfirmedReputationViolation($ownerId, $moderatorId, 'Confirmed abusive conduct in the test fixture.');
+    $afterViolation = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($afterViolation['reputation_score'] === 0.0, 'A negative event must not reduce the score below zero.');
+    $violationAudit = $pdo->prepare("SELECT COUNT(*) FROM security_audit_logs WHERE actor_user_id = ? AND target_user_id = ? AND action = 'reputation.violation_confirmed'");
+    $violationAudit->execute([$moderatorId, $ownerId]);
+    expectContentWrite((int) $violationAudit->fetchColumn() === 1, 'A confirmed violation must create an audit-log record.');
+    $duplicateViolationRejected = false;
+    try {
+        Issue::recordConfirmedReputationViolation($ownerId, $moderatorId, 'Confirmed abusive conduct in the test fixture.');
+    } catch (DomainException $error) {
+        $duplicateViolationRejected = $error->getMessage() === 'duplicate_reputation_violation';
+    }
+    expectContentWrite($duplicateViolationRejected, 'Submitting the same confirmed violation twice must not deduct twice.');
+    $selfViolationRejected = false;
+    try {
+        Issue::recordConfirmedReputationViolation($moderatorId, $moderatorId, 'A moderator cannot penalize their own account.');
+    } catch (DomainException $error) {
+        $selfViolationRejected = $error->getMessage() === 'invalid_reputation_violation';
+    }
+    expectContentWrite($selfViolationRejected, 'A moderator must not be able to record a violation against their own account.');
+    $memberViolationRejected = false;
+    try {
+        Issue::recordConfirmedReputationViolation($ownerId, $viewerId, 'A regular member cannot penalize another account.');
+    } catch (DomainException $error) {
+        $memberViolationRejected = $error->getMessage() === 'reputation_actor_not_authorized';
+    }
+    expectContentWrite($memberViolationRejected, 'A regular member must not be able to record a reputation violation.');
+    $positiveEvents = $pdo->prepare("INSERT INTO reputation_events (user_id, event_key, points, score_delta, reason) VALUES (?, ?, 0, 0.10, 'Approved solution score fixture')");
+    for ($scoreEvent = 0; $scoreEvent < 12; $scoreEvent++) {
+        $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
+    }
+    $afterPositive = Issue::profileCommunityStats($ownerId);
+    expectContentWrite(abs($afterPositive['reputation_score'] - 0.70) < 0.001, 'Approved-solution score increments must recover reputation by 0.1 each.');
+    for ($scoreEvent = 12; $scoreEvent < 70; $scoreEvent++) {
+        $positiveEvents->execute([$ownerId, 'test-approved-solution:' . $portfolioId . ':' . $scoreEvent]);
+    }
+    $afterCap = Issue::profileCommunityStats($ownerId);
+    expectContentWrite($afterCap['reputation_score'] === 5.0, 'The public reputation score must never exceed five stars.');
+    $viewerStats = Issue::profileCommunityStats($viewerId);
+    expectContentWrite($viewerStats['likes_given'] === 1 && $viewerStats['likes_received'] === 0, 'A viewer profile must count the likes they have given.');
+
+    $unliked = Issue::toggleWorkshopLike($portfolioId, $viewerId);
+    expectContentWrite($unliked === false, 'A second like action must toggle the existing like off without duplicating it.');
+    $selfLikeRejected = false;
+    try {
+        Issue::toggleWorkshopLike($portfolioId, $ownerId);
+    } catch (DomainException $error) {
+        $selfLikeRejected = $error->getMessage() === 'cannot_like_own_work';
+    }
+    expectContentWrite($selfLikeRejected, 'The workshop owner must not be able to like their own entry.');
+
+    $feedRows = Issue::feed(100);
+    expectContentWrite(!in_array($portfolioId, array_map(static fn (array $row): int => (int) $row['id'], $feedRows), true),
+        'Workshop entries must remain separate from the general feed.');
+
+    echo "Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.\n";
 } catch (Throwable $error) {
     fwrite(STDERR, "Content-write integration failed: " . $error::class . ' ' . $error->getMessage() . PHP_EOL);
     exit(1);

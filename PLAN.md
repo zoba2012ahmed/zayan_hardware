@@ -1,7 +1,8 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-14.
-> Active feature branch: `feat/simplified-help-composer-20261214`; PR #8 is open, draft, and unmerged.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
+> Focused bug-fix branch: fix/issue-feed-parse-error-20261219-r2, based on feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
+> Active feature branch: `feat/local-database-update-20261218` (local DB updater work; based on `feat/member-workshop-profiles-20261218`); PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
 ## 1. Project Overview
@@ -10,7 +11,7 @@
 - Stack: PHP 8.2+ MVC, MySQL/MariaDB, vanilla JavaScript/CSS, PWA/Web Push.
 - Public document root: `public/`.
 - Product boundaries: no CRM/customer management or mobile software-repair scope without explicit owner approval.
-- Development-data lifecycle (owner decision, 2026-12-14): the current XAMPP project is pre-launch and contains no real user information; the owner explicitly authorizes discarding the old local database contents and uploaded media. This authorization applies to the local development reset, not to any future production/customer data. Preserve the application schema source and recreate a clean database baseline.
+- Development-data lifecycle (owner decision, reconfirmed 2026-12-18): the current local XAMPP database is experimental/pre-launch; the owner explicitly authorizes dropping/replacing its existing contents and creating a fresh database from `database/fresh_install.sql`. Preserving old experimental rows is not required. Before execution, verify exact local project path, DB host/port, and active `DB_NAME`; stop if the target is ambiguous or not the local experimental database. This authorization never applies to hosted/shared/production databases or future customer data.
 
 ## 2. Current Architecture
 
@@ -24,13 +25,69 @@
 
 ## 3. Current Project Status
 
-- `main` remains unchanged; the active work is isolated on `feat/simplified-help-composer-20261214` in draft PR #8. The branch has a single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. No local database or runtime state was changed.
+- PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The merged baseline has the single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. New profile/workshop work is isolated on `feat/member-workshop-profiles-20261218`.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
 - Owner's local checkout and folders under `/opt/lampp/htdocs/` are not accessible through the current GitHub connection. Local workspace inventory, data reconciliation, and archive/removal remain unverified and unperformed.
-- No live XAMPP database was queried or changed. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
+- No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### TEST-WORKSHOP-IMAGE-001 — Use a valid image in content-write integration fixture
+- **ID:** TEST-WORKSHOP-IMAGE-001
+- **Title:** Use a valid image in content-write integration fixture
+- **Description:** Correct the image-first workshop integration fixture, which previously wrote plain text to a .jpg file while declaring image/jpeg. The production image policy correctly rejected the invalid fixture.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Generate a real, decodable image fixture in the integration test.
+  - Keep the fixture filename, declared MIME type, and extension consistent.
+  - Preserve production image validation; do not weaken or bypass ImageUploadPolicy.
+  - Run PHP lint and the focused integration test against a disposable zayan_fresh_install_test database; record exact exit codes.
+- **Dependencies:** Disposable test database with the canonical fresh-install schema and the required fixture owner.
+- **Affected Files:** tests/php/content-write-integration.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Owner ran /opt/lampp/bin/php -l tests/php/content-write-integration.php successfully (exit 0). The exact 1x1 PNG was accepted by App\\Services\\ImageUploadPolicy::inspect() and returned width=1, height=1, pixels=1 (exit 0). git diff --check passed (exit 0). Focused database integration and full MySQL/MariaDB CI matrix remain NOT RUN / pending; prior PR #16 CI ran against the pre-PR-15 base and failed on the unrelated Issue::feed() PHP parse error before reaching this fixture.
+- **Commit/PR:** Branch test/fix-workshop-image-fixture-20261219; original implementation commit 6af6f97360115725780e88ff86ceee6c4af3b97e; PR #16.
+- **Implementation Notes:** Replaced the fake JPEG with a minimal valid 1x1 PNG and aligned .png / image/png / png metadata. Production validation remains unchanged. PR #15 was merged into this same base branch as 7d4995ba7f2b2e2c886d148549130b2360f9b777; this task branch is being synchronized with that base.
+
+
+### DB-UPDATE-LOCAL-001 — Guarded local XAMPP schema updater
+- **Description:** Provide one repository-managed local command that initializes and updates the canonical XAMPP application database from GitHub-controlled schema and forward SQL files.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Keep `database/fresh_install.sql` as the sole clean-install schema and `database/updates/*.sql` as immutable forward-only updates.
+  - Permit only `zayanhardware_db` on the verified local XAMPP MariaDB instance; refuse system databases, all other database names, and remote/non-XAMPP servers.
+  - Import the canonical schema only into a missing or empty target; never drop, truncate, or replay fresh-install SQL over a non-empty database.
+  - Verify the exact canonical application-table and trigger inventories, not a minimum table count or a small sample of tables.
+  - Back up before every pending update, record update ID and SHA-256 checksum, and reject modified previously applied updates.
+  - Add automated coverage for dry-run, target/server refusal, clean bootstrap, schema mismatch, backup failure, checksum drift, and repeat execution.
+  - Provide one documented local update command only after lint and disposable MySQL/MariaDB integration tests pass.
+- **Dependencies:** Exact local XAMPP target verification, canonical schema review, and updater integration tests.
+- **Affected Files:** `bin/db-update.php`, `database/fresh_install.sql`, `database/updates/README.md`, `database/FRESH_INSTALL.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `bin/update-local.sh`, `PLAN.md`, updater tests.
+- **Test Results:** Source updated to allow only `zayanhardware_db` and compare exact 37-table / 29-trigger inventories parsed from the current canonical schema. These are source-level checks only; PHP lint, automated updater tests, disposable MySQL/MariaDB integration, XAMPP execution, and backup/restore verification remain NOT RUN.
+- **Commit/PR:** `feat/local-database-update-20261218`; PR #11 (draft, open): https://github.com/zoba2012ahmed/zayan_hardware/pull/11. Latest updater target-guard commit: `12c557b905b3ac4c0e5c28fba484eb422b994d4c`; local update-script safety fix: `d66dac4caa315ccd06e608d83e3f32f2320bcee8`.
+- **Implementation Notes:** CLI-only; verifies XAMPP basedir/datadir, uses a private temporary MySQL option file, takes private mysqldump backups, and checksum-pins updates. `bin/update-local.sh` now invokes the verified XAMPP PHP binary for both dry-run and apply, and requires the operator to type the exact database name before applying updates. This remains a review candidate and must not be run against the application database until all release gates pass.
+
+### PROFILE-WORKSHOP-001 — Member profiles, workshop portfolio, ratings and reputation display
+- **Description:** Extend the existing public member profile with a distinct “طاولتي” workshop portfolio for image-first work samples, comments and likes; expose the member's technical specialization publicly; introduce a consistent public, system-calculated five-star reputation score; and present contributions/reputation according to the owner's confirmed profile decisions.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Preserve the current PHP MVC boundaries and existing profile, personal-help, posts, skills and reputation behavior.
+  - “طاولتي” is separate from help requests and knowledge-sharing posts; work entries can be image-first without mandatory explanatory text, support multiple validated images, and show a caption only when supplied.
+  - Members can comment on and like work entries; server-side authentication, CSRF, ownership checks, rate limits, safe media handling and data-retention protections apply.
+  - The profile publicly shows the member's technical specialization and a system-calculated 0–5 star reputation score, defaulting to 0 and responding to verified positive/negative events (+0.1 per approved solution, −0.5 per moderator/admin-confirmed violation; clamp to 0–5). Unconfirmed reports have no score impact. This is not a peer-submitted rating system. Keep assessment-backed 0–100 skill ratings separate.
+  - Contributions shown on the profile focus on accepted/approved solutions, not raw reply volume. Existing skill-assessment percentages remain a separate skill-verification concept and are not silently converted to stars.
+  - Reputation/points display follows the confirmed “both” setting; do not delete or rewrite historical reputation events.
+  - Update the canonical fresh-install schema and disposable DB CI inventory/integration tests; no incremental migration runner is reintroduced.
+  - Update profile/workshop docs, UPDATES.md and CURRENT_STATE.md; retain old completed/cancelled task history.
+- **Dependencies:** Inspect existing profile controller/model/view, issue/reply/media pipelines, skill assessment model, reputation ledger, route security matrix, schema triggers and CI workflow. Owner confirmed the score policy on 2026-12-18: start at 0/5, +0.1 per approved solution, −0.5 per confirmed moderator/admin violation, clamp to 0–5, and ignore unconfirmed reports. Do not conflate skill test scores with community reputation.
+- **Affected Files:** PLAN.md, UPDATES.md, AI_CONTEXT.md, docs/CURRENT_STATE.md, docs/architecture-code-map.md, docs/post-composer-and-drafts.md, docs/profiles-personal-help.md, docs/SECURITY_POST_ROUTE_MATRIX.md, docs/member-workshop-profiles.md, config/routes.php, app/controllers/ProfileController.php, app/controllers/IssueController.php, app/models/User.php, app/models/Issue.php, app/views/issues/create.php, app/views/issues/show.php, app/views/profile/show.php, app/views/my-posts/index.php, public/js/post-composer.js, public/css/pages.css, database/fresh_install.sql, .github/workflows/database-migrations.yml, tests/php/content-write-integration.php, tests/php/router-public-routes.php.
+- **Test Results:** Owner ran `bin/test-local-db.sh` locally on 2026-12-18: PHP/JS syntax and schema checks passed; 9/10 integration tests passed, while `account-retention-integration.php` failed because its cross-conversation attachment assertion compared the entire table count to the hard-coded value `1`. The model's `addAttachment()` uses an INSERT…SELECT constrained to the same request/message and throws `attachment_message_mismatch` when no row is inserted. Updated the regression to capture the attachment-row count immediately before the rejected operation and assert it remains unchanged, so unrelated/pre-existing fixture rows do not cause a false failure. **The corrected test has not yet been rerun**; no full-suite pass is claimed. New Actions runs remain deferred because current Actions usage/spending-budget status cannot be verified. Browser/mobile acceptance remains pending.
+- **Commit/PR:** Branch `feat/member-workshop-profiles-20261218`, latest source commit `0f8db7da29a23db19e957022835cae8f287f077f`, based on `main` at `d1707300b60f0668a9ca6ebc0982411a27149c9b`; no PR opened yet.
+- **Implementation Notes:** Source implementation now includes the `work_showcase` post type, optional caption/image-required publishing through the existing transactional media pipeline, profile-only portfolio listing, public image delivery restricted to showcase attachments, comments via existing issue discussions, per-member likes, public technical specializations, accepted-solution counts and reputation points. The five-star reputation ledger uses `reputation_events.score_delta`: +0.10 for each approved confirmed repair solution, −0.50 for a moderator/admin-confirmed violation, starting at 0 and clamped to 0–5. A CSRF-protected, rate-limited moderation route validates active moderator/admin role and target account in the transaction and writes a security audit event. Added `issue_likes` to the canonical schema and CI inventory. Confirmed owner decisions: public reputation display, five-star scale, accepted-solution contributions, and points visibility on profile surfaces. Owner-confirmed reputation policy: 0/5 starting score, +0.1 per approved solution, −0.5 per moderator/admin-confirmed violation, clamped to 0–5; unconfirmed reports do not affect the score. No peer-rating system was introduced. Existing assessment-backed 0–100 skill ratings remain distinct. “طاولتي” is not part of the general feed.
+
 
 ### MIG-OPEN-001 — Managed migration runner (retired by greenfield decision)
 - **Description:** Historical request for a managed migration runner; superseded by the later greenfield decision to remove incremental migrations entirely.
@@ -145,7 +202,25 @@
 - **Commit/PR:** None.
 - **Implementation Notes:** Do not delete folders during initial inventory or reconciliation.
 
+## 5. Backlog
+
+- No additional backlog items are approved beyond the active tasks. Keep future feature requests and defects here with the required task fields; do not create parallel task ledgers.
+
 ## 6. Bugs & Technical Debt
+
+### PHP-FEED-QUOTE-001 — Fix Issue feed SQL string parse error
+- **ID:** PHP-FEED-QUOTE-001
+- **Title:** Fix Issue feed SQL string parse error
+- **Description:** Issue::feed() used a PHP single-quoted string containing the SQL literal 'work_showcase', causing a PHP parse error. Change only the outer PHP SQL string delimiter while preserving the SQL filter and bounded LIMIT behavior.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** php -l app/models/Issue.php passes; git diff --check passes; source review confirms the work_showcase exclusion and 1–100 LIMIT clamp are unchanged; no database operation is required.
+- **Dependencies:** None.
+- **Affected Files:** app/models/Issue.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Not yet run. PHP lint and local diff checks are pending.
+- **Commit/PR:** Branch fix/issue-feed-parse-error-20261219-r2; PR pending.
+- **Implementation Notes:** Based on feature branch head a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120. No database, migrations, or unrelated source files changed.
+
 
 - **DB-name drift:** Tracked default and sample environment previously used `zayan_hardware`; primary defaults were changed on the current branch, but full-tree/local audit remains pending.
 - **Repository metadata drift:** `AI_CONTEXT.md` previously named a different GitHub owner; corrected to the owner-confirmed canonical repository on this branch.
@@ -247,12 +322,13 @@
 ## 9. Technical Decisions
 
 - Canonical GitHub repository: `abdelhamidzayansocial-wq/ZayanHardwareWebsite` (verified against the connected GitHub account and merged PR history on 2026-11-03). Historical references to `zayanfordesign/ZayanHardwareWebsite` are stale and superseded.
-- Official local folder, per owner: `/opt/lampp/htdocs/zayan_hardware`.
+- Active local checkout observed on 2026-12-18: `/opt/lampp/htdocs/zayan_community`. Reconfirm the path after the clean reinstall before any destructive operation.
 - Canonical database name requested by owner: `zayanhardware_db`.
 - Default Git workflow is a dedicated feature branch. For MIG-OPEN-001 only, the owner explicitly overrode that rule and requested direct commits to `main`; do not generalize this one-task override to future work.
 - Never overwrite owner-local changes or delete workspace folders before inventory, reconciliation, and verified archive.
 - Keep secrets in local environment only; commit only safe templates.
-- No destructive DB operations, migrations, or production-data writes as part of this consolidation.
+- Owner request (2026-12-18): GitHub `main` is the source of truth for code, canonical schema, and forward SQL updates; the live database remains local to XAMPP. The local updater is restricted to `zayanhardware_db`, requires exact XAMPP identity, and is non-destructive. No updater is considered ready until automated tests and disposable database integration pass.
+- Owner-approved local experimental DB replacement is allowed only after exact target verification; no destructive operations against hosted/shared/production data.
 
 ## 10. Testing & Verification
 
@@ -261,7 +337,7 @@
 - Graphify dependency graph passed: GitHub Actions run `49201991857`.
 - Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
 - Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
-- XAMPP database identity, local `.env`, upload root, browser behavior, and local reset have not been verified or changed.
+- Main baseline verification above applies only to its recorded 36-table commit. The current feature branch canonical schema has 37 application tables and 29 triggers (source-parsed); the new updater and feature branch have no PHP lint, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
@@ -278,4 +354,4 @@
 
 ## 12. Next Priority
 
-Next priority: obtain the exact local XAMPP project path and DB_NAME, verify the configured private upload root, then run the guarded clean-install and media reset procedure.
+Next priority: run the focused content-write integration against the disposable zayan_fresh_install_test database on the synchronized PR #16 branch, then review and merge PR #16 if it passes; keep the updater regression tests and broader release gates separate. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.

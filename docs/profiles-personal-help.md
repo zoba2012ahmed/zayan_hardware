@@ -26,8 +26,7 @@
 - Help requests, messages and public sharing do not award Points.
 
 ## Database
-Run `database/migrations/011_profiles_personal_help_and_publication.sql` once after migration 010.
-It adds avatar and help-availability fields to `users`, private help request/message/attachment tables, read markers, consent records and public help references.
+`database/fresh_install.sql` is the single canonical schema source for new empty databases. It includes profile/avatar fields, skill domains, private help request/message/attachment tables, read markers, consent records and public help references. The historical numbered migration path is retired and must not be replayed.
 
 ## Routes
 - `/profile/{username}` — public member profile and help request entry point.
@@ -39,3 +38,7 @@ It adds avatar and help-availability fields to `users`, private help request/mes
 - Ensure `storage/private` is writable by the PHP/Apache process and is not exposed as a public web directory.
 - PHP fileinfo is required for upload MIME validation. GD is recommended for server-side avatar re-encoding.
 - Configure PHP upload limits to allow the documented 5 MB avatar and 8 MB message attachments.
+
+
+## Workshop portfolio
+The member profile also contains a separate image-first “طاولتي” portfolio. See [Member profiles, workshop portfolio and five-star reputation](member-workshop-profiles.md) for the current behavior and security boundaries.

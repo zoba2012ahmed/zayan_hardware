@@ -33,14 +33,16 @@ Use the exact database name selected in step 1. The CLI independently verifies t
 
 ## Schema lifecycle
 
-- `database/fresh_install.sql` is the only canonical schema source.
-- Numbered incremental migration files, managed migration manifests, and the migration runner are retired.
-- Schema changes are made directly to the canonical fresh-install SQL and verified against disposable MySQL/MariaDB databases before merging.
-- To adopt a schema change locally, create a separate empty database and import the updated complete schema. Never run the file against an existing non-empty database.
-- No application code automatically executes SQL or alters the connected database.
+- `database/fresh_install.sql` is the only canonical clean-install schema.
+- Forward-only, checksum-pinned SQL updates live in `database/updates/` and are applied locally by the CLI-only `bin/db-update.php` updater after a verified backup.
+- Every schema change updates the canonical fresh-install SQL and includes a forward SQL update for already-installed local databases.
+- Test schema changes against disposable MySQL/MariaDB databases before merging to `main`.
+- The updater only targets the verified local XAMPP database `zayanhardware_db`; it refuses other database names and remote/non-XAMPP servers.
+- The updater never drops, truncates, or recreates a non-empty database. A missing/empty target may be initialized from the canonical schema. A mismatched non-empty schema is rejected.
+- Normal web requests never execute schema SQL; database changes require the explicit local CLI command documented in `docs/LOCAL_DATABASE_UPDATE.md`.
 
 ## Safety
 
-The owner authorized discarding old pre-launch local XAMPP database contents and uploaded user media after verifying the exact local target. That authorization is limited to the local development environment and never applies to future production/customer data. Do not run destructive commands against an unidentified database or storage path.
+The owner explicitly authorizes replacing the current pre-launch local experimental database, including dropping its existing contents and creating a fresh database from `fresh_install.sql`. A backup of the old experimental rows is not required by this owner decision. This is limited to the local development environment; it does not authorize changes to hosted/shared/production databases or any future customer data. Before executing, inspect the active local `.env` without printing secrets and verify the exact project path, DB host, port, and `DB_NAME`; confirm that the target is the intended experimental database. If any value is ambiguous or points outside the local development server, stop. Never run `fresh_install.sql` against a non-empty database; drop/recreate only the verified local target, then import the canonical schema and update/verify the local connection.
 
 Private uploads and logs stay outside `public/`. Do not delete application assets, logs, source files, or secrets as part of an upload reset.

@@ -42,7 +42,7 @@ return static function (Router $router): void {
     $router->post('/admin/device-model-suggestions/{id}', [DeviceCatalogController::class, 'moderate']);
 
     $router->get('/issues/{id}', [IssueController::class, 'show']);
-    $router->get('/attachments/{id}', [IssueController::class, 'attachment']);
+    $router->getPublic('/attachments/{id}', [IssueController::class, 'attachment']);
     $router->get('/issues/{id}/audio', [IssueController::class, 'audio']);
     $router->post('/issues/{id}/reply', [IssueController::class, 'reply']);
     $router->post('/issues/{id}/replies/{replyId}/edit', [IssueController::class, 'editReply']);
@@ -55,6 +55,7 @@ return static function (Router $router): void {
     $router->post('/issues/{id}/edit', [IssueController::class, 'edit']);
     $router->post('/issues/{id}/delete', [IssueController::class, 'deleteIssue']);
     $router->post('/issues/{id}/vote', [IssueController::class, 'vote']);
+    $router->post('/issues/{id}/like', [IssueController::class, 'toggleWorkshopLike']);
     $router->post('/issues/{id}/accept', [IssueController::class, 'accept']);
     $router->post('/issues/{id}/close', [IssueController::class, 'close']);
     $router->post('/issues/{id}/reopen', [IssueController::class, 'reopen']);
@@ -88,6 +89,7 @@ return static function (Router $router): void {
     $router->get('/admin/users', [AdminUserController::class, 'index']);
     $router->post('/admin/users/{id}/password-reset', [AdminUserController::class, 'resetPassword']);
     $router->post('/admin/users/{id}/status', [AdminUserController::class, 'setStatus']);
+    $router->post('/admin/users/{id}/reputation-violation', [AdminUserController::class, 'confirmReputationViolation']);
     $router->post('/admin/users/{id}/role', [AdminUserController::class, 'setRole']);
 
     $router->getPublic('/profile/{username}', [ProfileController::class, 'show']);
