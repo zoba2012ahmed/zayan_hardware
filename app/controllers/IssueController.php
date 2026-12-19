@@ -532,8 +532,8 @@ final class IssueController extends Controller
         $title = 'محتوى فني للمجتمع';
         $description = trim($this->string('description'));
         $measurements = trim($this->string('measurements'));
-        if (mb_strlen($description) < 20 || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
-            return $this->fail('/issues/' . $id, 'راجع العنوان والوصف والقياسات. يوجد حقل خارج الحدود المسموحة.');
+        if (mb_strlen($description) < 10 || mb_strlen($description) > 10000 || mb_strlen($measurements) > 5000) {
+            return $this->fail('/issues/' . $id, 'اكتب تفاصيل من 10 إلى 10000 حرف، وتأكد أن القياسات لا تتجاوز 5000 حرف.');
         }
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, $this->request->input('attachment_tokens', []));

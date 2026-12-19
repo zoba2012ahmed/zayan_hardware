@@ -1,10 +1,40 @@
+## 2026-12-19 — Ignore private storage directories at their roots
+- **Type:** Infrastructure / Git hygiene
+- **Summary:** Changed Git ignore rules to ignore the private logs, cache, and storage directories themselves, avoiding unnecessary traversal of runtime-only directories.
+- **Code areas:** `.gitignore`.
+- **Database:** None.
+- **Safety:** No file, permission, ACL, owner, or private storage content was changed; public upload protection rules remain unchanged.
+- **Verification:** Ignore-pattern source review; exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` passed PHP/security, Graphify, and database integration CI. Local `git status` confirmation remains pending because the local filesystem is not accessible through GitHub.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Implemented on `fix/composer-edit-validation-20261219` (PR #27); local confirmation pending.
+
+## 2026-12-19 — Restore optional caption input for workshop uploads
+- **Type:** Bug fix / UI
+- **Summary:** Added the missing optional caption field to the dedicated «طاولتي» upload form and clarified that GIF images are accepted by the picker.
+- **Code areas:** `app/views/issues/create.php`.
+- **Database:** None.
+- **Safety:** Reuses the existing authenticated work_showcase endpoint, server-side upload validation, 1000-character description limit, and required-image rule.
+- **Verification:** Source contract checks passed for the caption field, counter, optional-caption server policy, and required image. PHP syntax/security, Graphify, and fresh-install database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32 and 10.11). Local browser/upload runtime remains pending.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Implemented and CI-verified on `fix/composer-edit-validation-20261219` (PR #27 open, unmerged); local browser/upload runtime remains pending.
+
+## 2026-12-19 — Align title-free post edit validation
+- **Type:** Bug fix / Composer
+- **Summary:** Matched the edit endpoint's minimum description length to the title-free create composer (10 characters) and removed the obsolete title reference from its validation error.
+- **Code areas:** `app/controllers/IssueController.php`.
+- **Database:** None.
+- **Safety:** Existing authentication, CSRF, rate limiting, ownership enforcement, and maximum-length checks are unchanged.
+- **Verification:** Source contract checks confirm create/edit minimum-length parity. PHP syntax/security, Graphify, and fresh-install database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32 and 10.11). Local browser edit behavior remains pending.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Implemented and CI-verified on `fix/composer-edit-validation-20261219` (PR #27 open, unmerged); local browser runtime remains pending.
+
 ## 2026-12-19 — Unified profile, workshop and post composer UX (in review)
 - Reorganized the composer into a consistent card flow: post type, always-visible device name, one details/steps text field, then image selection and publish.
 - Removed separate optional device/steps toggles and the separate step-row UI; diagnostic details and attempted steps are now entered together in one guided field.
 - Removed the separate title from feed cards, post detail and post editing; legacy database title values are now neutral labels so the opening sentence is never duplicated.
-- Simplified image selection to preview and remove; retained the existing server-side upload validation. Professional crop/back/save is explicitly still pending and is not claimed as implemented.
+- Simplified image selection to preview and remove; retained server-side upload validation. The avatar editor now presents crop, back, and save actions; browser interaction and persisted-image verification remain pending.
 - Added responsive composer/profile/workshop layout rules and replaced broken profile device glyphs with inline SVG icons.
-- No schema changes. PHP/JS lint, automated tests, browser/mobile runtime and CI are pending.
+- No schema changes. On exact PR #26 head `0995f0072394a2e2328d01e9b9f413df8a8a4c4a`, PHP syntax, Graphify, and fresh-install database integration workflows all completed successfully. Browser/mobile runtime remains pending.
 - Branch: `feat/unified-mobile-profile-composer-ux-20261219`.
 
 ## 2026-12-19 — Profile identity and device-specialization refinement

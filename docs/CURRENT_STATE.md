@@ -1,9 +1,26 @@
+## 2026-12-19 — Private runtime directories ignored at directory level
+- Git now ignores `storage/logs/`, `storage/cache/`, and `storage/private/` as whole directories rather than traversing their contents.
+- No local filesystem permissions, ACLs, files, or private data were changed. Exact PR #27 head passed PHP/security, Graphify, and database integration CI; local `git status` confirmation remains pending.
+- Branch: `fix/composer-edit-validation-20261219` (PR #27).
+
+## 2026-12-19 — Workshop upload optional caption restored
+- The dedicated «طاولتي» upload screen now includes an optional description/caption field (maximum 1000 characters) alongside the required image selection.
+- Caption submission reuses the existing work_showcase description path; no database or endpoint changes.
+- Source contract checks passed. PHP/security, Graphify, and database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11). Local browser/upload acceptance remains pending.
+- Branch: `fix/composer-edit-validation-20261219` (PR #27).
+
+## 2026-12-19 — Post edit validation parity fix
+- The title-free create composer accepts a body from 10 characters; the edit endpoint now uses the same 10-character minimum instead of rejecting 10–19 character content.
+- The maximum description and measurements limits and all existing authorization/CSRF/rate-limit checks are unchanged.
+- Source-level parity reviewed. PHP/security, Graphify, and database integration passed on exact PR #27 head `2f98508533f0b5983271a28ef8b3c6252fc4fdc7` (runs `50478830685`, `50478830686`, `50478830721`; MySQL 8.0, MariaDB 10.4.32, MariaDB 10.11). Local browser editing remains pending.
+- Branch: `fix/composer-edit-validation-20261219`.
+
 ## 2026-12-19 — Unified profile, workshop and post composer UX
 - The composer now presents the device field immediately, one combined details/steps field, and a separate image area below.
 - The feed and post detail render one user-authored body without a separate title; legacy title storage uses neutral labels for compatibility.
 - Profile/workshop and composer styles now share responsive card, spacing, field and action patterns; device chips use inline SVG icons.
-- Image picker preview/removal is simplified. The profile-photo editor now exposes crop/back/save only; browser interaction and saved-image verification remain pending.
-- Source review only; syntax checks, upload/crop behavior, mobile browser runtime and CI have not been verified.
+- Image picker preview/removal is simplified. The profile-photo editor exposes crop/back/save controls; crop interaction and saved-image verification remain pending.
+- Exact PR #26 head `0995f0072394a2e2328d01e9b9f413df8a8a4c4a` passed PHP syntax, Graphify, and fresh-install database integration workflows. Local browser/mobile and upload/crop runtime remain unverified.
 - Branch: feat/unified-mobile-profile-composer-ux-20261219.
 
 ## 2026-12-19 — Profile identity and device-specialization refinement
