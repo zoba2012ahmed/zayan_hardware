@@ -186,7 +186,7 @@
             }
             // Ignore a late canvas callback if the user backed out of the crop dialog.
             if (activeIndex !== targetIndex || !files[targetIndex]) return;
-            files[targetIndex] = new File([blob], previous.name.replace(/\\.[^.]+$/, '') + '-cropped.jpg', {
+            files[targetIndex] = new File([blob], previous.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', {
                 type: 'image/jpeg',
                 lastModified: Date.now()
             });
