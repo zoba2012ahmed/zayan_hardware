@@ -17,14 +17,14 @@ PHP 8.2+ MVC + MySQL. Document root must be `public/`.
 6. **[AI start prompt](docs/AI_START_PROMPT.md)** — short reusable prompt for opening a new AI conversation.
 7. [Fresh database install](database/FRESH_INSTALL.md) — create the complete schema using one SQL file (`database/fresh_install.sql`).
 8. [Automatic local XAMPP database refresh](docs/LOCAL_DATABASE_UPDATE.md) — update the local schema when the canonical SQL changes.
-8. [Three-phase completion plan](docs/COMPLETION_PLAN.md) — phase scope, acceptance criteria, and remaining release gates.
-9. [POST route security matrix](docs/SECURITY_POST_ROUTE_MATRIX.md) — CSRF, guest access, and authorization review for every POST endpoint.
-10. [Admin database diagnostics](docs/ADMIN_DATABASE_DIAGNOSTICS.md) — read-only checks and clean-install safety boundary.
-11. [Database schema lifecycle](docs/MIGRATION_READINESS.md) — the single canonical fresh-install schema and safe greenfield database setup.
-12. [Database backup and restore runbook](docs/DATABASE_BACKUP_RESTORE.md) — safe separate-database restore and read-only schema/row-count comparison.
-13. [Storage recovery triage](docs/STORAGE_RECOVERY_RUNBOOK.md) — safe handling of pending filesystem recovery records.
-14. [Brand identity and color system](docs/BRAND_IDENTITY.md) — canonical palette, semantic roles, and UI usage rules.
-15. [Graphify guide](docs/graphify.md) · [Security hardening](docs/security-hardening.md) · [Account retention policy](docs/account-retention.md) · [Post composer and drafts](docs/post-composer-and-drafts.md) · [Profiles and personal help](docs/profiles-personal-help.md)
+9. [Three-phase completion plan](docs/COMPLETION_PLAN.md) — phase scope, acceptance criteria, and remaining release gates.
+10. [POST route security matrix](docs/SECURITY_POST_ROUTE_MATRIX.md) — CSRF, guest access, and authorization review for every POST endpoint.
+11. [Admin database diagnostics](docs/ADMIN_DATABASE_DIAGNOSTICS.md) — read-only checks and clean-install safety boundary.
+12. [Database schema lifecycle](docs/MIGRATION_READINESS.md) — the single canonical fresh-install schema and safe greenfield database setup.
+13. [Database backup and restore runbook](docs/DATABASE_BACKUP_RESTORE.md) — safe separate-database restore and read-only schema/row-count comparison.
+14. [Storage recovery triage](docs/STORAGE_RECOVERY_RUNBOOK.md) — safe handling of pending filesystem recovery records.
+15. [Brand identity and color system](docs/BRAND_IDENTITY.md) — canonical palette, semantic roles, and UI usage rules.
+16. [Graphify guide](docs/graphify.md) · [Security hardening](docs/security-hardening.md) · [Account retention policy](docs/account-retention.md) · [Post composer and drafts](docs/post-composer-and-drafts.md) · [Profiles and personal help](docs/profiles-personal-help.md)
 
 The documentation is a map, not a substitute for source inspection. Always verify the active branch, commit, local changes, runtime, and database before changing code. GitHub branches, local checkouts, CI results, and deployments are separate states.
 
