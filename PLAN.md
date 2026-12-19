@@ -44,8 +44,8 @@
 - **Acceptance Criteria:** Public profile shows biography, specializations, device focus, technical level, experience, workshop, join date, and available skill ratings in an organized layout; owner has pencil and vertical three-dot menu beside page title; workshop header contains only title and plus icon; plus opens a dedicated photo/caption form; regular create-post page offers exactly two types (help request and knowledge share); workshop type is not selectable in regular composer; backend upload validation, CSRF and image constraints remain enforced.
 - **Dependencies:** Existing profile data, workshopPosts query, work_showcase write validation, and composer upload handling.
 - **Affected Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
-- **Test Results:** GitHub PHP syntax workflow passed on the code-equivalent predecessor commit; Graphify and database integration for this exact head are pending. Browser runtime not run.
-- **Commit/PR:** Pending PR creation.
+- **Test Results:** Graphify passed on PR #24 head `d59ab03b2a482d2da5845e13ef424163a501de0a`; PHP syntax and database integration were in progress at last check. PHP, Graphify, and database workflows passed on code-equivalent PR #23 head `3ce3cbd839a22cb201c5206c966dfdcd4b870c97`. Browser runtime not run.
+- **Commit/PR:** PR #24 (open): https://github.com/zoba2012ahmed/zayan_hardware/pull/24.
 - **Implementation Notes:** Dedicated workshop form posts to the existing authenticated controller and retains server-side work_showcase validation; its hidden type is recognized by the composer script, validation errors retain the dedicated form, and successful uploads return to the member profile. No database changes.
 
 
