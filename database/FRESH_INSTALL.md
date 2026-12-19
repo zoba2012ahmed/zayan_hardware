@@ -31,6 +31,12 @@ php bin/bootstrap-first-admin.php --username=OWNER_USERNAME \
 
 Use the exact database name selected in step 1. The CLI independently verifies the target and first-admin preconditions.
 
+## Local XAMPP development refresh
+
+For the owner's local XAMPP development checkout, run `bash bin/update-local.sh` after starting XAMPP MySQL. The updater fast-forwards the configured Git branch and compares the canonical SQL hash. If the SQL changed, it backs up and rebuilds only `zayanhardware_db` on the verified local XAMPP instance. This intentionally discards local database rows; the SQL dump is retained under `storage/db-backups/`. See [Local Database Update](../docs/LOCAL_DATABASE_UPDATE.md).
+
+Do not use this convenience updater against hosted or production databases.
+
 ## Schema lifecycle
 
 - `database/fresh_install.sql` is the only canonical schema source.
