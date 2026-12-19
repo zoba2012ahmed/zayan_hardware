@@ -1,3 +1,12 @@
+## 2026-12-19 — Restore JavaScript initialization on the create-post page
+- **Type:** Bug fix / UI
+- **Summary:** The authenticated app layout now loads the existing deferred `post-composer.js` module. The create-post page already exposes its data hooks, but the module was never included, so type-selection cards, optional-section buttons and the live character counter remained inert.
+- **Files:** `app/views/layouts/app.php`, `public/js/post-composer.js` (existing; no code change).
+- **Database:** None.
+- **Verification:** Source inspection confirmed the missing script include and matching DOM hooks. JavaScript syntax and browser interaction tests have not been run; local runtime is not accessible.
+- **Git:** Branch `fix/composer-js-not-loading-20261219`; PR pending.
+- **Status:** Implemented in source; runtime verification pending.
+
 ## 2026-12-19 — Keep profiles available when reputation score column is missing
 - **Type:** Bug fix / Runtime compatibility
 - **Summary:** The profile query now checks whether the selected database contains reputation_events.score_delta before referencing it. If absent, the profile remains readable and shows reputation as temporarily unavailable instead of fabricating a 0/5 score.
