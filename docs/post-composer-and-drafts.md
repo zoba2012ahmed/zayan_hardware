@@ -28,3 +28,12 @@
 - Authentication, CSRF, per-user rate limits, MIME/size/dimension validation, private storage, transactional publish and file compensation remain server-enforced.
 - Verify both post types, body-only posts, optional sections, multiple image upload/replace/remove, CSRF rejection, rate limiting, media rollback, and old published-post rendering.
 - The CI fresh-install workflow asserts that legacy draft tables are absent.
+
+
+## Composer interaction contract (2026-12-19)
+- The publishing screen is a stable single-page flow.
+- A compact sticky quick-navigation row jumps to the device, steps, and photos sections; device and steps remain visible by default and are never hidden behind a tab. It shows the type choice, device model, one user-authored details textarea, a visible multiline tested-steps textarea, and image upload in that order. No title input is shown.
+- Each non-empty line in `steps_text` is converted server-side to one ordered step and persisted through the existing `steps_json` field. The post detail page renders those steps separately from the details body.
+- The legacy title column remains populated with a neutral type label for schema compatibility. It is not a second user-authored field and must never repeat the first sentence of the details.
+- Image previews provide a focused crop action. The crop dialog supports dragging and zooming, then only Back or Save Crop; the ordinary preview separately supports removing an image. The crop is client-side convenience only; server MIME, size, dimensions, and upload count checks remain authoritative.
+- Workshop photo uploads are entered from the profile's «طاولتي» heading or its empty-state CTA and remain separate from regular help/knowledge posts.

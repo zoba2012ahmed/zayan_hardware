@@ -5,7 +5,7 @@ $workshopPosts = $workshopPosts ?? [];
 <div class="page-head profile-page-head"><h2 class="page-head__title">الملف الشخصي</h2>
 <?php if ($profile['is_owner']) : ?>
 <div class="profile-page-actions">
-<details class="profile-menu"><summary aria-label="الإعدادات والمزيد" title="الإعدادات والمزيد">⋮</summary><nav class="profile-menu__items">
+<details class="profile-menu"><summary aria-label="الإعدادات والمزيد" title="الإعدادات والمزيد"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"></circle><circle cx="12" cy="12" r="1.5"></circle><circle cx="12" cy="19" r="1.5"></circle></svg></summary><nav class="profile-menu__items">
 <a href="<?= $e($baseUrl) ?>/settings">إعدادات الحساب والملف الشخصي</a>
 <a href="<?= $e($baseUrl) ?>/workbench">طاولة العمل</a>
 <a href="<?= $e($baseUrl) ?>/my-posts">إدارة منشوراتي</a>
@@ -36,7 +36,8 @@ $workshopPosts = $workshopPosts ?? [];
 <?php elseif (!$profile['is_owner'] && !$currentUser && $profile['accept_help_requests']) : ?>
 <a class="btn btn--primary btn--block" href="<?= $e($baseUrl) ?>/login">سجّل الدخول لطلب مساعدة شخصية</a>
 <?php endif; ?>
-<section class="profile-details profile-details--organized" aria-label="التخصص ومعلومات الفني">
+<section class="profile-details profile-details--organized" aria-labelledby="profile-details-title">
+<h2 class="profile-details__heading" id="profile-details-title">معلومات وتخصصات الفني</h2>
 <dl class="profile-details__grid">
 <?php if (!empty($specializations)) : ?><div><dt>مجالات التخصص</dt><dd><?= $e(implode('، ', $specializations)) ?></dd></div><?php endif; ?>
 <?php if (!empty($profile['device_types'])) : ?><div><dt>التخصص</dt><dd class="profile-device-types">
@@ -54,10 +55,19 @@ $workshopPosts = $workshopPosts ?? [];
     <section class="profile-activity workshop-portfolio" id="workshop">
         <div class="profile-activity__head workshop-portfolio__head">
             <h2>طاولتي</h2>
-            <?php if ($profile['is_owner']) : ?><a class="workshop-portfolio__add" href="<?= $e($baseUrl) ?>/issues/create?type=work_showcase" aria-label="إضافة صورة من شغلي" title="إضافة صورة من شغلي">＋</a><?php endif; ?>
+            <?php if ($profile['is_owner'] && $currentUser) : ?>
+                <a class="workshop-portfolio__add" href="<?= $e($baseUrl) ?>/issues/create?type=work_showcase" aria-label="إضافة صورة من شغلي" title="إضافة صورة من شغلي">
+                    <svg class="workshop-portfolio__add-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2l1.3-1.5h4.4L15.5 5h2A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"></path><circle cx="12" cy="12.5" r="3.5"></circle><path d="M18 8h.01M12 10.5v4M10 12.5h4"></path></svg>
+                    <span>إضافة صور العمل</span>
+                </a>
+            <?php endif; ?>
         </div>
         <?php if (!$workshopPosts) : ?>
-            <div class="card empty-state"><p class="empty-state__text">لسه مفيش صور أعمال مضافة للطاولة.</p></div>
+            <div class="card workshop-empty">
+                <span class="workshop-empty__icon" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7.5A2.5 2.5 0 0 1 6.5 5h2l1.3-1.5h4.4L15.5 5h2A2.5 2.5 0 0 1 20 7.5v10a2.5 2.5 0 0 1-2.5 2.5h-11A2.5 2.5 0 0 1 4 17.5z"></path><circle cx="12" cy="12.5" r="3.5"></circle><path d="M18 8h.01M12 10.5v4M10 12.5h4"></path></svg></span>
+                <div class="workshop-empty__copy"><h3>ابدأ معرض أعمالك</h3><p>ارفع صور الإصلاحات والنتائج التي نفذتها لتظهر في طاولتك.</p></div>
+                <?php if ($profile['is_owner'] && $currentUser) : ?><a class="btn btn--primary workshop-empty__action" href="<?= $e($baseUrl) ?>/issues/create?type=work_showcase">إضافة أول صورة</a><?php endif; ?>
+            </div>
         <?php else : ?>
             <div class="workshop-grid">
                 <?php foreach ($workshopPosts as $work) : ?>

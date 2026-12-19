@@ -1,3 +1,17 @@
+## 2026-12-19 — Professional profile and title-free composer refresh
+- Reorganized the composer into a stable RTL sequence: post type, quick links for device/steps/photos, device, one details field, open multiline tested-steps field, and image upload.
+- Added a focused per-image crop dialog with drag/zoom, back, and save-crop actions; removed unrelated image-annotation editing from this flow.
+- Made the workshop upload entry explicit in both the profile heading and empty state; replaced the vertical-menu glyph with inline SVG.
+- Server converts each non-empty `steps_text` line to the existing ordered steps array; no schema/database change. Existing server authorization, CSRF, rate limits, and upload validation remain in place.
+- GitHub source contract checks and PR diff review passed, including device/steps/photos quick navigation; added-line whitespace scan returned 0 findings. `node --check` on the branch JS source copy and `php -l` on the composer view copy passed (exit 0); the PHP multiline-step parser sample passed (exit 0). Exact-head GitHub Actions run on `581cbf8b9e4f625da008854598c9ea4c2c1c54a5`: PHP syntax run `50481736824` passed; Graphify run `50481736819` passed; DB fresh-install integration run `50481736834` passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Browser/mobile runtime remains pending.
+- Branch: `feat/professional-profile-composer-20261219`; PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
+
+## 2026-12-19 — Make the «طاولتي» add-photo action visible
+- Replaced the plus-only owner link with a prominent plus icon and visible «إضافة صورة» label.
+- Kept the action restricted to the profile owner and linked it to the existing `work_showcase` upload composer; backend validation and authorization are unchanged.
+- GitHub source contract checks and PR diff review passed; PHP lint, browser/mobile runtime and CI have not been run.
+- The standalone PR #29 was closed as superseded; its code is included in PR #30: https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
+
 ## 2026-12-19 — Ignore private storage directories at their roots
 - **Type:** Infrastructure / Git hygiene
 - **Summary:** Changed Git ignore rules to ignore the private logs, cache, and storage directories themselves, avoiding unnecessary traversal of runtime-only directories.

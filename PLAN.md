@@ -35,6 +35,32 @@
 
 ## 4. Active Tasks
 
+### PROFESSIONAL-COMPOSER-PROFILE-001 — Professional profile and title-free composer
+- **ID:** PROFESSIONAL-COMPOSER-PROFILE-001
+- **Title:** Rebuild the profile, workshop entry, and structured post composer as one consistent RTL experience
+- **Description:** Make profile ownership actions and workshop upload entry unmistakable; provide a clear empty-state upload action; standardize composer field order and styling; retain a single user-authored details field with no visible title field; collect optional ordered repair steps from one multiline input; provide a focused image crop/back/save flow without annotation or decorative editing tools.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Profile menu and workshop controls use consistent SVG icons and responsive spacing; owner can add work photos from the workshop heading and empty state; non-owners cannot see upload controls; composer always presents device, details, ordered steps, and media in a stable order with quick navigation links to device, steps, and photos; steps are stored as ordered entries and rendered separately; no user-entered title is requested or duplicated in details; image previews can be cropped, returned from without changing the original, and saved as a cropped upload; server-side auth, CSRF, rate limiting, upload validation, and storage transaction remain unchanged.
+- **Dependencies:** Existing work_showcase route, IssueController createIssue flow, issues.steps_json, private attachment storage, and profile ownership state.
+- **Affected Files:** app/views/profile/show.php, app/views/issues/create.php, app/views/partials/issue-card.php (reviewed; existing body-only excerpt retained), app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css, public/css/post-composer.css, docs/ui-ux-system.md, docs/post-composer-and-drafts.md, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** GitHub source contract checks and PR diff review passed for both composer modes, one details/caption field per mode, no title input, visible device/steps, device/steps/photos quick navigation, server steps parsing, crop/back/save behavior, SVG profile/menu actions, empty-state workshop CTA, body-only feed excerpt, shared form styles, and regression documentation; added-line whitespace scan passed (0 findings). `node --check` on the branch JS source copy passed (exit 0); `php -l` on the composer view copy passed (exit 0); a PHP multiline-step parser sample passed (exit 0). Latest exact-head GitHub Actions run on `581cbf8b9e4f625da008854598c9ea4c2c1c54a5`: PHP syntax run `50481736824` success; Graphify run `50481736819` success; DB fresh-install integration run `50481736834` success on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 (all 3 matrix jobs passed). Browser/mobile runtime remains pending.
+- **Commit/PR:** PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
+- **Implementation Notes:** No schema or database changes. The existing legacy title column continues to receive a neutral content-type label only; user-authored text remains in description and is rendered once. Multiline `steps_text` is converted server-side into the existing ordered steps array.
+
+### WORKSHOP-ADD-PHOTO-CTA-001 — Make the workshop photo action unmistakable
+- **ID:** WORKSHOP-ADD-PHOTO-CTA-001
+- **Title:** Restore a clearly visible add-photo action in «طاولتي»
+- **Description:** Replace the ambiguous plus-only workshop link with an accessible plus icon and visible «إضافة صورة» label. Keep it owner-only and route it to the existing authenticated work_showcase composer.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** The profile owner sees a prominent, keyboard-focusable «إضافة صورة» action beside «طاولتي»; activating it opens `/issues/create?type=work_showcase`; non-owners do not receive the upload action; no upload authorization, CSRF, rate-limit, or image-validation rule is weakened.
+- **Dependencies:** Existing profile ownership check and work_showcase composer.
+- **Affected Files:** app/views/profile/show.php, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** GitHub source checks and PR diff review passed for the owner/session guard, visible Arabic label, SVG upload icon, work_showcase destination, responsive/focus styles, and empty-state CTA. Included in PR #30; exact-head PHP syntax, Graphify, and MySQL 8.0/MariaDB 10.4.32/MariaDB 10.11 CI passed. Browser/mobile runtime remains pending.
+- **Commit/PR:** Included in PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30; standalone PR #29 closed as superseded.
+- **Implementation Notes:** UI-only change; reuses the existing upload route and server-side enforcement. No database changes.
+
 ### PROFILE-HEADER-REFINEMENT-003 — Consolidate profile identity and device specialization
 - **ID:** PROFILE-HEADER-REFINEMENT-003
 - **Title:** Remove pencil and merge profile identity with clean specialization details

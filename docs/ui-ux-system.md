@@ -38,3 +38,16 @@ This document is the durable design-review checklist for new and revised product
 - [ ] Server-side security and validation remain intact.
 - [ ] The full journey has been source-reviewed and runtime-tested.
 - [ ] Any mistake found is added to this document with a prevention rule.
+
+
+## Additional regression lessons — 2026-12-19
+
+| Observed failure | Permanent prevention rule |
+|---|---|
+| The workshop had an owner-only plus control, but the empty state did not explain where to add the first image. | Every empty portfolio state must contain its own explicit upload CTA, and the section heading must retain the same CTA when populated. |
+| The composer accepted a device and body but did not expose the existing ordered-steps capability. | Render the device, one details field, and the ordered tested-steps field together on entry; never hide primary technical context behind optional tabs. |
+| A legacy database title could be mistaken for a user-facing title and lead to duplicated content. | The composer has no title input. Keep the legacy title as a neutral internal type label and render the user-authored description exactly once. |
+| The media entry point was not visually obvious, and advanced editing controls distracted from the task. | Use a single prominent image picker and a focused crop dialog with only drag/zoom, Back, and Save Crop. Keep removal as a separate preview action; do not add annotation/filter toolbars to publishing. |
+| Menu and upload symbols used glyphs that looked inconsistent across devices. | Use consistent inline SVG icons with explicit dimensions, stroke, and accessible labels; never rely on font glyph alignment for primary actions. |
+| The same UI rules were appended to unrelated stylesheets and could be overridden by later CSS files. | Put component-specific final styles in the component stylesheet loaded last, and review the complete stylesheet order before declaring the UI consistent. |
+

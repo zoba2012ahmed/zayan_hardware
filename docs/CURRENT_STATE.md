@@ -1,3 +1,17 @@
+## 2026-12-19 — Professional profile and composer refresh
+- Active branch: `feat/professional-profile-composer-20261219` (based on the workshop CTA branch).
+- Profile menu now uses an SVG icon; the workshop owner upload action is labeled and repeated in the empty state so the image-entry point is discoverable.
+- Composer now has a stable type/device/details/steps/media order, quick links to device/steps/photos, one user-authored details field, an open multiline ordered-steps field, and a crop/back/save image flow.
+- Existing DB schema and server-side upload/authentication safeguards are unchanged. Legacy title is an internal neutral type label, not a second user-authored field.
+- GitHub source contract checks and PR diff review passed, including quick navigation and a 0-finding added-line whitespace scan. `node --check` on the branch JS source copy, `php -l` on the composer view copy, and the PHP multiline-step parser sample passed (all exit 0). Exact-head PHP syntax Actions run `50481736824`, Graphify run `50481736819`, and DB integration run `50481736834` all passed on MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11. Browser/mobile runtime remains pending; this draft branch is not deployed.
+- PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
+
+## 2026-12-19 — Workshop add-photo action visibility
+- The owner-only «طاولتي» action is now a clearly labeled «إضافة صورة» control with a plus icon instead of a plus-only glyph.
+- It reuses the existing authenticated `work_showcase` composer; no database or upload-policy changes.
+- GitHub source contract checks and PR diff review passed; PHP lint, browser/mobile runtime and CI are not verified.
+- Standalone PR #29 was closed as superseded; the workshop CTA is included in PR #30: https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
+
 ## 2026-12-19 — Private runtime directories ignored at directory level
 - Git now ignores `storage/logs/`, `storage/cache/`, and `storage/private/` as whole directories rather than traversing their contents.
 - No local filesystem permissions, ACLs, files, or private data were changed. Exact PR #27 head passed PHP/security, Graphify, and database integration CI; local `git status` confirmation remains pending.
