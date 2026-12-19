@@ -1,3 +1,10 @@
+## 2026-12-19 — Profile compatibility guard for missing issue_likes
+- Added a guarded profile/workshop read path so a missing `issue_likes` table no longer causes the public profile query to fail.
+- Workshop images/comments and reputation, points and approved-solution statistics remain available; like metrics and controls are explicitly marked unavailable while the table is absent.
+- The guard does not create or modify database objects. The canonical table definition remains in `database/fresh_install.sql`; local schema repair is still pending and cannot be performed through GitHub alone.
+- Branch: `fix/profile-missing-issue-likes-20261219`. Source review only; PHP lint, DB integration, browser runtime and CI are pending.
+- Next: verify the changed PHP and view against disposable schemas with and without `issue_likes`, then review/open the PR.
+
 ## 2026-12-19 — Workshop image fixture corrected; focused DB verification pending
 - PR #15 (Issue::feed() PHP parse-error fix) was squash-merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777.
 - PR #16's workshop image fixture now uses a real minimal PNG with matching .png / image/png / png metadata. The production ImageUploadPolicy was not weakened or changed.
