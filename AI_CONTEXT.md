@@ -1,3 +1,9 @@
+## 2026-12-19 reputation schema-drift compatibility handoff
+- Branch: `fix/profile-reputation-schema-drift-20261219`, based on the profile compatibility branch.
+- `Issue::profileCommunityStats()` checks the selected database for `reputation_events.score_delta` before querying it. If absent, reputation is returned as unavailable (not a fabricated zero); moderator violation writes reject with a controlled domain error.
+- This is a runtime compatibility guard only. It does not add the missing column or restore reputation scoring. Canonical schema remains `database/fresh_install.sql`.
+- No local database was accessed or modified. PHP lint, disposable DB regression, CI and local browser runtime are pending.
+
 ## 2026-12-19 profile schema-drift compatibility handoff
 - Branch: `fix/profile-missing-issue-likes-20261219`, based on `feat/local-database-update-20261218`; draft PR #17 is open (latest commit `b352b96f62a4fe3694d4639c1709a42be83321d7`).
 - `Issue::workshopPosts()` and `Issue::profileCommunityStats()` check for `issue_likes` in the currently selected database before issuing like-related SQL. If absent, profile/gallery reads remain available and like controls are explicitly marked unavailable; like writes reject with a controlled domain error.
