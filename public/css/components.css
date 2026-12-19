@@ -544,3 +544,13 @@
 .admin-terminal__help h2{font-size:var(--text-lg)}
 .admin-terminal__help ul{display:grid;gap:var(--space-2);padding-inline-start:1.2rem}
 @media(max-width:639px){.admin-update__head-actions{width:100%}.admin-update__head-actions .btn{flex:1}.admin-terminal__form{grid-template-columns:minmax(0,1fr)}.admin-terminal__form .btn{width:100%}.admin-terminal__examples{align-items:flex-start}}
+
+
+/* Shared form-control contract: identical sizing, typography, focus and spacing. */
+.field{min-width:0;gap:.5rem}
+.field__label{font-size:.88rem;line-height:1.45;font-weight:700}
+.field__input{box-sizing:border-box;min-height:3.15rem;padding:.75rem .9rem;border:1px solid var(--color-border);border-radius:.85rem;background:var(--color-field);color:var(--color-ink);font:inherit;font-size:.95rem;line-height:1.55;transition:border-color .15s,background-color .15s,box-shadow .15s}
+.field__input:focus{border-color:var(--color-primary);background:var(--color-surface);outline:2px solid color-mix(in srgb,var(--color-primary) 22%,transparent);outline-offset:1px}
+textarea.field__input{min-height:8rem;padding-block:.8rem;line-height:1.85;resize:vertical}
+select.field__input{padding-inline-end:2.5rem}
+.field__hint{line-height:1.55}
