@@ -1,4 +1,4 @@
-<?php ?>
+<?php $initialContentType = $initialContentType ?? 'help_request'; ?>
 <div class="page-head content-create-head">
     <a class="issue-back" href="<?= $e($baseUrl) ?>/feed">← الرجوع للمنشورات</a>
     <div><h1 class="page-head__title">إنشاء منشور</h1><p class="muted">اكتب اللي عندك، وأضف تفاصيل اختيارية لو هتساعد في توضيح الحالة.</p></div>
@@ -8,9 +8,9 @@
 <?= $csrf() ?>
 <fieldset class="post-composer__types" aria-label="نوع المنشور">
 <legend class="field__label">هتنشر إيه؟</legend>
-<label class="post-composer__type is-selected" data-type-card><input type="radio" name="content_type" value="help_request" checked><span class="post-composer__type-icon">؟</span><span><strong>طلب مساعدة</strong><small>عندي مشكلة وعايز مساعدة الفنيين.</small></span></label>
+<label class="post-composer__type<?= $initialContentType === 'help_request' ? ' is-selected' : '' ?>" data-type-card><input type="radio" name="content_type" value="help_request"<?= $initialContentType === 'help_request' ? ' checked' : '' ?>><span class="post-composer__type-icon">؟</span><span><strong>طلب مساعدة</strong><small>عندي مشكلة وعايز مساعدة الفنيين.</small></span></label>
 <label class="post-composer__type" data-type-card><input type="radio" name="content_type" value="knowledge_share"><span class="post-composer__type-icon">✦</span><span><strong>مشاركة معلومة</strong><small>عندي معلومة أو تجربة مفيدة للمجتمع.</small></span></label>
-<label class="post-composer__type" data-type-card><input type="radio" name="content_type" value="work_showcase"><span class="post-composer__type-icon">▧</span><span><strong>صورة من شغلي</strong><small>اعرض شغلك في طاولتك بالصور، والشرح اختياري.</small></span></label>
+<label class="post-composer__type<?= $initialContentType === 'work_showcase' ? ' is-selected' : '' ?>" data-type-card><input type="radio" name="content_type" value="work_showcase"<?= $initialContentType === 'work_showcase' ? ' checked' : '' ?>><span class="post-composer__type-icon">▧</span><span><strong>صورة من شغلي</strong><small>اعرض شغلك في طاولتك بالصور، والشرح اختياري.</small></span></label>
 </fieldset>
 <section class="post-composer__writing">
 <label class="field" for="composer-description"><span class="field__label">اكتب هنا</span>
