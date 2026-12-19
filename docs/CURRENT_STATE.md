@@ -1,3 +1,9 @@
+## 2026-12-19 — Create-post composer JavaScript loading fix
+- The authenticated app layout now includes the existing deferred `post-composer.js` module.
+- This restores initialization for post-type selection, optional device/steps controls, and the live description character counter on the create-post view.
+- Source inspection only; browser interaction and local runtime verification remain pending.
+- Branch: `fix/composer-js-not-loading-20261219`; PR pending review.
+
 ## 2026-12-19 — Profile compatibility guard for missing reputation_events.score_delta
 - The profile model now checks the selected database for reputation_events.score_delta before calculating the five-star score.
 - If the column is missing, the public profile still renders; reputation is labeled temporarily unavailable, not misrepresented as 0/5. Moderator violation writes are guarded with a controlled domain error.
