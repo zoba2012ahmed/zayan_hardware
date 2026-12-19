@@ -3,6 +3,8 @@
 - Added `bin/local-db-rebuild.php`: CLI-only schema-hash check, strict XAMPP host/port/datadir/database guards, local SQL backup before rebuild, canonical fresh-install import, and 36-table/29-trigger inventory verification.
 - Added `bin/update-local.sh`: clean-worktree check, fast-forward-only Git pull, then local schema refresh.
 - Added `docs/LOCAL_DATABASE_UPDATE.md` describing the one-command workflow and local-only destructive behavior.
+- Added `.gitignore` entries for the local schema hash marker and SQL backup directory so they cannot be accidentally committed or block later clean-worktree updates.
+- Draft PR #13 opened: https://github.com/zoba2012ahmed/zayan_hardware/pull/13 (head `26173ad179192ac43f9c1d9c376f5a1409430ee4`). The earlier migrations/ledger-based PR #12 was closed as superseded; neither PR is merged.
 - The SQL source remains `database/fresh_install.sql`; no incremental migrations, migration ledger, or bridge were added.
 - Verification is pending: no local PHP/XAMPP runtime or disposable MySQL instance is available through GitHub. No database was touched and no tests/CI are claimed.
 - Branch: `feat/xampp-auto-db-rebuild-20261219`; PR not yet opened.
