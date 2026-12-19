@@ -1,11 +1,20 @@
-## 2026-12-19 — Correct invalid workshop image integration fixture
+## 2026-12-19 — Workshop image integration fixture correction
+- **Type:** Test fixture correction
+- **Root cause:** The workshop integration test previously wrote plain text to a .jpg file while declaring image/jpeg. ImageUploadPolicy correctly rejected it as image_invalid.
+- **Correction:** Generate a real minimal 1x1 PNG and align filename, MIME, and extension (.png, image/png, png). Production validation was not changed.
+- **Verification:** Owner confirmed PHP lint passed (exit 0), ImageUploadPolicy::inspect() accepted the PNG and returned width=1, height=1, pixels=1 (exit 0), and git diff --check passed (exit 0). The focused disposable-database integration remains pending.
+- **CI:** The initial PR #16 workflow ran on the old base and failed on the unrelated Issue::feed() parse error before reaching this fixture. PR #15 has since been merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777. No Actions rerun was triggered because spending budget remains unverified.
+- **Git:** PR #16; branch test/fix-workshop-image-fixture-20261219. This branch is synchronized with the merged PR #15 base before further verification.
 
-- **Type:** Test / Bug
-- **Diagnosis:** The image-first workshop case in `tests/php/content-write-integration.php` created `portfolio-showcase.jpg` using the generic helper that writes plain text, then declared the upload as `image/jpeg`. `ContentWriteService` correctly calls `ImageUploadPolicy::inspect()` for image MIME types; `getimagesize()` rejects the text file with `image_invalid`. This explains the same failure across the three database engines; it is a deterministic fixture defect, not evidence of an engine-specific schema failure.
-- **Correction:** Replaced the fake JPEG with a real minimal PNG fixture and aligned the filename, MIME type, and extension (`.png`, `image/png`, `png`). Production image validation was not weakened or bypassed.
-- **Verification:** Source change committed on `test/fix-workshop-image-fixture-20261219`. PHP lint and disposable-database integration have not yet been run. No CI rerun was triggered; Actions usage/budget remains unverified.
-- **Safety:** No production code, schema, database, local filesystem, or private media was changed.
-- **Git:** Commit `6af6f97360115725780e88ff86ceee6c4af3b97e`; documentation commit follows. PR pending.
+## 2026-12-19 — Fix Issue feed PHP string quoting
+
+- **Type:** Bug fix / PHP syntax
+- **Summary:** Corrected the outer PHP string delimiter in Issue::feed() so the SQL literal 'work_showcase' no longer terminates the PHP string early.
+- **Behavior:** The SQL exclusion for work_showcase, the 1–100 limit clamp, query ordering, and result handling are unchanged.
+- **Files:** app/models/Issue.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Branch/commit:** fix/issue-feed-parse-error-20261219-r2; see the PR for the exact head commit.
+- **Verification:** PHP lint and git diff --check have not yet been run. No database operation or CI run was performed.
+- **Status:** Implemented; verification pending. This focused branch targets feat/local-database-update-20261218, not main.
 
 ## 2026-12-18 — Local XAMPP updater hardening proposal
 

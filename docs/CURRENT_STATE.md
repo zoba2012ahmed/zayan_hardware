@@ -1,11 +1,17 @@
-## 2026-12-19 — Workshop image integration fixture correction in progress
+## 2026-12-19 — Workshop image fixture corrected; focused DB verification pending
+- PR #15 (Issue::feed() PHP parse-error fix) was squash-merged into feat/local-database-update-20261218 as 7d4995ba7f2b2e2c886d148549130b2360f9b777.
+- PR #16's workshop image fixture now uses a real minimal PNG with matching .png / image/png / png metadata. The production ImageUploadPolicy was not weakened or changed.
+- Owner verified PHP lint for tests/php/content-write-integration.php (exit 0), ImageUploadPolicy::inspect() accepted the PNG (1x1; exit 0), and git diff --check passed (exit 0).
+- The initial PR #16 CI results are not valid evidence for the corrected fixture: jobs ran against the pre-PR-15 base and stopped on the unrelated Issue::feed() parse error before reaching the image case.
+- Focused integration against disposable zayan_fresh_install_test remains pending. No CI rerun was triggered because Actions spending budget is unverified; no database or production environment was changed.
+- Next: run the focused integration on the synchronized PR #16 branch, then merge only after review and verification.
 
-- CI logs for the MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 jobs show the same failure in `tests/php/content-write-integration.php`: `DomainException image_invalid` during the image-first workshop case.
-- Root cause confirmed by source inspection: the test's generic upload helper writes plain text, but the workshop case labels that file as JPEG. The production `ImageUploadPolicy` correctly rejects it with `getimagesize()`.
-- Isolated test fix on `test/fix-workshop-image-fixture-20261219`: use a real minimal PNG and matching `.png` / `image/png` / `png` metadata. Production validation and schema are unchanged.
-- PHP lint and focused disposable-database integration are still pending. No Actions rerun, database operation, local filesystem change, or deployment was performed.
-- The independent Issue feed parse fix remains in PR #15; this test-fixture correction is tracked separately to avoid mixing unrelated changes.
-- Next: run PHP lint and the focused content-write integration against the disposable test database, then update this status and open a separate review PR.
+## 2026-12-19 — Issue feed PHP parse-error fix in verification
+
+- A focused fix branch fix/issue-feed-parse-error-20261219-r2 was created from feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
+- Issue::feed() now uses a double-quoted outer PHP SQL string so the SQL literal 'work_showcase' remains inside the query. The exclusion filter and bounded LIMIT logic are unchanged.
+- PHP lint, diff checks, and runtime behavior remain pending; do not call this runtime-verified or deployed.
+- No database, migration, or filesystem operation was performed. The fix is intended for review into feat/local-database-update-20261218, not directly into main.
 
 ## 2026-12-18 — Local XAMPP update workflow proposal
 

@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-19.
+> Focused bug-fix branch: fix/issue-feed-parse-error-20261219-r2, based on feat/local-database-update-20261218 at a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120.
 > Active feature branch: `feat/local-database-update-20261218` (local DB updater work; based on `feat/member-workshop-profiles-20261218`); PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`.
 > Working repository: `zoba2012ahmed/zayan_hardware`; default branch: `main`. Upstream snapshot: `abdelhamidzaysocial-wq/ZayanHardwareWebsite` at `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`. Target baseline before sync: `7ec6c4844df85be07573e29e10debba557871880`; synchronized target main: `f187904361df51cd9e9d589b1acd228b81cb63d0` (PR #1); task documentation head: `0ace3e315ad520ea68955f9bce3203a0d9460b5e`.
 
@@ -33,19 +34,21 @@
 ## 4. Active Tasks
 
 ### TEST-WORKSHOP-IMAGE-001 — Use a valid image in content-write integration fixture
-- **Description:** Correct the image-first workshop integration fixture: it currently writes plain text to a `.jpg` file while declaring `image/jpeg`, so the production image policy correctly rejects it as `image_invalid`.
+- **ID:** TEST-WORKSHOP-IMAGE-001
+- **Title:** Use a valid image in content-write integration fixture
+- **Description:** Correct the image-first workshop integration fixture, which previously wrote plain text to a .jpg file while declaring image/jpeg. The production image policy correctly rejected the invalid fixture.
 - **Priority:** P1
 - **State:** IN PROGRESS
 - **Acceptance Criteria:**
   - Generate a real, decodable image fixture in the integration test.
   - Keep the fixture filename, declared MIME type, and extension consistent.
-  - Preserve production image validation; do not weaken or bypass `ImageUploadPolicy`.
-  - Run PHP lint and the focused integration test against a disposable `zayan_fresh_install_test` database; record exact exit codes.
-- **Dependencies:** Disposable test database with the canonical fresh-install schema and fixture owner ID 1.
-- **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Source fixture corrected on the isolated branch. PHP lint, focused database integration, and full MySQL/MariaDB CI matrix have not been rerun.
-- **Commit/PR:** Branch `test/fix-workshop-image-fixture-20261219`; commit `6af6f97360115725780e88ff86ceee6c4af3b97e`; PR pending.
-- **Implementation Notes:** Added a minimal valid 1×1 PNG fixture and aligned its `.png` filename, `image/png` MIME, and `png` extension. Production validation remains unchanged.
+  - Preserve production image validation; do not weaken or bypass ImageUploadPolicy.
+  - Run PHP lint and the focused integration test against a disposable zayan_fresh_install_test database; record exact exit codes.
+- **Dependencies:** Disposable test database with the canonical fresh-install schema and the required fixture owner.
+- **Affected Files:** tests/php/content-write-integration.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Owner ran /opt/lampp/bin/php -l tests/php/content-write-integration.php successfully (exit 0). The exact 1x1 PNG was accepted by App\\Services\\ImageUploadPolicy::inspect() and returned width=1, height=1, pixels=1 (exit 0). git diff --check passed (exit 0). Focused database integration and full MySQL/MariaDB CI matrix remain NOT RUN / pending; prior PR #16 CI ran against the pre-PR-15 base and failed on the unrelated Issue::feed() PHP parse error before reaching this fixture.
+- **Commit/PR:** Branch test/fix-workshop-image-fixture-20261219; original implementation commit 6af6f97360115725780e88ff86ceee6c4af3b97e; PR #16.
+- **Implementation Notes:** Replaced the fake JPEG with a minimal valid 1x1 PNG and aligned .png / image/png / png metadata. Production validation remains unchanged. PR #15 was merged into this same base branch as 7d4995ba7f2b2e2c886d148549130b2360f9b777; this task branch is being synchronized with that base.
 
 
 ### DB-UPDATE-LOCAL-001 — Guarded local XAMPP schema updater
@@ -205,6 +208,20 @@
 
 ## 6. Bugs & Technical Debt
 
+### PHP-FEED-QUOTE-001 — Fix Issue feed SQL string parse error
+- **ID:** PHP-FEED-QUOTE-001
+- **Title:** Fix Issue feed SQL string parse error
+- **Description:** Issue::feed() used a PHP single-quoted string containing the SQL literal 'work_showcase', causing a PHP parse error. Change only the outer PHP SQL string delimiter while preserving the SQL filter and bounded LIMIT behavior.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** php -l app/models/Issue.php passes; git diff --check passes; source review confirms the work_showcase exclusion and 1–100 LIMIT clamp are unchanged; no database operation is required.
+- **Dependencies:** None.
+- **Affected Files:** app/models/Issue.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Not yet run. PHP lint and local diff checks are pending.
+- **Commit/PR:** Branch fix/issue-feed-parse-error-20261219-r2; PR pending.
+- **Implementation Notes:** Based on feature branch head a4ae8c4e0c692a1cdcd1ae1700abd4fa6a3a1120. No database, migrations, or unrelated source files changed.
+
+
 - **DB-name drift:** Tracked default and sample environment previously used `zayan_hardware`; primary defaults were changed on the current branch, but full-tree/local audit remains pending.
 - **Repository metadata drift:** `AI_CONTEXT.md` previously named a different GitHub owner; corrected to the owner-confirmed canonical repository on this branch.
 - **Local/GitHub divergence:** Historical handoff says local checkout is on `local/audit-update-20261031` with modified/untracked files. Re-verify before any local Git operation.
@@ -337,4 +354,4 @@
 
 ## 12. Next Priority
 
-Next priority: verify the workshop image-fixture correction with XAMPP PHP lint and a focused integration run against the disposable `zayan_fresh_install_test` database. Do not rerun Actions until the account spending budget is confirmed; keep PR #15 and PR #16 separate and unmerged pending verification and owner review.
+Next priority: run the focused content-write integration against the disposable zayan_fresh_install_test database on the synchronized PR #16 branch, then review and merge PR #16 if it passes; keep the updater regression tests and broader release gates separate. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
