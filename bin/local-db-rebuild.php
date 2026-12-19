@@ -45,6 +45,8 @@ if (is_file($envFile)) {
     }
 }
 
+require_once $root . '/app/core/App.php';
+
 $config = require $root . '/config/database.php';
 $host = (string) ($config['host'] ?? '');
 $port = (int) ($config['port'] ?? 0);
