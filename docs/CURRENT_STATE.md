@@ -5,7 +5,7 @@
 - The updater enforces 127.0.0.1:3306, XAMPP datadir `/opt/lampp/var/mysql`, backs up the existing DB before dropping it, imports the canonical SQL, and checks 36 tables / 29 triggers.
 - One-command entry point: `bash bin/update-local.sh` (requires clean Git worktree and configured upstream).
 - PHP lint, shell syntax, refusal tests, XAMPP execution, and disposable DB integration are NOT yet verified. No local database has been accessed or changed.
-- Draft PR #13 is open: https://github.com/zoba2012ahmed/zayan_hardware/pull/13 (head `26173ad179192ac43f9c1d9c376f5a1409430ee4`). PR #12 was closed as superseded; no PR is merged.
+- Draft PR #13 is open: https://github.com/zoba2012ahmed/zayan_hardware/pull/13. PR #12 was closed as superseded; PR #13 is not merged.
 
 ## 2026-12-14 — Final greenfield schema CI verification
 
