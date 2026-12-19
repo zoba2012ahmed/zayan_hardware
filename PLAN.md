@@ -300,6 +300,19 @@
 - **Implementation Notes:** Do not delete folders during initial inventory or reconciliation.
 
 
+### WORKSHOP-CAPTION-001 — Expose the optional caption on workshop uploads
+- **ID:** WORKSHOP-CAPTION-001
+- **Title:** Let members add an optional caption while uploading workshop photos
+- **Description:** The dedicated work_showcase form described an optional caption in its page heading, but its description field was hidden by the regular-post-only branch. Render an optional caption field in the workshop flow and keep it separate from the help/knowledge composer.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Workshop upload shows an optional description field with a 1000-character limit; the field is submitted as description and stored through the existing work_showcase path; at least one image remains mandatory; regular post form still has one details field and no title; server-side image validation and authorization remain unchanged.
+- **Dependencies:** Existing work_showcase create endpoint and post-composer module.
+- **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Source review confirms the workshop branch now renders the optional field and existing JS/controller support it. PHP/JS syntax and fresh-install integration CI pending; local browser/upload runtime pending.
+- **Commit/PR:** Branch `fix/workshop-caption-field-20261219`; PR pending.
+- **Implementation Notes:** Reuses the existing description input contract; no new endpoint, schema, or database change.
+
 ### UI-UX-CONSISTENCY-004 — Unify profile, workshop and post-composer experience
 - **ID:** UI-UX-CONSISTENCY-004
 - **Title:** Establish a consistent mobile-first profile and publishing experience
