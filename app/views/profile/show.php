@@ -54,7 +54,12 @@ $workshopPosts = $workshopPosts ?? [];
     <section class="profile-activity workshop-portfolio" id="workshop">
         <div class="profile-activity__head workshop-portfolio__head">
             <h2>طاولتي</h2>
-            <?php if ($profile['is_owner']) : ?><a class="workshop-portfolio__add" href="<?= $e($baseUrl) ?>/issues/create?type=work_showcase" aria-label="إضافة صورة من شغلي" title="إضافة صورة من شغلي">＋</a><?php endif; ?>
+            <?php if ($profile['is_owner'] && $currentUser) : ?>
+                <a class="workshop-portfolio__add" href="<?= $e($baseUrl) ?>/issues/create?type=work_showcase" aria-label="إضافة صورة من شغلي" title="إضافة صورة من شغلي">
+                    <svg class="workshop-portfolio__add-icon" viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 5v14M5 12h14"></path></svg>
+                    <span>إضافة صورة</span>
+                </a>
+            <?php endif; ?>
         </div>
         <?php if (!$workshopPosts) : ?>
             <div class="card empty-state"><p class="empty-state__text">لسه مفيش صور أعمال مضافة للطاولة.</p></div>
