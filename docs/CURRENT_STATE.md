@@ -10,7 +10,7 @@
 - The owner-only «طاولتي» action is now a clearly labeled «إضافة صورة» control with a plus icon instead of a plus-only glyph.
 - It reuses the existing authenticated `work_showcase` composer; no database or upload-policy changes.
 - GitHub source contract checks and PR diff review passed; PHP lint, browser/mobile runtime and CI are not verified.
-- Branch: `fix/workshop-add-photo-cta-20261219`; PR #29 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/29.
+- Standalone PR #29 was closed as superseded; the workshop CTA is included in PR #30: https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
 
 ## 2026-12-19 — Private runtime directories ignored at directory level
 - Git now ignores `storage/logs/`, `storage/cache/`, and `storage/private/` as whole directories rather than traversing their contents.
