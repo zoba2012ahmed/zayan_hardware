@@ -4,7 +4,7 @@
 - **Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css.
 - **Database:** None.
 - **Verification:** Source-level review only; PHP/JS lint, automated tests, browser runtime and CI not run.
-- **Git:** Branch feat/profile-details-and-separate-workshop-upload-20261219; PR pending.
+- **Git:** Branch feat/profile-details-and-separate-workshop-upload-20261219; PR #23 (open): https://github.com/zoba2012ahmed/zayan_hardware/pull/23.
 - **Status:** Implemented in branch; runtime verification pending.
 
 ## 2026-12-19 — Compact profile and dedicated workshop-photo entry
