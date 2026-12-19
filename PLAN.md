@@ -46,7 +46,7 @@
 - **Dependencies:** Existing profile data, workshopPosts query, work_showcase write validation, and composer upload handling.
 - **Affected Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
 - **Test Results:** Source-level review only; PHP/JS lint, automated tests, browser runtime and CI not run.
-- **Commit/PR:** Pending PR creation.
+- **Commit/PR:** PR #23 (open): https://github.com/zoba2012ahmed/zayan_hardware/pull/23. Head: 68bc89d935568516f23983376ab002d30bdd7bee.
 - **Implementation Notes:** Dedicated workshop form posts to the existing authenticated controller and retains server-side work_showcase validation; its hidden type is recognized by the composer script, and successful uploads return to the member profile. No database changes.
 
 
