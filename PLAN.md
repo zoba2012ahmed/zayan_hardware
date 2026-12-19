@@ -35,6 +35,19 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-WORKSHOP-MEDIA-UX-001 — Clarify post creation and workshop photo upload flow
+- **ID:** COMPOSER-WORKSHOP-MEDIA-UX-001
+- **Title:** Reorder and clarify the post composer and «طاولتي» photo upload experience
+- **Description:** Make the regular post workflow read in a clear device → details → tested steps → media sequence, expose every primary section in quick navigation, and make the workshop upload image-first with an optional caption afterward. Improve selected-image feedback and keyboard focus visibility without changing upload policy.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Regular composer quick navigation links to device, details, steps, and photos; section order and numbering are consistent; workshop upload starts with required photos and then optional caption with unique numbering; multiple image previews, crop, remove, and the eight-image limit remain available; selected-image count and validation feedback are announced accessibly; file picker is keyboard-focusable with visible focus; server authorization, CSRF, rate limits, MIME/size/dimension validation, private storage, and atomic writes remain unchanged.
+- **Dependencies:** Existing authenticated IssueController create flow, work_showcase route, private attachment pipeline, and post-composer.js.
+- **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
+- **Test Results:** GitHub source assertions verified details navigation target, image-first workshop section order, unique 01/02 workshop numbering, selected-image status handling, accessible focus styling, unchanged file type/size/count checks, and crop filename extension handling. Full PHP/JS lint, browser/mobile interaction, upload persistence, and CI have not been run on this branch.
+- **Commit/PR:** Branch fix/composer-workshop-media-ux-20261219; PR pending.
+- **Implementation Notes:** UI and client-feedback changes only. No schema, route, controller, storage, or server validation changes. Existing server-side enforcement remains authoritative.
+
 ### PROFILE-SPECIALIZATION-BRAND-LOGOS-001 — Replace profile specialization symbols with brand logos
 - **ID:** PROFILE-SPECIALIZATION-BRAND-LOGOS-001
 - **Title:** Show Apple and Android brand marks in profile specialization chips
