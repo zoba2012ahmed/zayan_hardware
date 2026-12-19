@@ -27,7 +27,6 @@
     let renderedWidth = 0;
     let pointer = null;
 
-    const isWorkshop = () => form.querySelector('[name="content_type"]')?.value === 'work_showcase';
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
 
     function updateCount() {
@@ -169,6 +168,8 @@
             return;
         }
         context.drawImage(cropImage, sx, sy, sourceSide, sourceSide, 0, 0, 1200, 1200);
+        const targetIndex = activeIndex;
+        const previous = files[targetIndex];
         cropSave.disabled = true;
         canvas.toBlob((blob) => {
             cropSave.disabled = false;
@@ -176,8 +177,9 @@
                 cropStatus.textContent = 'تعذر حفظ القص. حاول مرة أخرى.';
                 return;
             }
-            const previous = files[activeIndex];
-            files[activeIndex] = new File([blob], previous.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', {
+            // Ignore a late canvas callback if the user backed out of the crop dialog.
+            if (activeIndex !== targetIndex || !files[targetIndex]) return;
+            files[targetIndex] = new File([blob], previous.name.replace(/\\.[^.]+$/, '') + '-cropped.jpg', {
                 type: 'image/jpeg',
                 lastModified: Date.now()
             });
