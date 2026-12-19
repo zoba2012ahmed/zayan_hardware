@@ -4,7 +4,7 @@
 - **Files:** app/views/profile/show.php, app/controllers/IssueController.php, app/views/issues/create.php, public/css/pages.css.
 - **Database:** None.
 - **Verification:** Source review only; PHP/JS lint, automated tests, browser runtime and CI not run.
-- **Git:** Branch feat/minimal-profile-workshop-entry-20261219; PR pending.
+- **Git:** Branch feat/minimal-profile-workshop-entry-20261219; PR #21 open: https://github.com/zoba2012ahmed/zayan_hardware/pull/21.
 - **Status:** Implemented in branch; runtime verification pending.
 
 ## 2026-12-19 — Restore JavaScript initialization on the create-post page
