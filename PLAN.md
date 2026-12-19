@@ -46,7 +46,7 @@
 - **Dependencies:** Existing authenticated IssueController create flow, work_showcase route, private attachment pipeline, and post-composer.js.
 - **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
 - **Test Results:** GitHub source assertions verified details navigation target, image-first workshop section order, unique 01/02 workshop numbering, selected-image status handling, accessible focus styling, unchanged file type/size/count checks, and crop filename extension handling. Full PHP/JS lint, browser/mobile interaction, upload persistence, and CI have not been run on this branch.
-- **Commit/PR:** Branch fix/composer-workshop-media-ux-20261219; PR pending.
+- **Commit/PR:** Branch `fix/composer-workshop-media-ux-20261219`; draft PR #32: https://github.com/zoba2012ahmed/zayan_hardware/pull/32.
 - **Implementation Notes:** UI and client-feedback changes only. No schema, route, controller, storage, or server validation changes. Existing server-side enforcement remains authoritative.
 
 ### PROFILE-SPECIALIZATION-BRAND-LOGOS-001 — Replace profile specialization symbols with brand logos
