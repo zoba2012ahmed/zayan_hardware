@@ -109,7 +109,15 @@ try {
             if (!is_dir($backupDir) && !mkdir($backupDir, 0700, true) && !is_dir($backupDir)) {
                 $fail('Cannot create local backup directory.');
             }
+            @chmod($backupDir, 0700);
             $backup = $backupDir . '/before-schema-rebuild-' . gmdate('Ymd-His') . '.sql';
+            $backupHandle = @fopen($backup, 'x');
+            if ($backupHandle === false || !@chmod($backup, 0600)) {
+                if (is_resource($backupHandle)) fclose($backupHandle);
+                @unlink($backup);
+                $fail('Could not create a private backup file; database was not dropped.');
+            }
+            fclose($backupHandle);
             $cmd = [$dump, '--defaults-extra-file=' . $cnf, '--single-transaction', '--routines', '--triggers', '--events', '--hex-blob', '--no-tablespaces', '--databases', $db];
             $pipes = [];
             $proc = proc_open($cmd, [0 => ['pipe', 'r'], 1 => ['file', $backup, 'w'], 2 => ['pipe', 'w']], $pipes, $root);
