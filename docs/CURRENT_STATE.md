@@ -1,9 +1,15 @@
+## 2026-12-19 — Post edit validation parity fix
+- The title-free create composer accepts a body from 10 characters; the edit endpoint now uses the same 10-character minimum instead of rejecting 10–19 character content.
+- The maximum description and measurements limits and all existing authorization/CSRF/rate-limit checks are unchanged.
+- Source-level parity reviewed; follow-up CI and local browser editing remain pending.
+- Branch: `fix/composer-edit-validation-20261219`.
+
 ## 2026-12-19 — Unified profile, workshop and post composer UX
 - The composer now presents the device field immediately, one combined details/steps field, and a separate image area below.
 - The feed and post detail render one user-authored body without a separate title; legacy title storage uses neutral labels for compatibility.
 - Profile/workshop and composer styles now share responsive card, spacing, field and action patterns; device chips use inline SVG icons.
-- Image picker preview/removal is simplified. The profile-photo editor now exposes crop/back/save only; browser interaction and saved-image verification remain pending.
-- Source review only; syntax checks, upload/crop behavior, mobile browser runtime and CI have not been verified.
+- Image picker preview/removal is simplified. The profile-photo editor exposes crop/back/save controls; crop interaction and saved-image verification remain pending.
+- Exact PR #26 head `0995f0072394a2e2328d01e9b9f413df8a8a4c4a` passed PHP syntax, Graphify, and fresh-install database integration workflows. Local browser/mobile and upload/crop runtime remain unverified.
 - Branch: feat/unified-mobile-profile-composer-ux-20261219.
 
 ## 2026-12-19 — Profile identity and device-specialization refinement
