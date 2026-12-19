@@ -19,7 +19,7 @@
 - Runtime configuration: `config/database.php` reads `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` through `App::env()`.
 - Canonical intended database name: `zayanhardware_db`.
 - Environment template: `.env.example`; real `.env` is local/private and must never be committed or exposed.
-- Private uploads/logs remain outside `public/`; the repository has no incremental migration runner or upgrade SQL. The canonical fresh-install schema is imported manually into a new empty database.
+- Private uploads/logs remain outside `public/`; there is no incremental migration runner or upgrade SQL. The local CLI updater imports the canonical schema only when its SHA-256 changes; the web application never executes schema SQL.
 - Fresh install: `database/fresh_install.sql` is the sole schema source. The local XAMPP updater rebuilds only `zayanhardware_db` when the SQL SHA-256 changes; no migrations or application-side SQL execution.
 
 ## 3. Current Project Status
