@@ -313,6 +313,19 @@
 - **Implementation Notes:** Do not delete folders during initial inventory or reconciliation.
 
 
+### GIT-IGNORE-PRIVATE-STORAGE-001 — Ignore private runtime directories as directories
+- **ID:** GIT-IGNORE-PRIVATE-STORAGE-001
+- **Title:** Prevent Git status from traversing private runtime storage
+- **Description:** Ignore the private logs, cache, and upload directories themselves instead of only their contents, so Git does not attempt to traverse inaccessible runtime directories during status checks.
+- **Priority:** P2
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Git ignore rules cover storage/logs, storage/cache, and storage/private directories; tracked application source and the public uploads .htaccess remain unaffected; no permissions or filesystem contents are changed.
+- **Dependencies:** Existing private storage layout and Git ignore policy.
+- **Affected Files:** .gitignore, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Test Results:** Pattern source review confirms directory-level ignore rules; local git status cannot be executed through GitHub and remains pending owner verification.
+- **Commit/PR:** PR #27: https://github.com/zoba2012ahmed/zayan_hardware/pull/27.
+- **Implementation Notes:** This prevents Git traversal warnings; it does not alter Apache/PHP filesystem permissions or log access.
+
 ### WORKSHOP-CAPTION-001 — Expose the optional caption on workshop uploads
 - **ID:** WORKSHOP-CAPTION-001
 - **Title:** Let members add an optional caption while uploading workshop photos
