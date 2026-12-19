@@ -1,3 +1,13 @@
+## 2026-12-19 — Fix Issue feed PHP string quoting
+
+- **Type:** Bug fix / PHP syntax
+- **Summary:** Corrected the outer PHP string delimiter in Issue::feed() so the SQL literal 'work_showcase' no longer terminates the PHP string early.
+- **Behavior:** The SQL exclusion for work_showcase, the 1–100 limit clamp, query ordering, and result handling are unchanged.
+- **Files:** app/models/Issue.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
+- **Branch/commit:** fix/issue-feed-parse-error-20261219; source fix commit a61f60fa3031f3c1879f6577236149d131e731db.
+- **Verification:** PHP lint and git diff --check have not yet been run on the fix branch. No database operation or CI run was performed.
+- **Status:** Implemented; verification pending. This is a focused fix branch based on feat/local-database-update-20261218, not a merge to main or a deployment.
+
 ## 2026-12-18 — Local XAMPP updater hardening proposal
 
 - Restricted `bin/db-update.php` to the canonical local application database `zayanhardware_db`; it rejects other database names and still verifies the XAMPP basedir/datadir.
