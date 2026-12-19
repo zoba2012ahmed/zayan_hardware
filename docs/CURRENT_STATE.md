@@ -1,7 +1,7 @@
 ## 2026-12-19 — Workshop add-photo action visibility
 - The owner-only «طاولتي» action is now a clearly labeled «إضافة صورة» control with a plus icon instead of a plus-only glyph.
 - It reuses the existing authenticated `work_showcase` composer; no database or upload-policy changes.
-- Source-level checks are pending; browser/mobile runtime and CI are not verified.
+- GitHub source contract checks and PR diff review passed; PHP lint, browser/mobile runtime and CI are not verified.
 - Branch: `fix/workshop-add-photo-cta-20261219`; PR pending.
 
 ## 2026-12-19 — Private runtime directories ignored at directory level
