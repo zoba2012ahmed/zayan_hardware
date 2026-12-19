@@ -1,3 +1,9 @@
+## 2026-12-19 — Fix CLI database configuration bootstrap
+
+- Updated `bin/local-db-rebuild.php` to load `app/core/App.php` before requiring `config/database.php`, because the configuration calls `App::env()`.
+- This fixes the identified class-loading dependency in the CLI path. PHP lint, shell syntax, target-guard tests, and XAMPP execution remain unverified; no database was accessed.
+- Commit: `8923e74bea6ddd613bccd272a3f95c9ce4526169` on `feat/xampp-auto-db-rebuild-20261219`.
+
 ## 2026-12-19 — Add automatic local XAMPP database refresh (runtime pending)
 
 - Added `bin/local-db-rebuild.php`: CLI-only schema-hash check, strict XAMPP host/port/datadir/database guards, local SQL backup before rebuild, canonical fresh-install import, and 36-table/29-trigger inventory verification.
