@@ -1,3 +1,9 @@
+## 2026-12-19 — Workshop upload optional caption restored
+- The dedicated «طاولتي» upload screen now includes an optional description/caption field (maximum 1000 characters) alongside the required image selection.
+- Caption submission reuses the existing work_showcase description path; no database or endpoint changes.
+- Source contract checks passed; consolidated PR CI and local browser/upload acceptance remain pending.
+- Branch: `fix/composer-edit-validation-20261219` (PR #27).
+
 ## 2026-12-19 — Post edit validation parity fix
 - The title-free create composer accepts a body from 10 characters; the edit endpoint now uses the same 10-character minimum instead of rejecting 10–19 character content.
 - The maximum description and measurements limits and all existing authorization/CSRF/rate-limit checks are unchanged.
