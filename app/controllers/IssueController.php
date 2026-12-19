@@ -112,7 +112,7 @@ final class IssueController extends Controller
                 null, $description, '', $uploads, $steps
             );
             $this->flash('success', 'تم نشر المنشور وحفظ الصور بنجاح.');
-            return $this->redirect('/issues/' . $issueId);
+            return $this->redirect($type === 'work_showcase' ? '/profile/' . rawurlencode((string) ($user['username'] ?? '')) : '/issues/' . $issueId);
         } catch (\DomainException $error) {
             App::logException('ERROR', 'issue.publish_failed', $error, ['user_id' => (int) $user['id']]);
             return $this->fail('/issues/create', 'تعذر حفظ المنشور أو إحدى الصور. لم يتم اعتماد العملية؛ حاول مرة أخرى.');
