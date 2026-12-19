@@ -1,3 +1,9 @@
+## 2026-12-19 — Local XAMPP rebuild outcome and safe verification
+
+- Owner executed the guarded local rebuild twice. Both attempts created SQL backups; the canonical import left 36 base tables and 29 triggers, but the inventory check failed and the schema marker was not written. Do not repeat the destructive default rebuild until read-only verification is complete.
+- Branch commit `fcfdd4bccb58ac7cc28b2a5b2f73e9446eefbff9` adds `php bin/local-db-rebuild.php --verify-only`, which compares exact object-name sets and writes the marker only on success without executing SQL or changing database objects.
+- Owner fetched the feature branch successfully, but the local worktree remains detached. Switch to `origin/feat/xampp-auto-db-rebuild-20261219` before running PHP lint and the verify-only command. Runtime verification of this new mode remains pending.
+
 ## 2026-12-19 — CLI configuration bootstrap correction
 
 - `bin/local-db-rebuild.php` now loads `app/core/App.php` before `config/database.php`, satisfying the `App::env()` dependency.
