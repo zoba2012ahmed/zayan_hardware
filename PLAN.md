@@ -47,7 +47,7 @@
 - **Test Results:** GitHub source contract checks and PR diff review passed for both composer modes, one details/caption field per mode, no title input, visible device/steps, server steps parsing, crop/back/save behavior, SVG profile/menu actions, empty-state workshop CTA, body-only feed excerpt, shared form styles, and regression documentation. `node --check` on the branch JS source copy passed (exit 0); `php -l` on the composer view copy passed (exit 0); a PHP multiline-step parser sample passed (exit 0). Full controller lint, browser/mobile interaction, and CI have not been run.
 - **Commit/PR:** PR #30 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/30.
 - **Implementation Notes:** No schema or database changes. The existing legacy title column continues to receive a neutral content-type label only; user-authored text remains in description and is rendered once. Multiline `steps_text` is converted server-side into the existing ordered steps array.
- 
+
 ### WORKSHOP-ADD-PHOTO-CTA-001 — Make the workshop photo action unmistakable
 - **ID:** WORKSHOP-ADD-PHOTO-CTA-001
 - **Title:** Restore a clearly visible add-photo action in «طاولتي»
