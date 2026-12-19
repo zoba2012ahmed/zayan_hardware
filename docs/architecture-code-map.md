@@ -16,13 +16,13 @@ Zayan Hardware is an Arabic-first RTL PHP MVC application. The public document r
 
 The create flow is a single direct-publish composer:
 
-1. `app/views/issues/create.php` renders the RTL composer.
-2. `public/js/post-composer.js` manages type selection, optional device/steps sections, and multiple image previews.
-3. `POST /issues/create` is handled by `IssueController` with authentication, CSRF, rate limiting, server-side validation, and the existing private-media pipeline.
+1. `app/views/issues/create.php` renders the stable RTL composer: type, device, one details field, visible multiline tested-steps field, and image picker.
+2. `public/js/post-composer.js` manages type selection, multiple image previews, and the focused crop/back/save-crop dialog.
+3. `POST /issues/create` is handled by `IssueController` with authentication, CSRF, rate limiting, server-side validation, and the existing private-media pipeline. Each non-empty line from `steps_text` is converted into one ordered step.
 4. `ContentWriteService` coordinates transactional issue creation and attachment persistence.
 5. `Issue` persists the post and related discussion/repair lifecycle.
 
-Help Request is the default type; Knowledge Sharing is the second type; Work Showcase is the image-first third type. Help/knowledge posts require a body, while Work Showcase requires at least one image and allows an optional caption. The server derives the internal title. Device, ordered steps, and images are optional for help/knowledge posts. Workshop entries are excluded from the general feed and appear in the profile “طاولتي” gallery with likes and the existing discussion comments. The composer does not save drafts, synchronize state, or record audio. Published-post audio playback remains a compatibility-only read path.
+Help Request is the default type and Knowledge Sharing is the second type; Work Showcase is reached separately from the profile “طاولتي” upload action. Help/knowledge posts require one details body; there is no user-facing title field. The legacy title column stores a neutral type label only, and the body is rendered once. Device and ordered steps are optional and visible on entry; images are optional for help/knowledge posts. Work Showcase requires at least one image and allows an optional caption. Workshop entries are excluded from the general feed and appear in the profile “طاولتي” gallery with likes and existing discussion comments. The composer does not save drafts, synchronize state, or record audio. Published-post audio playback remains a compatibility-only read path.
 
 ## Database lifecycle
 
