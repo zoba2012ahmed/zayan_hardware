@@ -1,3 +1,12 @@
+## 2026-12-19 — Local XAMPP schema auto-refresh implementation (runtime pending)
+
+- New feature branch: `feat/xampp-auto-db-rebuild-20261219`.
+- The canonical SQL remains `database/fresh_install.sql`; the local updater compares its SHA-256 and rebuilds only `zayanhardware_db` when the schema file changes.
+- The updater enforces 127.0.0.1:3306, XAMPP datadir `/opt/lampp/var/mysql`, backs up the existing DB before dropping it, imports the canonical SQL, and checks 36 tables / 29 triggers.
+- One-command entry point: `bash bin/update-local.sh` (requires clean Git worktree and configured upstream).
+- PHP lint, shell syntax, refusal tests, XAMPP execution, and disposable DB integration are NOT yet verified. No local database has been accessed or changed.
+- PR creation and review are pending.
+
 ## 2026-12-14 — Final greenfield schema CI verification
 
 - Final verified source commit: `39325d680bd3de5fdd565940d9f93d3d25b1e04e` on `feat/simplified-help-composer-20261214`.
