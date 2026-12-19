@@ -269,7 +269,7 @@ final class Issue extends Model
     public static function recordConfirmedReputationViolation(int $targetUserId, int $actorUserId, string $reason): void
     {
         if (!self::reputationScoreColumnExists()) {
-            throw new \\DomainException('reputation_scoring_unavailable');
+            throw new \DomainException('reputation_scoring_unavailable');
         }
         $reason = trim($reason);
         if ($targetUserId < 1 || $actorUserId < 1 || $targetUserId === $actorUserId
