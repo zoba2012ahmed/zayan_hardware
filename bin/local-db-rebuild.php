@@ -142,13 +142,13 @@ try {
         if (!is_dir(dirname($marker)) && !mkdir(dirname($marker), 0770, true) && !is_dir(dirname($marker))) {
             $fail('Cannot create local schema marker directory.');
         }
-        if (file_put_contents($marker, $hash . "\\n", LOCK_EX) === false) {
+        if (file_put_contents($marker, $hash . "\n", LOCK_EX) === false) {
             $fail('Existing schema verified, but marker write failed.');
         }
         chmod($marker, 0600);
         echo "LOCAL DB: read-only verification passed; " . count($inventory['actual_tables'])
-            . " tables and " . count($inventory['actual_triggers']) . " triggers match canonical SQL.\\n";
-        echo "LOCAL DB: schema SHA-256 {$hash}; marker saved. No SQL executed.\\n";
+            . " tables and " . count($inventory['actual_triggers']) . " triggers match canonical SQL.\n";
+        echo "LOCAL DB: schema SHA-256 {$hash}; marker saved. No SQL executed.\n";
         exit(0);
     }
 
