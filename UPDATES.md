@@ -4,7 +4,7 @@
 - **Safety:** Like writes reject with a controlled domain error when the table is absent. No table is created, no data is changed, and no migration or backup is run by a web request.
 - **Files:** `app/models/Issue.php`, `app/views/profile/show.php`.
 - **Verification:** Source review only. PHP lint, database-backed regression tests, browser/runtime checks and CI have not been run. No local XAMPP database was accessed or changed.
-- **Git:** Branch `fix/profile-missing-issue-likes-20261219`; PR pending.
+- **Git:** Branch `fix/profile-missing-issue-likes-20261219`; draft PR #17: https://github.com/zoba2012ahmed/zayan_hardware/pull/17. Latest commit: `b352b96f62a4fe3694d4639c1709a42be83321d7`.
 - **Limitation:** This prevents the profile crash but does not recreate `issue_likes`; actual likes remain unavailable until the local schema is repaired separately.
 
 ## 2026-12-19 — Workshop image integration fixture correction
