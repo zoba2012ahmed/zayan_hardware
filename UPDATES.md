@@ -1,5 +1,5 @@
 ## 2026-12-19 — Professional profile and title-free composer refresh
-- Reorganized the composer into a stable RTL sequence: post type, device, one details field, open multiline tested-steps field, and image upload.
+- Reorganized the composer into a stable RTL sequence: post type, quick links for device/steps/photos, device, one details field, open multiline tested-steps field, and image upload.
 - Added a focused per-image crop dialog with drag/zoom, back, and save-crop actions; removed unrelated image-annotation editing from this flow.
 - Made the workshop upload entry explicit in both the profile heading and empty state; replaced the vertical-menu glyph with inline SVG.
 - Server converts each non-empty `steps_text` line to the existing ordered steps array; no schema/database change. Existing server authorization, CSRF, rate limits, and upload validation remain in place.
