@@ -1,3 +1,12 @@
+## 2026-12-19 — Restore profile details and separate workshop photo uploads
+- **Type:** UI / Feature refinement
+- **Summary:** Restored technician details and available skill ratings in a clean responsive profile section; moved owner pencil and vertical three-dot actions beside the profile title; reduced «طاولتي» to its title and a plus-only action; created a dedicated work-photo/caption form and removed work_showcase from the regular two-option post composer. The composer recognizes the hidden workshop type, keeps validation errors on the dedicated form, and returns successful uploads to the profile.
+- **Files:** app/views/profile/show.php, app/views/issues/create.php, app/controllers/IssueController.php, public/js/post-composer.js, public/css/pages.css.
+- **Database:** None.
+- **Verification:** PHP syntax workflow passed on code-equivalent predecessor commit; Graphify/database workflows pending on this branch. Browser runtime not run.
+- **Git:** Branch feat/profile-details-and-separate-workshop-upload-20261219-r2; PR pending.
+- **Status:** Implemented in branch; local runtime verification pending.
+
 ## 2026-12-19 — Assistant-first execution workflow
 - **Type:** Project process / contributor policy
 - **Summary:** Made it mandatory to inspect and use available tools before asking the owner for commands or diagnostics, continue through all assistant-accessible delivery steps, and hand off only local update/runtime acceptance when blocked from testing locally.
