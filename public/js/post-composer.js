@@ -1,43 +1,259 @@
 'use strict';
 (() => {
- const form=document.querySelector('[data-post-composer]'); if(!form)return;
- const body=form.querySelector('[data-composer-description]'), count=form.querySelector('[data-description-count]');
- const cards=[...form.querySelectorAll('[data-type-card]')], picker=form.querySelector('[data-media-input]'), gallery=form.querySelector('[data-media-list]');
- let files=[];
- function countChanged(){if(count&&body)count.textContent=body.value.length.toLocaleString('ar-EG')+' / '+body.maxLength.toLocaleString('ar-EG');}
- function typeChanged(){
-  const type=form.querySelector('[name="content_type"]:checked')?.value||form.querySelector('[name="content_type"]')?.value||'help_request';
-  const showcase=type==='work_showcase';
-  cards.forEach(c=>c.classList.toggle('is-selected',c.querySelector('input').checked));
-  if(body){body.required=!showcase;body.minLength=showcase?0:10;body.maxLength=showcase?1000:10000;body.placeholder=showcase?'اكتب وصفًا مختصرًا للعمل إن أحببت...':type==='knowledge_share'?'اكتب المعلومة أو التجربة، والفحوصات والنتيجة التي وصلت إليها...':'اشرح العَرَض، والقياسات، والخطوات التي جرّبتها والنتيجة...';countChanged();}
-  const button=form.querySelector('[data-publish-button]');if(button)button.textContent=showcase?'حفظ في طاولتي':'نشر المنشور';
- }
- function syncFiles(){const dt=new DataTransfer();files.forEach(f=>dt.items.add(f));picker.files=dt.files;}
- function renderFiles(){
-  gallery.replaceChildren();
-  files.forEach((f,i)=>{
-   const card=document.createElement('article');card.className='post-composer__media-item';
-   const img=document.createElement('img');img.alt='معاينة الصورة '+(i+1);const url=URL.createObjectURL(f);img.src=url;img.onload=()=>URL.revokeObjectURL(url);
-   const footer=document.createElement('div');footer.className='post-composer__media-actions';
-   const name=document.createElement('span');name.textContent=f.name;
-   const remove=document.createElement('button');remove.type='button';remove.textContent='إزالة';remove.setAttribute('aria-label','إزالة الصورة '+(i+1));remove.addEventListener('click',()=>{files.splice(i,1);syncFiles();renderFiles();});
-   footer.append(name,remove);card.append(img,footer);gallery.append(card);
-  });
- }
- picker?.addEventListener('change',()=>{
-  const incoming=[...picker.files];
-  if(files.length+incoming.length>8){alert('الحد الأقصى 8 صور.');syncFiles();return;}
-  if(incoming.some(f=>!['image/jpeg','image/png','image/webp','image/gif'].includes(f.type))){alert('اختار صور JPG أو PNG أو WEBP أو GIF فقط.');syncFiles();return;}
-  if(incoming.some(f=>f.size>8*1024*1024)){alert('حجم الصورة الواحدة يجب ألا يتجاوز 8 ميجابايت.');syncFiles();return;}
-  files.push(...incoming);syncFiles();renderFiles();
- });
- form.querySelectorAll('[name="content_type"]').forEach(i=>i.addEventListener('change',typeChanged));
- body?.addEventListener('input',countChanged);
- form.addEventListener('submit',e=>{
-  const type=form.querySelector('[name="content_type"]:checked')?.value||form.querySelector('[name="content_type"]')?.value||'help_request';
-  if(type==='work_showcase'&&files.length===0){e.preventDefault();picker?.focus();alert('أضف صورة واحدة على الأقل لطاولتك.');return;}
-  if(type!=='work_showcase'&&body.value.trim().length<10){e.preventDefault();body.focus();alert('اكتب تفاصيل لا تقل عن 10 أحرف.');return;}
-  const button=form.querySelector('[data-publish-button]');if(button){button.disabled=true;button.textContent='جارٍ الحفظ...';}
- });
- typeChanged();countChanged();
+    const form = document.querySelector('[data-post-composer]');
+    if (!form) return;
+
+    const body = form.querySelector('[data-composer-description]');
+    const count = form.querySelector('[data-description-count]');
+    const cards = [...form.querySelectorAll('[data-type-card]')];
+    const picker = form.querySelector('[data-media-input]');
+    const gallery = form.querySelector('[data-media-list]');
+    const cropDialog = form.querySelector('[data-crop-dialog]');
+    const cropViewport = form.querySelector('[data-crop-viewport]');
+    const cropImage = form.querySelector('[data-crop-image]');
+    const cropZoom = form.querySelector('[data-crop-zoom]');
+    const cropStatus = form.querySelector('[data-crop-status]');
+    const cropBack = form.querySelector('[data-crop-back]');
+    const cropSave = form.querySelector('[data-crop-save]');
+    const publishButton = form.querySelector('[data-publish-button]');
+    let files = [];
+    let activeIndex = -1;
+    let cropUrl = null;
+    let baseScale = 1;
+    let zoom = 1;
+    let offsetX = 0;
+    let offsetY = 0;
+    let renderedWidth = 0;
+    let pointer = null;
+
+    const isWorkshop = () => form.querySelector('[name="content_type"]')?.value === 'work_showcase';
+    const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
+
+    function updateCount() {
+        if (count && body) {
+            count.textContent = body.value.length.toLocaleString('ar-EG') + ' / ' + body.maxLength.toLocaleString('ar-EG');
+        }
+    }
+
+    function updateType() {
+        const type = form.querySelector('[name="content_type"]:checked')?.value || form.querySelector('[name="content_type"]')?.value || 'help_request';
+        cards.forEach((card) => card.classList.toggle('is-selected', Boolean(card.querySelector('input')?.checked)));
+        if (body) {
+            body.required = type !== 'work_showcase';
+            body.minLength = type === 'work_showcase' ? 0 : 10;
+            body.maxLength = type === 'work_showcase' ? 1000 : 10000;
+            updateCount();
+        }
+        if (publishButton) publishButton.textContent = type === 'work_showcase' ? 'حفظ في طاولتي' : 'نشر المنشور';
+    }
+
+    function syncFiles() {
+        const transfer = new DataTransfer();
+        files.forEach((file) => transfer.items.add(file));
+        picker.files = transfer.files;
+    }
+
+    function renderFiles() {
+        gallery.replaceChildren();
+        files.forEach((file, index) => {
+            const card = document.createElement('article');
+            card.className = 'post-composer__media-item';
+
+            const image = document.createElement('img');
+            image.alt = 'معاينة الصورة ' + (index + 1);
+            const previewUrl = URL.createObjectURL(file);
+            image.src = previewUrl;
+            image.onload = () => URL.revokeObjectURL(previewUrl);
+            image.onerror = () => URL.revokeObjectURL(previewUrl);
+
+            const footer = document.createElement('div');
+            footer.className = 'post-composer__media-actions';
+            const name = document.createElement('span');
+            name.textContent = file.name;
+            const controls = document.createElement('div');
+            controls.className = 'post-composer__media-controls';
+
+            const crop = document.createElement('button');
+            crop.type = 'button';
+            crop.className = 'post-composer__crop-trigger';
+            crop.textContent = 'قص الصورة';
+            crop.setAttribute('aria-label', 'قص الصورة ' + (index + 1));
+            crop.addEventListener('click', () => openCrop(index));
+
+            const remove = document.createElement('button');
+            remove.type = 'button';
+            remove.className = 'post-composer__remove-media';
+            remove.textContent = 'إزالة';
+            remove.setAttribute('aria-label', 'إزالة الصورة ' + (index + 1));
+            remove.addEventListener('click', () => {
+                files.splice(index, 1);
+                syncFiles();
+                renderFiles();
+            });
+
+            controls.append(crop, remove);
+            footer.append(name, controls);
+            card.append(image, footer);
+            gallery.append(card);
+        });
+    }
+
+    function drawCrop() {
+        const side = cropViewport.clientWidth;
+        if (!side || !cropImage.naturalWidth) return;
+        renderedWidth = cropImage.naturalWidth * baseScale * zoom;
+        const renderedHeight = cropImage.naturalHeight * baseScale * zoom;
+        const left = clamp((side - renderedWidth) / 2 + offsetX, side - renderedWidth, 0);
+        const top = clamp((side - renderedHeight) / 2 + offsetY, side - renderedHeight, 0);
+        offsetX = left - (side - renderedWidth) / 2;
+        offsetY = top - (side - renderedHeight) / 2;
+        cropImage.style.width = renderedWidth + 'px';
+        cropImage.style.height = renderedHeight + 'px';
+        cropImage.style.left = left + 'px';
+        cropImage.style.top = top + 'px';
+    }
+
+    function closeCrop() {
+        if (cropDialog.open) cropDialog.close();
+        if (cropUrl) URL.revokeObjectURL(cropUrl);
+        cropUrl = null;
+        activeIndex = -1;
+        pointer = null;
+    }
+
+    function openCrop(index) {
+        const file = files[index];
+        if (!file) return;
+        activeIndex = index;
+        if (cropUrl) URL.revokeObjectURL(cropUrl);
+        cropUrl = URL.createObjectURL(file);
+        cropStatus.textContent = 'اسحب الصورة داخل الإطار، ثم احفظ القص.';
+        cropZoom.value = '1';
+        cropImage.onload = () => {
+            if (!cropDialog.open) cropDialog.showModal();
+            requestAnimationFrame(() => {
+                const side = cropViewport.clientWidth;
+                baseScale = Math.max(side / cropImage.naturalWidth, side / cropImage.naturalHeight);
+                zoom = 1;
+                offsetX = 0;
+                offsetY = 0;
+                drawCrop();
+            });
+        };
+        cropImage.onerror = () => {
+            cropStatus.textContent = 'تعذر فتح الصورة. اختار صورة أخرى.';
+        };
+        cropImage.src = cropUrl;
+    }
+
+    function saveCrop() {
+        if (activeIndex < 0 || !files[activeIndex] || !cropImage.naturalWidth) return;
+        const side = cropViewport.clientWidth;
+        const left = Number.parseFloat(cropImage.style.left) || 0;
+        const top = Number.parseFloat(cropImage.style.top) || 0;
+        const scale = renderedWidth / cropImage.naturalWidth;
+        const sourceSide = side / scale;
+        const sx = clamp(-left / scale, 0, cropImage.naturalWidth - sourceSide);
+        const sy = clamp(-top / scale, 0, cropImage.naturalHeight - sourceSide);
+        if (!Number.isFinite(sourceSide) || sourceSide <= 0) {
+            cropStatus.textContent = 'تعذر قص الصورة. حاول مرة أخرى.';
+            return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width = 1200;
+        canvas.height = 1200;
+        const context = canvas.getContext('2d');
+        if (!context) {
+            cropStatus.textContent = 'المتصفح لا يدعم قص الصورة.';
+            return;
+        }
+        context.drawImage(cropImage, sx, sy, sourceSide, sourceSide, 0, 0, 1200, 1200);
+        cropSave.disabled = true;
+        canvas.toBlob((blob) => {
+            cropSave.disabled = false;
+            if (!blob) {
+                cropStatus.textContent = 'تعذر حفظ القص. حاول مرة أخرى.';
+                return;
+            }
+            const previous = files[activeIndex];
+            files[activeIndex] = new File([blob], previous.name.replace(/\.[^.]+$/, '') + '-cropped.jpg', {
+                type: 'image/jpeg',
+                lastModified: Date.now()
+            });
+            syncFiles();
+            renderFiles();
+            closeCrop();
+        }, 'image/jpeg', 0.92);
+    }
+
+    picker?.addEventListener('change', () => {
+        const incoming = [...picker.files];
+        if (files.length + incoming.length > 8) {
+            cropStatus.textContent = 'الحد الأقصى 8 صور للمنشور الواحد.';
+            syncFiles();
+            return;
+        }
+        if (incoming.some((file) => !['image/jpeg', 'image/png', 'image/webp', 'image/gif'].includes(file.type))) {
+            cropStatus.textContent = 'اختار صور JPG أو PNG أو WEBP أو GIF فقط.';
+            syncFiles();
+            return;
+        }
+        if (incoming.some((file) => file.size > 8 * 1024 * 1024)) {
+            cropStatus.textContent = 'حجم الصورة الواحدة يجب ألا يتجاوز 8 ميجابايت.';
+            syncFiles();
+            return;
+        }
+        files.push(...incoming);
+        syncFiles();
+        renderFiles();
+        if (cropStatus) cropStatus.textContent = '';
+    });
+
+    cards.forEach((card) => card.querySelector('input')?.addEventListener('change', updateType));
+    body?.addEventListener('input', updateCount);
+    cropZoom?.addEventListener('input', () => {
+        zoom = Number(cropZoom.value) || 1;
+        drawCrop();
+    });
+    cropViewport?.addEventListener('pointerdown', (event) => {
+        pointer = { id: event.pointerId, x: event.clientX, y: event.clientY, ox: offsetX, oy: offsetY };
+        cropViewport.setPointerCapture(event.pointerId);
+    });
+    cropViewport?.addEventListener('pointermove', (event) => {
+        if (!pointer || pointer.id !== event.pointerId) return;
+        offsetX = pointer.ox + event.clientX - pointer.x;
+        offsetY = pointer.oy + event.clientY - pointer.y;
+        drawCrop();
+    });
+    const stopPointer = () => { pointer = null; };
+    cropViewport?.addEventListener('pointerup', stopPointer);
+    cropViewport?.addEventListener('pointercancel', stopPointer);
+    cropBack?.addEventListener('click', closeCrop);
+    cropSave?.addEventListener('click', saveCrop);
+    cropDialog?.addEventListener('cancel', () => {
+        if (cropUrl) URL.revokeObjectURL(cropUrl);
+        cropUrl = null;
+        activeIndex = -1;
+    });
+
+    form.addEventListener('submit', (event) => {
+        const type = form.querySelector('[name="content_type"]:checked')?.value || form.querySelector('[name="content_type"]')?.value || 'help_request';
+        if (type === 'work_showcase' && files.length === 0) {
+            event.preventDefault();
+            picker?.focus();
+            return;
+        }
+        if (type !== 'work_showcase' && (!body || body.value.trim().length < 10)) {
+            event.preventDefault();
+            body?.focus();
+            return;
+        }
+        if (publishButton) {
+            publishButton.disabled = true;
+            publishButton.textContent = 'جارٍ الحفظ...';
+        }
+    });
+
+    updateType();
+    updateCount();
 })();
