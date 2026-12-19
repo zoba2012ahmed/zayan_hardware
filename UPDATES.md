@@ -1,3 +1,12 @@
+## 2026-12-19 — Prevent profile failure when issue_likes is missing
+- **Type:** Bug fix / Runtime compatibility
+- **Summary:** Public profile and workshop gallery reads now check whether the selected database contains the canonical `issue_likes` table before issuing like-related SQL. If it is absent, profiles, workshop images, comments and non-like statistics remain readable; like controls are suppressed with an explicit status note.
+- **Safety:** Like writes reject with a controlled domain error when the table is absent. No table is created, no data is changed, and no migration or backup is run by a web request.
+- **Files:** `app/models/Issue.php`, `app/views/profile/show.php`.
+- **Verification:** Source review only. PHP lint, database-backed regression tests, browser/runtime checks and CI have not been run. No local XAMPP database was accessed or changed.
+- **Git:** Branch `fix/profile-missing-issue-likes-20261219`; PR pending.
+- **Limitation:** This prevents the profile crash but does not recreate `issue_likes`; actual likes remain unavailable until the local schema is repaired separately.
+
 ## 2026-12-19 — Workshop image integration fixture correction
 - **Type:** Test fixture correction
 - **Root cause:** The workshop integration test previously wrote plain text to a .jpg file while declaring image/jpeg. ImageUploadPolicy correctly rejected it as image_invalid.
