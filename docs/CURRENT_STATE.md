@@ -2,7 +2,7 @@
 - Compact profile header with pencil shortcut to account/profile settings and three-dot owner menu.
 - Workshop portfolio remains separate; its + action preselects work_showcase in the composer.
 - Source review only; PHP/JS lint, browser runtime and CI remain pending.
-- Branch: feat/minimal-profile-workshop-entry-20261219; PR pending.
+- Branch: feat/minimal-profile-workshop-entry-20261219; PR #21 open: https://github.com/zoba2012ahmed/zayan_hardware/pull/21.
 
 ## 2026-12-19 — Create-post composer JavaScript loading fix
 - The authenticated app layout now includes the existing deferred `post-composer.js` module.
