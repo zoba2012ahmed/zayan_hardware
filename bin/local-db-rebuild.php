@@ -188,6 +188,13 @@ try {
         $check->execute([$db]);
         $actualTriggers = array_map('strval', $check->fetchAll(PDO::FETCH_COLUMN));
         $triggerCount = count($actualTriggers);
+
+        // MySQL's ORDER BY follows the database collation, which may order
+        // underscores differently from PHP's bytewise SORT_STRING ordering.
+        // Sort both inventories in PHP before comparing exact object-name sets.
+        sort($actualTables, SORT_STRING);
+        sort($actualTriggers, SORT_STRING);
+
         if ($expectedTables === [] || $expectedTriggers === [] || $actualTables !== $expectedTables || $actualTriggers !== $expectedTriggers) {
             $fail("Schema inventory mismatch: {$tableCount} tables / {$triggerCount} triggers; expected 36 / 29 and exact object names. Marker not updated.");
         }
