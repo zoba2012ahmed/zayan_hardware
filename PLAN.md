@@ -45,7 +45,7 @@
 - **Dependencies:** Existing profile ownership check and work_showcase composer.
 - **Affected Files:** app/views/profile/show.php, public/css/pages.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md.
 - **Test Results:** GitHub source contract checks passed for the owner/session guard, visible Arabic label, inline plus SVG, existing work_showcase destination, responsive/focus styles, and documentation records; GitHub PR diff reviewed. PHP lint, browser/mobile runtime, and CI not run.
-- **Commit/PR:** PR #29 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/29; head `92c8eedcf1c8f3b768d9a0899632940a58624a94`.
+- **Commit/PR:** PR #29 (draft/open): https://github.com/zoba2012ahmed/zayan_hardware/pull/29.
 - **Implementation Notes:** UI-only change; reuses the existing upload route and server-side enforcement. No database changes.
 
 ### PROFILE-HEADER-REFINEMENT-003 — Consolidate profile identity and device specialization
