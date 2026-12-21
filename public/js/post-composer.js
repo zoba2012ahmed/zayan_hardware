@@ -80,7 +80,18 @@
     }
 
     function addStep(value = '', focus = true) {
-        if (!stepsList || stepsList.querySelectorAll('[data-step-row]').length >= maxSteps) return;
+        if (!stepsList) return;
+        const existingRows = [...stepsList.querySelectorAll('[data-step-row]')];
+        const emptyInput = existingRows
+            .map((row) => row.querySelector('.post-composer__step-input'))
+            .find((field) => field && !field.value.trim());
+        if (emptyInput) {
+            emptyInput.setCustomValidity('اكتب الخطوة الحالية أولاً قبل إضافة خطوة جديدة.');
+            emptyInput.reportValidity();
+            emptyInput.focus();
+            return;
+        }
+        if (existingRows.length >= maxSteps) return;
         const row = document.createElement('div');
         row.className = 'post-composer__step-row';
         row.dataset.stepRow = '';
@@ -110,6 +121,8 @@
             row.remove();
             renumberSteps();
         });
+
+        input.addEventListener('input', () => input.setCustomValidity(''));
 
         input.addEventListener('keydown', (event) => {
             if (event.key !== 'Enter' || event.isComposing) return;
