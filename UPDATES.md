@@ -3,7 +3,7 @@
 - Styled «العطل» as a distinct subfield within the main details card, rather than blending its border/surface with the device-name field.
 - Removed the numeric kicker from «نوع المنشور» and positioned a standard right-pointing arrow at the right edge of the RTL page header.
 - Existing file input name, media data hooks, upload limits, crop/actions, CSRF and backend validation are preserved.
-- Focused source/syntax verification pending; browser/mobile rendering and upload persistence remain unverified.
+- Verification: 14/14 focused source assertions passed; JavaScript syntax compilation and CSS brace-balance checks passed. PHP lint, browser/mobile rendering and upload persistence remain unverified.
 
 ## 2026-12-21 — Full composer layout and alignment rebuild
 - Replaced the accumulated overlapping composer stylesheet with one organized RTL component system using the shared brand tokens.
