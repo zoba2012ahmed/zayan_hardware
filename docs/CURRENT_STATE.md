@@ -1,3 +1,8 @@
+## 2026-12-21 — Composer header and mobile type layout
+- The create-post heading is centered in the page header while the return arrow remains pinned to the right edge.
+- On screens <=520px, the two post-type options render side-by-side as compact horizontal cards with inline icons and labels, avoiding tall stacked full-width choices.
+- Desktop two-column behavior and native radio/keyboard selection remain unchanged. CSS/source checks are pending; local browser/mobile acceptance remains outstanding.
+
 ## 2026-12-21 — Composer palette and counter cleanup
 - Regular «تفاصيل المنشور» and its embedded «الصور» area no longer show numeric section badges; the duplicate detached regular photos block has been removed. Workshop retains a separate image-first media block without a visible section number.
 - All visible character counters and selected-image count text have been removed. Max-length constraints, image type/size/count checks and accessible validation/feedback remain.
