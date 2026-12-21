@@ -614,6 +614,19 @@
 
 This is the chronological record of meaningful project changes. New entries go **at the top**, newest first.
 
+### 2026-12-21 — Auto-integrate repair steps and enlarge image picker
+
+- **Type:** UI / Documentation
+- **Summary:** The repair-step editor now appears automatically beneath the fault description inside the same cream-colored field surface. The final step row carries a plus action to append the next step; earlier rows carry delete actions. The separate add-step control is removed. The image picker is a larger square plus tile directly below the «الصور» heading.
+- **Code areas:** `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`.
+- **Database:** None.
+- **Safety:** Existing `steps[]` request field, 30-step cap, 2,000-character per-step limit, image validation, upload ordering, and server-side authorization remain unchanged.
+- **Verification:** Source-level assertions and JavaScript syntax check pending; browser/mobile interaction and upload persistence have not been run.
+- **Documentation:** [Post composer](docs/post-composer-and-drafts.md) · [Current state](docs/CURRENT_STATE.md) · [Architecture map](docs/architecture-code-map.md).
+- **Status:** Implemented on feature branch; not merged or deployed.
+
+
+
 ## Rules for keeping this log useful
 
 - Record completed features, behavior changes, important bug fixes, schema changes, security changes, and meaningful infrastructure changes.
