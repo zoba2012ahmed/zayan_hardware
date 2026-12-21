@@ -1,3 +1,10 @@
+
+### Unified main field and concise text limits (2026-12-21)
+- The regular composer uses one main field wrapper for the device name, fault description, ordered steps and embedded photo/gallery area. These are visually separated subfields with a shared alignment, consistent width and responsive spacing.
+- Device name: maximum 100 characters. Fault description: 10–100 characters. Each optional repair step: maximum 100 characters (up to 30 steps). No character counters are displayed.
+- Client input limits are mirrored by server-side validation in `IssueController`; do not rely on browser maxlength alone.
+- The separate work_showcase caption remains optional and retains its 1000-character limit.
+
 ## 2026-12-19 reputation schema-drift compatibility handoff
 - Branch: `fix/profile-reputation-schema-drift-20261219`, based on the profile compatibility branch.
 - `Issue::profileCommunityStats()` checks the selected database for `reputation_events.score_delta` before querying it. If absent, reputation is returned as unavailable (not a fabricated zero); moderator violation writes reject with a controlled domain error.
