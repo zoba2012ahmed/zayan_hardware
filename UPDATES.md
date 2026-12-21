@@ -1,3 +1,9 @@
+## 2026-12-21 — Composer field palette and counter cleanup
+- Removed the «02» badge from «تفاصيل المنشور» and removed the detached regular photos section carrying «04»; regular photos remain embedded under details as one gallery area.
+- Removed description and repair-step character counters, workshop caption counter, and selected-image count text. Input max lengths, eight-image cap, and validation feedback remain enforced.
+- Harmonized card and field surfaces with the shared cream/ivory/white tokens, green labels and selected/focus states; refined step and gallery controls.
+- Focused source and syntax verification pending; browser/mobile rendering and real upload persistence remain unverified.
+
 ## 2026-12-21 — Details field and embedded media refinement
 - Moved the regular composer image picker, live upload status, and image preview grid inside «تفاصيل المنشور», below the fault and repair steps. The workshop upload remains image-first in its own section.
 - Styled «العطل» as a distinct subfield within the main details card, rather than blending its border/surface with the device-name field.
