@@ -353,3 +353,19 @@
 .content-create-head .issue-back:hover,.content-create-head .issue-back:focus-visible{background:#e5efe2;outline:2px solid rgba(16,80,35,.2);outline-offset:2px}
 .post-composer__publish-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
 .post-composer__publish-button svg{width:1.2rem;height:1.2rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+
+
+/* Single main composer field: device name and fault share one numbered surface. */
+.post-composer__main-field{display:grid;gap:.75rem}
+.post-composer__main-field>.post-composer__fault-editor{gap:0}
+.post-composer__device-field{padding:.85rem .9rem .75rem}
+.post-composer__device-field .field__label,.post-composer__description-field .field__label{display:block;margin:0 0 .35rem;color:var(--color-text);font-size:.84rem;font-weight:800}
+.post-composer__device-field .field__input{min-height:2.9rem;background:#fff!important}
+.post-composer__main-divider{height:1px;margin-inline:.85rem;background:#e8e5dc}
+.post-composer__description-field{padding-inline:.1rem}
+.post-composer__description-field .post-composer__details{padding-top:.55rem}
+.post-composer__attachments{margin-top:-.2rem}
+@media(max-width:600px){
+ .post-composer__device-field{padding:.75rem .7rem .65rem}
+ .post-composer__main-field{gap:.65rem}
+}
