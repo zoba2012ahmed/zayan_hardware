@@ -4,7 +4,7 @@
 - Section 03 is «العطل» with an auto-growing body field; the separate details label and always-visible steps textarea are removed.
 - The green «الخطوات» control adds optional individual inputs; Enter creates the next step. Values use the existing steps[] request contract and controller bounds.
 - Regular photo section is «الصور» with a plus-only image picker tile. Existing image preview/crop/remove and upload limits are preserved.
-- Source changes and documentation are committed on feat/post-composer-reference-layout-20261221. PHP/JS lint, browser/mobile interaction, upload persistence, CI, and local XAMPP acceptance remain unverified. No route, controller, schema, or database change.
+- Source changes and documentation are committed on feat/post-composer-reference-layout-20261221; 15 focused source assertions passed. PHP/JS lint, browser/mobile interaction, upload persistence, CI, and local XAMPP acceptance remain unverified. No route, controller, schema, or database change.
 
 ## 2026-12-21 — Reference-matched post composer layout
 - New feature branch: feat/post-composer-reference-layout-20261221, based on PR #32 head f00ed0b7ae3502d8e8ef3a1e711940e8ab729eb8.
