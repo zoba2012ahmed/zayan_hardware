@@ -242,3 +242,50 @@
 .post-composer__media-open{position:relative;display:block;width:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;text-align:inherit}
 .post-composer__media-open:focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
 .post-composer__primary-badge{z-index:1}
+
+
+/* Final composer polish: remove pre-publish helper copy, soften CTA, and use calm green focus. */
+.post-composer__device-field .field__input,
+.post-composer__description-field .field__input,
+.post-composer__step-input,
+.post-composer__workshop-caption .field__input{
+ background:var(--color-bg);
+ border-color:var(--color-border);
+ transition:border-color .16s ease,box-shadow .16s ease,background-color .16s ease;
+}
+.post-composer__device-field .field__input:focus,
+.post-composer__description-field .field__input:focus,
+.post-composer__step-input:focus,
+.post-composer__workshop-caption .field__input:focus{
+ background:var(--color-bg);
+ border-color:var(--color-primary-border);
+ outline:0;
+ box-shadow:0 0 0 2px var(--color-primary-soft);
+}
+.post-composer__device-field:focus-within,
+.post-composer__description-field:focus-within,
+.post-composer__workshop-caption .field:focus-within{
+ border-color:var(--color-primary-border);
+}
+.post-composer__publish-button.btn--primary{
+ background:var(--color-cta-soft);
+ border-color:var(--color-cta-soft);
+ color:var(--color-cta-text);
+ box-shadow:none;
+}
+.post-composer__publish-button.btn--primary:hover:not(:disabled){
+ background:#f6dfd2;
+ border-color:#f0d3c3;
+ color:var(--color-cta-text);
+}
+.post-composer__publish-button svg{
+ width:1.55rem;height:1.55rem;flex:0 0 1.55rem;
+ stroke-width:2;
+}
+@media(max-width:760px){
+ .post-composer__publish-button{
+  min-height:3.65rem;gap:.7rem;padding:.8rem 1.25rem;
+  font-size:1rem;
+ }
+ .post-composer__publish-button svg{width:1.65rem;height:1.65rem;flex-basis:1.65rem}
+}
