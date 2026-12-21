@@ -1,3 +1,10 @@
+## 2026-12-21 — Details field and embedded media refinement
+- Moved the regular composer image picker, live upload status, and image preview grid inside «تفاصيل المنشور», below the fault and repair steps. The workshop upload remains image-first in its own section.
+- Styled «العطل» as a distinct subfield within the main details card, rather than blending its border/surface with the device-name field.
+- Removed the numeric kicker from «نوع المنشور» and positioned a standard right-pointing arrow at the right edge of the RTL page header.
+- Existing file input name, media data hooks, upload limits, crop/actions, CSRF and backend validation are preserved.
+- Focused source/syntax verification pending; browser/mobile rendering and upload persistence remain unverified.
+
 ## 2026-12-21 — Full composer layout and alignment rebuild
 - Replaced the accumulated overlapping composer stylesheet with one organized RTL component system using the shared brand tokens.
 - Standardized the centered page/header/form width, section padding and heading alignment, equal type cards, unified name/fault/steps editor, consistent control heights, and predictable vertical spacing.
