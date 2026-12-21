@@ -1,3 +1,9 @@
+## 2026-12-21 — Publish and field visual refinement
+- Removed the pre-publish helper sentence from the submit row.
+- Publish icon/button are larger and aligned for mobile touch use; orange action surface is softened.
+- Editable inputs use the same cream background as the help-request card/page and show a subtle green focus stroke/ring.
+- Browser/mobile visual acceptance remains pending.
+
 ## 2026-12-21 — Multi-image picker and primary-image behavior
 - Clicking the «الصور» heading opens the multiple-file picker; the square gallery icon remains available as an additional trigger.
 - The first selected image is primary by default. Each thumbnail opens actions for preview, crop, delete and set as primary. Choosing a new primary moves it to the first upload position; removing the primary promotes the next image automatically.
