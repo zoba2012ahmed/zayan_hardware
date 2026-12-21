@@ -35,15 +35,13 @@
 .post-composer__steps-list{display:grid;gap:.6rem;padding:0 1rem .85rem}
 .post-composer__step-row{display:grid;grid-template-columns:2rem minmax(0,1fr) 2.5rem;align-items:center;gap:.6rem;min-width:0}
 .post-composer__step-number{display:grid;place-items:center;width:1.9rem;height:1.9rem;border-radius:50%;background:var(--color-primary-soft);color:var(--color-primary);font-size:.8rem;font-weight:850}
-.post-composer__step-field{display:grid;gap:.2rem;min-width:0}
+.post-composer__step-field{display:grid;gap:0;min-width:0}
 .post-composer__step-input{width:100%;min-width:0;min-height:2.9rem;padding:.65rem .8rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-surface);color:var(--color-ink);font:inherit;font-size:.88rem}
 .post-composer__step-input:focus{border-color:var(--color-primary);outline:2px solid var(--color-primary-soft);outline-offset:1px}
-.post-composer__step-count{justify-self:start;color:var(--color-muted);font-size:.7rem;line-height:1.4}
 .post-composer__step-action{display:grid;place-items:center;width:2.35rem;height:2.35rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-surface);color:var(--color-muted);font:inherit;font-size:1.25rem;font-weight:700;cursor:pointer}
 .post-composer__step-action.is-add{border-color:var(--color-primary);background:var(--color-primary-soft);color:var(--color-primary)}
 .post-composer__step-action:hover{border-color:var(--color-primary);color:var(--color-primary)}
 .post-composer__fault-tools{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.65rem 1rem;border-top:1px solid var(--color-border);background:rgba(255,255,255,.35)}
-.post-composer__fault-count,.post-composer__writing-footer [data-description-count]{color:var(--color-muted);font-size:.75rem;font-weight:650;font-variant-numeric:tabular-nums}
 .post-composer__gallery-trigger{position:relative;display:grid;place-items:center;width:2.45rem;height:2.45rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-surface);color:var(--color-primary);cursor:pointer;transition:background .18s,border-color .18s}
 .post-composer__gallery-trigger:hover{border-color:var(--color-primary);background:var(--color-primary-soft)}
 .post-composer__gallery-trigger svg{width:1.25rem;height:1.25rem;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
@@ -73,7 +71,7 @@
 .post-composer__workshop-caption .field{display:grid;gap:.45rem}
 .post-composer__workshop-caption .field__label{font-size:.86rem;font-weight:800}
 .post-composer__workshop-caption .field__input{width:100%;min-height:7rem;padding:.85rem;border:1px solid var(--color-border);border-radius:.75rem;background:var(--color-field);font:inherit;line-height:1.8}
-.post-composer__writing-footer{display:flex;align-items:center;justify-content:space-between;gap:.75rem;flex-wrap:wrap}
+.post-composer__writing-footer{display:flex;align-items:center;justify-content:flex-start;gap:.75rem;flex-wrap:wrap}
 .post-composer__media-menu,.post-composer__media-preview,.post-composer__crop-dialog{max-width:calc(100vw - 2rem);border:1px solid var(--color-border);border-radius:1.1rem;background:var(--color-surface);color:var(--color-ink);box-shadow:0 1.5rem 5rem rgba(0,0,0,.22)}
 .post-composer__media-menu{width:min(28rem,calc(100vw - 2rem));padding:0}
 .post-composer__media-menu::backdrop,.post-composer__media-preview::backdrop,.post-composer__crop-dialog::backdrop{background:rgba(12,20,14,.62);backdrop-filter:blur(3px)}
@@ -145,3 +143,28 @@
  .post-composer__embedded-media{padding-top:.8rem}
  .post-composer__main-field .post-composer__device-field,.post-composer__main-field .post-composer__description-field{padding:.75rem}
 }
+
+
+/* Owner refinement: calm field hierarchy, consistent brand surfaces, no visible counters. */
+.post-composer__types-section,.post-composer__main-field,.post-composer__attachments,.post-composer__workshop-caption{border-color:var(--color-border);background:var(--color-surface);box-shadow:0 1px 2px rgba(51,60,55,.035)}
+.post-composer__main-field>.post-composer__section-heading h2,.post-composer__media-heading h2,.post-composer__workshop-caption .post-composer__section-heading h2{color:var(--color-primary)}
+.post-composer__main-field>.post-composer__fault-editor{gap:.7rem;overflow:visible;border:0;background:transparent}
+.post-composer__main-field .post-composer__device-field,.post-composer__main-field .post-composer__description-field{padding:.9rem 1rem;border:1px solid var(--color-border);border-radius:.85rem;background:var(--color-field)}
+.post-composer__main-field .post-composer__device-field .field__input,.post-composer__main-field .post-composer__description-field .field__input,.post-composer__main-field .post-composer__step-input{border-color:var(--color-border);background:var(--color-surface)}
+.post-composer__main-field .post-composer__device-field .field__label,.post-composer__main-field .post-composer__description-field .field__label{color:var(--color-primary)}
+.post-composer__main-field .post-composer__main-divider{display:none}
+.post-composer__main-field .post-composer__steps-list{padding:.1rem 0}
+.post-composer__main-field .post-composer__step-action{border-color:var(--color-primary-border);background:var(--color-primary-soft);color:var(--color-primary)}
+.post-composer__main-field .post-composer__step-action.is-add{border-color:var(--color-primary);background:var(--color-primary);color:#fff}
+.post-composer__main-field .post-composer__fault-tools{display:none}
+.post-composer__embedded-media{gap:.7rem;margin:0;padding:1rem 0 0;border:0;border-top:1px solid var(--color-border);border-radius:0;background:transparent}
+.post-composer__embedded-media .post-composer__media-heading>div{display:flex;align-items:center;gap:.6rem}
+.post-composer__embedded-media .post-composer__media-heading h3{margin:0;color:var(--color-primary);font-size:.95rem;font-weight:850}
+.post-composer__embedded-media .post-composer__media-status{min-height:0}
+.post-composer__embedded-media .post-composer__media-grid:empty{display:none}
+.post-composer__embedded-media .post-composer__media-grid:not(:empty){margin-top:.1rem}
+.post-composer__gallery-trigger{border-color:var(--color-primary-border);background:var(--color-primary-soft)}
+.post-composer__gallery-trigger:hover{background:var(--color-success-soft)}
+.post-composer__upload-zone{background:var(--color-primary-soft)}
+.post-composer__media-item{background:var(--color-surface)}
+@media(max-width:760px){.post-composer__embedded-media{padding-top:.8rem}.post-composer__main-field .post-composer__device-field,.post-composer__main-field .post-composer__description-field{padding:.75rem}}
