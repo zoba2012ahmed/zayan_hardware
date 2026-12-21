@@ -46,7 +46,7 @@
 - **Acceptance Criteria:** Every page using the shared app header shows a restrained black shadow and faint neutral bottom edge; create-post uses the same treatment with no green page-specific override; header content, menus, stacking, RTL and mobile layout remain unchanged.
 - **Dependencies:** Shared authenticated app shell and component stylesheet.
 - **Affected Files:** public/css/components.css, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md, AI_CONTEXT.md.
-- **Test Results:** Focused source assertions and CSS brace-balance are being run; browser/mobile visual verification remains pending.
+- **Test Results:** 10/10 focused source assertions passed: global header rule, neutral divider, removal of composer-only override, shared treatment reference, PLAN/UPDATES/CURRENT_STATE/UI-UX/AI handoff documentation, and CSS brace balance. Browser/mobile visual verification remains pending.
 - **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; no PR created; not merged.
 - **Implementation Notes:** One global .app > .app-header rule in components.css applies the same restrained rgba(0,0,0,.085) shadow on all pages; removed the previous composer-only green treatment.
 
