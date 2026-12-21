@@ -3,16 +3,15 @@ $initialContentType = $initialContentType ?? 'help_request';
 $isWorkshopUpload = $initialContentType === 'work_showcase';
 ?>
 <div class="page-head content-create-head">
-    <a class="issue-back" href="<?= $e($baseUrl) ?><?= $isWorkshopUpload ? '/profile/' . rawurlencode((string) ($currentUser['username'] ?? '')) . '#workshop' : '/feed' ?>">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6M9 12h12"/></svg>
-        <?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>
-    </a>
     <div class="content-create-head__copy">
         <h1 class="page-head__title"><?= $isWorkshopUpload ? 'إضافة عمل إلى طاولتي' : 'إنشاء منشور' ?></h1>
         <?php if ($isWorkshopUpload) : ?>
         <p class="muted">ارفع صور العمل، وأضف وصفًا مختصرًا إذا أردت.</p>
         <?php endif; ?>
     </div>
+    <a class="issue-back" href="<?= $e($baseUrl) ?><?= $isWorkshopUpload ? '/profile/' . rawurlencode((string) ($currentUser['username'] ?? '')) . '#workshop' : '/feed' ?>" aria-label="<?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>" title="<?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>">
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5 10 14M18 13v5H5V6h5"/></svg>
+    </a>
 </div>
 <div class="container content-create">
 <form method="post" action="<?= $e($baseUrl) ?>/issues/create<?= $isWorkshopUpload ? '?type=work_showcase' : '' ?>" enctype="multipart/form-data" class="card issue-form post-composer" data-post-composer>
@@ -120,7 +119,10 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 </dialog>
 <div class="post-composer__submit-row">
     <span class="muted"><?= $isWorkshopUpload ? 'ستظهر الصور في طاولتك على ملفك الشخصي.' : 'راجع المحتوى والمرفقات قبل النشر.' ?></span>
-    <button type="submit" class="btn btn--primary" data-publish-button><?= $isWorkshopUpload ? 'حفظ في طاولتي' : 'نشر المنشور' ?></button>
+    <button type="submit" class="btn btn--primary post-composer__publish-button" data-publish-button>
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
+        <span data-publish-label><?= $isWorkshopUpload ? 'حفظ في طاولتي' : 'نشر' ?></span>
+    </button>
 </div>
 </form>
 </div>
