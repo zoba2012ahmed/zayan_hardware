@@ -4,7 +4,7 @@
 - Renamed the regular body section to «العطل», removed the redundant details label and permanently visible steps textarea, and made the body textarea auto-grow as text is entered.
 - Added a green «الخطوات» action that creates optional individual step fields; pressing Enter in a step creates the next field. Inputs submit through the existing steps[] controller contract (maximum 30 steps, 2000 characters each).
 - Changed the regular photo picker to a compact plus-only tile and renamed its section to «الصور». Existing image-only acceptance, preview/crop/remove, and eight-image cap remain.
-- Database/routes/controllers are unchanged. Source checks are pending; PHP/JS lint, browser/mobile interaction, upload persistence, CI, and local XAMPP acceptance have not been run.
+- Database/routes/controllers are unchanged. Fifteen focused source assertions passed. PHP/JS lint, browser/mobile interaction, upload persistence, CI, and local XAMPP acceptance have not been run.
 - Branch: feat/post-composer-reference-layout-20261221; not merged or deployed.
 
 ## 2026-12-21 — Match the post composer to the supplied four-section reference
