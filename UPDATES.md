@@ -1,3 +1,11 @@
+## 2026-12-21 — Full composer layout and alignment rebuild
+- Replaced the accumulated overlapping composer stylesheet with one organized RTL component system using the shared brand tokens.
+- Standardized the centered page/header/form width, section padding and heading alignment, equal type cards, unified name/fault/steps editor, consistent control heights, and predictable vertical spacing.
+- Rebuilt the responsive image grid (four columns on wide layouts, three on medium, two on narrow screens), aligned the publish action, and restyled the media action/preview/crop dialogs.
+- Corrected malformed nested description-label markup while preserving form names, JavaScript hooks, upload controls, CSRF and server-side validation contracts.
+- Source and syntax verification is pending; browser/mobile rendering and actual upload persistence remain unverified.
+- Branch: feat/post-composer-reference-layout-20261221; not merged or deployed.
+
 ## 2026-12-21 — Simplify composer heading and integrate repair steps
 - Removed the «مشاركة فنية» eyebrow and the explanatory sentence under «إنشاء منشور» from the regular composer header; the main heading now uses the brand green. The separate «طاولتي» upload retains its own explanatory sentence.
 - Integrated the simple plus «إضافة خطوة» control and character count into the same bordered editor as the «العطل» textarea, so the description and optional steps read as one unit.
