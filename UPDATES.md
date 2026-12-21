@@ -1,3 +1,11 @@
+## 2026-12-21 — Compact image picker and per-image actions
+- Moved the image-add plus control beside the «الصور» heading and reduced it to a compact square button.
+- Clicking a selected image opens an action sheet with «معاينة»، «قص الصورة»، «حذف الصورة»، and «تعيين كأساسية».
+- Full preview opens in its own dialog; crop reuses the existing crop editor; delete removes the selected pending upload.
+- Setting a primary image moves it to the first upload position and marks it «أساسية». The existing upload pipeline persists attachments in validated upload order; no schema/controller change was introduced.
+- Existing eight-image limit and client/server MIME, size, dimension checks remain. Focused source checks are pending; PHP/JS lint and browser/mobile upload runtime are not yet run.
+- Branch: feat/post-composer-reference-layout-20261221; not merged or deployed.
+
 ## 2026-12-21 — Place and number optional repair steps
 - Moved the «الخطوات» action from the fault heading to directly below the fault description field.
 - Clicking the action creates a compact step input below the button. Every step displays a visible sequential number in a green circular marker.
