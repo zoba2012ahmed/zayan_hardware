@@ -120,3 +120,28 @@
  .post-composer__crop-viewport{width:min(100%,calc(100vw - 2rem))}
 }
 @media(prefers-reduced-motion:reduce){.post-composer *,.content-create-head .issue-back{transition:none!important}}
+
+
+/* Owner refinement: right-edge return arrow, independent fault field, embedded media. */
+.content-create-head .issue-back{order:-1}
+.content-create-head .issue-back svg{transform:none}
+.post-composer__types-section>.post-composer__section-heading .post-composer__step-kicker{display:none}
+.post-composer__main-field{gap:.85rem}
+.post-composer__main-field>.post-composer__fault-editor{overflow:visible;gap:.7rem;border:0;background:transparent}
+.post-composer__main-field .post-composer__device-field{padding:.85rem 1rem;border:1px solid var(--color-border);border-radius:.85rem;background:var(--color-field)}
+.post-composer__main-field .post-composer__description-field{padding:.9rem 1rem;border:1px solid var(--color-border);border-radius:.85rem;background:var(--color-field)}
+.post-composer__main-field .post-composer__main-divider{display:none}
+.post-composer__main-field .post-composer__description-field .post-composer__details{background:var(--color-surface)}
+.post-composer__main-field .post-composer__steps-list{padding:.1rem 0 .25rem}
+.post-composer__main-field .post-composer__fault-tools{padding:.65rem .1rem 0;border-top:1px solid var(--color-border);background:transparent}
+.post-composer__embedded-media{gap:.7rem;margin:0;padding:1rem 0 0;border:0;border-top:1px solid var(--color-border);border-radius:0;background:transparent}
+.post-composer__embedded-media .post-composer__media-heading{align-items:center}
+.post-composer__embedded-media .post-composer__media-heading>div{display:flex;align-items:center;gap:.6rem}
+.post-composer__embedded-media .post-composer__media-heading h3{margin:0;color:var(--color-ink);font-size:.92rem;font-weight:850}
+.post-composer__embedded-media .post-composer__media-status{min-height:0}
+.post-composer__embedded-media .post-composer__media-grid:empty{display:none}
+.post-composer__embedded-media .post-composer__media-grid:not(:empty){margin-top:.1rem}
+@media(max-width:760px){
+ .post-composer__embedded-media{padding-top:.8rem}
+ .post-composer__main-field .post-composer__device-field,.post-composer__main-field .post-composer__description-field{padding:.75rem}
+}
