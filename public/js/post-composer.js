@@ -27,6 +27,7 @@
     const cropBack = form.querySelector('[data-crop-back]');
     const cropSave = form.querySelector('[data-crop-save]');
     const publishButton = form.querySelector('[data-publish-button]');
+    const publishLabel = form.querySelector('[data-publish-label]');
     const stepsList = form.querySelector('[data-steps-list]');
     const maxSteps = 30;
     let files = [];
@@ -158,7 +159,7 @@
             body.maxLength = type === 'work_showcase' ? 1000 : 10000;
             updateCount();
         }
-        if (publishButton) publishButton.textContent = type === 'work_showcase' ? 'حفظ في طاولتي' : 'نشر المنشور';
+        if (publishLabel) publishLabel.textContent = type === 'work_showcase' ? 'حفظ في طاولتي' : 'نشر';
     }
 
     function syncFiles() {
@@ -447,7 +448,7 @@
         }
         if (publishButton) {
             publishButton.disabled = true;
-            publishButton.textContent = 'جارٍ الحفظ...';
+            if (publishLabel) publishLabel.textContent = 'جارٍ النشر...';
         }
     });
 
