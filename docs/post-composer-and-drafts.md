@@ -7,7 +7,7 @@
 - The optional device/component field is labeled by the section heading «اسم اللي شغال عليه» and uses the placeholder «مثال: iPhone 12 أو معالج Qualcomm».
 - The regular composer header displays only «إنشاء منشور» in brand green; the «مشاركة فنية» eyebrow and explanatory subtitle below it are removed. The main body section is titled «العطل». Its textarea grows vertically as the member types; no redundant «التفاصيل» field label is displayed.
 - The first optional step input appears automatically directly below the fault textarea inside the same cream-colored editor surface. There is no separate steps icon or add-step button: the last step row has a plus action to append another row, while earlier rows have a delete action. Enter also creates the next numbered input only after all existing steps contain text; the plus action follows the same rule and focuses the first empty step with a validation message. Deleting a row renumbers the rest. Each step remains a separate steps[] input. The existing controller accepts up to 30 steps, each up to 100 characters. The device name and regular fault description are also limited to 100 characters; the fault description must contain at least 10 characters. No character counters are displayed.
-- The regular media area is titled «الصور» and has a larger square plus-only picker directly below the heading. Clicking a selected image opens actions for «معاينة»، «قص الصورة»، «حذف الصورة»، and «تعيين كأساسية». Full preview uses a separate dialog; crop uses the existing crop editor; delete removes the pending file; setting primary moves the image to first upload position and marks it «أساسية». The validated upload order is retained by the attachment write path. Only image MIME types are accepted; the eight-image cap and server-side MIME/size/dimension validation remain.
+- The regular media area is titled «الصور»; clicking the heading or the square gallery icon opens the multiple-file picker. The first selected image is automatically marked «أساسية». Clicking any selected image opens actions for «معاينة»، «قص الصورة»، «حذف الصورة»، and «تعيين كأساسية». Full preview uses a separate dialog; crop uses the existing crop editor; delete removes the pending file; setting primary moves the image to first upload position and marks it «أساسية». If the primary image is deleted, the next image becomes primary automatically. The validated upload order is retained by the attachment write path. Only image MIME types are accepted; the eight-image cap and server-side MIME/size/dimension validation remain.
 - The dedicated work_showcase / «طاولتي» flow retains its own image-first upload and optional caption UI.
 
 - Single-screen Arabic RTL composer; no wizard.
@@ -26,6 +26,13 @@
 - Device name: maximum 100 characters. Fault description: 10–100 characters. Each optional repair step: maximum 100 characters (up to 30 steps). No character counters are displayed.
 - Client input limits are mirrored by server-side validation in `IssueController`; do not rely on browser maxlength alone.
 - The separate work_showcase caption remains optional and retains its 1000-character limit.
+
+
+### Multi-image selection and primary image (2026-12-21)
+- Clicking the media heading («الصور» in the regular composer or «صور العمل» in the workshop flow) and the gallery icon both open the same `multiple` file picker.
+- The first selected image is the default primary image and is visibly marked «أساسية». Every image thumbnail opens the per-image action dialog: preview, crop, delete, or set as primary.
+- Setting a new primary image moves it to index 0 in the upload FileList. Deleting index 0 naturally promotes the next selected image. Existing maximum of eight images and MIME/size/server validation remain unchanged.
+- The browser picker may allow selecting several images in one operation; adding more later appends them while retaining the current primary unless the user explicitly changes it.
 
 ## Draft retirement
 - Draft and wizard HTTP routes are not registered.
