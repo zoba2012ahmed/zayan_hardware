@@ -159,3 +159,55 @@
  .post-composer__quick-nav a{min-height:2.7rem;padding:.4rem .25rem;font-size:.78rem}
  .post-composer__upload-zone{min-height:8rem;padding:1rem}
 }
+
+
+/* Reference-matched four-section composer layout (2026-12-21). */
+.content-create{padding:1rem 1rem 2.5rem}
+.content-create-head{max-width:46rem;margin-inline:auto;padding-block:.5rem 1rem;text-align:center;justify-items:center}
+.content-create-head .issue-back{justify-self:start;align-self:start}
+.content-create-head__copy{width:100%;display:grid;justify-items:center;gap:.35rem}
+.content-create-head__eyebrow{color:var(--color-primary);font-size:.78rem;font-weight:800;letter-spacing:.02em}
+.content-create-head .page-head__title{margin:0;font-size:clamp(1.45rem,4vw,1.9rem);font-weight:850}
+.content-create-head .muted{max-width:34rem;margin:0;font-size:.88rem;line-height:1.7}
+.post-composer{width:min(100%,46rem);gap:1rem;padding:clamp(1rem,3.2vw,1.5rem);border:1px solid #e9e5d9;border-radius:1.2rem;background:#fffefa;box-shadow:0 5px 22px rgba(39,52,34,.045)}
+.post-composer__section{min-width:0;padding:1rem;border:1px solid #eeeae0;border-radius:1rem;background:#fffefa}
+.post-composer__section-heading{margin-bottom:.15rem}
+.post-composer__section-heading h2{font-size:1rem;font-weight:850;color:var(--color-text)}
+.post-composer__step-kicker{width:1.85rem;height:1.85rem;border-radius:.55rem;background:#edf3e9;color:#105023;font-size:.72rem}
+.post-composer__types-section{display:grid;gap:.8rem;padding:1rem;border:1px solid #eeeae0;border-radius:1rem;background:#fffefa}
+.post-composer__types{grid-template-columns:repeat(2,minmax(0,1fr));gap:.65rem}
+.post-composer__type{min-height:4.6rem;padding:.75rem;border:1px solid #e8e5dc;border-radius:.85rem;background:#fff}
+.post-composer__type.is-selected{border:1.5px solid #105023;background:#f1f6ef;box-shadow:none}
+.post-composer__type strong{font-size:.9rem;font-weight:800}
+.post-composer__type small{font-size:.74rem;line-height:1.5}
+.post-composer__type-icon{width:2.35rem;height:2.35rem;border-radius:.7rem;background:#edf3e9;color:#105023}
+.post-composer__section .field{display:grid;gap:.45rem;min-width:0}
+.post-composer__section .field__label{font-size:.86rem;font-weight:750;color:var(--color-text)}
+.post-composer__section .field__input{width:100%;min-width:0;border:1px solid #e8e5dc;border-radius:.75rem;background:#faf8f1;color:var(--color-text);padding:.85rem .95rem;font:inherit;font-size:.9rem}
+.post-composer__section .field__input:focus{border-color:#105023;outline:2px solid rgba(16,80,35,.12);outline-offset:1px}
+.post-composer__device .field__input{min-height:3.15rem}
+.post-composer__details{min-height:9.5rem;padding:1rem;line-height:1.85}
+.post-composer__writing-footer{justify-content:flex-end;gap:.5rem;font-size:.75rem}
+.post-composer__details-steps{gap:.85rem}
+.post-composer__steps-group{display:grid;gap:.35rem;padding-top:.8rem;border-top:1px solid #efede5}
+.post-composer__steps-input{min-height:7rem;resize:vertical;line-height:1.8}
+.post-composer__steps-group .field__hint{margin:0;font-size:.76rem;line-height:1.65}
+.post-composer__attachments{gap:.75rem;padding-top:1rem;border-top:0}
+.post-composer__upload-zone{min-height:8rem;border:1.5px dashed #cbd7c8;border-radius:.9rem;background:#f7f9f4;color:#105023}
+.post-composer__media-grid{grid-template-columns:repeat(3,minmax(0,1fr));gap:.6rem}
+.post-composer__media-item{padding:.35rem;border-radius:.75rem;background:#fff}
+.post-composer__submit-row{gap:.75rem;padding-top:.9rem;border-top:1px solid #eeeae0}
+.post-composer__submit-row .btn{min-height:3.15rem;border-radius:.8rem;font-weight:800}
+@media(max-width:600px){
+ .content-create{padding-inline:.75rem}
+ .content-create-head{padding-block:.25rem .65rem}
+ .post-composer{gap:.75rem;padding:.75rem;border-radius:1rem}
+ .post-composer__section,.post-composer__types-section{padding:.8rem;border-radius:.85rem}
+ .post-composer__types{grid-template-columns:repeat(2,minmax(0,1fr));gap:.5rem}
+ .post-composer__type{min-height:4.25rem;gap:.45rem;padding:.6rem}
+ .post-composer__type-icon{width:2rem;height:2rem;flex-basis:2rem}
+ .post-composer__type small{display:none}
+ .post-composer__details{min-height:8.5rem}
+ .post-composer__steps-input{min-height:6.5rem}
+ .post-composer__media-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
