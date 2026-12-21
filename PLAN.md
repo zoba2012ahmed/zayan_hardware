@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-FIELD-PALETTE-COUNTERS-002 — Refine field palette and remove numbering/counters
+- **ID:** COMPOSER-FIELD-PALETTE-COUNTERS-002
+- **Title:** Harmonize composer field colors and remove visible section/counter clutter
+- **Description:** Remove the regular details section number and detached regular photos section (including its 04 label); keep the embedded photos group under details. Remove description and step character counters, workshop caption counter, and selected-image count text while retaining validation feedback and upload limits. Harmonize field/card surfaces and green accents with the brand tokens.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Regular details and photos have no numeric section badges; only one regular media section exists and remains inside details; no visible character/image count counters remain; image validation errors and primary-image feedback remain; workshop remains image-first with its own media section and no character counter; fields use consistent token-based cream/ivory/white surfaces, green labels and focus states; existing form names, upload hooks, limits, CSRF and server validation are unchanged.
+- **Dependencies:** Embedded media composer refinement.
+- **Affected Files:** app/views/issues/create.php, public/css/post-composer.css, public/js/post-composer.js, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
+- **Test Results:** Pending focused source assertions and JavaScript/CSS syntax checks; browser/mobile and real upload persistence remain pending.
+- **Commit/PR:** feat/post-composer-reference-layout-20261221; no PR created; not merged.
+- **Implementation Notes:** Keep max-length attributes and server-side upload limits; remove display-only counters, not validation or limits.
+
+
 ### COMPOSER-DETAILS-MEDIA-REFINEMENT-001 — Refine details hierarchy and embed media
 - **ID:** COMPOSER-DETAILS-MEDIA-REFINEMENT-001
 - **Title:** Place media inside post details and refine right-side navigation and type heading
