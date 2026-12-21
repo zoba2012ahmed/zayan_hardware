@@ -1,3 +1,9 @@
+## 2026-12-21 — Green separation between site header and composer
+- Added a composer-scoped separator beneath the shared site header: a subtle workshop-green border and a soft green shadow to distinguish the header from the page without changing other screens.
+- Uses the existing green border token and a restrained green shadow; RTL and mobile layout remain unaffected.
+- Verification: focused source assertions and CSS brace-balance passed; browser visual confirmation remains pending.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Clean publish footer and softer field interaction colors
 - Removed the helper sentence beside the publish action («راجع المحتوى والمرفقات قبل النشر» and the workshop equivalent).
 - Increased publish icon size and button height on mobile, keeping the icon aligned with the publish label.
