@@ -1,3 +1,10 @@
+## 2026-12-21 — Place and number optional repair steps
+- Moved the «الخطوات» action from the fault heading to directly below the fault description field.
+- Clicking the action creates a compact step input below the button. Every step displays a visible sequential number in a green circular marker.
+- Pressing Enter in a step creates the next numbered input; removing a step renumbers the remaining inputs.
+- The existing optional steps[] submission contract and limits (30 steps, 2000 characters each) remain unchanged.
+- Source assertions are being rerun. PHP/JS lint and browser/mobile runtime remain pending; no database or controller changes.
+
 ## 2026-12-21 — Simplify composer and add on-demand technical steps
 - Reduced post-type choices to the two existing options without explanatory subtitles.
 - Removed the device field label and set the example to «مثال: iPhone 12 أو معالج Qualcomm».
