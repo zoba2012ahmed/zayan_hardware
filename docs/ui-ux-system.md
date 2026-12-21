@@ -92,3 +92,8 @@ This document is the durable design-review checklist for new and revised product
 - Use the shared cream canvas, white cards, ivory grouped fields and white input surfaces; reserve workshop green for labels, focus, selected states and key controls.
 - Do not show character or selected-image counters in the composer unless the owner explicitly requests them. Preserve underlying max-length, file-count limits and accessible validation messages.
 - Avoid duplicate detached media sections or numeric stage markers where the regular gallery is already embedded within details.
+
+
+## Mobile post-type choices and centered page headings
+- Keep primary page headings visually centered even when a back/exit control is present; position the control independently so it does not shift the title.
+- On narrow mobile screens, two mutually exclusive post-type choices should remain compact side-by-side horizontal cards when their labels fit. Keep icon and label inline and preserve visible focus/selected states without horizontal overflow.
