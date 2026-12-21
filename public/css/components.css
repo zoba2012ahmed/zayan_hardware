@@ -554,3 +554,12 @@
 textarea.field__input{min-height:8rem;padding-block:.8rem;line-height:1.85;resize:vertical}
 select.field__input{padding-inline-end:2.5rem}
 .field__hint{line-height:1.55}
+
+
+/* Shared header separation: a subtle neutral shadow across all authenticated pages. */
+.app > .app-header{
+  position:relative;
+  z-index:5;
+  border-block-end:1px solid rgba(20,24,22,.07);
+  box-shadow:0 3px 12px rgba(0,0,0,.085);
+}
