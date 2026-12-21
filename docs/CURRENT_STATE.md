@@ -1,3 +1,8 @@
+## 2026-12-21 — Green composer heading and unified fault editor
+- The regular «إنشاء منشور» heading is brand green; the «مشاركة فنية» eyebrow and explanatory line below the heading are removed.
+- The «إضافة خطوة» plus action and description counter now sit inside the same bordered editor surface as the «العطل» textarea. Numbered step rows remain below that toolbar within the same editor.
+- Workshop upload explanatory copy is retained. No backend or schema changes. Focused checks and runtime verification are pending.
+
 ## 2026-12-21 — Compact photo picker and image action menu
 - The small plus image picker sits beside the «الصور» heading.
 - Clicking a selected image opens a menu for full preview, crop, delete, or set as primary.
