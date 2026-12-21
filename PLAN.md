@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-PUBLISH-DESKTOP-WIDTH-AND-SPACING-001 — Refine publish icon and desktop composer width
+- **ID:** COMPOSER-PUBLISH-DESKTOP-WIDTH-AND-SPACING-001
+- **Title:** Match publish icon color to gallery add icon and compact desktop composer layout
+- **Description:** Give the publish icon the same workshop-green color as the gallery add icon; constrain the create-post content to approximately half the viewport on wide screens; add clear vertical breathing room between the shared header and the centered create-post title/return arrow.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Publish icon uses the same semantic green as the gallery add icon without changing the soft-orange CTA/text; desktop composer is centered and approximately 50vw wide, capped at 54rem; mobile layout remains full-width and responsive; the title and return arrow have visible separation from the site header.
+- **Dependencies:** Shared header and existing responsive composer layout.
+- **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md, AI_CONTEXT.md.
+- **Test Results:** Focused source assertions and CSS brace-balance pending; browser desktop/mobile visual review remains pending.
+- **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; no PR created; not merged.
+- **Implementation Notes:** Uses --color-primary for the publish SVG, 50vw desktop width capped at 54rem, and increased top padding; existing mobile width rules are preserved.
+
+
 ### HEADER-GLOBAL-SOFT-SHADOW-001 — Add a subtle shared header shadow on every page
 - **ID:** HEADER-GLOBAL-SOFT-SHADOW-001
 - **Title:** Apply a light black shadow below the shared site header globally
