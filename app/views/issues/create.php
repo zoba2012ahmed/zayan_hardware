@@ -61,13 +61,13 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 <section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
     <div class="post-composer__section-heading post-composer__media-heading">
         <div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '04' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور' ?></h2></div>
-        <div class="post-composer__media-heading-actions">
-            <span class="muted">حتى 8 صور</span>
-            <label class="post-composer__upload-zone" for="composer-images" aria-label="إضافة صور">
-                <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
-                <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
-            </label>
-        </div>
+    </div>
+    <div class="post-composer__media-picker-row">
+        <label class="post-composer__upload-zone" for="composer-images" aria-label="إضافة صور">
+            <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
+            <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
+        </label>
+        <span class="muted">حتى 8 صور</span>
     </div>
     <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
     <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
