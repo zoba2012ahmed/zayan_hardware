@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-21.
-> Post composer interaction refinement: feat/post-composer-reference-layout-20261221 (separate «الاسم» field, gallery shortcut beside description count, live per-step 0/2000 counters, icon-only exit and compact publish action; local runtime review pending).
+> Post composer refinement: `feat/post-composer-reference-layout-20261221` (unified name/fault/steps/gallery field, 100-character concise inputs, multi-image selection with primary-image actions, centered heading, compact mobile type choices, softened publish CTA and green focus treatment; local browser review pending).
 > Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
 > Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
 > Composer interaction fix: `fix/composer-js-not-loading-20261219` (missing deferred script include in authenticated layout; review pending).
@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-PUBLISH-AND-FIELD-PALETTE-001 — Refine publish CTA and input focus palette
+- **ID:** COMPOSER-PUBLISH-AND-FIELD-PALETTE-001
+- **Title:** Remove submit helper copy and soften CTA/field focus colors
+- **Description:** Keep the publish row focused on the publish action only; increase the publish icon's mobile touch size; soften the orange CTA; use the same warm cream background as the help-request surface for text fields; show a subtle green focus stroke on every composer text field.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** No pre-submit helper sentence appears; publish icon scales up on mobile; orange CTA uses a lighter soft-orange surface; device, fault, step and workshop-caption inputs use the page/help-request cream surface rather than white; focus on each text field shows a subtle green border/ring; existing field limits and validation are unchanged.
+- **Dependencies:** Existing composer submit row, semantic token palette and field controls.
+- **Affected Files:** `app/views/issues/create.php`, `public/css/post-composer.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `AI_CONTEXT.md`.
+- **Test Results:** Focused source assertions confirm helper copy absent, mobile icon sizing, soft-orange token use, cream input backgrounds and green focus stroke. CSS brace balance passed. Browser/mobile visual acceptance remains unverified.
+- **Commit/PR:** Branch `feat/post-composer-reference-layout-20261221`; no PR created; not merged.
+- **Implementation Notes:** Use existing semantic tokens `--color-cta-soft`, `--color-cta-text`, `--color-bg`, `--color-primary-border` and `--color-primary-soft`; do not change global brand tokens.
+ 
+
 ### COMPOSER-CLEAN-CTA-FIELD-FOCUS-001 — Clean publish footer and refine field focus colors
 - **ID:** COMPOSER-CLEAN-CTA-FIELD-FOCUS-001
 - **Title:** Remove pre-publish helper copy and refine mobile publish button and field states
@@ -56,11 +70,11 @@
 - **Title:** Make the photo heading open multi-select and keep primary-image actions clear
 - **Description:** Clicking the photo section heading or gallery icon opens the existing multiple-file picker. The first selected image is primary by default. Clicking any thumbnail opens preview, crop, delete and set-as-primary actions.
 - **Priority:** P0
-- **State:** IN PROGRESS
+- **State:** IN REVIEW
 - **Acceptance Criteria:** Both heading and gallery icon open the same multiple-file picker; multiple images can be selected in one picker operation; first selected image is visibly marked «أساسية»; every image opens its action dialog; setting primary moves it to first upload order; deleting primary promotes the next image; existing 8-image/MIME/size/server validation and upload field contract remain unchanged.
 - **Dependencies:** Existing post-composer media picker, thumbnail rendering and crop/action dialogs.
 - **Affected Files:** `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `AI_CONTEXT.md`.
-- **Test Results:** Pending focused source assertions and JavaScript/CSS syntax checks. Browser/mobile file-picker behavior and actual upload persistence remain unverified.
+- **Test Results:** 16/16 focused source assertions passed: heading and gallery triggers, `multiple` input, image thumbnail action menu, preview/crop/delete/set-primary handlers, primary-first reorder, deletion promotion by array order, eight-image cap, MIME/size checks, attachment field preservation and documentation. CSS braces balanced. JavaScript syntax and PHP lint not executed in this environment; browser/mobile file-picker behavior and actual upload persistence remain unverified.
 - **Commit/PR:** Branch `feat/post-composer-reference-layout-20261221`; no PR created; not merged.
 - **Implementation Notes:** Reuse the existing `attachments[]` multiple input and existing primary-first FileList ordering; do not introduce new endpoints or schema changes.
 
