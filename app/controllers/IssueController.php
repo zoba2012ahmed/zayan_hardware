@@ -73,11 +73,11 @@ final class IssueController extends Controller
         if (!in_array($type, ['help_request', 'knowledge_share', 'work_showcase'], true)) return $this->fail($returnPath, 'اختار نوع المنشور.');
         $descriptionLength = mb_strlen($description);
         if (($type === 'work_showcase' && $descriptionLength > 1000)
-            || ($type !== 'work_showcase' && ($descriptionLength < 10 || $descriptionLength > 10000))
-            || mb_strlen($deviceModel) > 120) {
+            || ($type !== 'work_showcase' && ($descriptionLength < 10 || $descriptionLength > 100))
+            || ($type !== 'work_showcase' && mb_strlen($deviceModel) > 100)) {
             return $this->fail($returnPath, $type === 'work_showcase'
                 ? 'الوصف المختصر اختياري ويجب ألا يتجاوز 1000 حرف.'
-                : 'اكتب شرحًا من 10 إلى 10000 حرف، وتأكد أن بيانات الجهاز لا تتجاوز 120 حرفًا.');
+                : 'اكتب وصف العطل من 10 إلى 100 حرف، وتأكد أن اسم الجهاز لا يتجاوز 100 حرف.');
         }
 
         // The composer presents one open multiline steps field; each non-empty line
@@ -94,7 +94,7 @@ final class IssueController extends Controller
             static fn (string $step): bool => $step !== ''
         ));
         foreach ($steps as $step) {
-            if (mb_strlen($step) > 2000) return $this->fail($returnPath, 'كل خطوة يجب ألا تتجاوز 2000 حرفًا.');
+            if (mb_strlen($step) > 100) return $this->fail($returnPath, 'كل خطوة يجب ألا تتجاوز 100 حرف.');
         }
 
         try {
