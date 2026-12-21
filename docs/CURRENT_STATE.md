@@ -1,6 +1,7 @@
-## 2026-12-21 — Header/page visual separation
-- The create-post page now scopes a subtle green bottom divider and soft green shadow to the shared site header, visually separating it from the composer while leaving other pages unchanged.
-- Source/CSS checks passed; browser/mobile visual review is pending.
+## 2026-12-21 — Global header separation
+- The shared site header now has a subtle black shadow and faint neutral bottom edge across all authenticated pages, including create-post.
+- The previous composer-only green treatment was removed to keep the header consistent between pages.
+- Source/CSS checks are pending; browser/mobile visual review remains outstanding.
 
 ## 2026-12-21 — Publish and field visual refinement
 - Removed the pre-publish helper sentence from the submit row.
