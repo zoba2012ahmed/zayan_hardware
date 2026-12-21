@@ -1,3 +1,11 @@
+## 2026-12-21 — Responsive composer and single-tone compact publish button
+- Changed the publish action to one consistent green treatment: button surface, border, label and icon now share the same semantic color family with white foreground contrast.
+- Removed the full-width mobile button rule; the publish button now sizes to its label and icon on desktop, tablet and mobile.
+- Replaced the narrow 50vw desktop composer with a centered fluid layout capped at 56rem, preserving available width on tablets and safe padding on narrow phones.
+- Kept the composer form, type selector, fields, steps and media grid inside the responsive width without changing upload or publishing behavior.
+- Verification: focused source assertions and CSS brace-balance are being run; browser visual acceptance across desktop/tablet/mobile remains pending.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Composer desktop width, publish icon and header spacing
 - Matched the publish icon stroke to the gallery add icon's workshop-green semantic color while preserving the soft-orange publish button.
 - Constrained the create-post page to approximately half the viewport on desktop (maximum 54rem) and kept the mobile layout full-width.
