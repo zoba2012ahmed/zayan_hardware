@@ -102,3 +102,9 @@
 - Removed the numeric marker from the type selector heading. The return arrow is physically aligned to the right edge of the RTL header and points right.
 - Workshop «طاولتي» keeps its separate image-first flow. Existing upload and form contracts remain unchanged.
 - Focused verification passed: 14/14 source assertions, JavaScript syntax compilation and CSS brace-balance. Browser/mobile runtime and real upload persistence remain unverified.
+
+
+## Composer field palette and counter cleanup (2026-12-21)
+- Removed the regular details «02» badge and the detached regular photos section/«04» badge; the regular gallery remains embedded under details. The workshop media section remains separate and image-first without a displayed number.
+- Removed visible description, step, workshop-caption and selected-image count counters. Existing max-length attributes, eight-image cap and validation messages remain active.
+- Unified the field palette around the shared tokens: white section cards, ivory field groups, white inputs and workshop-green labels/focus accents.
