@@ -69,3 +69,10 @@
 - In the regular composer, moved the image picker to a compact gallery icon beside the description character counter. The separate «طاولتي» workshop flow keeps its own plus image picker.
 - Added a live `current / 2000` character counter to every numbered repair-step input; it updates as the user types. The 2,000-character input limit remains enforced, and adding a new step still requires the current steps to contain text.
 - Source-level checks and JavaScript syntax verification passed; browser/mobile rendering and real upload persistence remain unverified.
+
+
+### Composer header and publish action refinement (2026-12-21)
+- Removed the visible «الرجوع للمنشورات» text and retained a compact icon-only exit link with an accessible Arabic label and title. The icon is an outward/open-exit arrow.
+- Moved the «إنشاء منشور» heading to the first position at the top of the composer header.
+- Simplified the regular publish button label to «نشر» and paired it with a send/publish icon. The workshop-specific «حفظ في طاولتي» action remains unchanged; JavaScript updates the label span without removing the icon.
+- Source assertions and JavaScript syntax verification passed; visual browser/mobile acceptance remains pending.
