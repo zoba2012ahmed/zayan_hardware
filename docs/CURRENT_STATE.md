@@ -548,3 +548,10 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - Extended `tests/php/issue-authorization-integration.php` to reject cross-user edits and soft-deletes of technical posts, edits/deletes of another author's replies, unauthorized diagnostic creation/edit/delete, and accepting a solution on another member's help request. Existing moderator/admin result-review and self-vote protections remain covered.
 - Extended `tests/php/help-request-media-integration.php` to verify requester/helper access to private request and attachment metadata, reject a nonparticipant, and reject a nonparticipant attachment write.
 - These are focused model/service integration cases, not a claim that every POST route has exhaustive end-to-end authorization coverage. The remaining route-by-route authorization review stays open until all handlers and state transitions are reconciled.
+
+
+## Composer interaction refinement — 2026-12-21
+- The first optional repair-step row is rendered automatically beneath the fault description inside the same cream-colored editor surface; the separate add-step button is removed.
+- The final step row shows a plus action to append the next row, while earlier rows show delete actions. Existing ordered `steps[]` submission, 30-row cap, and 2,000-character limit remain.
+- The image picker is a larger square plus tile positioned immediately below the «الصور» heading.
+- Source-level verification is pending; browser/mobile runtime and upload persistence remain unverified.
