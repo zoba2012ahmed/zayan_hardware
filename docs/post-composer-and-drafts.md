@@ -82,3 +82,10 @@
 - In the regular post composer, the optional device/part name and required fault description are grouped into one main field directly below the post-type selector. Each input retains its own visible label and existing field name/validation contract.
 - Repair steps remain inside the shared editor. The attachment preview grid follows the main field, keeping up to four thumbnails per row at desktop width and the responsive mobile layout.
 - The top-right return control uses a plain directional arrow, not an external-link icon.
+
+
+## Full composer visual alignment (2026-12-21)
+- The composer uses a single consolidated component stylesheet with a shared centered content width, aligned header and form, consistent section padding, equal type cards, unified name/fault/steps editor, aligned counters and gallery control, and a responsive media grid.
+- Desktop media layout uses four columns, medium screens three, and narrow screens two. Publish controls and media dialogs follow the same spacing, border, radius, and focus treatment.
+- The regular form keeps the images area below the unified main field. Work Showcase remains image-first with an optional caption.
+- Existing field names, JavaScript data hooks, upload limits, crop/menu behavior, CSRF, authorization, and server-side media validation are unchanged.
