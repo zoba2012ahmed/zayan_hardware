@@ -76,3 +76,9 @@
 - Moved the «إنشاء منشور» heading to the first position at the top of the composer header.
 - Simplified the regular publish button label to «نشر» and paired it with a send/publish icon. The workshop-specific «حفظ في طاولتي» action remains unchanged; JavaScript updates the label span without removing the icon.
 - Source assertions and JavaScript syntax verification passed; visual browser/mobile acceptance remains pending.
+
+
+## Single-field composer layout (2026-12-21)
+- In the regular post composer, the optional device/part name and required fault description are grouped into one main field directly below the post-type selector. Each input retains its own visible label and existing field name/validation contract.
+- Repair steps remain inside the shared editor. The attachment preview grid follows the main field, keeping up to four thumbnails per row at desktop width and the responsive mobile layout.
+- The top-right return control uses a plain directional arrow, not an external-link icon.
