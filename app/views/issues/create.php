@@ -38,7 +38,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 </section>
 <section class="post-composer__section post-composer__writing post-composer__details-steps post-composer__main-field" id="composer-details-section">
     <div class="post-composer__section-heading post-composer__fault-heading">
-        <div><span class="post-composer__step-kicker">02</span><h2>تفاصيل المنشور</h2></div>
+        <div><h2>تفاصيل المنشور</h2></div>
     </div>
     <div class="post-composer__fault-editor">
         <label class="field post-composer__device-field" for="composer-device">
@@ -51,13 +51,10 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
             <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="10000" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
         </label>
         <div class="post-composer__steps-list" data-steps-list aria-label="خطوات الإصلاح" aria-live="polite"></div>
-        <div class="post-composer__fault-tools">
-            <span class="muted post-composer__fault-count" data-description-count>0 / 10000</span>
-        </div>
     </div>
     <section class="post-composer__section post-composer__attachments post-composer__embedded-media" id="composer-images-section" aria-label="الصور المرفقة">
         <div class="post-composer__section-heading post-composer__media-heading">
-            <div><h3>الصور</h3><span class="muted">حتى 8 صور</span></div>
+            <div><h3>الصور</h3></div>
             <label class="post-composer__gallery-trigger" for="composer-images" aria-label="إضافة صور" title="إضافة صور">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                 <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-media-input>
@@ -68,29 +65,26 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     </section>
 </section>
 <?php endif; ?>
-<section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
-    <div class="post-composer__section-heading post-composer__media-heading">
-        <div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '04' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور' ?></h2></div>
-    </div>
-    <?php if ($isWorkshopUpload) : ?>
+<?php if ($isWorkshopUpload) : ?>
+<section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="صور العمل المرفقة">
+    <div class="post-composer__section-heading post-composer__media-heading"><div><h2>صور العمل</h2></div></div>
     <div class="post-composer__media-picker-row">
         <label class="post-composer__upload-zone" for="composer-images" aria-label="إضافة صور">
             <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
             <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required data-media-input>
         </label>
-        <span class="muted">حتى 8 صور</span>
     </div>
-    <?php endif; ?>
     <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
     <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
 </section>
+<?php endif; ?>
 <?php if ($isWorkshopUpload) : ?>
 <section class="post-composer__section post-composer__writing post-composer__workshop-caption" id="workshop-caption-section">
     <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">02</span><h2>وصف العمل</h2></div><span class="muted">اختياري</span></div>
     <label class="field" for="composer-description"><span class="field__label">تفاصيل مختصرة عن الصور</span>
         <textarea id="composer-description" class="field__input post-composer__details post-composer__details--caption" name="description" maxlength="1000" data-composer-description placeholder="اكتب نوع الإصلاح أو العطل والنتيجة التي وصلت إليها..."></textarea>
     </label>
-    <div class="post-composer__writing-footer"><span class="muted">الوصف اختياري؛ الصور هي الأساس في معرض أعمالك.</span><span class="muted" data-description-count>0 / 1000</span></div>
+    <div class="post-composer__writing-footer"><span class="muted">الوصف اختياري؛ الصور هي الأساس في معرض أعمالك.</span></div>
 </section>
 <?php endif; ?>
 <dialog class="post-composer__media-menu" data-media-menu aria-labelledby="composer-media-menu-title">
