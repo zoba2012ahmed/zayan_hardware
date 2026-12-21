@@ -8,6 +8,16 @@
     const cards = [...form.querySelectorAll('[data-type-card]')];
     const picker = form.querySelector('[data-media-input]');
     const gallery = form.querySelector('[data-media-list]');
+    const mediaMenu = form.querySelector('[data-media-menu]');
+    const mediaMenuPreview = form.querySelector('[data-media-menu-preview]');
+    const mediaMenuClose = form.querySelector('[data-media-menu-close]');
+    const mediaPreviewButton = form.querySelector('[data-media-preview]');
+    const mediaCropButton = form.querySelector('[data-media-crop]');
+    const mediaPrimaryButton = form.querySelector('[data-media-primary]');
+    const mediaDeleteButton = form.querySelector('[data-media-delete]');
+    const mediaPreviewDialog = form.querySelector('[data-media-preview-dialog]');
+    const mediaPreviewImage = form.querySelector('[data-media-preview-image]');
+    const mediaPreviewClose = form.querySelector('[data-media-preview-close]');
     const cropDialog = form.querySelector('[data-crop-dialog]');
     const cropViewport = form.querySelector('[data-crop-viewport]');
     const cropImage = form.querySelector('[data-crop-image]');
@@ -22,6 +32,9 @@
     const maxSteps = 30;
     let files = [];
     let activeIndex = -1;
+    let selectedMediaIndex = -1;
+    let menuPreviewUrl = null;
+    let fullPreviewUrl = null;
     let cropUrl = null;
     let baseScale = 1;
     let zoom = 1;
@@ -121,11 +134,51 @@
         mediaStatus.classList.toggle('is-error', isError);
     }
 
+    function closeMediaMenu() {
+        if (mediaMenu?.open) mediaMenu.close();
+        if (menuPreviewUrl) URL.revokeObjectURL(menuPreviewUrl);
+        menuPreviewUrl = null;
+        selectedMediaIndex = -1;
+    }
+
+    function openMediaMenu(index) {
+        const file = files[index];
+        if (!file || !mediaMenu || !mediaMenuPreview) return;
+        closeMediaMenu();
+        selectedMediaIndex = index;
+        menuPreviewUrl = URL.createObjectURL(file);
+        mediaMenuPreview.src = menuPreviewUrl;
+        mediaPrimaryButton.disabled = index === 0;
+        if (!mediaMenu.open) mediaMenu.showModal();
+    }
+
+    function openFullPreview(index) {
+        const file = files[index];
+        if (!file || !mediaPreviewDialog || !mediaPreviewImage) return;
+        if (fullPreviewUrl) URL.revokeObjectURL(fullPreviewUrl);
+        fullPreviewUrl = URL.createObjectURL(file);
+        mediaPreviewImage.src = fullPreviewUrl;
+        if (!mediaPreviewDialog.open) mediaPreviewDialog.showModal();
+    }
+
+    function closeFullPreview() {
+        if (mediaPreviewDialog?.open) mediaPreviewDialog.close();
+        if (fullPreviewUrl) URL.revokeObjectURL(fullPreviewUrl);
+        fullPreviewUrl = null;
+        if (mediaPreviewImage) mediaPreviewImage.removeAttribute('src');
+    }
+
     function renderFiles() {
         gallery.replaceChildren();
         files.forEach((file, index) => {
             const card = document.createElement('article');
             card.className = 'post-composer__media-item';
+            if (index === 0) card.classList.add('is-primary');
+
+            const imageButton = document.createElement('button');
+            imageButton.type = 'button';
+            imageButton.className = 'post-composer__media-open';
+            imageButton.setAttribute('aria-label', 'خيارات الصورة ' + (index + 1));
 
             const image = document.createElement('img');
             image.alt = 'معاينة الصورة ' + (index + 1);
@@ -133,40 +186,39 @@
             image.src = previewUrl;
             image.onload = () => URL.revokeObjectURL(previewUrl);
             image.onerror = () => URL.revokeObjectURL(previewUrl);
+            imageButton.append(image);
 
-            const footer = document.createElement('div');
-            footer.className = 'post-composer__media-actions';
-            const name = document.createElement('span');
-            name.textContent = file.name;
-            const controls = document.createElement('div');
-            controls.className = 'post-composer__media-controls';
+            if (index === 0) {
+                const primary = document.createElement('span');
+                primary.className = 'post-composer__primary-badge';
+                primary.textContent = 'أساسية';
+                imageButton.append(primary);
+            }
 
-            const crop = document.createElement('button');
-            crop.type = 'button';
-            crop.className = 'post-composer__crop-trigger';
-            crop.textContent = 'قص الصورة';
-            crop.setAttribute('aria-label', 'قص الصورة ' + (index + 1));
-            crop.addEventListener('click', () => openCrop(index));
-
-            const remove = document.createElement('button');
-            remove.type = 'button';
-            remove.className = 'post-composer__remove-media';
-            remove.textContent = 'إزالة';
-            remove.setAttribute('aria-label', 'إزالة الصورة ' + (index + 1));
-            remove.addEventListener('click', () => {
-                files.splice(index, 1);
-                syncFiles();
-                renderFiles();
-            });
-
-            controls.append(crop, remove);
-            footer.append(name, controls);
-            card.append(image, footer);
+            imageButton.addEventListener('click', () => openMediaMenu(index));
+            card.append(imageButton);
             gallery.append(card);
         });
         updateMediaStatus();
     }
 
+    function deleteSelectedMedia() {
+        if (selectedMediaIndex < 0 || !files[selectedMediaIndex]) return;
+        files.splice(selectedMediaIndex, 1);
+        syncFiles();
+        closeMediaMenu();
+        renderFiles();
+    }
+
+    function setPrimaryMedia() {
+        if (selectedMediaIndex <= 0 || !files[selectedMediaIndex]) return;
+        const [selected] = files.splice(selectedMediaIndex, 1);
+        files.unshift(selected);
+        syncFiles();
+        closeMediaMenu();
+        renderFiles();
+        updateMediaStatus('تم تعيين الصورة الأساسية. ستظهر أول صورة في المنشور.');
+    }
     function drawCrop() {
         const side = cropViewport.clientWidth;
         if (!side || !cropImage.naturalWidth) return;
@@ -257,6 +309,34 @@
             closeCrop();
         }, 'image/jpeg', 0.92);
     }
+
+    mediaMenuClose?.addEventListener('click', closeMediaMenu);
+    mediaPreviewButton?.addEventListener('click', () => {
+        if (selectedMediaIndex < 0) return;
+        const index = selectedMediaIndex;
+        closeMediaMenu();
+        openFullPreview(index);
+    });
+    mediaCropButton?.addEventListener('click', () => {
+        if (selectedMediaIndex < 0) return;
+        const index = selectedMediaIndex;
+        closeMediaMenu();
+        openCrop(index);
+    });
+    mediaDeleteButton?.addEventListener('click', deleteSelectedMedia);
+    mediaPrimaryButton?.addEventListener('click', setPrimaryMedia);
+    mediaPreviewClose?.addEventListener('click', closeFullPreview);
+    mediaPreviewDialog?.addEventListener('click', (event) => {
+        if (event.target === mediaPreviewDialog) closeFullPreview();
+    });
+    mediaPreviewDialog?.addEventListener('cancel', () => {
+        if (fullPreviewUrl) URL.revokeObjectURL(fullPreviewUrl);
+        fullPreviewUrl = null;
+        if (mediaPreviewImage) mediaPreviewImage.removeAttribute('src');
+    });
+    mediaMenu?.addEventListener('click', (event) => {
+        if (event.target === mediaMenu) closeMediaMenu();
+    });
 
     picker?.addEventListener('change', () => {
         const incoming = [...picker.files];
