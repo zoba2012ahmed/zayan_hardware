@@ -28,7 +28,6 @@
     const cropSave = form.querySelector('[data-crop-save]');
     const publishButton = form.querySelector('[data-publish-button]');
     const stepsList = form.querySelector('[data-steps-list]');
-    const addStepButton = form.querySelector('[data-add-step]');
     const maxSteps = 30;
     let files = [];
     let activeIndex = -1;
@@ -57,12 +56,27 @@
         body.style.height = body.scrollHeight + 'px';
     }
 
+    function syncStepActions() {
+        if (!stepsList) return;
+        const rows = [...stepsList.querySelectorAll('[data-step-row]')];
+        rows.forEach((row, index) => {
+            const action = row.querySelector('.post-composer__step-action');
+            const isLast = index === rows.length - 1;
+            if (!action) return;
+            action.textContent = isLast ? '+' : '×';
+            action.classList.toggle('is-add', isLast);
+            action.setAttribute('aria-label', isLast ? 'إضافة خطوة بعد هذه الخطوة' : 'حذف الخطوة');
+            action.title = isLast ? 'إضافة خطوة' : 'حذف الخطوة';
+        });
+    }
+
     function renumberSteps() {
         if (!stepsList) return;
         [...stepsList.querySelectorAll('[data-step-row]')].forEach((row, index) => {
             const number = row.querySelector('.post-composer__step-number');
             if (number) number.textContent = String(index + 1).toLocaleString('ar-EG');
         });
+        syncStepActions();
     }
 
     function addStep(value = '', focus = true) {
@@ -84,16 +98,17 @@
         input.value = value;
         input.setAttribute('aria-label', 'خطوة فنية');
 
-        const remove = document.createElement('button');
-        remove.type = 'button';
-        remove.className = 'post-composer__remove-step';
-        remove.textContent = '×';
-        remove.setAttribute('aria-label', 'حذف الخطوة');
-        remove.addEventListener('click', () => {
+        const action = document.createElement('button');
+        action.type = 'button';
+        action.className = 'post-composer__step-action';
+        action.addEventListener('click', () => {
+            const rows = [...stepsList.querySelectorAll('[data-step-row]')];
+            if (row === rows[rows.length - 1]) {
+                addStep('', true);
+                return;
+            }
             row.remove();
             renumberSteps();
-            if (!stepsList.children.length) stepsList.hidden = true;
-            addStepButton?.classList.toggle('has-steps', Boolean(stepsList.children.length));
         });
 
         input.addEventListener('keydown', (event) => {
@@ -102,13 +117,13 @@
             addStep('', true);
         });
 
-        row.append(number, input, remove);
+        row.append(number, input, action);
         stepsList.append(row);
         renumberSteps();
-        stepsList.hidden = false;
-        addStepButton?.classList.add('has-steps');
         if (focus) input.focus();
     }
+
+    if (stepsList && !stepsList.querySelector('[data-step-row]')) addStep('', false);
 
     function updateType() {
         const type = form.querySelector('[name="content_type"]:checked')?.value || form.querySelector('[name="content_type"]')?.value || 'help_request';
