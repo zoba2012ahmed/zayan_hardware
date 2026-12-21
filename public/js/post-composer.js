@@ -179,6 +179,7 @@
             imageButton.type = 'button';
             imageButton.className = 'post-composer__media-open';
             imageButton.setAttribute('aria-label', 'خيارات الصورة ' + (index + 1));
+            imageButton.setAttribute('aria-haspopup', 'dialog');
 
             const image = document.createElement('img');
             image.alt = 'معاينة الصورة ' + (index + 1);
@@ -310,6 +311,11 @@
         }, 'image/jpeg', 0.92);
     }
 
+    mediaMenu?.addEventListener('close', () => {
+        if (menuPreviewUrl) URL.revokeObjectURL(menuPreviewUrl);
+        menuPreviewUrl = null;
+        selectedMediaIndex = -1;
+    });
     mediaMenuClose?.addEventListener('click', closeMediaMenu);
     mediaPreviewButton?.addEventListener('click', () => {
         if (selectedMediaIndex < 0) return;
