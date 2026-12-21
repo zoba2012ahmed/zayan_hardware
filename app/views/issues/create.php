@@ -121,7 +121,6 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     </div>
 </dialog>
 <div class="post-composer__submit-row">
-    <span class="muted"><?= $isWorkshopUpload ? 'ستظهر الصور في طاولتك على ملفك الشخصي.' : 'راجع المحتوى والمرفقات قبل النشر.' ?></span>
     <button type="submit" class="btn btn--primary post-composer__publish-button" data-publish-button>
         <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m22 2-7 20-4-9-9-4 20-7ZM22 2 11 13"/></svg>
         <span data-publish-label><?= $isWorkshopUpload ? 'حفظ في طاولتي' : 'نشر' ?></span>
