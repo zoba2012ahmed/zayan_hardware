@@ -38,7 +38,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     </fieldset>
 </section>
 <section class="post-composer__section post-composer__device" id="composer-device-section">
-    <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">02</span><h2>اسم اللي شغال عليه</h2></div><span class="muted">اختياري</span></div>
+    <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">02</span><h2>الاسم</h2></div><span class="muted">اختياري</span></div>
     <label class="field" for="composer-device">
         <input id="composer-device" class="field__input" type="text" name="device_model" maxlength="120" placeholder="مثال: iPhone 12 أو معالج Qualcomm" autocomplete="off" aria-label="اسم اللي شغال عليه">
     </label>
@@ -54,6 +54,10 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <div class="post-composer__steps-list" data-steps-list aria-label="خطوات الإصلاح" aria-live="polite"></div>
         <div class="post-composer__fault-tools">
             <span class="muted post-composer__fault-count" data-description-count>0 / 10000</span>
+            <label class="post-composer__gallery-trigger" for="composer-images" aria-label="إضافة صور" title="إضافة صور">
+                <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
+                <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-media-input>
+            </label>
         </div>
     </div>
 </section>
@@ -62,13 +66,15 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     <div class="post-composer__section-heading post-composer__media-heading">
         <div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '04' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور' ?></h2></div>
     </div>
+    <?php if ($isWorkshopUpload) : ?>
     <div class="post-composer__media-picker-row">
         <label class="post-composer__upload-zone" for="composer-images" aria-label="إضافة صور">
             <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
-            <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
+            <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple required data-media-input>
         </label>
         <span class="muted">حتى 8 صور</span>
     </div>
+    <?php endif; ?>
     <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
     <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
 </section>
