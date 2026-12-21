@@ -16,7 +16,7 @@ Zayan Hardware is an Arabic-first RTL PHP MVC application. The public document r
 
 The create flow is a single direct-publish composer:
 
-1. `app/views/issues/create.php` renders the RTL composer: type, device, an auto-growing fault editor with integrated on-demand numbered steps, and image picker. The regular create heading is brand green and omits eyebrow/subtitle copy.
+1. `app/views/issues/create.php` renders the RTL composer: type, device, an auto-growing fault editor with integrated automatically visible first numbered step with a plus action on the last row, and image picker. The regular create heading is brand green and omits eyebrow/subtitle copy.
 2. `public/js/post-composer.js` manages type selection, dynamic numbered step inputs, multiple image previews and actions, and the focused crop/back/save-crop dialog.
 3. `POST /issues/create` is handled by `IssueController` with authentication, CSRF, rate limiting, server-side validation, and the existing private-media pipeline. Each non-empty line from `steps_text` is converted into one ordered step.
 4. `ContentWriteService` coordinates transactional issue creation and attachment persistence.
