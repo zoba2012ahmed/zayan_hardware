@@ -46,7 +46,7 @@
 - **Acceptance Criteria:** Publish button, label and icon share one green color treatment with sufficient contrast; button width follows its content and never expands to the full row; composer is centered with a maximum width of 56rem, uses available width on intermediate screens, and preserves safe horizontal padding on narrow screens; type cards, fields, steps and image grid remain shrink-safe and RTL compatible.
 - **Dependencies:** Existing composer structure, semantic brand tokens and shared responsive layout.
 - **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md, AI_CONTEXT.md.
-- **Test Results:** Focused source assertions and CSS brace-balance are being run; desktop/tablet/mobile browser acceptance remains pending.
+- **Test Results:** 8/8 focused source assertions passed: fluid centered max-width, single green CTA treatment, matching icon foreground, content-sized button, compact mobile sizing, narrow-phone gutters, no later conflicting CTA rule, and balanced CSS braces. Browser desktop/tablet/mobile acceptance remains pending.
 - **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; no PR created; not merged.
 - **Implementation Notes:** Uses the existing --color-primary token for the full CTA, currentColor for the SVG, content-sized flex button sizing, and a fluid 56rem max-width composer.
 
