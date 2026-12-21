@@ -1,3 +1,8 @@
+## 2026-12-21 — Multi-image picker and primary-image behavior
+- Clicking the «الصور» heading opens the multiple-file picker; the square gallery icon remains available as an additional trigger.
+- The first selected image is primary by default. Each thumbnail opens actions for preview, crop, delete and set as primary. Choosing a new primary moves it to the first upload position; removing the primary promotes the next image automatically.
+- Existing upload validation and the eight-image cap remain. Browser/mobile interaction and actual persistence are pending.
+
 ## 2026-12-21 — Unified main composer field and concise input limits
 - Regular composer now nests the device name, fault description, numbered repair steps and the photo picker/gallery inside one main field container, with consistent full-width subfield alignment and responsive spacing.
 - Device name, fault description and each repair step are capped at 100 characters without counters; server validation mirrors these limits. Fault remains 10–100 characters. Workshop caption remains separately optional (up to 1000 characters).
