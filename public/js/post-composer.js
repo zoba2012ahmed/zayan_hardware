@@ -100,7 +100,7 @@
         const input = document.createElement('input');
         input.type = 'text';
         input.name = 'steps[]';
-        input.maxLength = 2000;
+        input.maxLength = 100;
         input.className = 'field__input post-composer__step-input';
         input.placeholder = 'اكتب الخطوة هنا...';
         input.value = value;
@@ -144,7 +144,7 @@
         if (body) {
             body.required = type !== 'work_showcase';
             body.minLength = type === 'work_showcase' ? 0 : 10;
-            body.maxLength = type === 'work_showcase' ? 1000 : 10000;
+            body.maxLength = type === 'work_showcase' ? 1000 : 100;
         }
         if (publishLabel) publishLabel.textContent = type === 'work_showcase' ? 'حفظ في طاولتي' : 'نشر';
     }
