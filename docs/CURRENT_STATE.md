@@ -1,3 +1,9 @@
+## 2026-12-21 — Composer desktop sizing and title spacing
+- On wide screens the create-post content is centered at approximately 50vw, capped at 54rem; mobile remains full-width.
+- Added breathing room below the shared site header before the create-post title and return arrow.
+- Publish icon stroke now uses the same green semantic token as the gallery add icon; CTA surface remains soft orange.
+- Browser desktop/mobile visual acceptance remains pending.
+
 ## 2026-12-21 — Global header separation
 - The shared site header now has a subtle black shadow and faint neutral bottom edge across all authenticated pages, including create-post.
 - The previous composer-only green treatment was removed to keep the header consistent between pages.
