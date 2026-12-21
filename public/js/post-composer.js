@@ -4,7 +4,6 @@
     if (!form) return;
 
     const body = form.querySelector('[data-composer-description]');
-    const count = form.querySelector('[data-description-count]');
     const cards = [...form.querySelectorAll('[data-type-card]')];
     const picker = form.querySelector('[data-media-input]');
     const gallery = form.querySelector('[data-media-list]');
@@ -44,12 +43,6 @@
     let pointer = null;
 
     const clamp = (value, min, max) => Math.min(max, Math.max(min, value));
-
-    function updateCount() {
-        if (count && body) {
-            count.textContent = body.value.length.toLocaleString('ar-EG') + ' / ' + body.maxLength.toLocaleString('ar-EG');
-        }
-    }
 
     function resizeBody() {
         if (!body) return;
@@ -113,10 +106,6 @@
         input.value = value;
         input.setAttribute('aria-label', 'خطوة فنية');
 
-        const characterCount = document.createElement('span');
-        characterCount.className = 'post-composer__step-count';
-        characterCount.textContent = input.value.length.toLocaleString('ar-EG') + ' / ' + input.maxLength.toLocaleString('ar-EG');
-
         const action = document.createElement('button');
         action.type = 'button';
         action.className = 'post-composer__step-action';
@@ -132,7 +121,6 @@
 
         input.addEventListener('input', () => {
             input.setCustomValidity('');
-            characterCount.textContent = input.value.length.toLocaleString('ar-EG') + ' / ' + input.maxLength.toLocaleString('ar-EG');
         });
 
         input.addEventListener('keydown', (event) => {
@@ -141,7 +129,7 @@
             addStep('', true);
         });
 
-        field.append(input, characterCount);
+        field.append(input);
         row.append(number, field, action);
         stepsList.append(row);
         renumberSteps();
@@ -157,7 +145,6 @@
             body.required = type !== 'work_showcase';
             body.minLength = type === 'work_showcase' ? 0 : 10;
             body.maxLength = type === 'work_showcase' ? 1000 : 10000;
-            updateCount();
         }
         if (publishLabel) publishLabel.textContent = type === 'work_showcase' ? 'حفظ في طاولتي' : 'نشر';
     }
@@ -170,7 +157,7 @@
 
     function updateMediaStatus(message = '', isError = false) {
         if (!mediaStatus) return;
-        mediaStatus.textContent = message || (files.length ? 'تم اختيار ' + files.length.toLocaleString('ar-EG') + ' من 8 صور.' : '');
+        mediaStatus.textContent = message;
         mediaStatus.classList.toggle('is-error', isError);
     }
 
@@ -408,7 +395,7 @@
     });
 
     cards.forEach((card) => card.querySelector('input')?.addEventListener('change', updateType));
-    body?.addEventListener('input', () => { updateCount(); resizeBody(); });
+    body?.addEventListener('input', resizeBody);
     cropZoom?.addEventListener('input', () => {
         zoom = Number(cropZoom.value) || 1;
         drawCrop();
@@ -453,6 +440,5 @@
     });
 
     updateType();
-    updateCount();
     resizeBody();
 })();
