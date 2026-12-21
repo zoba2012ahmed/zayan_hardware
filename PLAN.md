@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-CLEAN-CTA-FIELD-FOCUS-001 — Clean publish footer and refine field focus colors
+- **ID:** COMPOSER-CLEAN-CTA-FIELD-FOCUS-001
+- **Title:** Remove pre-publish helper copy and refine mobile publish button and field states
+- **Description:** Remove the «راجع المحتوى والمرفقات قبل النشر» / workshop helper sentence next to the submit button. Give the publish icon a clear, balanced size on mobile. Lighten the orange CTA surface and apply a subtle green focus stroke to text fields. Field backgrounds should match the warm cream page / help-request card background rather than white.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** No pre-publish helper copy appears in submit row; publish icon is larger and aligned with its label on mobile with adequate touch target; orange CTA uses a softer semantic orange surface with readable text; device, fault, steps and workshop caption inputs use `--color-bg` instead of white; focused inputs show a subtle green border/ring; existing field limits, validation, submit behavior and mobile layout remain unchanged.
+- **Dependencies:** Current composer styles and shared semantic tokens.
+- **Affected Files:** `app/views/issues/create.php`, `public/css/post-composer.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `AI_CONTEXT.md`.
+- **Test Results:** Pending focused source assertions and CSS structure check. Browser/mobile appearance and keyboard interaction remain unverified.
+- **Commit/PR:** Branch `feat/post-composer-reference-layout-20261221`; no PR created; not merged.
+- **Implementation Notes:** Use existing `--color-cta-soft`, `--color-cta-text`, `--color-bg`, `--color-primary-border`, and `--color-primary-soft` tokens; do not alter global palette tokens.
+
+
 ### COMPOSER-MULTI-IMAGE-PICKER-PRIMARY-001 — Multi-image selection and primary-image actions
 - **ID:** COMPOSER-MULTI-IMAGE-PICKER-PRIMARY-001
 - **Title:** Make the photo heading open multi-select and keep primary-image actions clear
