@@ -1,3 +1,8 @@
+## 2026-12-21 — Numbered steps below the fault field
+- The «الخطوات» button now appears directly below the «العطل» textarea, not beside the heading.
+- Clicking it reveals a compact input with a visible green circular step number. Enter creates the next numbered input; deleting a step updates the remaining numbers.
+- The existing steps[] server contract and limits are unchanged. Browser/runtime verification remains pending.
+
 ## 2026-12-21 — Simplified composer and dynamic step inputs
 - Regular composer now offers only «طلب مساعدة» and «مشاركة معلومة» with no descriptive subtitles.
 - Device field uses «مثال: iPhone 12 أو معالج Qualcomm» without a separate visible label.
