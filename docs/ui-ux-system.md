@@ -65,3 +65,11 @@ This document is the durable design-review checklist for new and revised product
 | The regular composer quick navigation skipped the required details section. | Every primary composer section must have a matching quick-navigation destination, in the same order as the form. |
 | The workshop photo form asked for a caption before the images and reused the same step number. | A portfolio upload is image-first; the optional caption follows the required media and every section number is unique. |
 | A selected file count was not visible and the hidden picker had no reliable focus treatment. | Announce selected-image count and validation status, and keep the keyboard file-picker focus visibly associated with its upload zone. |
+
+
+## Composer alignment regression rules — 2026-12-21
+- A page header and its primary form must share the same centered width and alignment axis.
+- Use one component stylesheet as the source of truth; do not stack repeated override blocks for the same composer selectors.
+- Keep section padding, heading baselines, field heights, divider insets, counters, icon controls, and action buttons on a consistent spacing scale.
+- Media grids must use predictable column counts at wide, medium, and narrow breakpoints; previews must never stretch or overflow their cards.
+- Verify label nesting and semantic form markup as part of visual review, not only CSS appearance.
