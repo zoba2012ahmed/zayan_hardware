@@ -46,7 +46,7 @@
 - **Acceptance Criteria:** The create-post title is horizontally centered at desktop and mobile widths; the return arrow remains at the physical right edge and does not overlap the title; at widths <=520px the two type choices remain in a two-column row, with icon and text arranged horizontally; cards fit narrow 320px screens without horizontal overflow; desktop layout remains two columns; radio inputs, keyboard focus and selected states remain functional.
 - **Dependencies:** Current composer visual hierarchy.
 - **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
-- **Test Results:** Pending focused source assertions and CSS brace-balance; browser/mobile runtime remains pending.
+- **Test Results:** 10/10 focused source assertions passed; CSS brace-balance passed. Browser/mobile runtime remains pending.
 - **Commit/PR:** feat/post-composer-reference-layout-20261221; no PR created; not merged.
 - **Implementation Notes:** Header centering is independent of the back control through absolute positioning; mobile type cards use a 2-column grid and compact inline icon/label alignment.
 
