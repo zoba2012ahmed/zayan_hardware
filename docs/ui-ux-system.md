@@ -97,3 +97,9 @@ This document is the durable design-review checklist for new and revised product
 ## Mobile post-type choices and centered page headings
 - Keep primary page headings visually centered even when a back/exit control is present; position the control independently so it does not shift the title.
 - On narrow mobile screens, two mutually exclusive post-type choices should remain compact side-by-side horizontal cards when their labels fit. Keep icon and label inline and preserve visible focus/selected states without horizontal overflow.
+
+
+## Composer header separation
+- On the create-post page, separate the shared site header from the page content with a restrained workshop-green bottom border and soft green shadow.
+- Scope the treatment to the composer page only; do not change the shared header appearance on unrelated screens.
+- Use semantic green border tokens and preserve responsive spacing, stacking and focus visibility.
