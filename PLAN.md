@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-HEADER-GREEN-SEPARATOR-001 — Add green separation between site header and composer
+- **ID:** COMPOSER-HEADER-GREEN-SEPARATOR-001
+- **Title:** Add a subtle green divider and shadow below the shared site header
+- **Description:** Visually distinguish the site header from the create-post page using a thin green separator and restrained green shadow, scoped only to the composer page.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** The create-post page shows a thin workshop-green border and soft green shadow below the site header; the treatment is scoped to pages containing the composer header; other screens retain their existing header appearance; RTL/mobile layout and header interactions remain unchanged.
+- **Dependencies:** Shared authenticated app shell and composer page heading.
+- **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md, AI_CONTEXT.md.
+- **Test Results:** Focused source assertions and CSS brace-balance passed. Browser/mobile visual verification remains pending.
+- **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; no PR created; not merged.
+- **Implementation Notes:** Uses .app:has(.content-create-head)>.app-header, --color-primary-border, and a restrained rgba green shadow; no global header or markup changes.
+
+
 ### COMPOSER-PUBLISH-AND-FIELD-PALETTE-001 — Refine publish CTA and input focus palette
 - **ID:** COMPOSER-PUBLISH-AND-FIELD-PALETTE-001
 - **Title:** Remove submit helper copy and soften CTA/field focus colors
