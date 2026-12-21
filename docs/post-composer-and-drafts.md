@@ -1,6 +1,15 @@
 # Direct-publish post composer and draft retirement
 
 ## Active create experience
+
+## Current composer interaction (2026-12-21)
+- The regular post type selector contains only «طلب مساعدة» and «مشاركة معلومة» and shows no explanatory subtitle under either choice.
+- The optional device/component field is labeled by the section heading «اسم اللي شغال عليه» and uses the placeholder «مثال: iPhone 12 أو معالج Qualcomm».
+- The main body section is titled «العطل». Its textarea grows vertically as the member types; no redundant «التفاصيل» field label is displayed.
+- Steps are optional and created on demand with the green «الخطوات» action. Each step is a separate steps[] input; Enter in a step creates the next input. The existing controller accepts up to 30 steps, each up to 2000 characters.
+- The regular media area is titled «الصور» and starts with a plus-only tile. Only image MIME types are accepted by the composer; the existing preview, crop, remove, eight-image cap, and server-side upload validation remain.
+- The dedicated work_showcase / «طاولتي» flow retains its own image-first upload and optional caption UI.
+
 - Single-screen Arabic RTL composer; no wizard.
 - Type selector defaults to help_request and offers knowledge_share plus work_showcase (the image-first “طاولتي” portfolio type).
 - Help Request and Knowledge Sharing require a body. Work Showcase requires at least one image and allows an optional caption (up to 1000 characters); the server derives a safe internal title when the caption is empty.
