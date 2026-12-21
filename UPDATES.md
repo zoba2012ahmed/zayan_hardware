@@ -1,3 +1,11 @@
+## 2026-12-21 — Match the post composer to the supplied four-section reference
+- Reorganized the regular create-post view into four numbered cards: post type, «اسم اللي شغال عليه», «التفاصيل والخطوات», and photos.
+- Kept the existing device_model, description, and steps_text names and their current backend contracts; details and ordered steps now share one visual card.
+- Added a mobile-first cream/green visual layer with compact type choices, consistent card/field styling, and a two-column mobile photo preview grid.
+- Existing workshop upload flow, crop/preview/remove behavior, image limits, CSRF, authorization, and server validation were left unchanged.
+- Verification at this point: source-level structure and preservation checks only. PHP lint, JS lint, browser rendering, screenshot pixel comparison, upload runtime, and CI have not yet been run.
+- Branch: feat/post-composer-reference-layout-20261221, stacked on PR #32 head; PR creation pending.
+
 ## 2026-12-19 — Reorder post composer and workshop photo upload
 - Added the missing «التفاصيل» quick-navigation target to the regular composer and aligned the four navigation links with device, details, steps, and photos.
 - Reordered the dedicated «طاولتي» flow to select and preview required work photos first, followed by the optional caption; corrected the section numbering.
