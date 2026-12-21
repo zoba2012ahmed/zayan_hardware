@@ -7,7 +7,7 @@
 - The optional device/component field is labeled by the section heading «اسم اللي شغال عليه» and uses the placeholder «مثال: iPhone 12 أو معالج Qualcomm».
 - The main body section is titled «العطل». Its textarea grows vertically as the member types; no redundant «التفاصيل» field label is displayed.
 - Steps are optional and created on demand with the green «الخطوات» action directly below the fault field. Clicking it reveals a compact input with a green circular sequential number; Enter creates the next numbered input, and deleting an item renumbers the rest. Each step is a separate steps[] input. The existing controller accepts up to 30 steps, each up to 2000 characters.
-- The regular media area is titled «الصور» and starts with a plus-only tile. Only image MIME types are accepted by the composer; the existing preview, crop, remove, eight-image cap, and server-side upload validation remain.
+- The regular media area is titled «الصور» and has a compact plus-only picker beside the heading. Clicking a selected image opens actions for «معاينة»، «قص الصورة»، «حذف الصورة»، and «تعيين كأساسية». Full preview uses a separate dialog; crop uses the existing crop editor; delete removes the pending file; setting primary moves the image to first upload position and marks it «أساسية». The validated upload order is retained by the attachment write path. Only image MIME types are accepted; the eight-image cap and server-side MIME/size/dimension validation remain.
 - The dedicated work_showcase / «طاولتي» flow retains its own image-first upload and optional caption UI.
 
 - Single-screen Arabic RTL composer; no wizard.
