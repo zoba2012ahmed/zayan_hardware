@@ -229,3 +229,16 @@
  .post-composer__main-field .post-composer__embedded-media{padding:.75rem}
  .post-composer__main-field .post-composer__step-row{grid-template-columns:1.65rem minmax(0,1fr) 2.2rem;gap:.4rem}
 }
+
+
+/* Photo heading is an accessible shortcut to the multi-file picker. */
+.post-composer__media-title{
+ display:inline-flex;align-items:center;min-height:2.4rem;padding:.2rem .1rem;
+ border:0;border-radius:.45rem;background:transparent;color:var(--color-primary);
+ font:inherit;font-size:.95rem;font-weight:850;cursor:pointer;
+}
+.post-composer__media-title:hover{color:var(--color-ink);text-decoration:underline;text-underline-offset:.2em}
+.post-composer__media-title:focus-visible{outline:2px solid var(--color-primary);outline-offset:3px}
+.post-composer__media-open{position:relative;display:block;width:100%;padding:0;border:0;border-radius:inherit;background:transparent;cursor:pointer;text-align:inherit}
+.post-composer__media-open:focus-visible{outline:3px solid var(--color-primary);outline-offset:3px}
+.post-composer__primary-badge{z-index:1}
