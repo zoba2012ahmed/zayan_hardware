@@ -1,7 +1,7 @@
 ## 2026-12-21 — Centered composer heading and compact mobile type choices
 - Centered «إنشاء منشور» within the page header independently of the right-edge return arrow.
 - At mobile widths up to 520px, «طلب مساعدة» and «مشاركة معلومة» now appear as compact side-by-side horizontal cards; icons and labels sit inline rather than stacking as tall full-width cards.
-- Preserved the two-column desktop layout, radio inputs, keyboard focus and selected-state styling. Browser/mobile runtime remains unverified.
+- Preserved the two-column desktop layout, radio inputs, keyboard focus and selected-state styling. Verification: 10/10 focused source assertions and CSS brace-balance passed; browser/mobile runtime remains unverified.
 
 ## 2026-12-21 — Composer field palette and counter cleanup
 - Removed the «02» badge from «تفاصيل المنشور» and removed the detached regular photos section carrying «04»; regular photos remain embedded under details as one gallery area.
