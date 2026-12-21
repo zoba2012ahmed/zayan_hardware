@@ -62,3 +62,10 @@
 - The workshop work_showcase flow remains separate and keeps its required-photo-first, optional-caption behavior.
 - Styling uses the established green/cream visual language, responsive two-choice type selector, cream input surfaces, subtle card borders, and mobile two-column image previews. Existing image preview, crop, removal, upload limits, and server security are unchanged.
 - Browser pixel comparison against the supplied reference and local XAMPP interaction acceptance remain owner-side verification items.
+
+
+### Composer refinement — name, gallery shortcut and step character counts (2026-12-21)
+- Kept «الاسم» in its own section above «العطل»; it is not embedded in the fault editor.
+- In the regular composer, moved the image picker to a compact gallery icon beside the description character counter. The separate «طاولتي» workshop flow keeps its own plus image picker.
+- Added a live `current / 2000` character counter to every numbered repair-step input; it updates as the user types. The 2,000-character input limit remains enforced, and adding a new step still requires the current steps to contain text.
+- Source-level checks and JavaScript syntax verification passed; browser/mobile rendering and real upload persistence remain unverified.
