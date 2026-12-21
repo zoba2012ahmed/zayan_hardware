@@ -384,7 +384,6 @@
 
     cards.forEach((card) => card.querySelector('input')?.addEventListener('change', updateType));
     body?.addEventListener('input', () => { updateCount(); resizeBody(); });
-    addStepButton?.addEventListener('click', () => addStep());
     cropZoom?.addEventListener('input', () => {
         zoom = Number(cropZoom.value) || 1;
         drawCrop();
