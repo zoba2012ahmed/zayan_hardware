@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-HEADER-MOBILE-TYPE-LAYOUT-001 — Center title and compact mobile type cards
+- **ID:** COMPOSER-HEADER-MOBILE-TYPE-LAYOUT-001
+- **Title:** Center the create-post heading and render type choices horizontally on mobile
+- **Description:** Center «إنشاء منشور» in the page header while preserving the right-edge return arrow. On narrow mobile widths, show «طلب مساعدة» and «مشاركة معلومة» as compact side-by-side horizontal cards with inline icons and labels instead of full-width stacked cards.
+- **Priority:** P1
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** The create-post title is horizontally centered at desktop and mobile widths; the return arrow remains at the physical right edge and does not overlap the title; at widths <=520px the two type choices remain in a two-column row, with icon and text arranged horizontally; cards fit narrow 320px screens without horizontal overflow; desktop layout remains two columns; radio inputs, keyboard focus and selected states remain functional.
+- **Dependencies:** Current composer visual hierarchy.
+- **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
+- **Test Results:** Pending focused source assertions and CSS brace-balance; browser/mobile runtime remains pending.
+- **Commit/PR:** feat/post-composer-reference-layout-20261221; no PR created; not merged.
+- **Implementation Notes:** Header centering is independent of the back control through absolute positioning; mobile type cards use a 2-column grid and compact inline icon/label alignment.
+
+
 ### COMPOSER-FIELD-PALETTE-COUNTERS-002 — Refine field palette and remove numbering/counters
 - **ID:** COMPOSER-FIELD-PALETTE-COUNTERS-002
 - **Title:** Harmonize composer field colors and remove visible section/counter clutter
