@@ -73,3 +73,10 @@ This document is the durable design-review checklist for new and revised product
 - Keep section padding, heading baselines, field heights, divider insets, counters, icon controls, and action buttons on a consistent spacing scale.
 - Media grids must use predictable column counts at wide, medium, and narrow breakpoints; previews must never stretch or overflow their cards.
 - Verify label nesting and semantic form markup as part of visual review, not only CSS appearance.
+
+
+## Embedded composer media hierarchy (2026-12-21)
+- In the regular composer, image selection, upload status and previews belong inside the main details card, below fault and repair-step inputs; avoid a second detached outer media card.
+- Visually distinguish the fault subfield from the optional device-name field while keeping both within the main details surface.
+- In RTL headers, verify the return arrow is physically on the right edge and its glyph points right; do not rely on DOM order assumptions alone.
+- The post-type heading is unnumbered; section numbers are reserved for the ordered content stages, not the type selector.
