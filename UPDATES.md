@@ -1,3 +1,11 @@
+## 2026-12-21 — Clean publish footer and softer field interaction colors
+- Removed the helper sentence beside the publish action («راجع المحتوى والمرفقات قبل النشر» and the workshop equivalent).
+- Increased publish icon size and button height on mobile, keeping the icon aligned with the publish label.
+- Softened the orange publish CTA using the existing accessible soft-orange and orange-text tokens.
+- Changed device, fault, repair-step and workshop-caption input backgrounds to the warm cream `--color-bg`; focused fields now receive a light green border and soft green ring.
+- Verification: focused source assertions and CSS structure checks pending; browser/mobile visual review remains outstanding.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Multi-image picker and primary-image actions
 - Made the «الصور» / «صور العمل» heading itself an accessible trigger for the existing multi-file image picker; the picker continues to accept multiple files in one selection.
 - The first selected image is automatically marked «أساسية». Clicking any image opens its action dialog with preview, crop, delete and set-as-primary actions; setting primary moves it to first upload order. Deleting the primary automatically promotes the next image by position.
