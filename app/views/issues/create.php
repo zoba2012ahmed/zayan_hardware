@@ -45,12 +45,12 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 <section class="post-composer__section post-composer__writing post-composer__details-steps" id="composer-details-section">
     <div class="post-composer__section-heading post-composer__fault-heading">
         <div><span class="post-composer__step-kicker">03</span><h2>العطل</h2></div>
-        <button type="button" class="post-composer__add-step" data-add-step aria-label="إضافة خطوات"> <span aria-hidden="true">+</span> الخطوات</button>
     </div>
     <label class="field" for="composer-description">
         <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="10000" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
     </label>
     <div class="post-composer__writing-footer"><span class="muted" data-description-count>0 / 10000</span></div>
+    <button type="button" class="post-composer__add-step" data-add-step aria-label="إضافة خطوة"> <span aria-hidden="true">+</span> الخطوات</button>
     <div class="post-composer__steps-list" data-steps-list aria-live="polite" hidden></div>
 </section>
 <?php endif; ?>
