@@ -343,3 +343,13 @@
  .post-composer__step-field{grid-template-columns:minmax(0,1fr);gap:.1rem}
  .post-composer__step-count{text-align:end;padding-inline-end:.25rem}
 }
+
+
+/* Composer header and publish action final alignment. */
+.content-create-head{display:flex;flex-direction:column;align-items:center;gap:.55rem}
+.content-create-head__copy{order:0}
+.content-create-head .issue-back{order:1;align-self:flex-end;justify-self:end;display:grid;place-items:center;width:2.35rem;height:2.35rem;margin-top:.05rem;border:1px solid #dfe7dc;border-radius:.7rem;background:#f2f6ef;color:#105023;text-decoration:none}
+.content-create-head .issue-back .icon{width:1.2rem;height:1.2rem}
+.content-create-head .issue-back:hover,.content-create-head .issue-back:focus-visible{background:#e5efe2;outline:2px solid rgba(16,80,35,.2);outline-offset:2px}
+.post-composer__publish-button{display:inline-flex;align-items:center;justify-content:center;gap:.55rem}
+.post-composer__publish-button svg{width:1.2rem;height:1.2rem;flex:none;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
