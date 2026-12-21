@@ -1,4 +1,4 @@
 
 
-## Composer header separation
-- The create-post page scopes a subtle green divider and soft green shadow under the shared .app-header via .app:has(.content-create-head)>.app-header; other pages retain the default header.
+## Shared site-header separation
+- The shared .app-header uses one subtle neutral bottom edge and soft black shadow from public/css/components.css on all authenticated pages, including the create-post page. There is no composer-only header override.
