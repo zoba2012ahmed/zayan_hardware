@@ -693,4 +693,4 @@ Use this format for future updates:
 - Replaced the separate «الاسم» and «العطل» cards with one main «تفاصيل المنشور» field directly below the post-type selector. The optional device/part name and fault description are clearly labeled within the same shared surface and use one section marker.
 - Kept the image attachment section directly beneath the main field so selected image previews appear below the complete name/fault/steps editor.
 - Changed the top-right exit control from an external-link glyph to a plain directional arrow while retaining its accessible Arabic label and destination.
-- Focused source assertions and JavaScript syntax checks are pending; browser/mobile rendering and upload persistence remain unverified.
+- Verification: 12/12 focused source assertions passed and JavaScript syntax compilation passed. Browser/mobile rendering and upload persistence remain unverified.
