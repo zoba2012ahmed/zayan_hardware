@@ -291,10 +291,4 @@
 }
 
 
-/* Separate the shared site header from the composer with a quiet workshop-green edge and shadow. */
-.app:has(.content-create-head)>.app-header{
- position:relative;
- z-index:5;
- border-block-end:1px solid var(--color-primary-border);
- box-shadow:0 5px 16px rgba(16,80,35,.12);
-}
+/* Shared header shadow is defined globally in components.css for every page. */
