@@ -44,3 +44,12 @@
 - The dedicated «طاولتي» upload is image-first: required work photos and previews come before the optional caption. Its section numbers are unique and ordered.
 - The picker reports the number of selected images and accessible validation feedback. It remains keyboard reachable with a visible focus indicator.
 - Multi-select, crop, removal, maximum eight images, and existing client-side type/size feedback remain; server-side authorization, CSRF, rate limiting, MIME/size/dimension checks, private storage, and atomic persistence remain authoritative.
+
+
+## Reference-matched composer layout — 2026-12-21
+- The regular composer is presented as four numbered cards in this exact order: 01 post type, 02 «اسم اللي شغال عليه», 03 «التفاصيل والخطوات», and 04 photos.
+- The device/model input remains the existing optional device_model field; only its visible label and placeholder are clarified. It can contain a handset, component, or board-related name.
+- Details and multiline ordered steps share one visual card while retaining the existing description and steps_text field names and server parsing/persistence behavior.
+- The workshop work_showcase flow remains separate and keeps its required-photo-first, optional-caption behavior.
+- Styling uses the established green/cream visual language, responsive two-choice type selector, cream input surfaces, subtle card borders, and mobile two-column image previews. Existing image preview, crop, removal, upload limits, and server security are unchanged.
+- Browser pixel comparison against the supplied reference and local XAMPP interaction acceptance remain owner-side verification items.
