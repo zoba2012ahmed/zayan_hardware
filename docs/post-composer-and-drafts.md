@@ -108,3 +108,8 @@
 - Removed the regular details «02» badge and the detached regular photos section/«04» badge; the regular gallery remains embedded under details. The workshop media section remains separate and image-first without a displayed number.
 - Removed visible description, step, workshop-caption and selected-image count counters. Existing max-length attributes, eight-image cap and validation messages remain active.
 - Unified the field palette around the shared tokens: white section cards, ivory field groups, white inputs and workshop-green labels/focus accents.
+
+
+## Composer header and mobile type choices (2026-12-21)
+- Center the «إنشاء منشور» header independently from the right-edge return arrow.
+- At widths up to 520px, render «طلب مساعدة» and «مشاركة معلومة» side-by-side in compact horizontal cards, with icon and label inline. Preserve accessible native radio inputs, focus indicators and selected styling.
