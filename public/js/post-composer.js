@@ -44,11 +44,23 @@
         body.style.height = body.scrollHeight + 'px';
     }
 
+    function renumberSteps() {
+        if (!stepsList) return;
+        [...stepsList.querySelectorAll('[data-step-row]')].forEach((row, index) => {
+            const number = row.querySelector('.post-composer__step-number');
+            if (number) number.textContent = String(index + 1).toLocaleString('ar-EG');
+        });
+    }
+
     function addStep(value = '', focus = true) {
         if (!stepsList || stepsList.querySelectorAll('[data-step-row]').length >= maxSteps) return;
         const row = document.createElement('div');
         row.className = 'post-composer__step-row';
         row.dataset.stepRow = '';
+
+        const number = document.createElement('span');
+        number.className = 'post-composer__step-number';
+        number.setAttribute('aria-hidden', 'true');
 
         const input = document.createElement('input');
         input.type = 'text';
@@ -66,6 +78,7 @@
         remove.setAttribute('aria-label', 'حذف الخطوة');
         remove.addEventListener('click', () => {
             row.remove();
+            renumberSteps();
             if (!stepsList.children.length) stepsList.hidden = true;
             addStepButton?.classList.toggle('has-steps', Boolean(stepsList.children.length));
         });
@@ -76,8 +89,9 @@
             addStep('', true);
         });
 
-        row.append(input, remove);
+        row.append(number, input, remove);
         stepsList.append(row);
+        renumberSteps();
         stepsList.hidden = false;
         addStepButton?.classList.add('has-steps');
         if (focus) input.focus();
