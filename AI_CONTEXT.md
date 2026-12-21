@@ -1,4 +1,10 @@
 
+### Multi-image selection and primary image (2026-12-21)
+- Clicking the media heading («الصور» in the regular composer or «صور العمل» in the workshop flow) and the gallery icon both open the same `multiple` file picker.
+- The first selected image is the default primary image and is visibly marked «أساسية». Every image thumbnail opens the per-image action dialog: preview, crop, delete, or set as primary.
+- Setting a new primary image moves it to index 0 in the upload FileList. Deleting index 0 naturally promotes the next selected image. Existing maximum of eight images and MIME/size/server validation remain unchanged.
+- The browser picker may allow selecting several images in one operation; adding more later appends them while retaining the current primary unless the user explicitly changes it.
+
 ### Unified main field and concise text limits (2026-12-21)
 - The regular composer uses one main field wrapper for the device name, fault description, ordered steps and embedded photo/gallery area. These are visually separated subfields with a shared alignment, consistent width and responsive spacing.
 - Device name: maximum 100 characters. Fault description: 10–100 characters. Each optional repair step: maximum 100 characters (up to 30 steps). No character counters are displayed.
