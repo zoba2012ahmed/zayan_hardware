@@ -95,3 +95,10 @@
 - The regular composer nests its media heading, gallery picker, live status and selected-image grid inside the main details card, after the repair description and step inputs.
 - The fault description is styled as a distinct subfield inside the details card. The type selector heading has no section number, and the RTL header return arrow is positioned at the right edge and points right.
 - The separate workshop flow remains image-first. Existing upload field names, JavaScript data hooks, file limits, crop/actions, CSRF and server-side validation remain unchanged.
+
+
+## Details/media placement update (2026-12-21)
+- Regular composer image selection, upload status and preview grid are nested inside the «تفاصيل المنشور» section, beneath the fault and repair-step inputs. The «العطل» field has its own visible subfield border/surface inside the main details card.
+- Removed the numeric marker from the type selector heading. The return arrow is physically aligned to the right edge of the RTL header and points right.
+- Workshop «طاولتي» keeps its separate image-first flow. Existing upload and form contracts remain unchanged.
+- Focused verification passed: 14/14 source assertions, JavaScript syntax compilation and CSS brace-balance. Browser/mobile runtime and real upload persistence remain unverified.
