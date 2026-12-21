@@ -6,7 +6,7 @@
 - The regular post type selector contains only «طلب مساعدة» and «مشاركة معلومة» and shows no explanatory subtitle under either choice.
 - The optional device/component field is labeled by the section heading «اسم اللي شغال عليه» and uses the placeholder «مثال: iPhone 12 أو معالج Qualcomm».
 - The regular composer header displays only «إنشاء منشور» in brand green; the «مشاركة فنية» eyebrow and explanatory subtitle below it are removed. The main body section is titled «العطل». Its textarea grows vertically as the member types; no redundant «التفاصيل» field label is displayed.
-- The first optional step input appears automatically directly below the fault textarea inside the same cream-colored editor surface. There is no separate steps icon or add-step button: the last step row has a plus action to append another row, while earlier rows have a delete action. Enter also creates the next numbered input only after all existing steps contain text; the plus action follows the same rule and focuses the first empty step with a validation message. Deleting a row renumbers the rest. Each step remains a separate steps[] input. The existing controller accepts up to 30 steps, each up to 2000 characters.
+- The first optional step input appears automatically directly below the fault textarea inside the same cream-colored editor surface. There is no separate steps icon or add-step button: the last step row has a plus action to append another row, while earlier rows have a delete action. Enter also creates the next numbered input only after all existing steps contain text; the plus action follows the same rule and focuses the first empty step with a validation message. Deleting a row renumbers the rest. Each step remains a separate steps[] input. The existing controller accepts up to 30 steps, each up to 100 characters. The device name and regular fault description are also limited to 100 characters; the fault description must contain at least 10 characters. No character counters are displayed.
 - The regular media area is titled «الصور» and has a larger square plus-only picker directly below the heading. Clicking a selected image opens actions for «معاينة»، «قص الصورة»، «حذف الصورة»، and «تعيين كأساسية». Full preview uses a separate dialog; crop uses the existing crop editor; delete removes the pending file; setting primary moves the image to first upload position and marks it «أساسية». The validated upload order is retained by the attachment write path. Only image MIME types are accepted; the eight-image cap and server-side MIME/size/dimension validation remain.
 - The dedicated work_showcase / «طاولتي» flow retains its own image-first upload and optional caption UI.
 
@@ -19,6 +19,13 @@
 - No audio recorder, draft editor, autosave, sync, revision polling, or IndexedDB persistence in the active create flow.
 - Type switching changes copy/type only and leaves entered content intact. Work Showcase hides/disables the optional device/steps sections and does not appear in the general feed; it is listed separately in the profile “طاولتي” gallery.
 - Help Request retains solution, repair-confirmation and reputation workflows. These are server-side restricted to help_request; Knowledge Sharing and Work Showcase cannot select or award a correct solution.
+
+
+### Unified main field and concise text limits (2026-12-21)
+- The regular composer uses one main field wrapper for the device name, fault description, ordered steps and embedded photo/gallery area. These are visually separated subfields with a shared alignment, consistent width and responsive spacing.
+- Device name: maximum 100 characters. Fault description: 10–100 characters. Each optional repair step: maximum 100 characters (up to 30 steps). No character counters are displayed.
+- Client input limits are mirrored by server-side validation in `IssueController`; do not rely on browser maxlength alone.
+- The separate work_showcase caption remains optional and retains its 1000-character limit.
 
 ## Draft retirement
 - Draft and wizard HTTP routes are not registered.
