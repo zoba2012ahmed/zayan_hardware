@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-UNIFIED-MAIN-FIELD-100-CHARS-001 — Unify composer fields and enforce concise text limits
+- **ID:** COMPOSER-UNIFIED-MAIN-FIELD-100-CHARS-001
+- **Title:** Place device, fault, repair steps and photos in one aligned main field
+- **Description:** Make the regular composer read as one coherent main field: device name, fault description, optional numbered repair steps and the photo picker/gallery are equally aligned subfields within the same outer surface. Remove the step character counter and cap the device name, fault description and each repair step at 100 characters without displaying counters. Keep the workshop caption policy separate.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** The regular composer contains one main field wrapper holding the device field, fault field, step list and photo/gallery section; each subfield has consistent full width, border, spacing and RTL alignment; image picker, status and thumbnails remain functional; no step counter is rendered; device, fault and each step have a 100-character client limit; the server independently enforces the same 100-character limits; fault retains its 10-character minimum; workshop caption remains optional and capped at 1000 characters; existing CSRF, authorization, rate limiting, image validation and attachment ordering remain unchanged.
+- **Dependencies:** Existing regular composer view, post-composer.js, IssueController validation and media hooks.
+- **Affected Files:** `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `app/controllers/IssueController.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `AI_CONTEXT.md`.
+- **Test Results:** Pending focused source assertions, PHP/JavaScript syntax checks and CSS structure checks. Browser/mobile layout, real upload persistence and CI are not yet run.
+- **Commit/PR:** Current branch `feat/post-composer-reference-layout-20261221`; PR not created; not merged.
+- **Implementation Notes:** Keep existing form names (`device_model`, `description`, `steps[]`, `attachments[]`) and existing image action/crop behavior. Workshop flow remains separate.
+ 
+
 ### COMPOSER-HEADER-MOBILE-TYPE-LAYOUT-001 — Center title and compact mobile type cards
 - **ID:** COMPOSER-HEADER-MOBILE-TYPE-LAYOUT-001
 - **Title:** Center the create-post heading and render type choices horizontally on mobile
