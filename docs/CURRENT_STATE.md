@@ -1,3 +1,8 @@
+## 2026-12-21 — Unified main composer field and concise input limits
+- Regular composer now nests the device name, fault description, numbered repair steps and the photo picker/gallery inside one main field container, with consistent full-width subfield alignment and responsive spacing.
+- Device name, fault description and each repair step are capped at 100 characters without counters; server validation mirrors these limits. Fault remains 10–100 characters. Workshop caption remains separately optional (up to 1000 characters).
+- Focused source and syntax verification pending; local mobile-browser rendering and actual image upload persistence remain outstanding.
+
 ## 2026-12-21 — Composer header and mobile type layout
 - The create-post heading is centered in the page header while the return arrow remains pinned to the right edge.
 - On screens <=520px, the two post-type options render side-by-side as compact horizontal cards with inline icons and labels, avoiding tall stacked full-width choices.
