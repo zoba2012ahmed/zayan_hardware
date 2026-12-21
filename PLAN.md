@@ -37,6 +37,21 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-RESPONSIVE-SINGLE-TONE-CTA-001 — Make composer responsive and compact the publish action
+- **ID:** COMPOSER-RESPONSIVE-SINGLE-TONE-CTA-001
+- **Title:** Use a single-color compact publish button and fluid composer sizing
+- **Description:** Remove the two-tone appearance from the publish action and prevent it from stretching across the screen. Replace the fixed half-viewport desktop sizing with a fluid centered layout that uses available width on tablets and phones and a readable maximum width on large screens.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Publish button, label and icon share one green color treatment with sufficient contrast; button width follows its content and never expands to the full row; composer is centered with a maximum width of 56rem, uses available width on intermediate screens, and preserves safe horizontal padding on narrow screens; type cards, fields, steps and image grid remain shrink-safe and RTL compatible.
+- **Dependencies:** Existing composer structure, semantic brand tokens and shared responsive layout.
+- **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md, AI_CONTEXT.md.
+- **Test Results:** Focused source assertions and CSS brace-balance are being run; desktop/tablet/mobile browser acceptance remains pending.
+- **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; no PR created; not merged.
+- **Implementation Notes:** Uses the existing --color-primary token for the full CTA, currentColor for the SVG, content-sized flex button sizing, and a fluid 56rem max-width composer.
+
+
+
 ### COMPOSER-PUBLISH-DESKTOP-WIDTH-AND-SPACING-001 — Refine publish icon and desktop composer width
 - **ID:** COMPOSER-PUBLISH-DESKTOP-WIDTH-AND-SPACING-001
 - **Title:** Match publish icon color to gallery add icon and compact desktop composer layout
