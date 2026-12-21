@@ -134,3 +134,9 @@
 ## Composer header and mobile type choices (2026-12-21)
 - Center the «إنشاء منشور» header independently from the right-edge return arrow.
 - At widths up to 520px, render «طلب مساعدة» and «مشاركة معلومة» side-by-side in compact horizontal cards, with icon and label inline. Preserve accessible native radio inputs, focus indicators and selected styling.
+
+
+### Responsive layout and publish action (2026-12-21)
+- The composer is centered with a fluid width capped at 56rem. Tablet and mobile layouts use the available viewport width with safe inline gutters rather than a fixed desktop percentage.
+- The publish action is a compact content-sized button, not a full-width bar. Its background, border, label and send icon use one consistent green treatment with a white foreground; the icon must not retain a contrasting accent color.
+- At narrow widths, the type selector, step rows, fields and media grid must remain within the composer without horizontal overflow. Browser checks at desktop, tablet, and narrow mobile widths are required before runtime acceptance.
