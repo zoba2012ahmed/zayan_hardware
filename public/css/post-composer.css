@@ -314,3 +314,57 @@
  .content-create{padding-top:1.5rem}
  .content-create-head{margin-bottom:.35rem}
 }
+
+
+/* Responsive composer final pass: fluid page width and compact single-tone publish action. */
+.content-create{
+ box-sizing:border-box;
+ width:min(100%,56rem);
+ max-width:56rem;
+ margin-inline:auto;
+}
+.post-composer{
+ box-sizing:border-box;
+ width:100%;
+ min-width:0;
+}
+.post-composer__submit-row{
+ display:flex;
+ align-items:center;
+ justify-content:flex-end;
+ gap:.75rem;
+}
+.post-composer__publish-button,
+.post-composer__publish-button.btn--primary{
+ display:inline-flex;
+ flex:0 0 auto;
+ width:auto;
+ min-width:8.5rem;
+ max-width:100%;
+ background:var(--color-primary);
+ border:1px solid var(--color-primary);
+ color:#fff;
+ box-shadow:none;
+}
+.post-composer__publish-button:hover:not(:disabled),
+.post-composer__publish-button.btn--primary:hover:not(:disabled){
+ background:var(--color-primary-hover,var(--color-primary));
+ border-color:var(--color-primary-hover,var(--color-primary));
+ color:#fff;
+}
+.post-composer__publish-button svg{
+ color:currentColor;
+ stroke:currentColor;
+}
+@media(max-width:760px){
+ .content-create{width:100%;padding:1.25rem .75rem 2rem}
+ .post-composer__submit-row{justify-content:flex-start}
+ .post-composer__publish-button,
+ .post-composer__publish-button.btn--primary{width:auto;min-width:8.5rem;min-height:3.25rem;padding:.7rem 1.25rem}
+}
+@media(max-width:380px){
+ .content-create{padding-inline:.5rem}
+ .post-composer{padding:.8rem}
+ .post-composer__publish-button,
+ .post-composer__publish-button.btn--primary{min-width:7.5rem}
+}
