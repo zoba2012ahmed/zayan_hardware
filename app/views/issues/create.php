@@ -54,13 +54,14 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     </div>
         <section class="post-composer__section post-composer__attachments post-composer__embedded-media" id="composer-images-section" aria-label="الصور المرفقة">
         <div class="post-composer__section-heading post-composer__media-heading">
-            <div><h3>الصور</h3></div>
+            <div><button type="button" class="post-composer__media-title" data-media-add aria-label="اختيار صور متعددة" title="اختيار صور متعددة">الصور</button></div>
             <label class="post-composer__gallery-trigger" for="composer-images" aria-label="إضافة صور" title="إضافة صور">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                 <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-media-input>
             </label>
         </div>
         <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
+        <span id="composer-primary-image-hint" class="sr-only">أول صورة هي الصورة الأساسية افتراضيًا.</span>
         <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
         </section>
     </div>
@@ -68,7 +69,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 <?php endif; ?>
 <?php if ($isWorkshopUpload) : ?>
 <section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="صور العمل المرفقة">
-    <div class="post-composer__section-heading post-composer__media-heading"><div><h2>صور العمل</h2></div></div>
+    <div class="post-composer__section-heading post-composer__media-heading"><div><button type="button" class="post-composer__media-title" data-media-add aria-label="اختيار صور متعددة" title="اختيار صور متعددة">صور العمل</button></div></div>
     <div class="post-composer__media-picker-row">
         <label class="post-composer__upload-zone" for="composer-images" aria-label="إضافة صور">
             <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
