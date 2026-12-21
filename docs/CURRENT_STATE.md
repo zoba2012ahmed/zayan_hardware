@@ -2,7 +2,7 @@
 - New feature branch: feat/post-composer-reference-layout-20261221, based on PR #32 head f00ed0b7ae3502d8e8ef3a1e711940e8ab729eb8.
 - Regular composer view is reorganized into four visual cards: type, «اسم اللي شغال عليه», details and steps, and photos. Device/details/steps form field names and server behavior are retained.
 - Added responsive cream/green card and field styling. Workshop upload flow and image processing/security behavior are unchanged.
-- Source changes and documentation are in progress; PHP/JS lint, browser screenshot comparison, upload runtime, CI, and local XAMPP acceptance are not yet verified.
+- Implementation and required documentation are committed on the feature branch; 15 focused source-preservation/layout assertions passed. PHP/JS lint, browser screenshot comparison, upload runtime, CI, and local XAMPP acceptance are not yet verified.
 - The branch is not merged or deployed.
 
 ## 2026-12-19 — Composer and workshop photo flow refinement
