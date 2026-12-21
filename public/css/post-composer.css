@@ -292,3 +292,25 @@
 
 
 /* Shared header shadow is defined globally in components.css for every page. */
+
+
+/* Desktop composer sizing, title breathing room and matching green publish icon. */
+@media(min-width:761px){
+ .content-create{
+  width:min(50vw,54rem);
+  max-width:100%;
+  margin-inline:auto;
+  padding-top:2rem;
+ }
+}
+.content-create-head{
+ margin-bottom:.55rem;
+}
+.post-composer__publish-button svg{
+ color:var(--color-primary);
+ stroke:var(--color-primary);
+}
+@media(max-width:760px){
+ .content-create{padding-top:1.5rem}
+ .content-create-head{margin-bottom:.35rem}
+}
