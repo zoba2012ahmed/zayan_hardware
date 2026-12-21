@@ -103,3 +103,9 @@ This document is the durable design-review checklist for new and revised product
 - Separate the shared site header from page content with a restrained neutral bottom edge and soft black shadow on every authenticated page, including create-post.
 - Keep the treatment in the shared component stylesheet so pages do not drift into different header treatments.
 - Preserve header menus, stacking, RTL alignment, responsive spacing and focus visibility.
+
+
+## Create-post desktop sizing and publish icon
+- On wide screens, keep the create-post page centered at approximately half the viewport width, capped at 54rem; preserve full-width mobile behavior.
+- The publish icon uses the same semantic workshop-green color as the gallery add icon, while the publish CTA retains its soft-orange surface.
+- Maintain visible vertical spacing between the shared site header and the create-post heading/return control.
