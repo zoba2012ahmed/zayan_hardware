@@ -109,3 +109,9 @@ This document is the durable design-review checklist for new and revised product
 - On wide screens, keep the create-post page centered at approximately half the viewport width, capped at 54rem; preserve full-width mobile behavior.
 - The publish icon uses the same semantic workshop-green color as the gallery add icon, while the publish CTA retains its soft-orange surface.
 - Maintain visible vertical spacing between the shared site header and the create-post heading/return control.
+
+
+## Responsive composer regression rule — 2026-12-21
+- Do not use a fixed viewport percentage for a content form across all desktop sizes. Prefer a centered fluid container with a readable maximum width and responsive inline gutters.
+- Primary actions inside forms should remain content-sized unless the workflow explicitly needs a full-width mobile CTA. Keep the button, label and icon in one coherent color treatment; avoid accidental two-tone styling.
+- Verify the composer at wide desktop, compact laptop/tablet, and narrow mobile widths, including RTL text wrapping and horizontal-overflow checks.
