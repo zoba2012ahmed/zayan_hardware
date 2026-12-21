@@ -281,3 +281,24 @@
  .post-composer__media-menu-actions{grid-template-columns:1fr}
  .post-composer__media-menu{align-self:end;margin:0 auto 0;width:100%;max-width:none;border-radius:1.1rem 1.1rem 0 0}
 }
+
+
+/* Cleaner create heading and unified fault/steps editor. */
+.content-create-head .page-head__title{color:#105023}
+.content-create-head__copy{gap:0}
+.post-composer__fault-editor{display:grid;gap:0;overflow:hidden;border:1px solid #dfe7dc;border-radius:.85rem;background:#fff}
+.post-composer__fault-editor>.field{display:block;margin:0}
+.post-composer__fault-editor .post-composer__details{display:block;width:100%;min-height:8.5rem;padding:.9rem 1rem;border:0!important;border-radius:0!important;background:transparent!important;box-shadow:none!important;resize:vertical}
+.post-composer__fault-editor .post-composer__details:focus{outline:0!important;box-shadow:none!important}
+.post-composer__fault-tools{display:flex;align-items:center;justify-content:space-between;gap:.75rem;padding:.35rem .8rem .55rem;border-top:1px solid #f0f2ed}
+.post-composer__add-step{display:inline-flex;align-items:center;justify-self:start;gap:.4rem;min-height:2rem;padding:.25rem .4rem;border:0;border-radius:.45rem;background:transparent;color:#376d43;font:inherit;font-size:.78rem;font-weight:750;cursor:pointer}
+.post-composer__add-step>span:first-child{display:grid;place-items:center;width:1.25rem;height:1.25rem;border-radius:.35rem;background:#edf4eb;color:#105023;font-size:1rem;font-weight:500;line-height:1}
+.post-composer__add-step:hover,.post-composer__add-step:focus-visible{background:#f0f6ed;outline:2px solid rgba(16,80,35,.2);outline-offset:1px}
+.post-composer__fault-count{font-size:.7rem}
+.post-composer__steps-list{margin:0 .75rem .75rem;padding-top:.65rem;border-top:1px solid #eef1eb}
+.post-composer__steps-list[hidden]{display:none}
+.post-composer__fault-editor:focus-within{border-color:#9db99b;box-shadow:0 0 0 2px rgba(16,80,35,.07)}
+@media(max-width:600px){
+ .post-composer__fault-editor .post-composer__details{min-height:7.5rem;padding:.8rem}
+ .post-composer__fault-tools{padding-inline:.65rem}
+}
