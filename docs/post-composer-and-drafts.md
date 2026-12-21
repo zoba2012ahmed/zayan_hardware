@@ -6,7 +6,7 @@
 - The regular post type selector contains only «طلب مساعدة» and «مشاركة معلومة» and shows no explanatory subtitle under either choice.
 - The optional device/component field is labeled by the section heading «اسم اللي شغال عليه» and uses the placeholder «مثال: iPhone 12 أو معالج Qualcomm».
 - The main body section is titled «العطل». Its textarea grows vertically as the member types; no redundant «التفاصيل» field label is displayed.
-- Steps are optional and created on demand with the green «الخطوات» action. Each step is a separate steps[] input; Enter in a step creates the next input. The existing controller accepts up to 30 steps, each up to 2000 characters.
+- Steps are optional and created on demand with the green «الخطوات» action directly below the fault field. Clicking it reveals a compact input with a green circular sequential number; Enter creates the next numbered input, and deleting an item renumbers the rest. Each step is a separate steps[] input. The existing controller accepts up to 30 steps, each up to 2000 characters.
 - The regular media area is titled «الصور» and starts with a plus-only tile. Only image MIME types are accepted by the composer; the existing preview, crop, remove, eight-image cap, and server-side upload validation remain.
 - The dedicated work_showcase / «طاولتي» flow retains its own image-first upload and optional caption UI.
 
