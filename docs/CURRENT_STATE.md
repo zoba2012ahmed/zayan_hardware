@@ -571,3 +571,9 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - Moved the «إنشاء منشور» heading to the first position at the top of the composer header.
 - Simplified the regular publish button label to «نشر» and paired it with a send/publish icon. The workshop-specific «حفظ في طاولتي» action remains unchanged; JavaScript updates the label span without removing the icon.
 - Source assertions and JavaScript syntax verification passed; visual browser/mobile acceptance remains pending.
+
+
+## Composer layout consolidation — 2026-12-21
+- The active composer branch combines the optional device/part name and fault description in one main field directly under the post-type selector, with one section marker. The attachments grid remains immediately below this main field.
+- The top-right exit control uses a plain arrow rather than an external-link/open-exit symbol.
+- Source-level verification is pending; local browser/mobile acceptance and actual upload persistence are not verified.
