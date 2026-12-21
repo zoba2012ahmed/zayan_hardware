@@ -8,9 +8,10 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>
     </a>
     <div class="content-create-head__copy">
-        <span class="content-create-head__eyebrow"><?= $isWorkshopUpload ? 'معرض أعمالك' : 'مشاركة فنية' ?></span>
         <h1 class="page-head__title"><?= $isWorkshopUpload ? 'إضافة عمل إلى طاولتي' : 'إنشاء منشور' ?></h1>
-        <p class="muted"><?= $isWorkshopUpload ? 'ارفع صور العمل، وأضف وصفًا مختصرًا إذا أردت.' : 'اكتب تفاصيل الحالة مرة واحدة، وأضف الجهاز والخطوات والصور عند الحاجة.' ?></p>
+        <?php if ($isWorkshopUpload) : ?>
+        <p class="muted">ارفع صور العمل، وأضف وصفًا مختصرًا إذا أردت.</p>
+        <?php endif; ?>
     </div>
 </div>
 <div class="container content-create">
@@ -46,12 +47,19 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     <div class="post-composer__section-heading post-composer__fault-heading">
         <div><span class="post-composer__step-kicker">03</span><h2>العطل</h2></div>
     </div>
-    <label class="field" for="composer-description">
-        <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="10000" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
-    </label>
-    <div class="post-composer__writing-footer"><span class="muted" data-description-count>0 / 10000</span></div>
-    <button type="button" class="post-composer__add-step" data-add-step aria-label="إضافة خطوة"> <span aria-hidden="true">+</span> الخطوات</button>
-    <div class="post-composer__steps-list" data-steps-list aria-live="polite" hidden></div>
+    <div class="post-composer__fault-editor">
+        <label class="field" for="composer-description">
+            <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="10000" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
+        </label>
+        <div class="post-composer__fault-tools">
+            <button type="button" class="post-composer__add-step" data-add-step aria-label="إضافة خطوة">
+                <span aria-hidden="true">+</span>
+                <span>إضافة خطوة</span>
+            </button>
+            <span class="muted post-composer__fault-count" data-description-count>0 / 10000</span>
+        </div>
+        <div class="post-composer__steps-list" data-steps-list aria-live="polite" hidden></div>
+    </div>
 </section>
 <?php endif; ?>
 <section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
