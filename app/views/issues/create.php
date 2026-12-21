@@ -55,12 +55,16 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 </section>
 <?php endif; ?>
 <section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
-    <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '04' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور' ?></h2></div><span class="muted">حتى 8 صور</span></div>
-    <label class="post-composer__upload-zone" for="composer-images">
-        <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
-        <span class="sr-only"><?= $isWorkshopUpload ? 'اختار صور شغلك' : 'إضافة صور' ?></span>
-        <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
-    </label>
+    <div class="post-composer__section-heading post-composer__media-heading">
+        <div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '04' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور' ?></h2></div>
+        <div class="post-composer__media-heading-actions">
+            <span class="muted">حتى 8 صور</span>
+            <label class="post-composer__upload-zone" for="composer-images" aria-label="إضافة صور">
+                <span class="post-composer__upload-icon post-composer__upload-plus" aria-hidden="true">+</span>
+                <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple <?= $isWorkshopUpload ? 'required' : '' ?> data-media-input>
+            </label>
+        </div>
+    </div>
     <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
     <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
 </section>
@@ -73,6 +77,25 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     <div class="post-composer__writing-footer"><span class="muted">الوصف اختياري؛ الصور هي الأساس في معرض أعمالك.</span><span class="muted" data-description-count>0 / 1000</span></div>
 </section>
 <?php endif; ?>
+<dialog class="post-composer__media-menu" data-media-menu aria-labelledby="composer-media-menu-title">
+    <div class="post-composer__media-menu-shell">
+        <div class="post-composer__media-menu-head">
+            <h2 id="composer-media-menu-title">خيارات الصورة</h2>
+            <button type="button" class="post-composer__media-menu-close" data-media-menu-close aria-label="إغلاق">×</button>
+        </div>
+        <img class="post-composer__media-menu-preview" data-media-menu-preview alt="معاينة الصورة المحددة">
+        <div class="post-composer__media-menu-actions">
+            <button type="button" data-media-preview>معاينة</button>
+            <button type="button" data-media-crop>قص الصورة</button>
+            <button type="button" data-media-primary>تعيين كأساسية</button>
+            <button type="button" class="is-danger" data-media-delete>حذف الصورة</button>
+        </div>
+    </div>
+</dialog>
+<dialog class="post-composer__media-preview" data-media-preview-dialog aria-label="معاينة الصورة">
+    <button type="button" class="post-composer__media-preview-close" data-media-preview-close aria-label="إغلاق المعاينة">×</button>
+    <img data-media-preview-image alt="معاينة الصورة بالحجم الكامل">
+</dialog>
 <dialog class="post-composer__crop-dialog" data-crop-dialog aria-labelledby="composer-crop-title">
     <div class="post-composer__crop-shell">
         <div class="post-composer__crop-head"><div><span class="post-composer__crop-kicker">تحرير الصورة</span><h2 id="composer-crop-title">قص الصورة</h2></div></div>
