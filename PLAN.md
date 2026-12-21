@@ -42,7 +42,7 @@
 - **Title:** Rebuild the regular post composer as the four-card reference layout
 - **Description:** Match the supplied visual direction with four numbered sections: post type, «اسم اللي شغال عليه», «التفاصيل والخطوات», and photos. Place details and multiline ordered steps in one visual card and use the established cream/green identity.
 - **Priority:** P0
-- **State:** IN REVIEW
+- **State:** IN PROGRESS
 - **Acceptance Criteria:** The regular composer displays exactly four numbered cards in the requested order; the second heading reads «اسم اللي شغال عليه»; details and steps appear together in section 03; photos are section 04; mobile layout has no horizontal overflow; current form field names, type switching, workshop upload, crop/preview/remove, upload limits, server validation, authorization, and CSRF remain intact.
 - **Dependencies:** Existing create-post view, post-composer.js, IssueController create flow, and PR #32 parent branch.
 - **Affected Files:** app/views/issues/create.php, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md.
@@ -572,4 +572,4 @@
 
 ## 12. Next Priority
 
-Next priority: run the focused content-write integration against the disposable zayan_fresh_install_test database on the synchronized PR #16 branch, then review and merge PR #16 if it passes; keep the updater regression tests and broader release gates separate. After merge, perform the owner-authorized local XAMPP reset against the exact verified `zayanhardware_db` target and install from the canonical schema.
+Next priority: finish syntax/source verification and obtain local mobile-browser acceptance for POST-COMPOSER-REFERENCE-LAYOUT-001; then open a draft PR after confirming GitHub Actions usage/spending controls, without merging until the owner reviews the rendered result.
