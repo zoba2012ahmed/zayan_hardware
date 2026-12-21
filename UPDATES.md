@@ -687,3 +687,10 @@ Use this format for future updates:
 - Moved the «إنشاء منشور» heading to the first position at the top of the composer header.
 - Simplified the regular publish button label to «نشر» and paired it with a send/publish icon. The workshop-specific «حفظ في طاولتي» action remains unchanged; JavaScript updates the label span without removing the icon.
 - Source assertions and JavaScript syntax verification passed; visual browser/mobile acceptance remains pending.
+
+
+### Composer single-field consolidation — 2026-12-21
+- Replaced the separate «الاسم» and «العطل» cards with one main «تفاصيل المنشور» field directly below the post-type selector. The optional device/part name and fault description are clearly labeled within the same shared surface and use one section marker.
+- Kept the image attachment section directly beneath the main field so selected image previews appear below the complete name/fault/steps editor.
+- Changed the top-right exit control from an external-link glyph to a plain directional arrow while retaining its accessible Arabic label and destination.
+- Focused source assertions and JavaScript syntax checks are pending; browser/mobile rendering and upload persistence remain unverified.
