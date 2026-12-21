@@ -100,6 +100,9 @@
         number.className = 'post-composer__step-number';
         number.setAttribute('aria-hidden', 'true');
 
+        const field = document.createElement('div');
+        field.className = 'post-composer__step-field';
+
         const input = document.createElement('input');
         input.type = 'text';
         input.name = 'steps[]';
@@ -108,6 +111,10 @@
         input.placeholder = 'اكتب الخطوة هنا...';
         input.value = value;
         input.setAttribute('aria-label', 'خطوة فنية');
+
+        const characterCount = document.createElement('span');
+        characterCount.className = 'post-composer__step-count';
+        characterCount.textContent = input.value.length.toLocaleString('ar-EG') + ' / ' + input.maxLength.toLocaleString('ar-EG');
 
         const action = document.createElement('button');
         action.type = 'button';
@@ -122,7 +129,10 @@
             renumberSteps();
         });
 
-        input.addEventListener('input', () => input.setCustomValidity(''));
+        input.addEventListener('input', () => {
+            input.setCustomValidity('');
+            characterCount.textContent = input.value.length.toLocaleString('ar-EG') + ' / ' + input.maxLength.toLocaleString('ar-EG');
+        });
 
         input.addEventListener('keydown', (event) => {
             if (event.key !== 'Enter' || event.isComposing) return;
@@ -130,7 +140,8 @@
             addStep('', true);
         });
 
-        row.append(number, input, action);
+        field.append(input, characterCount);
+        row.append(number, field, action);
         stepsList.append(row);
         renumberSteps();
         if (focus) input.focus();
