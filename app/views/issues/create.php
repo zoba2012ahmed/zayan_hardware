@@ -10,7 +10,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <?php endif; ?>
     </div>
     <a class="issue-back" href="<?= $e($baseUrl) ?><?= $isWorkshopUpload ? '/profile/' . rawurlencode((string) ($currentUser['username'] ?? '')) . '#workshop' : '/feed' ?>" aria-label="<?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>" title="<?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5m7 7-7-7 7-7"/></svg>
     </a>
 </div>
 <div class="container content-create">
@@ -21,7 +21,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
 
 <?php else : ?>
 <section class="post-composer__types-section">
-    <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">01</span><h2>نوع المنشور</h2></div></div>
+    <div class="post-composer__section-heading"><div><h2>نوع المنشور</h2></div></div>
     <fieldset class="post-composer__types" aria-label="نوع المنشور">
         <legend class="sr-only">اختار نوع المنشور</legend>
         <label class="post-composer__type is-selected" data-type-card>
@@ -53,12 +53,19 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <div class="post-composer__steps-list" data-steps-list aria-label="خطوات الإصلاح" aria-live="polite"></div>
         <div class="post-composer__fault-tools">
             <span class="muted post-composer__fault-count" data-description-count>0 / 10000</span>
+        </div>
+    </div>
+    <section class="post-composer__section post-composer__attachments post-composer__embedded-media" id="composer-images-section" aria-label="الصور المرفقة">
+        <div class="post-composer__section-heading post-composer__media-heading">
+            <div><h3>الصور</h3><span class="muted">حتى 8 صور</span></div>
             <label class="post-composer__gallery-trigger" for="composer-images" aria-label="إضافة صور" title="إضافة صور">
                 <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
                 <input id="composer-images" class="post-composer__file-input" type="file" name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif" multiple data-media-input>
             </label>
         </div>
-    </div>
+        <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
+        <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
+    </section>
 </section>
 <?php endif; ?>
 <section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
