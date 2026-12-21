@@ -86,3 +86,9 @@ This document is the durable design-review checklist for new and revised product
 - Keep the fault textarea as a distinct subfield within the main details card, not visually merged into the optional device-name input.
 - Nest regular post media selection, upload status and preview grid inside the details card below fault and repair steps. Keep workshop portfolio media in its independent image-first section.
 - The post-type heading is unnumbered. The RTL return arrow sits at the physical right edge and points right.
+
+
+## Composer palette and counter restraint (2026-12-21)
+- Use the shared cream canvas, white cards, ivory grouped fields and white input surfaces; reserve workshop green for labels, focus, selected states and key controls.
+- Do not show character or selected-image counters in the composer unless the owner explicitly requests them. Preserve underlying max-length, file-count limits and accessible validation messages.
+- Avoid duplicate detached media sections or numeric stage markers where the regular gallery is already embedded within details.
