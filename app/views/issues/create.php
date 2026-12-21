@@ -10,7 +10,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <?php endif; ?>
     </div>
     <a class="issue-back" href="<?= $e($baseUrl) ?><?= $isWorkshopUpload ? '/profile/' . rawurlencode((string) ($currentUser['username'] ?? '')) . '#workshop' : '/feed' ?>" aria-label="<?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>" title="<?= $isWorkshopUpload ? 'العودة إلى طاولتي' : 'الرجوع للمنشورات' ?>">
-        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 5h5v5M19 5 10 14M18 13v5H5V6h5"/></svg>
+        <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-7-7 7 7-7 7"/></svg>
     </a>
 </div>
 <div class="container content-create">
@@ -36,18 +36,19 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         </label>
     </fieldset>
 </section>
-<section class="post-composer__section post-composer__device" id="composer-device-section">
-    <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker">02</span><h2>الاسم</h2></div><span class="muted">اختياري</span></div>
-    <label class="field" for="composer-device">
-        <input id="composer-device" class="field__input" type="text" name="device_model" maxlength="120" placeholder="مثال: iPhone 12 أو معالج Qualcomm" autocomplete="off" aria-label="اسم اللي شغال عليه">
-    </label>
-</section>
-<section class="post-composer__section post-composer__writing post-composer__details-steps" id="composer-details-section">
+<section class="post-composer__section post-composer__writing post-composer__details-steps post-composer__main-field" id="composer-details-section">
     <div class="post-composer__section-heading post-composer__fault-heading">
-        <div><span class="post-composer__step-kicker">03</span><h2>العطل</h2></div>
+        <div><span class="post-composer__step-kicker">02</span><h2>تفاصيل المنشور</h2></div>
     </div>
     <div class="post-composer__fault-editor">
+        <label class="field post-composer__device-field" for="composer-device">
+            <span class="field__label">الاسم</span>
+            <input id="composer-device" class="field__input" type="text" name="device_model" maxlength="120" placeholder="مثال: iPhone 12 أو معالج Qualcomm" autocomplete="off" aria-label="اسم الجهاز أو القطعة">
+        </label>
+        <div class="post-composer__main-divider" aria-hidden="true"></div>
         <label class="field" for="composer-description">
+            <span class="field__label">العطل</span>
+        <label class="field post-composer__description-field" for="composer-description">
             <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="10000" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
         </label>
         <div class="post-composer__steps-list" data-steps-list aria-label="خطوات الإصلاح" aria-live="polite"></div>
