@@ -6,6 +6,7 @@
     const body = form.querySelector('[data-composer-description]');
     const cards = [...form.querySelectorAll('[data-type-card]')];
     const picker = form.querySelector('[data-media-input]');
+    const addMediaButton = form.querySelector('[data-media-add]');
     const gallery = form.querySelector('[data-media-list]');
     const mediaMenu = form.querySelector('[data-media-menu]');
     const mediaMenuPreview = form.querySelector('[data-media-menu-preview]');
@@ -207,6 +208,7 @@
             imageButton.className = 'post-composer__media-open';
             imageButton.setAttribute('aria-label', 'خيارات الصورة ' + (index + 1));
             imageButton.setAttribute('aria-haspopup', 'dialog');
+            imageButton.setAttribute('aria-describedby', index === 0 ? 'composer-primary-image-hint' : '');
 
             const image = document.createElement('img');
             image.alt = 'معاينة الصورة ' + (index + 1);
@@ -220,6 +222,7 @@
                 const primary = document.createElement('span');
                 primary.className = 'post-composer__primary-badge';
                 primary.textContent = 'أساسية';
+                primary.setAttribute('aria-label', 'الصورة الأساسية');
                 imageButton.append(primary);
             }
 
@@ -370,6 +373,8 @@
     mediaMenu?.addEventListener('click', (event) => {
         if (event.target === mediaMenu) closeMediaMenu();
     });
+
+    addMediaButton?.addEventListener('click', () => picker?.click());
 
     picker?.addEventListener('change', () => {
         const incoming = [...picker.files];
