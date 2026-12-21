@@ -555,3 +555,5 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - The final step row shows a plus action to append the next row, while earlier rows show delete actions. Existing ordered `steps[]` submission, 30-row cap, and 2,000-character limit remain.
 - The image picker is a larger square plus tile positioned immediately below the «الصور» heading.
 - Source-level verification is pending; browser/mobile runtime and upload persistence remain unverified.
+
+- Step sequencing guard: the plus action and Enter cannot append another repair step while any existing step is blank/whitespace-only; the first empty field is focused and displays a validation message.
