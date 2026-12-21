@@ -1,7 +1,7 @@
 # Zayan Hardware — Project Plan
 
 > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-21.
-> Post composer reference layout: feat/post-composer-reference-layout-20261221 (four numbered cards; visual/runtime review pending).
+> Post composer interaction refinement: feat/post-composer-reference-layout-20261221 (two clean type choices, auto-growing fault field, on-demand step inputs, plus-only image tile; local runtime review pending).
 > Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
 > Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
 > Composer interaction fix: `fix/composer-js-not-loading-20261219` (missing deferred script include in authenticated layout; review pending).
@@ -37,19 +37,18 @@
 
 ## 4. Active Tasks
 
-### POST-COMPOSER-REFERENCE-LAYOUT-001 — Match post creation to the supplied reference
+### POST-COMPOSER-REFERENCE-LAYOUT-001 — Refine the post composer interaction
 - **ID:** POST-COMPOSER-REFERENCE-LAYOUT-001
-- **Title:** Rebuild the regular post composer as the four-card reference layout
-- **Description:** Match the supplied visual direction with four numbered sections: post type, «اسم اللي شغال عليه», «التفاصيل والخطوات», and photos. Place details and multiline ordered steps in one visual card and use the established cream/green identity.
+- **Title:** Simplify the post composer and add on-demand technical steps
+- **Description:** Keep only the two post types without explanatory subtitles; use «اسم اللي شغال عليه» with an example placeholder; make the body section «العطل» with an auto-growing textarea; add optional green step controls that create independent step inputs by click or Enter; reduce the regular media picker to a plus-only image tile.
 - **Priority:** P0
 - **State:** IN PROGRESS
-- **Acceptance Criteria:** The regular composer displays exactly four numbered cards in the requested order; the second heading reads «اسم اللي شغال عليه»; details and steps appear together in section 03; photos are section 04; mobile layout has no horizontal overflow; current form field names, type switching, workshop upload, crop/preview/remove, upload limits, server validation, authorization, and CSRF remain intact.
+- **Acceptance Criteria:** Only «طلب مساعدة» and «مشاركة معلومة» are visible; neither has explanatory copy; device field placeholder is «مثال: iPhone 12 أو معالج Qualcomm» with no separate field label; section 03 is «العطل» and has no «التفاصيل» label or always-visible steps field; the description grows with content; the «الخطوات» action adds optional green-organized inputs and Enter adds the next input; each step submits through the existing steps[] contract and respects the server maximum of 30 steps/2000 characters each; regular media is an image-only plus tile; workshop media flow, preview/crop/remove, eight-image limit, server validation, CSRF, authorization and upload security remain unchanged.
 - **Dependencies:** Existing create-post view, post-composer.js, IssueController create flow, and PR #32 parent branch.
-- **Affected Files:** app/views/issues/create.php, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md.
-- **Test Results:** 15 focused source assertions passed for layout order, exact label, preserved field names/branches/crop controls/upload constraints, and responsive CSS. PHP lint, JS lint, browser/mobile rendering, screenshot pixel comparison, upload persistence, and CI are not yet run; local XAMPP acceptance is pending.
+- **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md.
+- **Test Results:** Source changes committed; focused assertions and syntax checks are pending. PHP lint, JS lint, browser/mobile interaction, upload persistence and CI have not been run; local XAMPP acceptance is pending.
 - **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; PR creation pending; stacked on fix/composer-workshop-media-ux-20261219.
-- **Implementation Notes:** Presentation-only restructuring. Existing device_model, description, and steps_text names are preserved; no route, controller, schema, or database changes.
-
+- **Implementation Notes:** Presentation and client interaction only. Uses existing steps[] request handling; no route, controller, schema or database changes. Dynamic step inputs are optional and bounded to the existing server contract.
 ### COMPOSER-WORKSHOP-MEDIA-UX-001 — Clarify post creation and workshop photo upload flow
 - **ID:** COMPOSER-WORKSHOP-MEDIA-UX-001
 - **Title:** Reorder and clarify the post composer and «طاولتي» photo upload experience
