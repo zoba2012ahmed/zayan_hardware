@@ -46,7 +46,7 @@
 - **Acceptance Criteria:** The regular composer displays exactly four numbered cards in the requested order; the second heading reads «اسم اللي شغال عليه»; details and steps appear together in section 03; photos are section 04; mobile layout has no horizontal overflow; current form field names, type switching, workshop upload, crop/preview/remove, upload limits, server validation, authorization, and CSRF remain intact.
 - **Dependencies:** Existing create-post view, post-composer.js, IssueController create flow, and PR #32 parent branch.
 - **Affected Files:** app/views/issues/create.php, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md.
-- **Test Results:** Source changes made and documentation updated. PHP lint, JS lint, browser/mobile rendering, screenshot pixel comparison, upload persistence, and CI are not yet run; local XAMPP acceptance is pending.
+- **Test Results:** 15 focused source assertions passed for layout order, exact label, preserved field names/branches/crop controls/upload constraints, and responsive CSS. PHP lint, JS lint, browser/mobile rendering, screenshot pixel comparison, upload persistence, and CI are not yet run; local XAMPP acceptance is pending.
 - **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; PR creation pending; stacked on fix/composer-workshop-media-ux-20261219.
 - **Implementation Notes:** Presentation-only restructuring. Existing device_model, description, and steps_text names are preserved; no route, controller, schema, or database changes.
 
