@@ -1,3 +1,12 @@
+## 2026-12-21 — Unify composer subfields and set 100-character limits
+- Moved the regular photo picker, upload status and image grid inside the same main editor wrapper as the device name, fault description and repair steps.
+- Standardized the four subfields to full-width aligned panels with consistent borders, padding, backgrounds and responsive step-row columns.
+- Removed any step counter behavior; each step input now has a 100-character maximum. The device name and regular fault description are also capped at 100 characters with no visible counters.
+- Added matching server-side enforcement for the regular description (10–100 characters), device name (100 characters), and each step (100 characters). The separate workshop caption remains optional and capped at 1000 characters.
+- Existing form names, image menu/crop/delete/primary actions, CSRF, authorization, rate limiting and media validation remain unchanged.
+- Verification: source assertions and syntax checks are pending; browser/mobile rendering and actual upload persistence are not yet verified.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Centered composer heading and compact mobile type choices
 - Centered «إنشاء منشور» within the page header independently of the right-edge return arrow.
 - At mobile widths up to 520px, «طلب مساعدة» and «مشاركة معلومة» now appear as compact side-by-side horizontal cards; icons and labels sit inline rather than stacking as tall full-width cards.
