@@ -2,7 +2,7 @@
 - The composer now uses one consolidated stylesheet rather than accumulated competing override blocks. Shared widths, section spacing, heading alignment, control heights, field surfaces, media cards, dialogs and responsive breakpoints are defined together.
 - The regular form keeps the combined name/fault/steps editor and places images beneath it; the workshop upload retains its image-first flow and optional caption.
 - Corrected nested description label markup. No routes, controllers, schema or backend upload/security contracts changed.
-- Source verification is pending; local browser/mobile acceptance and upload persistence are not verified.
+- Verification: 15/15 focused source assertions passed; JavaScript syntax compilation and CSS brace-balance checks passed; all 10 referenced semantic color tokens exist. PHP lint, local browser/mobile acceptance and upload persistence are not verified.
 
 ## 2026-12-21 — Green composer heading and unified fault editor
 - The regular «إنشاء منشور» heading is brand green; the «مشاركة فنية» eyebrow and explanatory line below the heading are removed.
