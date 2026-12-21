@@ -1,3 +1,10 @@
+## 2026-12-21 — Simplify composer heading and integrate repair steps
+- Removed the «مشاركة فنية» eyebrow and the explanatory sentence under «إنشاء منشور» from the regular composer header; the main heading now uses the brand green. The separate «طاولتي» upload retains its own explanatory sentence.
+- Integrated the simple plus «إضافة خطوة» control and character count into the same bordered editor as the «العطل» textarea, so the description and optional steps read as one unit.
+- Numbered step inputs and Enter-to-add behavior remain unchanged. No backend, schema, route, or controller changes.
+- Focused source assertions are pending; PHP/JS lint and browser/mobile runtime remain unverified.
+- Branch: feat/post-composer-reference-layout-20261221; not merged or deployed.
+
 ## 2026-12-21 — Compact image picker and per-image actions
 - Moved the image-add plus control beside the «الصور» heading and reduced it to a compact square button.
 - Clicking a selected image opens an action sheet with «معاينة»، «قص الصورة»، «حذف الصورة»، and «تعيين كأساسية».
