@@ -43,16 +43,16 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
     <div class="post-composer__fault-editor">
         <label class="field post-composer__device-field" for="composer-device">
             <span class="field__label">الاسم</span>
-            <input id="composer-device" class="field__input" type="text" name="device_model" maxlength="120" placeholder="مثال: iPhone 12 أو معالج Qualcomm" autocomplete="off" aria-label="اسم الجهاز أو القطعة">
+            <input id="composer-device" class="field__input" type="text" name="device_model" maxlength="100" placeholder="مثال: iPhone 12 أو معالج Qualcomm" autocomplete="off" aria-label="اسم الجهاز أو القطعة">
         </label>
         <div class="post-composer__main-divider" aria-hidden="true"></div>
         <label class="field post-composer__description-field" for="composer-description">
             <span class="field__label">العطل</span>
-            <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="10000" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
+            <textarea id="composer-description" class="field__input post-composer__details" name="description" minlength="10" maxlength="100" required data-composer-description rows="2" placeholder="اكتب وصفًا واضحًا يساعد الفنيين على فهم العطل..."></textarea>
         </label>
         <div class="post-composer__steps-list" data-steps-list aria-label="خطوات الإصلاح" aria-live="polite"></div>
     </div>
-    <section class="post-composer__section post-composer__attachments post-composer__embedded-media" id="composer-images-section" aria-label="الصور المرفقة">
+        <section class="post-composer__section post-composer__attachments post-composer__embedded-media" id="composer-images-section" aria-label="الصور المرفقة">
         <div class="post-composer__section-heading post-composer__media-heading">
             <div><h3>الصور</h3></div>
             <label class="post-composer__gallery-trigger" for="composer-images" aria-label="إضافة صور" title="إضافة صور">
@@ -62,7 +62,8 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         </div>
         <p class="field__hint post-composer__media-status" data-media-status role="status" aria-live="polite"></p>
         <div class="post-composer__media-grid" data-media-list aria-live="polite"></div>
-    </section>
+        </section>
+    </div>
 </section>
 <?php endif; ?>
 <?php if ($isWorkshopUpload) : ?>
