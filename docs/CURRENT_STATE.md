@@ -1,7 +1,7 @@
 ## 2026-12-21 — Embedded composer media and distinct fault field
 - The regular post composer places the image picker, upload status and selected image grid inside the main «تفاصيل المنشور» card, beneath the fault description and repair steps. The workshop upload remains image-first.
 - The fault description is visually separated as its own subfield within the main details card. The post-type heading has no numeric kicker; the right-edge header control is a standard right-pointing arrow.
-- Existing media hooks, file field contract, limits, crop actions, CSRF and backend validation are preserved. Browser/mobile runtime and upload persistence remain unverified.
+- Existing media hooks, file field contract, limits, crop actions, CSRF and backend validation are preserved. Verification: 14/14 focused source assertions, JavaScript syntax compilation and CSS brace-balance passed; PHP lint, browser/mobile runtime and upload persistence remain unverified.
 
 ## 2026-12-21 — Full composer visual system rebuild
 - The composer now uses one consolidated stylesheet rather than accumulated competing override blocks. Shared widths, section spacing, heading alignment, control heights, field surfaces, media cards, dialogs and responsive breakpoints are defined together.
