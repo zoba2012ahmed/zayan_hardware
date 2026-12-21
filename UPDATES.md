@@ -1,3 +1,10 @@
+## 2026-12-21 — Composer desktop width, publish icon and header spacing
+- Matched the publish icon stroke to the gallery add icon's workshop-green semantic color while preserving the soft-orange publish button.
+- Constrained the create-post page to approximately half the viewport on desktop (maximum 54rem) and kept the mobile layout full-width.
+- Added vertical breathing room between the shared header and the centered create-post title/return arrow.
+- Verification: focused source assertions and CSS brace-balance pending; browser desktop/mobile visual acceptance remains outstanding.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Global subtle black header shadow
 - Applied one restrained neutral bottom edge and soft black shadow to the shared site header across all authenticated pages, including the create-post page.
 - Removed the composer-only green header override so the header now has consistent separation everywhere.
