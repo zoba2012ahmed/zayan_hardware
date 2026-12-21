@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-MULTI-IMAGE-PICKER-PRIMARY-001 — Multi-image selection and primary-image actions
+- **ID:** COMPOSER-MULTI-IMAGE-PICKER-PRIMARY-001
+- **Title:** Make the photo heading open multi-select and keep primary-image actions clear
+- **Description:** Clicking the photo section heading or gallery icon opens the existing multiple-file picker. The first selected image is primary by default. Clicking any thumbnail opens preview, crop, delete and set-as-primary actions.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Both heading and gallery icon open the same multiple-file picker; multiple images can be selected in one picker operation; first selected image is visibly marked «أساسية»; every image opens its action dialog; setting primary moves it to first upload order; deleting primary promotes the next image; existing 8-image/MIME/size/server validation and upload field contract remain unchanged.
+- **Dependencies:** Existing post-composer media picker, thumbnail rendering and crop/action dialogs.
+- **Affected Files:** `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-composer-and-drafts.md`, `AI_CONTEXT.md`.
+- **Test Results:** Pending focused source assertions and JavaScript/CSS syntax checks. Browser/mobile file-picker behavior and actual upload persistence remain unverified.
+- **Commit/PR:** Branch `feat/post-composer-reference-layout-20261221`; no PR created; not merged.
+- **Implementation Notes:** Reuse the existing `attachments[]` multiple input and existing primary-first FileList ordering; do not introduce new endpoints or schema changes.
+
+
 ### COMPOSER-UNIFIED-MAIN-FIELD-100-CHARS-001 — Unify composer fields and enforce concise text limits
 - **ID:** COMPOSER-UNIFIED-MAIN-FIELD-100-CHARS-001
 - **Title:** Place device, fault, repair steps and photos in one aligned main field
