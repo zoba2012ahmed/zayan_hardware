@@ -25,7 +25,7 @@
 - The regular composer uses one main field wrapper for the device name, fault description, ordered steps and embedded photo/gallery area. These are visually separated subfields with a shared alignment, consistent width and responsive spacing.
 - Device name: maximum 100 characters. Fault description: 10–100 characters. Each optional repair step: maximum 100 characters (up to 30 steps). No character counters are displayed.
 - Client input limits are mirrored by server-side validation in `IssueController`; do not rely on browser maxlength alone.
-- The separate work_showcase caption remains optional and retains its 1000-character limit.
+- The separate work_showcase caption remains optional and retains its 1000-character limit. Input backgrounds use the warm cream page surface, with a subtle green focus border/ring. The submit row contains only the publish action, with no pre-publish helper sentence.
 
 
 ### Multi-image selection and primary image (2026-12-21)
@@ -33,6 +33,13 @@
 - The first selected image is the default primary image and is visibly marked «أساسية». Every image thumbnail opens the per-image action dialog: preview, crop, delete, or set as primary.
 - Setting a new primary image moves it to index 0 in the upload FileList. Deleting index 0 naturally promotes the next selected image. Existing maximum of eight images and MIME/size/server validation remain unchanged.
 - The browser picker may allow selecting several images in one operation; adding more later appends them while retaining the current primary unless the user explicitly changes it.
+
+
+### Publish CTA and input focus treatment (2026-12-21)
+- The submit row contains the publish/save button only; no helper sentence is shown beside it.
+- The publish icon is sized independently from the label and enlarged for mobile, with a comfortable button height.
+- The orange CTA uses the existing soft orange surface and accessible darker orange text tokens.
+- Text inputs and textareas use the warm cream `--color-bg` surface (not white). Focus is shown with a quiet green border and soft green ring using semantic tokens.
 
 ## Draft retirement
 - Draft and wizard HTTP routes are not registered.
