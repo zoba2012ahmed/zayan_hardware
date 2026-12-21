@@ -2,7 +2,7 @@
 - The small plus image picker sits beside the «الصور» heading.
 - Clicking a selected image opens a menu for full preview, crop, delete, or set as primary.
 - Primary selection moves the image to the first upload position and adds an «أساسية» marker; attachment persistence retains validated upload order.
-- No schema, route, or controller changes. Browser/mobile interaction and actual upload persistence remain unverified.
+- Thirteen focused source assertions passed. No schema, route, or controller changes. PHP/JS lint, browser/mobile interaction, and actual upload persistence remain unverified.
 
 ## 2026-12-21 — Numbered steps below the fault field
 - The «الخطوات» button now appears directly below the «العطل» textarea, not beside the heading.
