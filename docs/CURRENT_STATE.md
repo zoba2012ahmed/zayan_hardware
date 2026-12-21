@@ -1,3 +1,8 @@
+## 2026-12-21 — Responsive composer and compact single-tone publish action
+- The publish button now uses one consistent green color treatment across its surface, border, text and icon; it is content-sized and no longer stretches across mobile screens.
+- The composer now uses a centered fluid width capped at 56rem instead of a fixed half-viewport width, allowing tablets and smaller desktops to use the available space while retaining mobile gutters.
+- Source-level responsive and color checks are pending; browser visual acceptance at desktop, tablet, and narrow mobile widths remains outstanding.
+
 ## 2026-12-21 — Composer desktop sizing and title spacing
 - On wide screens the create-post content is centered at approximately 50vw, capped at 54rem; mobile remains full-width.
 - Added breathing room below the shared site header before the create-post title and return arrow.
