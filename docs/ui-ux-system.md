@@ -99,7 +99,7 @@ This document is the durable design-review checklist for new and revised product
 - On narrow mobile screens, two mutually exclusive post-type choices should remain compact side-by-side horizontal cards when their labels fit. Keep icon and label inline and preserve visible focus/selected states without horizontal overflow.
 
 
-## Composer header separation
-- On the create-post page, separate the shared site header from the page content with a restrained workshop-green bottom border and soft green shadow.
-- Scope the treatment to the composer page only; do not change the shared header appearance on unrelated screens.
-- Use semantic green border tokens and preserve responsive spacing, stacking and focus visibility.
+## Shared site-header separation
+- Separate the shared site header from page content with a restrained neutral bottom edge and soft black shadow on every authenticated page, including create-post.
+- Keep the treatment in the shared component stylesheet so pages do not drift into different header treatments.
+- Preserve header menus, stacking, RTL alignment, responsive spacing and focus visibility.
