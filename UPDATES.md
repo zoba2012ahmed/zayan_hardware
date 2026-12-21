@@ -1,3 +1,10 @@
+## 2026-12-21 — Global subtle black header shadow
+- Applied one restrained neutral bottom edge and soft black shadow to the shared site header across all authenticated pages, including the create-post page.
+- Removed the composer-only green header override so the header now has consistent separation everywhere.
+- No header markup, menu behavior, navigation, routes or backend behavior changed.
+- Verification: focused source assertions and CSS brace-balance are being run; browser/mobile visual confirmation remains pending.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Green separation between site header and composer
 - Added a composer-scoped separator beneath the shared site header: a subtle workshop-green border and a soft green shadow to distinguish the header from the page without changing other screens.
 - Uses the existing green border token and a restrained green shadow; RTL and mobile layout remain unaffected.
