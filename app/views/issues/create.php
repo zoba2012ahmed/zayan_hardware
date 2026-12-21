@@ -58,6 +58,7 @@ $isWorkshopUpload = $initialContentType === 'work_showcase';
         <p class="field__hint">سيتم عرض كل خطوة في المنشور بشكل مرتب ومرقّم. هذا الحقل اختياري.</p>
     </div>
 </section>
+<?php endif; ?>
 <section class="post-composer__section post-composer__attachments" id="composer-images-section" aria-label="الصور المرفقة">
     <div class="post-composer__section-heading"><div><span class="post-composer__step-kicker"><?= $isWorkshopUpload ? '01' : '04' ?></span><h2><?= $isWorkshopUpload ? 'صور العمل' : 'الصور والمخططات' ?></h2></div><span class="muted">حتى 8 صور</span></div>
     <label class="post-composer__upload-zone" for="composer-images">
