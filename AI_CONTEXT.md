@@ -1,4 +1,10 @@
 
+### Publish CTA and input focus treatment (2026-12-21)
+- The submit row contains the publish/save button only; no helper sentence is shown beside it.
+- The publish icon is sized independently from the label and enlarged for mobile, with a comfortable button height.
+- The orange CTA uses the existing soft orange surface and accessible darker orange text tokens.
+- Text inputs and textareas use the warm cream `--color-bg` surface (not white). Focus is shown with a quiet green border and soft green ring using semantic tokens.
+
 ### Multi-image selection and primary image (2026-12-21)
 - Clicking the media heading («الصور» in the regular composer or «صور العمل» in the workshop flow) and the gallery icon both open the same `multiple` file picker.
 - The first selected image is the default primary image and is visibly marked «أساسية». Every image thumbnail opens the per-image action dialog: preview, crop, delete, or set as primary.
