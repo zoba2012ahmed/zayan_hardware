@@ -80,3 +80,9 @@ This document is the durable design-review checklist for new and revised product
 - Visually distinguish the fault subfield from the optional device-name field while keeping both within the main details surface.
 - In RTL headers, verify the return arrow is physically on the right edge and its glyph points right; do not rely on DOM order assumptions alone.
 - The post-type heading is unnumbered; section numbers are reserved for the ordered content stages, not the type selector.
+
+
+## Composer details/media placement (2026-12-21)
+- Keep the fault textarea as a distinct subfield within the main details card, not visually merged into the optional device-name input.
+- Nest regular post media selection, upload status and preview grid inside the details card below fault and repair steps. Keep workshop portfolio media in its independent image-first section.
+- The post-type heading is unnumbered. The RTL return arrow sits at the physical right edge and points right.
