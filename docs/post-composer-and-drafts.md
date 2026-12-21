@@ -89,3 +89,9 @@
 - Desktop media layout uses four columns, medium screens three, and narrow screens two. Publish controls and media dialogs follow the same spacing, border, radius, and focus treatment.
 - The regular form keeps the images area below the unified main field. Work Showcase remains image-first with an optional caption.
 - Existing field names, JavaScript data hooks, upload limits, crop/menu behavior, CSRF, authorization, and server-side media validation are unchanged.
+
+
+## Embedded media and fault subfield refinement (2026-12-21)
+- The regular composer nests its media heading, gallery picker, live status and selected-image grid inside the main details card, after the repair description and step inputs.
+- The fault description is styled as a distinct subfield inside the details card. The type selector heading has no section number, and the RTL header return arrow is positioned at the right edge and points right.
+- The separate workshop flow remains image-first. Existing upload field names, JavaScript data hooks, file limits, crop/actions, CSRF and server-side validation remain unchanged.
