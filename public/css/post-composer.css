@@ -302,3 +302,25 @@
  .post-composer__fault-editor .post-composer__details{min-height:7.5rem;padding:.8rem}
  .post-composer__fault-tools{padding-inline:.65rem}
 }
+
+
+/* Auto-present repair steps inside the same cream fault editor. */
+.post-composer__fault-editor{background:#faf8f1}
+.post-composer__fault-editor .post-composer__details{background:#faf8f1!important}
+.post-composer__steps-list{display:grid;gap:.5rem;margin:0 .8rem .7rem;padding:.65rem 0 0;border-top:1px solid #e8e5dc;background:#faf8f1}
+.post-composer__steps-list[hidden]{display:none}
+.post-composer__step-row{display:grid;grid-template-columns:1.8rem minmax(0,1fr) 2.25rem;align-items:center;gap:.5rem}
+.post-composer__step-row .post-composer__step-input{min-height:2.65rem!important;background:#faf8f1!important;border-color:#e5e1d7!important;border-radius:.65rem!important}
+.post-composer__step-action{display:grid;place-items:center;width:2.15rem;height:2.15rem;border:1px solid #dfe7dc;border-radius:.65rem;background:#edf4eb;color:#105023;font-size:1.35rem;font-weight:600;line-height:1;cursor:pointer}
+.post-composer__step-action.is-add{background:#105023;border-color:#105023;color:#fff;font-size:1.5rem}
+.post-composer__step-action:hover,.post-composer__step-action:focus-visible{outline:2px solid rgba(16,80,35,.22);outline-offset:2px;filter:brightness(.96)}
+.post-composer__fault-tools{min-height:1.8rem;padding:.25rem .8rem .45rem;border-top:1px solid #f0eee7;background:#faf8f1}
+.post-composer__upload-zone{width:3.35rem;min-width:3.35rem;height:3.35rem;min-height:3.35rem;border-radius:.8rem}
+.post-composer__media-heading .post-composer__upload-zone{width:3.35rem;min-width:3.35rem;height:3.35rem;min-height:3.35rem}
+.post-composer__media-heading .post-composer__upload-plus{width:2rem;height:2rem;border-radius:.55rem;font-size:1.65rem}
+@media(max-width:600px){
+ .post-composer__upload-zone,.post-composer__media-heading .post-composer__upload-zone{width:3.15rem;min-width:3.15rem;height:3.15rem;min-height:3.15rem}
+ .post-composer__media-heading .post-composer__upload-plus{width:1.9rem;height:1.9rem}
+ .post-composer__steps-list{margin-inline:.65rem}
+ .post-composer__step-row{grid-template-columns:1.75rem minmax(0,1fr) 2.1rem;gap:.4rem}
+}
