@@ -617,7 +617,7 @@ This is the chronological record of meaningful project changes. New entries go *
 ### 2026-12-21 — Auto-integrate repair steps and enlarge image picker
 
 - **Type:** UI / Documentation
-- **Summary:** The repair-step editor now appears automatically beneath the fault description inside the same cream-colored field surface. The final step row carries a plus action to append the next step; earlier rows carry delete actions. The separate add-step control is removed. The image picker is a larger square plus tile directly below the «الصور» heading.
+- **Summary:** The repair-step editor now appears automatically beneath the fault description inside the same cream-colored field surface. The final step row carries a plus action to append the next step; earlier rows carry delete actions. A new step cannot be added while any existing step is blank or whitespace-only; the first empty field receives focus and a validation message. The separate add-step control is removed. The image picker is a larger square plus tile directly below the «الصور» heading.
 - **Code areas:** `app/views/issues/create.php`, `public/js/post-composer.js`, `public/css/post-composer.css`.
 - **Database:** None.
 - **Safety:** Existing `steps[]` request field, 30-step cap, 2,000-character per-step limit, image validation, upload ordering, and server-side authorization remain unchanged.
