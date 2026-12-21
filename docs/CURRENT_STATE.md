@@ -576,4 +576,4 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 ## Composer layout consolidation — 2026-12-21
 - The active composer branch combines the optional device/part name and fault description in one main field directly under the post-type selector, with one section marker. The attachments grid remains immediately below this main field.
 - The top-right exit control uses a plain arrow rather than an external-link/open-exit symbol.
-- Source-level verification is pending; local browser/mobile acceptance and actual upload persistence are not verified.
+- Focused source verification passed (12/12 assertions plus JavaScript syntax compilation). Local browser/mobile acceptance and actual upload persistence are not verified.
