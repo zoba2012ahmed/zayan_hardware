@@ -46,7 +46,7 @@
 - **Acceptance Criteria:** Right-edge arrow points right; type heading has no numeric kicker; fault description is a visually separate subfield within the details card; regular composer media picker/status/grid are nested inside details below the fault and steps; workshop upload remains image-first and separate; each file input and media list remains unique per conditional flow; existing JS selectors, upload contract, CSRF and server-side validation are preserved.
 - **Dependencies:** Existing composer visual hierarchy and media handling.
 - **Affected Files:** app/views/issues/create.php, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
-- **Test Results:** Pending focused source assertions and syntax checks; browser/mobile and actual upload persistence remain pending.
+- **Test Results:** 14/14 focused source assertions passed; JavaScript syntax compilation passed; CSS brace-balance check passed. PHP lint, browser/mobile and actual upload persistence remain pending.
 - **Commit/PR:** feat/post-composer-reference-layout-20261221; no PR created; not merged.
 - **Implementation Notes:** Only regular composer media is nested; preserve workshop flow and all data-media-* hooks.
 
