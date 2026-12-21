@@ -1,3 +1,10 @@
+## 2026-12-21 — Multi-image picker and primary-image actions
+- Made the «الصور» / «صور العمل» heading itself an accessible trigger for the existing multi-file image picker; the picker continues to accept multiple files in one selection.
+- The first selected image is automatically marked «أساسية». Clicking any image opens its action dialog with preview, crop, delete and set-as-primary actions; setting primary moves it to first upload order. Deleting the primary automatically promotes the next image by position.
+- Kept the existing eight-image cap, accepted MIME types, size checks, crop workflow and server-side attachment validation unchanged.
+- Verification: focused source assertions and syntax checks pending; browser/mobile picker behavior and actual upload persistence remain unverified.
+- Branch: feat/post-composer-reference-layout-20261221; no PR created, not merged or deployed.
+
 ## 2026-12-21 — Unify composer subfields and set 100-character limits
 - Moved the regular photo picker, upload status and image grid inside the same main editor wrapper as the device name, fault description and repair steps.
 - Standardized the four subfields to full-width aligned panels with consistent borders, padding, backgrounds and responsive step-row columns.
