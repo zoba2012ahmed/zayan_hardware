@@ -37,6 +37,20 @@
 
 ## 4. Active Tasks
 
+### COMPOSER-DETAILS-MEDIA-REFINEMENT-001 — Refine details hierarchy and embed media
+- **ID:** COMPOSER-DETAILS-MEDIA-REFINEMENT-001
+- **Title:** Place media inside post details and refine right-side navigation and type heading
+- **Description:** Move the regular post image picker/status/previews inside the details section below the fault/steps editor, style the fault as a distinct subfield within the main details surface, remove the post-type numeric kicker, and position a standard right-pointing return arrow at the right edge in RTL.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Right-edge arrow points right; type heading has no numeric kicker; fault description is a visually separate subfield within the details card; regular composer media picker/status/grid are nested inside details below the fault and steps; workshop upload remains image-first and separate; each file input and media list remains unique per conditional flow; existing JS selectors, upload contract, CSRF and server-side validation are preserved.
+- **Dependencies:** Existing composer visual hierarchy and media handling.
+- **Affected Files:** app/views/issues/create.php, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/ui-ux-system.md.
+- **Test Results:** Pending focused source assertions and syntax checks; browser/mobile and actual upload persistence remain pending.
+- **Commit/PR:** feat/post-composer-reference-layout-20261221; no PR created; not merged.
+- **Implementation Notes:** Only regular composer media is nested; preserve workshop flow and all data-media-* hooks.
+
+
 ### COMPOSER-VISUAL-HIERARCHY-001 — Rebuild composer alignment and visual rhythm
 - **ID:** COMPOSER-VISUAL-HIERARCHY-001
 - **Title:** Rebuild the post composer page layout for consistent alignment and spacing
