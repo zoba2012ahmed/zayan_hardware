@@ -557,3 +557,10 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - Source-level verification is pending; browser/mobile runtime and upload persistence remain unverified.
 
 - Step sequencing guard: the plus action and Enter cannot append another repair step while any existing step is blank/whitespace-only; the first empty field is focused and displays a validation message.
+
+
+### Composer refinement — name, gallery shortcut and step character counts (2026-12-21)
+- Kept «الاسم» in its own section above «العطل»; it is not embedded in the fault editor.
+- In the regular composer, moved the image picker to a compact gallery icon beside the description character counter. The separate «طاولتي» workshop flow keeps its own plus image picker.
+- Added a live `current / 2000` character counter to every numbered repair-step input; it updates as the user types. The 2,000-character input limit remains enforced, and adding a new step still requires the current steps to contain text.
+- Source-level checks and JavaScript syntax verification passed; browser/mobile rendering and real upload persistence remain unverified.
