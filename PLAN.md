@@ -37,18 +37,18 @@
 
 ## 4. Active Tasks
 
-### COMPOSER-HEADER-GREEN-SEPARATOR-001 — Add green separation between site header and composer
-- **ID:** COMPOSER-HEADER-GREEN-SEPARATOR-001
-- **Title:** Add a subtle green divider and shadow below the shared site header
-- **Description:** Visually distinguish the site header from the create-post page using a thin green separator and restrained green shadow, scoped only to the composer page.
+### HEADER-GLOBAL-SOFT-SHADOW-001 — Add a subtle shared header shadow on every page
+- **ID:** HEADER-GLOBAL-SOFT-SHADOW-001
+- **Title:** Apply a light black shadow below the shared site header globally
+- **Description:** Give the shared authenticated site header a subtle neutral divider and soft black shadow on every page, including create-post, using one global component rule.
 - **Priority:** P1
 - **State:** IN REVIEW
-- **Acceptance Criteria:** The create-post page shows a thin workshop-green border and soft green shadow below the site header; the treatment is scoped to pages containing the composer header; other screens retain their existing header appearance; RTL/mobile layout and header interactions remain unchanged.
-- **Dependencies:** Shared authenticated app shell and composer page heading.
-- **Affected Files:** public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md, AI_CONTEXT.md.
-- **Test Results:** Focused source assertions and CSS brace-balance passed. Browser/mobile visual verification remains pending.
+- **Acceptance Criteria:** Every page using the shared app header shows a restrained black shadow and faint neutral bottom edge; create-post uses the same treatment with no green page-specific override; header content, menus, stacking, RTL and mobile layout remain unchanged.
+- **Dependencies:** Shared authenticated app shell and component stylesheet.
+- **Affected Files:** public/css/components.css, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/ui-ux-system.md, AI_CONTEXT.md.
+- **Test Results:** Focused source assertions and CSS brace-balance are being run; browser/mobile visual verification remains pending.
 - **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; no PR created; not merged.
-- **Implementation Notes:** Uses .app:has(.content-create-head)>.app-header, --color-primary-border, and a restrained rgba green shadow; no global header or markup changes.
+- **Implementation Notes:** One global .app > .app-header rule in components.css applies the same restrained rgba(0,0,0,.085) shadow on all pages; removed the previous composer-only green treatment.
 
 
 ### COMPOSER-PUBLISH-AND-FIELD-PALETTE-001 — Refine publish CTA and input focus palette
