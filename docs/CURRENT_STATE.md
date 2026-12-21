@@ -1,3 +1,8 @@
+## 2026-12-21 — Composer palette and counter cleanup
+- Regular «تفاصيل المنشور» and its embedded «الصور» area no longer show numeric section badges; the duplicate detached regular photos block has been removed. Workshop retains a separate image-first media block without a visible section number.
+- All visible character counters and selected-image count text have been removed. Max-length constraints, image type/size/count checks and accessible validation/feedback remain.
+- Field surfaces and controls use the shared semantic palette: white cards, ivory field groups, white inputs, workshop-green labels and focus accents. Browser/mobile runtime and upload persistence remain unverified.
+
 ## 2026-12-21 — Embedded composer media and distinct fault field
 - The regular post composer places the image picker, upload status and selected image grid inside the main «تفاصيل المنشور» card, beneath the fault description and repair steps. The workshop upload remains image-first.
 - The fault description is visually separated as its own subfield within the main details card. The post-type heading has no numeric kicker; the right-edge header control is a standard right-pointing arrow.
