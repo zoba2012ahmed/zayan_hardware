@@ -39,7 +39,7 @@ No dedicated @mentions table exists or is required: plain @username tokens are s
 
 ## Verification status
 
-- Source review and focused assertions: pending final pass.
+- Focused source assertions: 28/28 passed for routes, authorization, closure, comments, attachment limits, MIME/extension/size checks, @mentions, schema reuse and UI removal.
 - PHP/JavaScript lint, browser interaction, upload persistence and disposable MySQL/MariaDB integration: not run yet.
 - GitHub Actions was not triggered under the repository's documented Actions quota/spending safeguard.
 - Branch: feat/post-discussion-closure-20261223; not merged/deployed.
