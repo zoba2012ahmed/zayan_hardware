@@ -255,8 +255,9 @@ final class IssueController extends Controller
         try {
             $uploads = ContentEditorService::validateUploads($_FILES['attachments'] ?? null, $this->request->input('attachment_tokens', []));
         } catch (\DomainException) {
-            return $this->fail('/issues/' . $id, 'راجع المرفقات وحاول مرة أخرى.');
+            return $this->fail('/issues/' . $id, 'المرفق غير صالح.');
         }
+        if (count($uploads) > 1) return $this->fail('/issues/' . $id . '#discussion', 'مسموح بإرفاق ملف واحد فقط مع كل تعليق.');
         try {
             (new ContentWriteService(Database::connection()))->editReply(
                 $id,
