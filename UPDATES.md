@@ -5,8 +5,8 @@
 - Accepting a comment now immediately sets issues.status to resolved and pins the accepted comment. Manual «نجح الإصلاح» / «فشل الإصلاح» requires non-empty text and stores the exact solution/reason in issue_results before setting resolved / closed_unresolved.
 - Kept the comment composer available for authenticated members after resolved or archived states. Comment and comment-edit endpoints enforce a single attachment; server validation checks detected MIME, matching filename extension and the existing 8 MiB cap. Plain @username references render as escaped profile links.
 - Visitor reports are stored in the existing security_audit_logs table as issue_reported JSON details. No new tables/columns or SQL migration were required.
-- Verification: 28/28 focused source assertions and a final 14/14 follow-up source pass passed. PHP/JS execution, browser testing, upload persistence and disposable database integration remain pending. CI was not triggered under the documented Actions quota/spending safeguard. CI was not triggered under the documented Actions quota/spending safeguard.
-- Branch: feat/post-discussion-closure-20261223; not merged or deployed.
+- Verification: 28/28 focused source assertions and a final 14/14 follow-up source pass passed. On commit 344b42f, GitHub Actions PHP syntax and Graphify passed. Database integration exposed a stale test that still expected resolved discussions to reject replies, contradicting this feature's always-open discussion requirement. Updated that test to assert a successful persisted follow-up reply after resolution; the database matrix is rerunning on the corrected commit. Browser/mobile interaction and actual upload persistence remain pending.
+- Branch: feat/post-discussion-closure-20261223; draft PR #33 opened against the composer feature branch; not merged or deployed.
 
 ## 2026-12-21 — Responsive composer and single-tone compact publish button
 - Changed the publish action to one consistent green treatment: button surface, border, label and icon now share the same semantic color family with white foreground contrast.

@@ -561,20 +561,21 @@ try {
     }
     expectContentWrite($wrongTypeRejected, 'Diagnostic timeline must only accept help_request posts; knowledge_share must be rejected.');
 
-    // A concurrent resolve/close transition must prevent new replies.
+    // Resolving a post must not close its discussion; members can continue the thread.
     $pdo->prepare("UPDATE issues SET status = 'resolved' WHERE id = ?")->execute([$issueId]);
-    $replyCountBeforeClosedAttempt = $pdo->prepare('SELECT COUNT(*) FROM issue_replies WHERE issue_id = ?');
-    $replyCountBeforeClosedAttempt->execute([$issueId]);
-    $closedReplyCount = (int) $replyCountBeforeClosedAttempt->fetchColumn();
-    $closedReplyRejected = false;
-    try {
-        $service->createReply($issueId, $ownerId, 'This reply must not be added to a resolved issue.', null, []);
-    } catch (DomainException $error) {
-        $closedReplyRejected = $error->getMessage() === 'discussion_closed';
-    }
-    expectContentWrite($closedReplyRejected, 'Resolved issue must reject a new reply at the model transaction boundary.');
-    $replyCountBeforeClosedAttempt->execute([$issueId]);
-    expectContentWrite((int) $replyCountBeforeClosedAttempt->fetchColumn() === $closedReplyCount, 'Rejected reply must leave the thread unchanged.');
+    $replyCountAfterResolve = $pdo->prepare('SELECT COUNT(*) FROM issue_replies WHERE issue_id = ?');
+    $replyCountAfterResolve->execute([$issueId]);
+    $resolvedReplyCount = (int) $replyCountAfterResolve->fetchColumn();
+    $followupReplyId = $service->createReply(
+        $issueId,
+        $ownerId,
+        'This follow-up must remain available after the issue is resolved.',
+        null,
+        []
+    );
+    expectContentWrite($followupReplyId > 0, 'A resolved issue must accept a follow-up reply at the model transaction boundary.');
+    $replyCountAfterResolve->execute([$issueId]);
+    expectContentWrite((int) $replyCountAfterResolve->fetchColumn() === $resolvedReplyCount + 1, 'A follow-up after resolution must be persisted in the thread.');
 
     // A failed COMMIT followed by a successful ROLLBACK is a confirmed rollback:
     // remove the moved file and do not create an unnecessary recovery task.
