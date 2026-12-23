@@ -367,6 +367,19 @@ final class Issue extends Model
         return $stmt->fetchAll();
     }
 
+    /** Record a non-owner report using the existing security audit ledger. */
+    public static function report(int $issueId, int $actorId, int $ownerId, string $reason): void
+    {
+        $details = json_encode(['issue_id' => $issueId, 'reason' => $reason], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR);
+        $stmt = self::db()->prepare(
+            "INSERT INTO security_audit_logs (actor_user_id, target_user_id, action, details_json)
+             SELECT ?, user_id, 'issue_reported', ? FROM issues
+             WHERE id = ? AND user_id = ? AND deleted_at IS NULL"
+        );
+        $stmt->execute([$actorId, $details, $issueId, $ownerId]);
+        if ($stmt->rowCount() !== 1) throw new \DomainException('issue_not_reportable');
+    }
+
     public static function deleteIssue(int $issueId, int $ownerId): void
     {
         $stmt = self::db()->prepare(
@@ -556,9 +569,7 @@ final class Issue extends Model
             // Lock the issue first so reply creation cannot race a concurrent
             // close/resolve/delete transition.
             $issueStmt = $pdo->prepare(
-                "SELECT id FROM issues
-                 WHERE id = ? AND status IN ('open','in_progress') AND deleted_at IS NULL
-                 FOR UPDATE"
+                'SELECT id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE'
             );
             $issueStmt->execute([$issueId]);
             if (!$issueStmt->fetchColumn()) throw new \DomainException('discussion_closed');
@@ -658,16 +669,14 @@ final class Issue extends Model
         }
     }
 
-    public static function edit(int $issueId, int $userId, string $title, string $description, string $measurements): void
+    public static function edit(int $issueId, int $userId, string $title, string $description, string $measurements, array $steps = []): void
     {
         $pdo = self::db();
         $ownsTransaction = !$pdo->inTransaction();
         if ($ownsTransaction) $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                "SELECT title, description, measurements FROM issues
-                 WHERE id = ? AND user_id = ? AND status IN ('open','in_progress')
-                   AND deleted_at IS NULL FOR UPDATE"
+                'SELECT title, description, measurements FROM issues WHERE id = ? AND user_id = ? AND deleted_at IS NULL FOR UPDATE'
             );
             $stmt->execute([$issueId, $userId]);
             $old = $stmt->fetch();
@@ -678,8 +687,8 @@ final class Issue extends Model
                  VALUES (?, ?, ?, ?, ?)'
             )->execute([$issueId, $userId, $old['title'], $old['description'], $old['measurements']]);
             $pdo->prepare(
-                'UPDATE issues SET title = ?, description = ?, measurements = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?'
-            )->execute([$title, $description, $measurements !== '' ? $measurements : null, $issueId]);
+                'UPDATE issues SET title = ?, description = ?, measurements = ?, steps_json = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?'
+            )->execute([$title, $description, $measurements !== '' ? $measurements : null, json_encode(array_values($steps), JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $issueId]);
             if ($ownsTransaction) $pdo->commit();
         } catch (\Throwable $e) {
             if ($ownsTransaction && $pdo->inTransaction()) $pdo->rollBack();
@@ -726,7 +735,7 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
             $stmt = $pdo->prepare('SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
@@ -734,7 +743,7 @@ final class Issue extends Model
             $reply = $stmt->fetch();
             if (!$reply) throw new \DomainException('reply_not_in_issue');
             if ((int) $reply['user_id'] === $ownerId) throw new \DomainException('cannot_accept_own_reply');
-            $pdo->prepare("UPDATE issues SET accepted_reply_id = ?, status = 'awaiting_confirmation', updated_at = UTC_TIMESTAMP() WHERE id = ?")
+            $pdo->prepare("UPDATE issues SET accepted_reply_id = ?, status = 'resolved', closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?")
                 ->execute([$replyId, $issueId]);
             $pdo->commit();
         } catch (\Throwable $e) {
@@ -881,9 +890,6 @@ final class Issue extends Model
 
     public static function closeWithResult(int $issueId, int $ownerId, bool $repaired, string $cause, string $action, ?int $helpfulReplyId): void
     {
-        if ($repaired) {
-            throw new \DomainException('repair_requires_accepted_reply_and_confirmation');
-        }
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
@@ -897,10 +903,11 @@ final class Issue extends Model
             }
             $pdo->prepare(
                 'INSERT INTO issue_results (issue_id, submitted_by, was_repaired, final_cause, repair_action, helpful_reply_id)
-                 VALUES (?, ?, 0, ?, NULL, ?)'
-            )->execute([$issueId, $ownerId, $cause, $helpfulReplyId]);
-            $pdo->prepare("UPDATE issues SET status = 'closed_unresolved', closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?")
-                ->execute([$issueId]);
+                 VALUES (?, ?, ?, ?, NULL, ?)'
+            )->execute([$issueId, $ownerId, $repaired ? 1 : 0, $cause, $helpfulReplyId]);
+            $nextStatus = $repaired ? 'resolved' : 'closed_unresolved';
+            $pdo->prepare('UPDATE issues SET status = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?')
+                ->execute([$nextStatus, $issueId]);
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
