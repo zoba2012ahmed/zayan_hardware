@@ -1,3 +1,12 @@
+## 2026-12-23 — Post details and discussion flow redesign
+- Post details now use a compact RTL card with a single-row back/status header, author/type/time metadata, tags, fault text and a short «الفحوصات» list.
+- Removed the separate diagnostic updates timeline/forms and the old closure-result summary UI. Added a dedicated owner edit route/view for post text and ordered checks.
+- Owner-only menu actions: edit, manual close and delete. Non-owner menu: copy link and report. Server-side owner checks and CSRF remain mandatory.
+- Accepting a comment immediately marks the post resolved and pins that comment. Manual success/failure closure requires non-empty text and maps to existing issue_results plus resolved/closed_unresolved status values.
+- Comment creation remains enabled after closure; comments support plain text, clickable @username profile links and at most one image/PDF attachment with server MIME/extension/size validation.
+- No database migration is needed: all fields/tables already exist, and report records reuse security_audit_logs.details_json.
+- Static source review is pending; no PHP/JS runtime, browser or disposable DB verification has been performed. CI was not triggered because of the Actions quota/spending safeguard.
+
 ## 2026-12-21 — Responsive composer and compact single-tone publish action
 - The publish button now uses one consistent green color treatment across its surface, border, text and icon; it is content-sized and no longer stretches across mobile screens.
 - The composer now uses a centered fluid width capped at 56rem instead of a fixed half-viewport width, allowing tablets and smaller desktops to use the available space while retaining mobile gutters.
