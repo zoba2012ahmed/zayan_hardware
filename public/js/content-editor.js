@@ -3,6 +3,7 @@
     document.querySelectorAll('[data-content-editor]').forEach((editor) => {
         const textarea = editor.querySelector('[data-content-textarea]');
         const fileInput = editor.querySelector('[data-content-files]');
+        const maxFiles = Math.max(1, Math.min(8, Number.parseInt(fileInput?.dataset.maxFiles || '8', 10) || 8));
         const previews = editor.querySelector('[data-content-previews]');
         const tokenInputs = editor.querySelector('[data-content-token-inputs]');
         const livePreview = editor.querySelector('[data-content-live-preview]');
@@ -207,14 +208,14 @@
 
         fileInput.addEventListener('change', () => {
             const incoming = Array.from(fileInput.files || []);
-            const available = Math.max(0, 8 - files.length);
+            const available = Math.max(0, maxFiles - files.length);
             incoming.slice(0, available).forEach((file) => {
                 files.push({ file, token: makeToken(), url: URL.createObjectURL(file) });
             });
             if (incoming.length > available) {
                 const note = document.createElement('p');
                 note.className = 'muted';
-                note.textContent = 'الحد الأقصى 8 ملفات.';
+                note.textContent = 'الحد الأقصى ' + maxFiles + ' ملف.';
                 previews.appendChild(note);
             }
             syncFiles();
