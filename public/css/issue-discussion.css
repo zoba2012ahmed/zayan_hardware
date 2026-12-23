@@ -151,7 +151,7 @@
 .issue-menu__items a:hover,.issue-menu__items button:hover{background:var(--color-primary-soft);color:var(--color-primary)}
 .issue-menu__items .is-danger{color:var(--color-danger)}
 .issue-original__author{gap:.65rem;align-items:center}
-.issue-original__identity{gap:.12rem;min-width:0}
+.issue-original__identity{display:flex;flex-wrap:wrap;align-items:center;gap:.12rem .5rem;min-width:0}
 .issue-original__identity strong{font-size:.88rem}
 .issue-original__identity .muted{font-size:.72rem;line-height:1.45}
 .issue-tags{gap:.35rem}
