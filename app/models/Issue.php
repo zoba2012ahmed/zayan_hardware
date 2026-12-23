@@ -906,7 +906,7 @@ final class Issue extends Model
                  VALUES (?, ?, ?, ?, NULL, ?)'
             )->execute([$issueId, $ownerId, $repaired ? 1 : 0, $cause, $helpfulReplyId]);
             $nextStatus = $repaired ? 'resolved' : 'closed_unresolved';
-            $pdo->prepare('UPDATE issues SET status = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?')
+            $pdo->prepare('UPDATE issues SET accepted_reply_id = NULL, status = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$nextStatus, $issueId]);
             $pdo->commit();
         } catch (\Throwable $e) {
