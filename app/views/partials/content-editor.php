@@ -41,7 +41,7 @@ $editorExistingMediaJson = json_encode(
     </div>
     <label class="field content-editor__file-field">
         <span class="field__label">إضافة صور أو مخططات</span>
-        <input class="field__input" type="file" data-content-files name="attachments[]" accept="image/jpeg,.jpg,.jpeg,.png,.webp,.gif,application/pdf,.pdf" <?= $editorMaxFiles > 1 ? "multiple" : "" ?>>
+        <input class="field__input" type="file" data-content-files data-max-files="<?= $editorMaxFiles ?>" name="attachments[]" accept="image/jpeg,.jpg,.jpeg,.png,.webp,.gif,application/pdf,.pdf" <?= $editorMaxFiles > 1 ? "multiple" : "" ?>>
         <small class="muted">حتى <?= $editorMaxFiles ?> ملف، بحد أقصى 8 ميجابايت لكل ملف. الصور وPDF فقط.</small>
     </label>
     <div class="content-editor__previews" data-content-previews></div>
