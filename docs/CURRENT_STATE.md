@@ -5,7 +5,7 @@
 - Accepting a comment immediately marks the post resolved and pins that comment. Manual success/failure closure requires non-empty text and maps to existing issue_results plus resolved/closed_unresolved status values.
 - Comment creation remains enabled after closure; comments support plain text, clickable @username profile links and at most one image/PDF attachment with server MIME/extension/size validation.
 - No database migration is needed: all fields/tables already exist, and report records reuse security_audit_logs.details_json.
-- Focused source verification: 28/28 assertions passed. PHP/JS runtime, browser interaction, upload persistence and disposable DB verification have not been performed. CI was not triggered because of the Actions quota/spending safeguard.
+- Focused source verification: 28/28 assertions plus 14/14 final follow-up assertions passed. PHP/JS runtime, browser interaction, upload persistence and disposable DB verification have not been performed. CI was not triggered because of the Actions quota/spending safeguard.
 
 ## 2026-12-21 — Responsive composer and compact single-tone publish action
 - The publish button now uses one consistent green color treatment across its surface, border, text and icon; it is content-sized and no longer stretches across mobile screens.
