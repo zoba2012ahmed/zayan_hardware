@@ -7,6 +7,7 @@ $editorMaxLength = (int) ($editorMaxLength ?? 10000);
 $editorRows = (int) ($editorRows ?? 5);
 $editorRequired = (bool) ($editorRequired ?? true);
 $editorCompact = (bool) ($editorCompact ?? false);
+$editorMaxFiles = max(1, min(8, (int) ($editorMaxFiles ?? 8)));
 $editorExistingMedia = [];
 foreach (($attachments ?? []) as $attachment) {
     $mediaId = (int) ($attachment['id'] ?? 0);
@@ -40,13 +41,9 @@ $editorExistingMediaJson = json_encode(
     </div>
     <label class="field content-editor__file-field">
         <span class="field__label">إضافة صور أو مخططات</span>
-        <input class="field__input" type="file" data-content-files name="attachments[]" accept="image/jpeg,image/png,image/webp,image/gif,application/pdf" multiple>
-        <small class="muted">حتى 8 ملفات، بحد أقصى 8 ميجابايت لكل ملف. الصور وPDF فقط.</small>
+        <input class="field__input" type="file" data-content-files data-max-files="<?= $editorMaxFiles ?>" name="attachments[]" accept="image/jpeg,.jpg,.jpeg,.png,.webp,.gif,application/pdf,.pdf" <?= $editorMaxFiles > 1 ? "multiple" : "" ?>>
+        <small class="muted">حتى <?= $editorMaxFiles ?> ملف، بحد أقصى 8 ميجابايت لكل ملف. الصور وPDF فقط.</small>
     </label>
     <div class="content-editor__previews" data-content-previews></div>
-    <section class="content-editor__live-preview" data-content-live-preview hidden aria-label="معاينة النص مع الصور">
-        <strong>معاينة النص مع الصور</strong>
-        <div data-content-live-preview-body></div>
-    </section>
     <div data-content-token-inputs></div>
 </div>

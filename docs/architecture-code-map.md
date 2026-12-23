@@ -41,3 +41,12 @@ The CI workflow `.github/workflows/database-migrations.yml` retains its historic
 ## Verification boundaries
 
 Static source maps and GitHub CI do not prove the owner's XAMPP database, local `.env`, filesystem, browser behavior, or deployment. Record those states separately.
+## Post details and discussion lifecycle
+
+- GET /issues/{id} → IssueController::show() renders app/views/issues/show.php with Issue::find(), Issue::replies() and Issue::attachments(). The compact view contains the post card, ordered issues.steps_json checks, pinned accepted/manual solution and always-open discussion.
+- GET /issues/{id}/edit → IssueController::editForm() → app/views/issues/edit.php. POST /issues/{id}/edit validates owner, CSRF, body and numbered checks, then ContentWriteService::editIssue() and Issue::edit() update the existing body and steps_json field.
+- POST /issues/{id}/accept calls Issue::accept() to set accepted_reply_id and status=resolved. POST /issues/{id}/close calls Issue::closeWithResult() to save the exact manual outcome in issue_results and set resolved or closed_unresolved.
+- Comment writes use IssueController::reply() → ContentWriteService::createReply() → Issue::addReply(). The issue row is locked and must not be soft-deleted; status no longer blocks follow-up comments after closure. Comment editing/deletion remains author-bound.
+- ContentEditorService validates MIME, filename extension and size, stores private attachments through the existing issue attachment pipeline, and renders safe @username profile links from users.username. Comment forms cap selection at one attachment.
+- Non-owner reports use Issue::report() and existing security_audit_logs(actor_user_id,target_user_id,action,details_json) records. No mention/report/closure schema addition is needed.
+- Frontend behavior: public/js/issue-discussion.js controls owner closure/delete dialogs, visitor copy/report dialogs and required outcome text; public/css/issue-discussion.css provides the compact RTL layout. The shared bottom navigation remains in the application layout and is not modified.

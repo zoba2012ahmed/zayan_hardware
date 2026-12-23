@@ -13,3 +13,11 @@
 - Composer width is fluid and centered with a 56rem maximum; it should not be constrained to 50vw on medium desktop/tablet widths.
 - The publish action is a compact content-width green button. Its surface, border, text and send icon share one consistent treatment; do not make it full width on mobile.
 - Desktop/tablet/mobile browser acceptance is still required; source checks alone do not establish runtime layout correctness.
+
+## Post details and discussion closure (2026-12-23)
+- Post detail page is app/views/issues/show.php; owner edit page is app/views/issues/edit.php. The top menu is role-aware: owners see edit/close/delete; non-owners see copy-link/report only.
+- The separate diagnostic update timeline and legacy close/confirm/reopen UI/routes were removed. Keep legacy schema/model records intact for backward compatibility.
+- Accepting a comment sets issues.accepted_reply_id and issues.status=resolved immediately. Manual close uses issue_results.was_repaired/final_cause and sets resolved or closed_unresolved.
+- Comment creation stays available after resolution/archive; Issue::addReply only blocks soft-deleted posts. Each comment/comment edit is limited to one attachment; ContentEditorService validates MIME, extension and 8 MiB maximum.
+- @username references are rendered as safe links using existing users.username; there is no mention table. Reports reuse security_audit_logs.details_json; no schema migration is needed.
+- PHP/JS/DB runtime verification remains pending; Actions were not triggered because the repo's quota/spending policy requires an owner billing check.

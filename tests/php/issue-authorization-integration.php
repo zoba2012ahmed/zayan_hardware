@@ -165,5 +165,56 @@ $assertRejected(
     'Accepting an answer on another member\'s help request'
 );
 Issue::accept($helpIssueId, $helperReplyId, $adminId);
+$statusStmt = $pdo->prepare('SELECT status, accepted_reply_id FROM issues WHERE id = ?');
+$statusStmt->execute([$helpIssueId]);
+$acceptedState = $statusStmt->fetch(PDO::FETCH_ASSOC);
+if (($acceptedState['status'] ?? '') !== 'resolved' || (int) ($acceptedState['accepted_reply_id'] ?? 0) !== $helperReplyId) {
+    fwrite(STDERR, "Accepting a comment must immediately resolve the post and pin that comment.\\n");
+    exit(1);
+}
+$followupAfterAccepted = Issue::addReply($helpIssueId, $adminId, 'Owner follow-up after accepted solution');
+if (Issue::replyIssueId($followupAfterAccepted) !== $helpIssueId) {
+    fwrite(STDERR, "Comments must remain open after a solution is accepted.\\n");
+    exit(1);
+}
 
-echo "Issue object ownership, diagnostic authorization, and vote integration passed.\n";
+$successIssueId = Issue::create($adminId, 'help_request', 'Manual success closure fixture', null, null, 'Disposable post for successful manual closure.', '');
+Issue::closeWithResult($successIssueId, $adminId, true, 'Disposable verified repair solution.', '', null);
+$statusStmt->execute([$successIssueId]);
+$successState = $statusStmt->fetch(PDO::FETCH_ASSOC);
+if (($successState['status'] ?? '') !== 'resolved') {
+    fwrite(STDERR, "Manual success closure must set the post status to resolved.\\n");
+    exit(1);
+}
+$successResult = $pdo->prepare('SELECT was_repaired, final_cause FROM issue_results WHERE issue_id = ? ORDER BY id DESC LIMIT 1');
+$successResult->execute([$successIssueId]);
+$successRow = $successResult->fetch(PDO::FETCH_ASSOC);
+if (!$successRow || (int) $successRow['was_repaired'] !== 1 || $successRow['final_cause'] !== 'Disposable verified repair solution.') {
+    fwrite(STDERR, "Manual success closure must persist the exact solution text.\\n");
+    exit(1);
+}
+Issue::addReply($successIssueId, $ordinaryUserId, 'Follow-up after successful closure');
+
+$failureIssueId = Issue::create($adminId, 'help_request', 'Manual failure closure fixture', null, null, 'Disposable post for failed manual closure.', '');
+Issue::closeWithResult($failureIssueId, $adminId, false, 'Disposable unresolved repair reason.', '', null);
+$statusStmt->execute([$failureIssueId]);
+if (($statusStmt->fetch(PDO::FETCH_ASSOC)['status'] ?? '') !== 'closed_unresolved') {
+    fwrite(STDERR, "Manual failure closure must archive the post.\\n");
+    exit(1);
+}
+Issue::addReply($failureIssueId, $ordinaryUserId, 'Follow-up after archived closure');
+
+$assertRejected(
+    static fn () => Issue::closeWithResult($failureIssueId, $ordinaryUserId, false, 'Unauthorized closure attempt.', '', null),
+    'not_owner_or_closed',
+    'Closing another member\'s post'
+);
+Issue::report($failureIssueId, $ordinaryUserId, $adminId, 'Disposable abuse report reason');
+$reportStmt = $pdo->prepare("SELECT COUNT(*) FROM security_audit_logs WHERE actor_user_id = ? AND target_user_id = ? AND action = 'issue_reported'");
+$reportStmt->execute([$ordinaryUserId, $adminId]);
+if ((int) $reportStmt->fetchColumn() < 1) {
+    fwrite(STDERR, "A non-owner report must be stored in the existing security audit ledger.\\n");
+    exit(1);
+}
+
+echo "Issue ownership, immediate solution acceptance, manual closure outcomes, open follow-up comments, reporting, and vote integration passed.\\n";

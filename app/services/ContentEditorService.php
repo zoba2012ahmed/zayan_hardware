@@ -53,6 +53,11 @@ final class ContentEditorService
             }
             $mime = $finfo->file($tmp) ?: '';
             if (!isset($allowed[$mime])) throw new \DomainException('invalid_upload_type');
+            $sourceExtension = strtolower(pathinfo((string) $name, PATHINFO_EXTENSION));
+            $expectedExtension = $allowed[$mime];
+            if ($sourceExtension !== $expectedExtension && !($expectedExtension === 'jpg' && $sourceExtension === 'jpeg')) {
+                throw new \DomainException('invalid_upload_type');
+            }
             if (str_starts_with($mime, 'image/')) {
                 try {
                     ImageUploadPolicy::inspect($tmp);
@@ -160,7 +165,7 @@ final class ContentEditorService
                 }
                 continue;
             }
-            $html .= self::renderFormattedText($part);
+            $html .= self::renderFormattedText($part, $baseUrl);
         }
         return $html;
     }
@@ -169,7 +174,7 @@ final class ContentEditorService
      * Render the small formatting vocabulary used by the technical composer.
      * All user text is escaped before the only supported markup is introduced.
      */
-    private static function renderFormattedText(string $text): string
+    private static function renderFormattedText(string $text, string $baseUrl): string
     {
         $lines = preg_split('/\\r?\\n/', $text) ?: [];
         $html = '';
@@ -182,10 +187,11 @@ final class ContentEditorService
                 $listType = null;
             }
         };
-        $flushParagraph = static function () use (&$html, &$paragraph, $closeList): void {
+        $flushParagraph = static function () use (&$html, &$paragraph, $closeList, $baseUrl): void {
             if (!$paragraph) return;
             $closeList();
             $escaped = htmlspecialchars(implode("\n", $paragraph), ENT_QUOTES, 'UTF-8');
+            $escaped = self::linkMentions($escaped, $baseUrl);
             $escaped = preg_replace('/\\*\\*(.+?)\\*\\*/s', '<strong>$1</strong>', $escaped) ?? $escaped;
             $html .= '<p>' . nl2br($escaped) . '</p>';
             $paragraph = [];
@@ -201,7 +207,7 @@ final class ContentEditorService
             if (preg_match('/^#{1,3}\\s+(.+)$/u', $trimmed, $heading)) {
                 $flushParagraph();
                 $closeList();
-                $safe = htmlspecialchars(trim($heading[1]), ENT_QUOTES, 'UTF-8');
+                $safe = self::linkMentions(htmlspecialchars(trim($heading[1]), ENT_QUOTES, 'UTF-8'), $baseUrl);
                 $html .= '<h3>' . $safe . '</h3>';
                 continue;
             }
@@ -218,7 +224,7 @@ final class ContentEditorService
                     $html .= '<ol>';
                     $listType = 'ol';
                 }
-                $safe = htmlspecialchars($ordered[1], ENT_QUOTES, 'UTF-8');
+                $safe = self::linkMentions(htmlspecialchars($ordered[1], ENT_QUOTES, 'UTF-8'), $baseUrl);
                 $safe = preg_replace('/\\*\\*(.+?)\\*\\*/s', '<strong>$1</strong>', $safe) ?? $safe;
                 $html .= '<li>' . $safe . '</li>';
                 continue;
@@ -230,7 +236,7 @@ final class ContentEditorService
                     $html .= '<ul>';
                     $listType = 'ul';
                 }
-                $safe = htmlspecialchars($bullet[1], ENT_QUOTES, 'UTF-8');
+                $safe = self::linkMentions(htmlspecialchars($bullet[1], ENT_QUOTES, 'UTF-8'), $baseUrl);
                 $safe = preg_replace('/\\*\\*(.+?)\\*\\*/s', '<strong>$1</strong>', $safe) ?? $safe;
                 $html .= '<li>' . $safe . '</li>';
                 continue;
@@ -242,6 +248,20 @@ final class ContentEditorService
         $flushParagraph();
         $closeList();
         return $html;
+    }
+
+    /** Turn plain @username references into safe profile links without a mention table. */
+    private static function linkMentions(string $escapedText, string $baseUrl): string
+    {
+        return (string) preg_replace_callback(
+            '/(?<![\\pL\\pN_])@([A-Za-z0-9_]{3,30})/u',
+            static function (array $match) use ($baseUrl): string {
+                $username = $match[1];
+                $href = htmlspecialchars(rtrim($baseUrl, '/') . '/profile/' . rawurlencode($username), ENT_QUOTES, 'UTF-8');
+                return '<a class="content-mention" href="' . $href . '">@' . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . '</a>';
+            },
+            $escapedText
+        );
     }
 
     /**
