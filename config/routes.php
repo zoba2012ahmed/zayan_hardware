@@ -42,24 +42,19 @@ return static function (Router $router): void {
     $router->post('/admin/device-model-suggestions/{id}', [DeviceCatalogController::class, 'moderate']);
 
     $router->get('/issues/{id}', [IssueController::class, 'show']);
+    $router->get('/issues/{id}/edit', [IssueController::class, 'editForm']);
     $router->getPublic('/attachments/{id}', [IssueController::class, 'attachment']);
     $router->get('/issues/{id}/audio', [IssueController::class, 'audio']);
     $router->post('/issues/{id}/reply', [IssueController::class, 'reply']);
     $router->post('/issues/{id}/replies/{replyId}/edit', [IssueController::class, 'editReply']);
     $router->post('/issues/{id}/replies/{replyId}/delete', [IssueController::class, 'deleteReply']);
-    $router->post('/issues/{id}/diagnostic-updates', [IssueController::class, 'diagnosticUpdate']);
-    $router->post('/issues/{id}/diagnostic-updates/{updateId}/edit', [IssueController::class, 'editDiagnosticUpdate']);
-    $router->post('/issues/{id}/diagnostic-updates/{updateId}/delete', [IssueController::class, 'deleteDiagnosticUpdate']);
-    $router->post('/issues/{id}/confirm-repair', [IssueController::class, 'confirmRepair']);
-    $router->post('/issues/{id}/reject-repair', [IssueController::class, 'rejectRepairConfirmation']);
     $router->post('/issues/{id}/edit', [IssueController::class, 'edit']);
     $router->post('/issues/{id}/delete', [IssueController::class, 'deleteIssue']);
     $router->post('/issues/{id}/vote', [IssueController::class, 'vote']);
     $router->post('/issues/{id}/like', [IssueController::class, 'toggleWorkshopLike']);
     $router->post('/issues/{id}/accept', [IssueController::class, 'accept']);
     $router->post('/issues/{id}/close', [IssueController::class, 'close']);
-    $router->post('/issues/{id}/reopen', [IssueController::class, 'reopen']);
-    $router->post('/issues/{id}/review-result', [IssueController::class, 'reviewResult']);
+    $router->post('/issues/{id}/report', [IssueController::class, 'report']);
     $router->get('/notifications', [NotificationController::class, 'index']);
     $router->post('/notifications/read-all', [NotificationController::class, 'readAll']);
     $router->post('/notifications/{id}/open', [NotificationController::class, 'open']);
