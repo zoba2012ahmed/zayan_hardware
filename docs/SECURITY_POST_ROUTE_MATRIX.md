@@ -22,22 +22,16 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/issues/create` | `IssueController::create()` | Authenticated (Router default) | CSRF + per-user rate limit + body/type/steps validation + image MIME/size/dimension validation + transactional private storage |
 | POST | `/devices/suggestions` | `DeviceCatalogController::suggest()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/admin/device-model-suggestions/{id}` | `DeviceCatalogController::moderate()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/reply` | `IssueController::reply()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/replies/{replyId}/edit` | `IssueController::editReply()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/issues/{id}/reply` | `IssueController::reply()` | Authenticated; owner and visitors; open/resolved/archived | CSRF + rate limit + one attachment + MIME/extension/size validation |
+| POST | `/issues/{id}/replies/{replyId}/edit` | `IssueController::editReply()` | Reply author only | CSRF + one attachment + server validation |
 | POST | `/issues/{id}/replies/{replyId}/delete` | `IssueController::deleteReply()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/diagnostic-updates` | `IssueController::diagnosticUpdate()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/diagnostic-updates/{updateId}/edit` | `IssueController::editDiagnosticUpdate()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/diagnostic-updates/{updateId}/delete` | `IssueController::deleteDiagnosticUpdate()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/confirm-repair` | `IssueController::confirmRepair()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/reject-repair` | `IssueController::rejectRepairConfirmation()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/edit` | `IssueController::edit()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/delete` | `IssueController::deleteIssue()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/vote` | `IssueController::vote()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/issues/{id}/edit` | `IssueController::edit()` | Owner only (model-enforced) | CSRF + body/check validation + rate limit |
+| POST | `/issues/{id}/delete` | `IssueController::deleteIssue()` | Post owner only | CSRF + soft-delete owner check |
+| POST | `/issues/{id}/vote` | `IssueController::vote()` | Authenticated; cannot vote own reply | CSRF + rate limit + reply ownership validation |
+| POST | `/issues/{id}/report` | `IssueController::report()` | Authenticated non-owner | CSRF + rate limit + reason validation; stored in security_audit_logs.details_json |
 | POST | `/issues/{id}/like` | `IssueController::toggleWorkshopLike()` | Authenticated (Router default) | CSRF + per-user rate limit + work_showcase ownership/type check + unique per-user like |
-| POST | `/issues/{id}/accept` | `IssueController::accept()` | Authenticated (Router default) | Delegated to CSRF-guarded method |
-| POST | `/issues/{id}/close` | `IssueController::close()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/reopen` | `IssueController::reopen()` | Authenticated (Router default) | Direct or delegate checked by CI |
-| POST | `/issues/{id}/review-result` | `IssueController::reviewResult()` | Authenticated (Router default) | Direct or delegate checked by CI |
+| POST | `/issues/{id}/accept` | `IssueController::accept()` | Post owner only | CSRF + owner/reply relationship checked in model; sets resolved and accepted_reply_id |
+| POST | `/issues/{id}/close` | `IssueController::close()` | Post owner only | CSRF + mandatory outcome/text validation + model ownership/state lock |
 | POST | `/notifications/read-all` | `NotificationController::readAll()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/notifications/{id}/open` | `NotificationController::open()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/push/subscribe` | `PushController::subscribe()` | Authenticated (Router default) | Direct or delegate checked by CI |
@@ -82,3 +76,6 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 ## Maintenance
 
 The CI policy test parses all `post()` and `postPublic()` declarations from the route table. Additions, renamed handler methods, or delegation changes that omit CSRF verification cause the PHP workflow to fail. Update this document whenever the route inventory or its authorization boundary changes.
+
+
+GET /issues/{id}/edit is owner-only in IssueController::editForm(). The former diagnostic-update, confirm/reject-repair, review-result and reopen POST routes are no longer registered. The bottom navigation remains part of the shared app layout and is unchanged.
