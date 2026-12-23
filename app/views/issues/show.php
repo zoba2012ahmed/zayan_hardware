@@ -56,7 +56,7 @@ foreach ($replies as $reply) {
                 <audio controls preload="none" src="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/audio"></audio>
             </div>
         <?php elseif (!empty($issue['description'])) : ?>
-            <div class="issue-description" dir="auto"><?= \\App\\Services\\ContentEditorService::renderInlineContent((string) $issue['description'], $attachments, $baseUrl) ?></div>
+            <div class="issue-description" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $issue['description'], $attachments, $baseUrl) ?></div>
         <?php endif; ?>
         <?php if ($steps) : ?>
             <section class="issue-tested-steps">
@@ -91,7 +91,7 @@ foreach ($replies as $reply) {
     <?php if ($acceptedReply !== null) : ?>
         <section class="card accepted-solution">
             <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong>الحل المعتمد</strong></div>
-            <div class="accepted-solution__body" dir="auto"><?= \\App\\Services\\ContentEditorService::renderInlineContent((string) $acceptedReply['body'], $attachments, $baseUrl) ?></div>
+            <div class="accepted-solution__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $acceptedReply['body'], $attachments, $baseUrl) ?></div>
             <span class="muted"><?= $e($acceptedReply['display_name']) ?> · <?= $e($acceptedReply['created_at']) ?></span>
         </section>
     <?php elseif ((int) ($issue['latest_was_repaired'] ?? 0) === 1 && !empty($issue['latest_final_cause'])) : ?>
@@ -133,7 +133,7 @@ foreach ($replies as $reply) {
                             </div>
                             <?php if (in_array($reply['role'], ['admin', 'moderator'], true)) : ?><span class="badge">خبير معتمد</span><?php endif; ?>
                         </header>
-                        <div class="reply-card__body" dir="auto"><?= \\App\\Services\\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
+                        <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
                         <footer class="reply-card__actions">
                             <?php if ((int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) : ?>
                                 <span class="accepted-inline">✓ الحل المعتمد</span>
