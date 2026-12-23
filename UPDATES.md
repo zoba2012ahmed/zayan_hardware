@@ -1,3 +1,13 @@
+## 2026-12-23 — Compact post details, owner actions and persistent comments
+- Replaced the separate diagnostic timeline and add/edit/delete diagnostic forms with one compact post card and a numbered «الفحوصات» list; removed the redundant post-result summary UI and old confirmation/reopen endpoints.
+- Added a compact RTL top bar and post-title menu. Owners receive edit, manual close and delete actions; non-owners receive copy-link and report only. Mutations remain CSRF-protected and ownership is enforced in controller/model writes.
+- Added a dedicated owner edit page for post text and numbered checks, persisting checks in the existing issues.steps_json column.
+- Accepting a comment now immediately sets issues.status to resolved and pins the accepted comment. Manual «نجح الإصلاح» / «فشل الإصلاح» requires non-empty text and stores the exact solution/reason in issue_results before setting resolved / closed_unresolved.
+- Kept the comment composer available for authenticated members after resolved or archived states. Comment and comment-edit endpoints enforce a single attachment; server validation checks detected MIME, matching filename extension and the existing 8 MiB cap. Plain @username references render as escaped profile links.
+- Visitor reports are stored in the existing security_audit_logs table as issue_reported JSON details. No new tables/columns or SQL migration were required.
+- Verification: source-level checks are being run; PHP/JS execution, browser testing and disposable database integration remain pending. CI was not triggered under the documented Actions quota/spending safeguard.
+- Branch: feat/post-discussion-closure-20261223; not merged or deployed.
+
 ## 2026-12-21 — Responsive composer and single-tone compact publish button
 - Changed the publish action to one consistent green treatment: button surface, border, label and icon now share the same semantic color family with white foreground contrast.
 - Removed the full-width mobile button rule; the publish button now sizes to its label and icon on desktop, tablet and mobile.
