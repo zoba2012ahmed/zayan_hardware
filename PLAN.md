@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-21.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-23.
+> Post details/discussion refinement: `feat/post-discussion-closure-20261223` (compact RTL details, owner menu/edit/delete/closure, accepted/manual solution, visitor report/copy, always-open comments, safe @mentions and one attachment; verification pending).
 > Post composer refinement: `feat/post-composer-reference-layout-20261221` (unified name/fault/steps/gallery field, 100-character concise inputs, multi-image selection with primary-image actions, centered heading, compact mobile type choices, softened publish CTA and green focus treatment; local browser review pending).
 > Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
 > Profile compatibility fixes: `fix/profile-missing-issue-likes-20261219` and `fix/profile-reputation-schema-drift-20261219` (review pending; no local DB change).
@@ -36,6 +37,20 @@
 - No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### POST-DETAILS-DISCUSSION-CLOSURE-001 — Compact post details and unify discussion/closure flows
+- **ID:** POST-DETAILS-DISCUSSION-CLOSURE-001
+- **Title:** Replace diagnostic timeline with a compact post and always-open comment discussion
+- **Description:** Remove the separate diagnostic timeline/forms and closure-summary UI; add an owner-only top menu, owner edit page for body/numbered checks, immediate accepted-comment solution, mandatory manual success/failure closure, visitor copy/report actions, and a compact RTL mobile layout. Keep comments open after resolved/archived states and support safe @mentions plus one validated attachment per comment.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Owner-only edit/close/delete/accept actions are enforced in UI and server/model; visitors see only copy-link/report; accepting a comment sets status resolved and pins it; manual success requires non-empty solution text and stores it in issue_results before setting resolved; manual failure requires a non-empty reason and sets closed_unresolved; comments can be created in open/resolved/archived states; each comment accepts at most one image/PDF with server MIME, extension and 8 MiB checks; @username renders as an escaped profile link; obsolete diagnostic and closure-summary routes/UI are removed; existing bottom navigation and schema compatibility are preserved.
+- **Dependencies:** Existing issue/reply/attachment/result/audit tables, CSRF and private media services.
+- **Affected Files:** config/routes.php, app/controllers/IssueController.php, app/models/Issue.php, app/services/ContentWriteService.php, app/services/ContentEditorService.php, app/views/issues/show.php, app/views/issues/edit.php, app/views/partials/content-editor.php, public/css/issue-discussion.css, public/js/issue-discussion.js, tests/php/issue-authorization-integration.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/architecture-code-map.md, docs/SECURITY_POST_ROUTE_MATRIX.md, docs/post-details-discussion.md, AI_CONTEXT.md.
+- **Test Results:** Source-level route/controller/model/view assertions and schema mapping are being reviewed; PHP/JS runtime and disposable DB integration have not been run. GitHub Actions was not triggered due the documented Actions quota/spending safeguard.
+- **Commit/PR:** Branch feat/post-discussion-closure-20261223; PR not created; not merged or deployed.
+- **Implementation Notes:** Reuses issues.status, issues.accepted_reply_id, issues.steps_json, issue_replies, issue_attachments, issue_results and security_audit_logs. No schema migration or new table/column is required. Report entries use security_audit_logs.details_json; @mentions are profile links derived from existing users.username.
+
 
 ### COMPOSER-RESPONSIVE-SINGLE-TONE-CTA-001 — Make composer responsive and compact the publish action
 - **ID:** COMPOSER-RESPONSIVE-SINGLE-TONE-CTA-001
