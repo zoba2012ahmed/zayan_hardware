@@ -893,7 +893,7 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress') AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
             if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
             if ($helpfulReplyId !== null) {
