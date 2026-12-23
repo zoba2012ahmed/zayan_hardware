@@ -191,14 +191,15 @@ final class ContentWriteService
         string $title,
         string $description,
         string $measurements,
-        array $uploads
+        array $uploads,
+        array $steps = []
     ): array {
         $this->begin();
         $movedFiles = [];
         $commitStarted = false;
 
         try {
-            Issue::edit($issueId, $userId, $title, $description, $measurements);
+            Issue::edit($issueId, $userId, $title, $description, $measurements, $steps);
             $map = $this->storeAttachments($issueId, $userId, $uploads, $description, $movedFiles);
             $resolvedDescription = ContentEditorService::resolveInlineTokens($description, $map);
             Issue::updateDescriptionContent($issueId, $userId, $resolvedDescription);
