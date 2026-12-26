@@ -224,6 +224,52 @@ final class IssueController extends Controller
         return $this->redirect('/issues/' . $id);
     }
 
+    public function discussionPage(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return new Response('Unauthorized', 401);
+        if (!RateLimiter::allowForUser('issues.discussion_page', (int) $user['id'], 120, 300, 200)) {
+            return new Response('Too many requests', 429);
+        }
+        $issue = Issue::find($id);
+        if (!$issue) return new Response('Not found', 404);
+
+        $sort = $this->request->query['sort'] ?? 'newest';
+        $sort = is_string($sort) && in_array($sort, ['newest', 'oldest', 'most_liked', 'best_answers'], true) ? $sort : 'newest';
+        $search = $this->request->query['q'] ?? '';
+        $search = is_string($search) ? trim(mb_substr($search, 0, 100)) : '';
+        $offsetRaw = $this->request->query['offset'] ?? '0';
+        $offset = filter_var($offsetRaw, FILTER_VALIDATE_INT);
+        if ($offset === false || $offset < 0) return new Response('Invalid offset', 400);
+        $commentStartRaw = $this->request->query['comment_start'] ?? '0';
+        $commentStart = filter_var($commentStartRaw, FILTER_VALIDATE_INT);
+        if ($commentStart === false || $commentStart < 0) $commentStart = 0;
+
+        $rows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, $offset);
+        $hasMoreReplies = count($rows) > 20;
+        if ($hasMoreReplies) array_pop($rows);
+        $isOwner = (int) $user['id'] === (int) $issue['user_id'];
+        $resolved = ($issue['status'] ?? '') === 'resolved';
+        $archived = ($issue['status'] ?? '') === 'closed_unresolved';
+        $open = !$resolved && !$archived;
+        $canManagePin = $isOwner || in_array((string) ($user['role'] ?? ''), ['admin', 'moderator'], true);
+
+        return $this->view('issues/replies-fragment', [
+            'title' => $issue['title'],
+            'issue' => $issue,
+            'replies' => $rows,
+            'attachments' => Issue::attachments($id),
+            'currentUser' => $user,
+            'isOwner' => $isOwner,
+            'resolved' => $resolved,
+            'open' => $open,
+            'canManagePin' => $canManagePin,
+            'commentStart' => $commentStart,
+            'hasMoreReplies' => $hasMoreReplies,
+            'nextReplyOffset' => $offset + count($rows),
+        ], 200, '');
+    }
+
     public function show(int $id): Response
     {
         $user = AuthService::user();
