@@ -430,23 +430,23 @@ final class Issue extends Model
     public static function setReplyOutcome(int $issueId, int $replyId, int $ownerId, ?string $outcome): void
     {
         if ($outcome !== null && !in_array($outcome, ['success', 'failed', 'irrelevant'], true)) {
-            throw new \\DomainException('invalid_reply_outcome');
+            throw new \DomainException('invalid_reply_outcome');
         }
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
             $issue = $pdo->prepare('SELECT id FROM issues WHERE id = ? AND user_id = ? AND deleted_at IS NULL FOR UPDATE');
             $issue->execute([$issueId, $ownerId]);
-            if (!$issue->fetchColumn()) throw new \\DomainException('not_issue_owner');
+            if (!$issue->fetchColumn()) throw new \DomainException('not_issue_owner');
 
             $reply = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE');
             $reply->execute([$replyId, $issueId]);
-            if (!$reply->fetchColumn()) throw new \\DomainException('reply_not_in_issue');
+            if (!$reply->fetchColumn()) throw new \DomainException('reply_not_in_issue');
 
             $pdo->prepare('UPDATE issue_replies SET owner_outcome = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$outcome, $replyId]);
             $pdo->commit();
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
