@@ -50,3 +50,13 @@ Static source maps and GitHub CI do not prove the owner's XAMPP database, local 
 - ContentEditorService validates MIME, filename extension and size, stores private attachments through the existing issue attachment pipeline, and renders safe @username profile links from users.username. Comment forms cap selection at one attachment.
 - Non-owner reports use Issue::report() and existing security_audit_logs(actor_user_id,target_user_id,action,details_json) records. No mention/report/closure schema addition is needed.
 - Frontend behavior: public/js/issue-discussion.js controls owner closure/delete dialogs, visitor copy/report dialogs and required outcome text; public/css/issue-discussion.css provides the compact RTL layout. The shared bottom navigation remains in the application layout and is not modified.
+
+
+## Post details full-workspace extension (2026-12-26)
+
+- The details view now wraps the main issue/discussion in a responsive workspace with a contextual sidebar; below 820px the sidebar moves beneath the main column.
+- Post ID copy is client-side convenience only; it does not grant access to the post or attachments.
+- Comment outcome writes use `POST /issues/{id}/replies/{replyId}/outcome`. The controller verifies CSRF and the model locks the issue row, confirms the current actor is the issue owner, validates that the reply belongs to that issue, and accepts only success/failed/irrelevant or null.
+- `issue_replies.owner_outcome` stores the owner's mutable badge separately from `issues.accepted_reply_id`, so multiple comments can be marked successful while one accepted answer remains unique.
+- `issue_status_history` is an append-only member-visible timeline. The model records transitions in the same transaction as accepted-answer resolution/manual closure. Reopening a resolved post sets in_progress but intentionally preserves accepted_reply_id.
+- These schema changes are part of `database/fresh_install.sql` only. No incremental migration runner exists; never replay the complete schema against an existing database.
