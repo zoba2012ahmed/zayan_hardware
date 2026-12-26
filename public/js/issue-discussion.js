@@ -176,6 +176,25 @@
                 const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
                 const page = parsed.querySelector('.discussion-feed-page');
                 if (!(page instanceof HTMLElement)) return;
+                const currentStatus = page.dataset.currentStatus || '';
+                if (currentStatus && currentStatus !== discussionFeed.dataset.currentStatus) {
+                    discussionFeed.dataset.currentStatus = currentStatus;
+                    const statusLabels = {open: 'نشط', in_progress: 'قيد المتابعة', awaiting_confirmation: 'قيد المتابعة', resolved: 'تم الحل', closed_unresolved: 'مغلق'};
+                    const label = statusLabels[currentStatus] || currentStatus;
+                    const stateNode = document.querySelector('[data-issue-state]');
+                    const summaryNode = document.querySelector('[data-issue-status-summary]');
+                    const updateNode = document.querySelector('[data-live-status-update]');
+                    if (stateNode instanceof HTMLElement) {
+                        stateNode.textContent = label;
+                        stateNode.classList.toggle('issue-state--resolved', currentStatus === 'resolved');
+                        stateNode.classList.toggle('issue-state--closed', currentStatus === 'closed_unresolved');
+                    }
+                    if (summaryNode instanceof HTMLElement) summaryNode.textContent = label;
+                    if (updateNode instanceof HTMLElement) {
+                        updateNode.textContent = 'تم تحديث حالة المشكلة: ' + label;
+                        updateNode.hidden = false;
+                    }
+                }
                 const existingIds = new Set([
                     ...Array.from(discussionFeed.querySelectorAll('[id^="reply-"]')).map((node) => node.id),
                     ...pendingNewNodes.map((node) => node.id)
