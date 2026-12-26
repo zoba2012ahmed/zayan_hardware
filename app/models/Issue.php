@@ -99,7 +99,134 @@ final class Issue extends Model
             $measurements !== '' ? $measurements : null,
             $steps !== [] ? json_encode($steps, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null,
         ]);
-        return (int) self::db()->lastInsertId();
+        $issueId = (int) self::db()->lastInsertId();
+        self::db()->prepare('INSERT INTO issue_followers (issue_id, user_id) VALUES (?, ?)')
+            ->execute([$issueId, $userId]);
+        return $issueId;
+    }
+
+    /** Increment the aggregate view counter; no viewer identity is stored. */
+    public static function recordView(int $issueId): void
+    {
+        self::db()->prepare('UPDATE issues SET views_count = views_count + 1 WHERE id = ? AND deleted_at IS NULL')
+            ->execute([$issueId]);
+    }
+
+    /** Aggregate counts and the current member's private interaction state. */
+    public static function postEngagement(int $issueId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT
+                i.views_count,
+                (SELECT COUNT(*) FROM issue_likes l WHERE l.issue_id = i.id) AS likes_count,
+                (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.deleted_at IS NULL) AS comments_count,
+                (SELECT COUNT(*) FROM issue_followers f WHERE f.issue_id = i.id) AS followers_count,
+                EXISTS(SELECT 1 FROM issue_likes l WHERE l.issue_id = i.id AND l.user_id = ?) AS liked_by_viewer,
+                EXISTS(SELECT 1 FROM issue_bookmarks b WHERE b.issue_id = i.id AND b.user_id = ?) AS bookmarked_by_viewer,
+                EXISTS(SELECT 1 FROM issue_followers f WHERE f.issue_id = i.id AND f.user_id = ?) AS followed_by_viewer
+             FROM issues i WHERE i.id = ? AND i.deleted_at IS NULL LIMIT 1'
+        );
+        $stmt->execute([$viewerId, $viewerId, $viewerId, $issueId]);
+        $row = $stmt->fetch() ?: [];
+        return [
+            'views_count' => (int) ($row['views_count'] ?? 0),
+            'likes_count' => (int) ($row['likes_count'] ?? 0),
+            'comments_count' => (int) ($row['comments_count'] ?? 0),
+            'followers_count' => (int) ($row['followers_count'] ?? 0),
+            'liked_by_viewer' => (bool) ($row['liked_by_viewer'] ?? false),
+            'bookmarked_by_viewer' => (bool) ($row['bookmarked_by_viewer'] ?? false),
+            'followed_by_viewer' => (bool) ($row['followed_by_viewer'] ?? false),
+        ];
+    }
+
+    public static function followerIds(int $issueId): array
+    {
+        $stmt = self::db()->prepare('SELECT user_id FROM issue_followers WHERE issue_id = ?');
+        $stmt->execute([$issueId]);
+        return array_map('intval', $stmt->fetchAll(\\PDO::FETCH_COLUMN));
+    }
+
+    public static function togglePostLike(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $issue = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $issue->execute([$issueId]);
+            $ownerId = $issue->fetchColumn();
+            if ($ownerId === false) throw new \\DomainException('issue_not_found');
+            if ((int) $ownerId === $userId) throw new \\DomainException('cannot_like_own_post');
+            $existing = $pdo->prepare('SELECT 1 FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $existing->execute([$issueId, $userId]);
+            if ($existing->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_likes WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $liked = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_likes (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $liked = true;
+            }
+            $pdo->commit();
+            return $liked;
+        } catch (\\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    public static function toggleBookmark(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $stmt->execute([$issueId]);
+            if (!$stmt->fetchColumn()) throw new \\DomainException('issue_not_found');
+            $stmt = $pdo->prepare('SELECT 1 FROM issue_bookmarks WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            if ($stmt->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_bookmarks WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $saved = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_bookmarks (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $saved = true;
+            }
+            $pdo->commit();
+            return $saved;
+        } catch (\\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    public static function toggleFollow(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $stmt->execute([$issueId]);
+            $ownerId = $stmt->fetchColumn();
+            if ($ownerId === false) throw new \\DomainException('issue_not_found');
+            if ((int) $ownerId === $userId) {
+                $pdo->prepare('INSERT IGNORE INTO issue_followers (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $pdo->commit();
+                return true;
+            }
+            $stmt = $pdo->prepare('SELECT 1 FROM issue_followers WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            if ($stmt->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_followers WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $following = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_followers (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $following = true;
+            }
+            $pdo->commit();
+            return $following;
+        } catch (\\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function addAttachment(int $issueId, int $userId, string $filePath, string $mimeType, int $fileSize, bool $isInline = false): int
