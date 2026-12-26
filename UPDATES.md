@@ -1,3 +1,16 @@
+## 2026-12-26 — Post details full-workspace foundation
+
+- Created the dedicated stacked branch `feat/post-details-full-experience-20261226` from the open post-details PR #33 head; no existing branch or local workspace was overwritten.
+- Converted the compact details view into a responsive main-column/sidebar workspace. On narrower screens the sidebar moves below the discussion; the narrow-phone layout becomes one column.
+- Standardized visible post states to «نشط»، «قيد المتابعة»، «تم الحل»، and «مغلق»; added a copyable Post ID with clipboard fallback and visible confirmation.
+- Added owner-only mutable per-comment outcome badges (نجح / لم ينجح / خطأ أو غير متعلق), independent of the single accepted/best-answer reference. Server-side model locking and ownership validation protect the write.
+- Added the canonical fresh-install table `issue_status_history`; accepted-answer and manual closure transitions now record old/new status, actor, timestamp and reason. The owner can reopen a resolved post as «قيد المتابعة» without clearing the accepted-answer reference.
+- Added focused integration assertions for owner-only outcome changes, outcome editing, accepted-answer retention after reopen, and status-history persistence.
+- Verification: 13/13 focused source-contract assertions passed. The PHP integration test additions, PHP lint, JavaScript syntax, disposable database matrix, browser/mobile runtime and local XAMPP behavior have not been run. The repository's Actions quota/billing policy was read; no workflow was triggered because live billing allowance and spending budget were not verified.
+- Database: only `database/fresh_install.sql` was changed; no database was accessed or modified. Existing databases must not receive the full fresh-install schema.
+- Status: implementation is partial and remains IN PROGRESS; the rest of the approved feature scope (AJAX/live discussion, follow/bookmark/share, stats, appeal lifecycle, comment reactions/privacy, pinning, and media behavior) remains open.
+- Branch: `feat/post-details-full-experience-20261226`; based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; no PR or merge yet.
+
 ## 2026-12-23 — Compact post details, owner actions and persistent comments
 - Replaced the separate diagnostic timeline and add/edit/delete diagnostic forms with one compact post card and a numbered «الفحوصات» list; removed the redundant post-result summary UI and old confirmation/reopen endpoints.
 - Added a compact RTL top bar and post-title menu. Owners receive edit, manual close and delete actions; non-owners receive copy-link and report only. Mutations remain CSRF-protected and ownership is enforced in controller/model writes.
