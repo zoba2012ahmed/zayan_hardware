@@ -464,6 +464,25 @@ final class IssueController extends Controller
         return $this->redirect('/issues/' . $id . '#discussion');
     }
 
+    public function pinReply(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id . '#discussion', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $rawReplyId = $this->string('reply_id');
+        $replyId = $rawReplyId === '' ? null : filter_var($rawReplyId, FILTER_VALIDATE_INT);
+        if ($rawReplyId !== '' && (!$replyId || $replyId < 1 || Issue::replyIssueId((int) $replyId) !== $id)) {
+            return $this->fail('/issues/' . $id . '#discussion', 'التعليق المراد تثبيته غير صحيح.');
+        }
+        try {
+            Issue::setPinnedReply($id, (int) $user['id'], $replyId ? (int) $replyId : null);
+            $this->flash('success', $replyId ? 'تم تثبيت التعليق أعلى النقاش.' : 'تم إلغاء تثبيت التعليق.');
+        } catch (\\DomainException) {
+            $this->flash('error', 'تثبيت التعليقات متاح لصاحب المنشور والإدارة فقط.');
+        }
+        return $this->redirect('/issues/' . $id . '#discussion');
+    }
+
     public function reopen(int $id): Response
     {
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
