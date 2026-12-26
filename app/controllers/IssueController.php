@@ -194,13 +194,15 @@ final class IssueController extends Controller
         if (!$user) return $this->redirect('/login');
         $issue = Issue::find($id);
         if (!$issue) return $this->notFound();
-        $sort = $this->request->query['sort'] ?? 'relevant';
-        $sort = is_string($sort) && in_array($sort, ['relevant', 'experts', 'reputation', 'helpful', 'newest'], true) ? $sort : 'relevant';
+        $sort = $this->request->query['sort'] ?? 'newest';
+        $sort = is_string($sort) && in_array($sort, ['newest', 'oldest', 'most_liked', 'best_answers'], true) ? $sort : 'newest';
+        $search = $this->request->query['q'] ?? '';
+        $search = is_string($search) ? trim(mb_substr($search, 0, 100)) : '';
         $isOwner = (int) $user['id'] === (int) $issue['user_id'];
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
-            'replies' => Issue::replies($id, $sort), 'attachments' => Issue::attachments($id),
-            'statusHistory' => Issue::statusHistory($id),
+            'replies' => Issue::replies($id, $sort, $search), 'attachments' => Issue::attachments($id),
+            'search' => $search, 'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
     }
