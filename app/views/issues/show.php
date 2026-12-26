@@ -93,6 +93,43 @@ foreach ($replies as $reply) {
         <?php endif; ?>
     </section>
 
+    <section class="card issue-engagement" aria-label="إحصائيات وتفاعلات المنشور">
+        <div class="issue-engagement__stats">
+            <div><strong><?= (int) $engagement['views_count'] ?></strong><span>مشاهدة</span></div>
+            <div><strong><?= (int) $engagement['likes_count'] ?></strong><span>إعجاب</span></div>
+            <div><strong><?= (int) $engagement['comments_count'] ?></strong><span>تعليق</span></div>
+            <div><strong><?= (int) $engagement['replies_count'] ?></strong><span>رد</span></div>
+        </div>
+        <div class="issue-engagement__actions">
+            <?php if (!$isOwner) : ?>
+                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/like">
+                    <?= $csrf() ?>
+                    <button type="submit" class="text-action <?= !empty($engagement['liked_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['liked_by_viewer']) ? 'true' : 'false' ?>">
+                        <?= !empty($engagement['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>
+                    </button>
+                </form>
+            <?php endif; ?>
+            <a class="text-action" href="#discussion">تعليق</a>
+            <button type="button" class="text-action" data-copy-issue-link>مشاركة الرابط</button>
+            <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/bookmark">
+                <?= $csrf() ?>
+                <button type="submit" class="text-action <?= !empty($engagement['bookmarked_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['bookmarked_by_viewer']) ? 'true' : 'false' ?>">
+                    <?= !empty($engagement['bookmarked_by_viewer']) ? 'إزالة من المحفوظات' : 'حفظ' ?>
+                </button>
+            </form>
+            <?php if (!$isOwner) : ?>
+                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/follow">
+                    <?= $csrf() ?>
+                    <button type="submit" class="text-action <?= !empty($engagement['followed_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['followed_by_viewer']) ? 'true' : 'false' ?>">
+                        <?= !empty($engagement['followed_by_viewer']) ? 'إلغاء المتابعة' : 'متابعة المنشور' ?>
+                    </button>
+                </form>
+            <?php else : ?>
+                <span class="issue-engagement__auto-follow">أنت تتابع منشورك تلقائيًا</span>
+            <?php endif; ?>
+        </div>
+    </section>
+
     <?php if ($acceptedReply !== null) : ?>
         <section class="card accepted-solution">
             <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong><?= $resolved ? 'الحل المعتمد' : 'إجابة معتمدة سابقًا' ?></strong></div>
