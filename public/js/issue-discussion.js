@@ -150,4 +150,89 @@
         }
     }
 
+
+    const newDiscussionIndicator = document.querySelector('[data-new-discussion]');
+    if (discussionFeed instanceof HTMLElement && newDiscussionIndicator instanceof HTMLButtonElement) {
+        let lastSeenReplyId = Number(discussionFeed.dataset.afterId || '0');
+        let pendingNewNodes = [];
+        let pendingCommentStart = Number(discussionFeed.dataset.commentStart || '0');
+        let pollingDiscussion = false;
+
+        const pollNewDiscussion = async () => {
+            if (pollingDiscussion || document.visibilityState !== 'visible') return;
+            pollingDiscussion = true;
+            try {
+                const url = new URL(discussionFeed.dataset.endpoint || '', window.location.href);
+                url.searchParams.set('sort', discussionFeed.dataset.sort || 'newest');
+                url.searchParams.set('q', discussionFeed.dataset.search || '');
+                url.searchParams.set('after_id', String(lastSeenReplyId));
+                url.searchParams.set('offset', '0');
+                url.searchParams.set('comment_start', String(pendingCommentStart));
+                const response = await fetch(url.toString(), {
+                    credentials: 'same-origin',
+                    headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html'}
+                });
+                if (!response.ok) return;
+                const parsed = new DOMParser().parseFromString(await response.text(), 'text/html');
+                const page = parsed.querySelector('.discussion-feed-page');
+                if (!(page instanceof HTMLElement)) return;
+                const existingIds = new Set([
+                    ...Array.from(discussionFeed.querySelectorAll('[id^="reply-"]')).map((node) => node.id),
+                    ...pendingNewNodes.map((node) => node.id)
+                ]);
+                const newNodes = Array.from(page.children).filter((node) => node instanceof HTMLElement && node.id.startsWith('reply-') && !existingIds.has(node.id));
+                if (!newNodes.length) return;
+                newNodes.forEach((node) => pendingNewNodes.push(document.importNode(node, true)));
+                const pageAfterId = Number(page.dataset.afterId || '0');
+                if (pageAfterId > lastSeenReplyId) lastSeenReplyId = pageAfterId;
+                pendingCommentStart = Number(page.dataset.commentStart || pendingCommentStart);
+                const count = pendingNewNodes.length;
+                newDiscussionIndicator.textContent = count + ' تعليقات وردود جديدة';
+                newDiscussionIndicator.hidden = false;
+            } catch (_) {
+                // Polling is opportunistic; the discussion remains usable if a request fails.
+            } finally {
+                pollingDiscussion = false;
+            }
+        };
+
+        const revealNewDiscussion = () => {
+            if (!pendingNewNodes.length) return;
+            const fragment = document.createDocumentFragment();
+            const priorityNodes = [];
+            const ordinaryNodes = [];
+            pendingNewNodes.forEach((node) => {
+                if (node.classList.contains('reply-card--accepted') || node.querySelector('.reply-pinned-badge')) priorityNodes.push(node);
+                else ordinaryNodes.push(node);
+            });
+            const sort = discussionFeed.dataset.sort || 'newest';
+            if (sort === 'newest') {
+                [...priorityNodes, ...ordinaryNodes].forEach((node) => fragment.appendChild(node));
+                discussionFeed.prepend(fragment);
+            } else if (sort === 'oldest') {
+                [...ordinaryNodes, ...priorityNodes].forEach((node) => fragment.appendChild(node));
+                discussionFeed.appendChild(fragment);
+            } else {
+                priorityNodes.forEach((node) => fragment.appendChild(node));
+                discussionFeed.prepend(fragment);
+                ordinaryNodes.forEach((node) => discussionFeed.appendChild(node));
+            }
+            const firstNew = pendingNewNodes[0];
+            firstNew.classList.add('reply-card--new');
+            discussionFeed.dataset.afterId = String(lastSeenReplyId);
+            discussionFeed.dataset.commentStart = String(pendingCommentStart);
+            discussionFeed.dataset.nextOffset = String(Number(discussionFeed.dataset.nextOffset || '0') + pendingNewNodes.length);
+            discussionFeed.querySelector('[data-discussion-empty]')?.remove();
+            pendingNewNodes = [];
+            newDiscussionIndicator.hidden = true;
+            firstNew.scrollIntoView({behavior: 'smooth', block: 'start'});
+        };
+
+        newDiscussionIndicator.addEventListener('click', revealNewDiscussion);
+        window.setInterval(pollNewDiscussion, 12000);
+        document.addEventListener('visibilitychange', () => {
+            if (document.visibilityState === 'visible') pollNewDiscussion();
+        });
+    }
+
 })();
