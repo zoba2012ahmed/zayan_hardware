@@ -48,7 +48,7 @@ No dedicated @mentions table exists or is required: plain @username tokens are s
 
 ## Full-details extension (2026-12-26)
 
-Branch: feat/post-details-full-experience-20261226, based on the open post-details PR #33 branch. This is a stacked, unmerged implementation branch.
+Branch: feat/post-details-full-experience-20261226, draft stacked PR #34 based on the open post-details PR #33 branch. This is unmerged and not deployed.
 
 ### Implemented in this extension
 - Desktop details layout now has a main discussion column and contextual sidebar; below 820px the sidebar moves below the main content, and narrow phones use a single sidebar column.
