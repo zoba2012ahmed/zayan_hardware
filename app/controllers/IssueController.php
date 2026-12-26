@@ -201,7 +201,7 @@ final class IssueController extends Controller
         $isOwner = (int) $user['id'] === (int) $issue['user_id'];
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
-            'replies' => Issue::replies($id, $sort, $search), 'attachments' => Issue::attachments($id),
+            'replies' => Issue::replies($id, $sort, $search, (int) $user['id']), 'attachments' => Issue::attachments($id),
             'search' => $search, 'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
