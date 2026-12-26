@@ -3,7 +3,7 @@
 - Active extension branch: `feat/post-details-full-experience-20261226`, draft PR #34 based on the existing open PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`. It is stacked and unmerged; it is not deployed.
 - Implemented foundation: responsive two-column details workspace with mobile stacking, current-state labels, copyable Post ID, owner-only mutable outcome badges for each comment, public status-history table and timeline, and owner reopen of resolved posts while preserving accepted_reply_id.
 - Canonical fresh-install SQL now includes `issue_replies.owner_outcome` and `issue_status_history`. No live/local database was accessed or modified. Never execute `database/fresh_install.sql` against an existing database.
-- 32/32 focused source-contract assertions passed. The added PHP integration test cases are not yet executed; PHP/JS lint, disposable database integration, browser/mobile runtime and local XAMPP acceptance remain unverified.
+- 34/34 focused source-contract assertions passed. The added PHP integration test cases are not yet executed; PHP/JS lint, disposable database integration, browser/mobile runtime and local XAMPP acceptance remain unverified.
 - Remaining P0 scope: internal community share delivery; internal community share delivery; best-answer edge cases; mention autocomplete/deduplicated notifications; 3-day deletion appeal and restoration; primary-media/gallery/lightbox; fuller sidebar and status-history edge coverage.
 - GitHub Actions were not triggered because the current Actions billing allowance and spending budget could not be verified. Existing PR #33 CI evidence applies only to its historical exact commit, not this branch.
 
