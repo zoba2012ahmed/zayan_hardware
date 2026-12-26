@@ -128,13 +128,13 @@ foreach ($replies as $reply) {
         <?php if (!$replies) : ?>
             <div class="card empty-state"><p class="empty-state__text">لسه مفيش تعليقات. ابدأ النقاش.</p></div>
         <?php else : ?>
-            <?php foreach ($replies as $replyIndex => $reply) : ?>
+            <?php $commentNumber = 0; foreach ($replies as $reply) : ?>
                 <article id="reply-<?= (int) $reply['id'] ?>" class="card reply-card <?= (int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0) ? 'reply-card--accepted' : '' ?>">
                     <?php if (!empty($reply['deleted_at'])) : ?>
                         <strong>تعليق محذوف</strong>
                         <p class="muted">تم الاحتفاظ بالردود المرتبطة به.</p>
                     <?php else : ?>
-                        <?php if (empty($reply['parent_reply_id'])) : ?><span class="reply-number" aria-label="رقم التعليق"><?= (int) $replyIndex + 1 ?></span><?php endif; ?>
+                        <?php if (empty($reply['parent_reply_id'])) : $commentNumber++; ?><span class="reply-number" aria-label="رقم التعليق">#<?= $commentNumber ?></span><?php endif; ?>
                         <header class="reply-card__head">
                             <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $reply['username'])) ?>">
                                 <img class="avatar avatar-image" src="<?= $e($baseUrl . (!empty($reply['avatar_path']) ? '/avatar/' . (int) $reply['user_id'] : '/assets/avatars/' . rawurlencode((string) ($reply['avatar_key'] ?? 'technician-blue')) . '.svg')) ?>" alt="" width="38" height="38" loading="lazy">
