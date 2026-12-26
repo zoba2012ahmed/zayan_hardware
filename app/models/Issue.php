@@ -143,7 +143,7 @@ final class Issue extends Model
     {
         $stmt = self::db()->prepare('SELECT user_id FROM issue_followers WHERE issue_id = ?');
         $stmt->execute([$issueId]);
-        return array_map('intval', $stmt->fetchAll(\\PDO::FETCH_COLUMN));
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
     }
 
     public static function togglePostLike(int $issueId, int $userId): bool
@@ -154,8 +154,8 @@ final class Issue extends Model
             $issue = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
             $issue->execute([$issueId]);
             $ownerId = $issue->fetchColumn();
-            if ($ownerId === false) throw new \\DomainException('issue_not_found');
-            if ((int) $ownerId === $userId) throw new \\DomainException('cannot_like_own_post');
+            if ($ownerId === false) throw new \DomainException('issue_not_found');
+            if ((int) $ownerId === $userId) throw new \DomainException('cannot_like_own_post');
             $existing = $pdo->prepare('SELECT 1 FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
             $existing->execute([$issueId, $userId]);
             if ($existing->fetchColumn()) {
@@ -167,7 +167,7 @@ final class Issue extends Model
             }
             $pdo->commit();
             return $liked;
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
@@ -180,7 +180,7 @@ final class Issue extends Model
         try {
             $stmt = $pdo->prepare('SELECT id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
             $stmt->execute([$issueId]);
-            if (!$stmt->fetchColumn()) throw new \\DomainException('issue_not_found');
+            if (!$stmt->fetchColumn()) throw new \DomainException('issue_not_found');
             $stmt = $pdo->prepare('SELECT 1 FROM issue_bookmarks WHERE issue_id = ? AND user_id = ? FOR UPDATE');
             $stmt->execute([$issueId, $userId]);
             if ($stmt->fetchColumn()) {
@@ -192,7 +192,7 @@ final class Issue extends Model
             }
             $pdo->commit();
             return $saved;
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
@@ -206,7 +206,7 @@ final class Issue extends Model
             $stmt = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
             $stmt->execute([$issueId]);
             $ownerId = $stmt->fetchColumn();
-            if ($ownerId === false) throw new \\DomainException('issue_not_found');
+            if ($ownerId === false) throw new \DomainException('issue_not_found');
             if ((int) $ownerId === $userId) {
                 $pdo->prepare('INSERT IGNORE INTO issue_followers (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
                 $pdo->commit();
@@ -223,7 +223,7 @@ final class Issue extends Model
             }
             $pdo->commit();
             return $following;
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
