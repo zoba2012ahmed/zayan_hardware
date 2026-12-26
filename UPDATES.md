@@ -10,7 +10,7 @@
 - Verification: 18/18 focused source-contract assertions passed. The PHP integration test additions, PHP lint, JavaScript syntax, disposable database matrix, browser/mobile runtime and local XAMPP behavior have not been run. The repository's Actions quota/billing policy was read; no workflow was triggered because live billing allowance and spending budget were not verified.
 - Database: only `database/fresh_install.sql` was changed; no database was accessed or modified. Existing databases must not receive the full fresh-install schema.
 - Status: implementation is partial and remains IN PROGRESS; the rest of the approved feature scope (AJAX/live discussion, follow/bookmark/share, stats, appeal lifecycle, comment reactions/privacy, pinning, and media behavior) remains open.
-- Branch: `feat/post-details-full-experience-20261226`; based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; no PR or merge yet.
+- Branch: `feat/post-details-full-experience-20261226`; draft stacked PR #34 https://github.com/zoba2012ahmed/zayan_hardware/pull/34 targeting PR #33's branch; not merged.
 
 ## 2026-12-23 — Compact post details, owner actions and persistent comments
 - Replaced the separate diagnostic timeline and add/edit/delete diagnostic forms with one compact post card and a numbered «الفحوصات» list; removed the redundant post-result summary UI and old confirmation/reopen endpoints.
