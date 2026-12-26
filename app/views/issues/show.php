@@ -102,8 +102,8 @@ foreach ($replies as $reply) {
         </div>
         <div class="issue-engagement__actions">
             <?php if (!$isOwner) : ?>
-                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/like">
-                    <?= $csrf() ?>
+                <form method="post" class="issue-engagement__form" data-engagement-action="like" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/like">
+                    <?= $csrf() ?><input type="hidden" name="_ajax" value="1">
                     <button type="submit" class="text-action <?= !empty($engagement['liked_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['liked_by_viewer']) ? 'true' : 'false' ?>">
                         <?= !empty($engagement['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>
                     </button>
@@ -111,15 +111,15 @@ foreach ($replies as $reply) {
             <?php endif; ?>
             <a class="text-action" href="#discussion">تعليق</a>
             <button type="button" class="text-action" data-copy-issue-link>مشاركة الرابط</button>
-            <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/bookmark">
-                <?= $csrf() ?>
+            <form method="post" class="issue-engagement__form" data-engagement-action="bookmark" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/bookmark">
+                <?= $csrf() ?><input type="hidden" name="_ajax" value="1">
                 <button type="submit" class="text-action <?= !empty($engagement['bookmarked_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['bookmarked_by_viewer']) ? 'true' : 'false' ?>">
                     <?= !empty($engagement['bookmarked_by_viewer']) ? 'إزالة من المحفوظات' : 'حفظ' ?>
                 </button>
             </form>
             <?php if (!$isOwner) : ?>
-                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/follow">
-                    <?= $csrf() ?>
+                <form method="post" class="issue-engagement__form" data-engagement-action="follow" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/follow">
+                    <?= $csrf() ?><input type="hidden" name="_ajax" value="1">
                     <button type="submit" class="text-action <?= !empty($engagement['followed_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['followed_by_viewer']) ? 'true' : 'false' ?>">
                         <?= !empty($engagement['followed_by_viewer']) ? 'إلغاء المتابعة' : 'متابعة المنشور' ?>
                     </button>
