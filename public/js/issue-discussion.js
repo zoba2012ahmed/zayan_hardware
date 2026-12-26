@@ -315,4 +315,35 @@
         }
     });
 
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target instanceof Element ? event.target.closest('[data-reply-like-form]') : null;
+        if (!(form instanceof HTMLFormElement)) return;
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        if (button instanceof HTMLButtonElement) button.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.message || 'تعذر تحديث الإعجاب.');
+            if (button instanceof HTMLButtonElement) {
+                button.setAttribute('aria-pressed', result.liked ? 'true' : 'false');
+                button.classList.toggle('is-liked', Boolean(result.liked));
+                const label = button.querySelector('[data-reply-like-label]');
+                const count = button.querySelector('[data-reply-like-count]');
+                if (label instanceof HTMLElement) label.textContent = result.liked ? 'إلغاء الإعجاب' : 'إعجاب';
+                if (count instanceof HTMLElement) count.textContent = String(result.count);
+            }
+        } catch (_) {
+            // Keep the current state visible; the member can retry without losing their place.
+        } finally {
+            if (button instanceof HTMLButtonElement) button.disabled = false;
+        }
+    });
+
 })();
