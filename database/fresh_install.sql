@@ -77,6 +77,7 @@ CREATE TABLE IF NOT EXISTS issues (
     measurements TEXT NULL,
     status ENUM('open','resolved','closed_unresolved') NOT NULL DEFAULT 'open',
     accepted_reply_id BIGINT UNSIGNED NULL,
+    pinned_reply_id BIGINT UNSIGNED NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     closed_at DATETIME NULL,
@@ -144,6 +145,10 @@ CREATE TABLE IF NOT EXISTS issue_status_history (
 ALTER TABLE issues
     ADD CONSTRAINT fk_issues_accepted_reply
     FOREIGN KEY (accepted_reply_id) REFERENCES issue_replies(id) ON DELETE SET NULL;
+
+ALTER TABLE issues
+    ADD CONSTRAINT fk_issues_pinned_reply
+    FOREIGN KEY (pinned_reply_id) REFERENCES issue_replies(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS reply_votes (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
