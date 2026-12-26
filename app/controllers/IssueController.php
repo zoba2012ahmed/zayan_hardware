@@ -165,19 +165,21 @@ final class IssueController extends Controller
     public function togglePostLike(int $id): Response
     {
         $user = AuthService::user();
-        if (!$user) return $this->redirect('/login');
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!$user) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         if (!RateLimiter::allowForUser('issues.like', (int) $user['id'], 40, 600, 60)) {
-            return $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'تفاعلات كثيرة في وقت قصير.'], 429) : $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
         }
         $issue = Issue::find($id);
-        if (!$issue) return $this->notFound();
+        if (!$issue) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'المنشور غير موجود.'], 404) : $this->notFound();
         try {
             if (($issue['content_type'] ?? '') === 'work_showcase') {
                 Issue::toggleWorkshopLike($id, (int) $user['id']);
             } else {
                 Issue::togglePostLike($id, (int) $user['id']);
             }
+            $engagement = Issue::postEngagement($id, (int) $user['id']);
+            if ($this->string('_ajax') === '1') return Response::json(['ok' => true, 'liked' => $engagement['liked_by_viewer'], 'engagement' => $engagement]);
             if (($issue['content_type'] ?? '') === 'work_showcase' && !empty($issue['username'])) {
                 return $this->redirect('/profile/' . rawurlencode((string) $issue['username']) . '#workshop');
             }
@@ -186,40 +188,42 @@ final class IssueController extends Controller
             $message = $error->getMessage() === 'cannot_like_own_post' || $error->getMessage() === 'cannot_like_own_work'
                 ? 'لا يمكنك الإعجاب بمنشورك أنت.'
                 : 'المنشور غير متاح أو لم يعد موجودًا.';
-            return $this->fail('/issues/' . $id, $message);
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => $message], 403) : $this->fail('/issues/' . $id, $message);
         }
     }
 
     public function toggleBookmark(int $id): Response
     {
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         $user = AuthService::user();
-        if (!$user) return $this->redirect('/login');
+        if (!$user) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
         if (!RateLimiter::allowForUser('issues.bookmark', (int) $user['id'], 40, 600, 60)) {
-            return $this->fail('/issues/' . $id, 'طلبات كثيرة في وقت قصير. حاول مرة أخرى لاحقًا.');
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'طلبات كثيرة في وقت قصير.'], 429) : $this->fail('/issues/' . $id, 'طلبات كثيرة في وقت قصير. حاول مرة أخرى لاحقًا.');
         }
         try {
             $saved = Issue::toggleBookmark($id, (int) $user['id']);
+            if ($this->string('_ajax') === '1') return Response::json(['ok' => true, 'saved' => $saved, 'engagement' => Issue::postEngagement($id, (int) $user['id'])]);
             $this->flash('success', $saved ? 'تم حفظ المنشور في المحفوظات.' : 'تمت إزالة المنشور من المحفوظات.');
         } catch (\DomainException) {
-            $this->flash('error', 'المنشور غير متاح أو لم يعد موجودًا.');
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'المنشور غير متاح.'], 404) : $this->fail('/issues/' . $id, 'المنشور غير متاح أو لم يعد موجودًا.');
         }
         return $this->redirect('/issues/' . $id);
     }
 
     public function toggleFollow(int $id): Response
     {
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         $user = AuthService::user();
-        if (!$user) return $this->redirect('/login');
+        if (!$user) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
         if (!RateLimiter::allowForUser('issues.follow', (int) $user['id'], 30, 600, 60)) {
-            return $this->fail('/issues/' . $id, 'طلبات متابعة كثيرة في وقت قصير. حاول لاحقًا.');
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'طلبات متابعة كثيرة.'], 429) : $this->fail('/issues/' . $id, 'طلبات متابعة كثيرة في وقت قصير. حاول لاحقًا.');
         }
         try {
             $following = Issue::toggleFollow($id, (int) $user['id']);
+            if ($this->string('_ajax') === '1') return Response::json(['ok' => true, 'following' => $following, 'engagement' => Issue::postEngagement($id, (int) $user['id'])]);
             $this->flash('success', $following ? 'تمت متابعة المنشور.' : 'تم إلغاء متابعة المنشور.');
         } catch (\DomainException) {
-            $this->flash('error', 'المنشور غير متاح أو لم يعد موجودًا.');
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'المنشور غير متاح.'], 404) : $this->fail('/issues/' . $id, 'المنشور غير متاح أو لم يعد موجودًا.');
         }
         return $this->redirect('/issues/' . $id);
     }
