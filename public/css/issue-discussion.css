@@ -281,3 +281,15 @@
 
 .reply-pinned-badge{display:inline-flex;align-self:start;width:max-content;padding:.22rem .6rem;border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-size:.7rem;font-weight:850}
 .reply-pin-form{display:inline-flex;align-items:center}
+
+.issue-engagement{display:grid;gap:.85rem;padding:1rem;border-radius:.9rem}
+.issue-engagement__stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:.4rem}
+.issue-engagement__stats>div{display:grid;gap:.12rem;text-align:center}
+.issue-engagement__stats strong{font-size:1rem;font-weight:900;font-variant-numeric:tabular-nums}
+.issue-engagement__stats span{color:var(--color-muted);font-size:.7rem}
+.issue-engagement__actions{display:flex;align-items:center;gap:.55rem;flex-wrap:wrap;padding-top:.7rem;border-top:1px solid var(--color-border)}
+.issue-engagement__actions form{display:inline-flex;margin:0}
+.issue-engagement__actions .text-action{padding:.35rem .45rem;border-radius:.5rem;font-size:.75rem}
+.issue-engagement__actions .text-action.is-active{background:var(--color-primary-soft);color:var(--color-primary);font-weight:850}
+.issue-engagement__auto-follow{color:var(--color-muted);font-size:.72rem;font-weight:700}
+@media(max-width:520px){.issue-engagement{padding:.8rem}.issue-engagement__stats strong{font-size:.9rem}.issue-engagement__stats span{font-size:.65rem}.issue-engagement__actions{gap:.35rem}}
