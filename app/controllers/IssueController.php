@@ -283,6 +283,7 @@ final class IssueController extends Controller
         $issue = Issue::find($id);
         if (!$issue) return $this->notFound();
         Issue::recordView($id);
+        Issue::ensureOwnerFollow($id);
         $engagement = Issue::postEngagement($id, (int) $user['id']);
         $sort = $this->request->query['sort'] ?? 'newest';
         $sort = is_string($sort) && in_array($sort, ['newest', 'oldest', 'most_liked', 'best_answers'], true) ? $sort : 'newest';
