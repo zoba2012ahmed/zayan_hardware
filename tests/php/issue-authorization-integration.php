@@ -172,6 +172,26 @@ if (($acceptedState['status'] ?? '') !== 'resolved' || (int) ($acceptedState['ac
     fwrite(STDERR, "Accepting a comment must immediately resolve the post and pin that comment.\\n");
     exit(1);
 }
+Issue::vote($helperReplyId, $adminId);
+$likedRows = Issue::replies($helpIssueId, 'newest', '', $adminId);
+$likedRow = array_values(array_filter($likedRows, static fn (array $row): bool => (int) $row['id'] === $helperReplyId))[0] ?? null;
+if (!$likedRow || (int) $likedRow['liked_by_viewer'] !== 1 || (int) $likedRow['helpful_count'] !== 1) {
+    fwrite(STDERR, "Comment likes must toggle and expose the current viewer state and count.\\n");
+    exit(1);
+}
+$authorLikers = Issue::replyLikers($helperReplyId, $ordinaryUserId);
+$nonAuthorLikers = Issue::replyLikers($helperReplyId, $adminId);
+if (count($authorLikers) !== 1 || $nonAuthorLikers !== []) {
+    fwrite(STDERR, "Only the comment author may retrieve the names of its likers.\\n");
+    exit(1);
+}
+Issue::vote($helperReplyId, $adminId);
+$unlikedRows = Issue::replies($helpIssueId, 'newest', '', $adminId);
+$unlikedRow = array_values(array_filter($unlikedRows, static fn (array $row): bool => (int) $row['id'] === $helperReplyId))[0] ?? null;
+if (!$unlikedRow || (int) $unlikedRow['liked_by_viewer'] !== 0 || (int) $unlikedRow['helpful_count'] !== 0) {
+    fwrite(STDERR, "Comment likes must support unlike without duplicate records.\\n");
+    exit(1);
+}
 Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, 'success');
 $outcomeStmt = $pdo->prepare('SELECT owner_outcome FROM issue_replies WHERE id = ?');
 $outcomeStmt->execute([$helperReplyId]);
