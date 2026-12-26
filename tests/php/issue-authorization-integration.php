@@ -164,8 +164,16 @@ if (!Issue::toggleBookmark($helpIssueId, $ordinaryUserId) || Issue::toggleBookma
     fwrite(STDERR, "Post bookmarks must toggle without duplicate records.\\n");
     exit(1);
 }
-if (!Issue::toggleFollow($helpIssueId, $ordinaryUserId) || Issue::toggleFollow($helpIssueId, $ordinaryUserId)) {
-    fwrite(STDERR, "Post follows must toggle independently.\\n");
+if (!Issue::toggleFollow($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "A member must be able to follow a post independently.\\n");
+    exit(1);
+}
+if (!in_array($ordinaryUserId, Issue::participantIds($helpIssueId), true)) {
+    fwrite(STDERR, "Post followers must be included in notification participants.\\n");
+    exit(1);
+}
+if (Issue::toggleFollow($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "A member must be able to unfollow a post.\\n");
     exit(1);
 }
 $diagnosticId = Issue::addDiagnosticUpdate($helpIssueId, $adminId, 'Owner diagnostic fixture');
