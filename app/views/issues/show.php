@@ -7,6 +7,7 @@ $deviceLabel = trim((string) ($issue['manufacturer_name'] ?? '') . ' ' . (string
 $resolved = $issue['status'] === 'resolved';
 $archived = $issue['status'] === 'closed_unresolved';
 $open = !$resolved && !$archived;
+$canManagePin = $isOwner || in_array((string) ($currentUser['role'] ?? ''), ['admin', 'moderator'], true);
 $statusLabel = $resolved ? 'تم الحل' : ($archived ? 'مغلق' : (($issue['status'] ?? '') === 'in_progress' || ($issue['status'] ?? '') === 'awaiting_confirmation' ? 'قيد المتابعة' : 'نشط'));
 $visibleAttachments = array_values(array_filter($attachments, static fn (array $file): bool => (int) ($file['is_inline'] ?? 0) !== 1));
 $issueAvatarSrc = !empty($issue['author_avatar_path']) ? '/avatar/' . (int) $issue['user_id'] : '/assets/avatars/' . rawurlencode((string) ($issue['author_avatar_key'] ?? 'technician-blue')) . '.svg';
@@ -145,12 +146,20 @@ foreach ($replies as $reply) {
                             </div>
                             <?php if (in_array($reply['role'], ['admin', 'moderator'], true)) : ?><span class="badge">خبير معتمد</span><?php endif; ?>
                         </header>
+                        <?php if ((int) $reply['id'] === (int) ($issue['pinned_reply_id'] ?? 0)) : ?><span class="reply-pinned-badge">تعليق مثبت</span><?php endif; ?>
                         <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
                         <?php if (!empty($reply['owner_outcome'])) : ?>
                             <?php $outcomeLabels = ['success' => 'نجح', 'failed' => 'لم ينجح', 'irrelevant' => 'خطأ / غير متعلق']; ?>
                             <span class="reply-outcome reply-outcome--<?= $e((string) $reply['owner_outcome']) ?>"><?= $e($outcomeLabels[$reply['owner_outcome']] ?? '') ?></span>
                         <?php endif; ?>
                         <footer class="reply-card__actions">
+                            <?php if ($canManagePin) : ?>
+                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/pin" class="reply-pin-form">
+                                    <?= $csrf() ?>
+                                    <input type="hidden" name="reply_id" value="<?= (int) $reply['id'] === (int) ($issue['pinned_reply_id'] ?? 0) ? '' : (int) $reply['id'] ?>">
+                                    <button type="submit" class="text-action"><?= (int) $reply['id'] === (int) ($issue['pinned_reply_id'] ?? 0) ? 'إلغاء التثبيت' : 'تثبيت التعليق' ?></button>
+                                </form>
+                            <?php endif; ?>
                             <?php if ((int) $currentUser['id'] !== (int) $reply['user_id']) : ?>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote" class="reply-like-form">
                                     <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
