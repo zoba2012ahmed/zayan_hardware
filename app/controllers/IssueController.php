@@ -228,7 +228,7 @@ final class IssueController extends Controller
     {
         $user = AuthService::user();
         if (!$user) return new Response('Unauthorized', 401);
-        if (!RateLimiter::allowForUser('issues.discussion_page', (int) $user['id'], 120, 300, 200)) {
+        if (!RateLimiter::allowForUser('issues.discussion_page', (int) $user['id'], 200, 300, 400)) {
             return new Response('Too many requests', 429);
         }
         $issue = Issue::find($id);
