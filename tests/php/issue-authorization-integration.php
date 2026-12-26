@@ -252,6 +252,12 @@ if (($bestFirst[0]['id'] ?? 0) !== $helperReplyId) {
     fwrite(STDERR, "The accepted answer must remain pinned first in best-answer sorting.\\n");
     exit(1);
 }
+$firstDiscussionPage = Issue::replies($helpIssueId, 'oldest', '', $adminId, 1, 0);
+$secondDiscussionPage = Issue::replies($helpIssueId, 'oldest', '', $adminId, 1, 1);
+if (count($firstDiscussionPage) !== 1 || count($secondDiscussionPage) !== 1 || (int) $firstDiscussionPage[0]['id'] !== $helperReplyId || (int) $secondDiscussionPage[0]['id'] !== $followupAfterAccepted) {
+    fwrite(STDERR, "Discussion pagination must return stable, non-overlapping pages.\\n");
+    exit(1);
+}
 Issue::setPinnedReply($helpIssueId, $adminId, $followupAfterAccepted);
 $pinnedIssue = Issue::find($helpIssueId);
 $pinnedRows = Issue::replies($helpIssueId, 'oldest', '', $adminId);
