@@ -248,7 +248,7 @@
         };
 
         newDiscussionIndicator.addEventListener('click', revealNewDiscussion);
-        window.setInterval(pollNewDiscussion, 12000);
+        window.setInterval(pollNewDiscussion, 10000);
         document.addEventListener('visibilitychange', () => {
             if (document.visibilityState === 'visible') pollNewDiscussion();
         });
