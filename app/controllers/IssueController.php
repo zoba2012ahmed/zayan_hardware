@@ -162,30 +162,66 @@ final class IssueController extends Controller
     }
 
     /** Toggle a like on a photo-first workshop portfolio entry. */
-    public function toggleWorkshopLike(int $id): Response
+    public function togglePostLike(int $id): Response
     {
         $user = AuthService::user();
         if (!$user) return $this->redirect('/login');
-        if (!Csrf::verify($this->request->input('_token'))) {
-            return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
-        }
-        if (!RateLimiter::allowForUser('workshop.like', (int) $user['id'], 30, 600, 60)) {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.like', (int) $user['id'], 40, 600, 60)) {
             return $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
         }
+        $issue = Issue::find($id);
+        if (!$issue) return $this->notFound();
         try {
-            Issue::toggleWorkshopLike($id, (int) $user['id']);
-            $issue = Issue::find($id);
-            $this->flash('success', 'تم تحديث إعجابك.');
-            if ($issue && !empty($issue['username'])) {
+            if (($issue['content_type'] ?? '') === 'work_showcase') {
+                Issue::toggleWorkshopLike($id, (int) $user['id']);
+            } else {
+                Issue::togglePostLike($id, (int) $user['id']);
+            }
+            if (($issue['content_type'] ?? '') === 'work_showcase' && !empty($issue['username'])) {
                 return $this->redirect('/profile/' . rawurlencode((string) $issue['username']) . '#workshop');
             }
             return $this->redirect('/issues/' . $id);
         } catch (\DomainException $error) {
-            $message = $error->getMessage() === 'cannot_like_own_work'
-                ? 'لا يمكنك الإعجاب بعملك أنت.'
-                : 'العمل غير متاح أو لم يعد موجودًا.';
+            $message = $error->getMessage() === 'cannot_like_own_post' || $error->getMessage() === 'cannot_like_own_work'
+                ? 'لا يمكنك الإعجاب بمنشورك أنت.'
+                : 'المنشور غير متاح أو لم يعد موجودًا.';
             return $this->fail('/issues/' . $id, $message);
         }
+    }
+
+    public function toggleBookmark(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!RateLimiter::allowForUser('issues.bookmark', (int) $user['id'], 40, 600, 60)) {
+            return $this->fail('/issues/' . $id, 'طلبات كثيرة في وقت قصير. حاول مرة أخرى لاحقًا.');
+        }
+        try {
+            $saved = Issue::toggleBookmark($id, (int) $user['id']);
+            $this->flash('success', $saved ? 'تم حفظ المنشور في المحفوظات.' : 'تمت إزالة المنشور من المحفوظات.');
+        } catch (\DomainException) {
+            $this->flash('error', 'المنشور غير متاح أو لم يعد موجودًا.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function toggleFollow(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        if (!RateLimiter::allowForUser('issues.follow', (int) $user['id'], 30, 600, 60)) {
+            return $this->fail('/issues/' . $id, 'طلبات متابعة كثيرة في وقت قصير. حاول لاحقًا.');
+        }
+        try {
+            $following = Issue::toggleFollow($id, (int) $user['id']);
+            $this->flash('success', $following ? 'تمت متابعة المنشور.' : 'تم إلغاء متابعة المنشور.');
+        } catch (\DomainException) {
+            $this->flash('error', 'المنشور غير متاح أو لم يعد موجودًا.');
+        }
+        return $this->redirect('/issues/' . $id);
     }
 
     public function show(int $id): Response
@@ -194,6 +230,8 @@ final class IssueController extends Controller
         if (!$user) return $this->redirect('/login');
         $issue = Issue::find($id);
         if (!$issue) return $this->notFound();
+        Issue::recordView($id);
+        $engagement = Issue::postEngagement($id, (int) $user['id']);
         $sort = $this->request->query['sort'] ?? 'newest';
         $sort = is_string($sort) && in_array($sort, ['newest', 'oldest', 'most_liked', 'best_answers'], true) ? $sort : 'newest';
         $search = $this->request->query['q'] ?? '';
@@ -202,7 +240,7 @@ final class IssueController extends Controller
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
             'replies' => Issue::replies($id, $sort, $search, (int) $user['id']), 'attachments' => Issue::attachments($id),
-            'search' => $search, 'statusHistory' => Issue::statusHistory($id),
+            'search' => $search, 'engagement' => $engagement, 'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
     }
