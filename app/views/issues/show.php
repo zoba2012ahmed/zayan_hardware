@@ -155,6 +155,7 @@ foreach ($replies as $reply) {
                 </div>
             </details>
         </div>
+        <button type="button" class="discussion-new-indicator" data-new-discussion hidden>توجد تعليقات جديدة</button>
         <form method="get" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion" class="discussion-search">
             <input type="hidden" name="sort" value="<?= $e($sort) ?>">
             <label class="sr-only" for="discussion-search-input">ابحث في التعليقات والردود</label>
@@ -169,7 +170,8 @@ foreach ($replies as $reply) {
              data-has-more="<?= $hasMoreReplies ? '1' : '0' ?>"
              data-sort="<?= $e($sort) ?>"
              data-search="<?= $e((string) $search) ?>"
-             data-comment-start="<?= count(array_filter($replies, static fn (array $item): bool => empty($item['parent_reply_id']))) ?>">
+             data-comment-start="<?= count(array_filter($replies, static fn (array $item): bool => empty($item['parent_reply_id']))) ?>"
+             data-after-id="<?= (int) $lastReplyId ?>">
             <?php if (!$replies) : ?>
                 <div class="card empty-state" data-discussion-empty><p class="empty-state__text">لسه مفيش تعليقات. ابدأ النقاش.</p></div>
             <?php else : ?>
