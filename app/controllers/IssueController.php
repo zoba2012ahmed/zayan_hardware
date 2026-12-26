@@ -479,7 +479,7 @@ final class IssueController extends Controller
                 'issue-reopened:' . $id . ':' . time()
             );
             $this->flash('success', 'تمت إعادة فتح المشكلة وأصبحت قيد المتابعة.');
-        } catch (\\DomainException) {
+        } catch (\DomainException) {
             $this->flash('error', 'إعادة الفتح متاحة لصاحب المنشور بعد اعتماد الحل فقط.');
         }
         return $this->redirect('/issues/' . $id);
