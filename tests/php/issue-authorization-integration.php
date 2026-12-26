@@ -225,6 +225,23 @@ if (($bestFirst[0]['id'] ?? 0) !== $helperReplyId) {
     fwrite(STDERR, "The accepted answer must remain pinned first in best-answer sorting.\\n");
     exit(1);
 }
+Issue::setPinnedReply($helpIssueId, $adminId, $followupAfterAccepted);
+$pinnedIssue = Issue::find($helpIssueId);
+$pinnedRows = Issue::replies($helpIssueId, 'oldest', '', $adminId);
+if ((int) ($pinnedIssue['pinned_reply_id'] ?? 0) !== $followupAfterAccepted || (int) ($pinnedRows[0]['id'] ?? 0) !== $followupAfterAccepted) {
+    fwrite(STDERR, "The pinned comment must remain first regardless of discussion sort.\\n");
+    exit(1);
+}
+$assertRejected(
+    static fn () => Issue::setPinnedReply($helpIssueId, $ordinaryUserId, $helperReplyId),
+    'not_allowed_to_pin',
+    'Pinning a comment as a non-owner/non-moderator'
+);
+Issue::setPinnedReply($helpIssueId, $adminId, null);
+if (!empty(Issue::find($helpIssueId)['pinned_reply_id'])) {
+    fwrite(STDERR, "The post owner must be able to unpin the current comment.\\n");
+    exit(1);
+}
 Issue::reopen($helpIssueId, $adminId, 'Disposable follow-up test');
 $statusStmt->execute([$helpIssueId]);
 $reopenedState = $statusStmt->fetch(PDO::FETCH_ASSOC);
