@@ -126,6 +126,21 @@ CREATE TABLE IF NOT EXISTS issue_replies (
     CONSTRAINT fk_issue_replies_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS issue_status_history (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    issue_id BIGINT UNSIGNED NOT NULL,
+    actor_user_id BIGINT UNSIGNED NOT NULL,
+    old_status VARCHAR(32) NOT NULL,
+    new_status VARCHAR(32) NOT NULL,
+    reason VARCHAR(1000) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_issue_status_history_issue_created (issue_id, created_at, id),
+    KEY idx_issue_status_history_actor (actor_user_id),
+    CONSTRAINT fk_issue_status_history_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_status_history_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 ALTER TABLE issues
     ADD CONSTRAINT fk_issues_accepted_reply
     FOREIGN KEY (accepted_reply_id) REFERENCES issue_replies(id) ON DELETE SET NULL;
