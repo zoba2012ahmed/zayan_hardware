@@ -55,6 +55,7 @@ return static function (Router $router): void {
     $router->post('/issues/{id}/like', [IssueController::class, 'toggleWorkshopLike']);
     $router->post('/issues/{id}/accept', [IssueController::class, 'accept']);
     $router->post('/issues/{id}/close', [IssueController::class, 'close']);
+    $router->post('/issues/{id}/reopen', [IssueController::class, 'reopen']);
     $router->post('/issues/{id}/report', [IssueController::class, 'report']);
     $router->get('/notifications', [NotificationController::class, 'index']);
     $router->post('/notifications/read-all', [NotificationController::class, 'readAll']);
