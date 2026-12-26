@@ -1,4 +1,4 @@
-                <article id="reply-<?= (int) $reply['id'] ?>" class="card reply-card <?= (int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0) ? 'reply-card--accepted' : '' ?>">
+                <article id="reply-<?= (int) $reply['id'] ?>" class="card reply-card <?= $resolved && (int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0) ? 'reply-card--accepted' : '' ?>">
                     <?php if (!empty($reply['deleted_at'])) : ?>
                         <strong>تعليق محذوف</strong>
                         <p class="muted">تم الاحتفاظ بالردود المرتبطة به.</p>
@@ -59,7 +59,7 @@
                                 </form>
                             <?php endif; ?>
                             <?php if ((int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) : ?>
-                                <span class="accepted-inline">✓ <?= $resolved ? 'الحل المعتمد' : 'أفضل إجابة سابقة' ?></span>
+                                <span class="accepted-inline" data-accepted-label>✓ <?= $resolved ? 'الحل المعتمد' : 'أفضل إجابة سابقة' ?></span>
                             <?php elseif ($isOwner && $open) : ?>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/accept">
                                     <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
