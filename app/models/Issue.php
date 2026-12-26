@@ -527,6 +527,13 @@ final class Issue extends Model
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
     }
 
+    public static function latestReplyId(int $issueId): int
+    {
+        $stmt = self::db()->prepare('SELECT COALESCE(MAX(id), 0) FROM issue_replies WHERE issue_id = ?');
+        $stmt->execute([$issueId]);
+        return (int) $stmt->fetchColumn();
+    }
+
     public static function replies(int $issueId, string $sort, string $search = '', int $viewerId = 0, int $limit = 1000, int $offset = 0, int $afterId = 0): array
     {
         $order = match ($sort) {
