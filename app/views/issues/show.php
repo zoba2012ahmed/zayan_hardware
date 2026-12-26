@@ -138,7 +138,24 @@ foreach ($replies as $reply) {
                             <?php if (in_array($reply['role'], ['admin', 'moderator'], true)) : ?><span class="badge">خبير معتمد</span><?php endif; ?>
                         </header>
                         <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
+                        <?php if (!empty($reply['owner_outcome'])) : ?>
+                            <?php $outcomeLabels = ['success' => 'نجح', 'failed' => 'لم ينجح', 'irrelevant' => 'خطأ / غير متعلق']; ?>
+                            <span class="reply-outcome reply-outcome--<?= $e((string) $reply['owner_outcome']) ?>"><?= $e($outcomeLabels[$reply['owner_outcome']] ?? '') ?></span>
+                        <?php endif; ?>
                         <footer class="reply-card__actions">
+                            <?php if ($isOwner) : ?>
+                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/outcome" class="reply-outcome-form">
+                                    <?= $csrf() ?>
+                                    <label class="sr-only" for="reply-outcome-<?= (int) $reply['id'] ?>">تقييم التعليق</label>
+                                    <select id="reply-outcome-<?= (int) $reply['id'] ?>" name="outcome">
+                                        <option value="" <?= empty($reply['owner_outcome']) ? 'selected' : '' ?>>بدون تقييم</option>
+                                        <option value="success" <?= ($reply['owner_outcome'] ?? '') === 'success' ? 'selected' : '' ?>>نجح</option>
+                                        <option value="failed" <?= ($reply['owner_outcome'] ?? '') === 'failed' ? 'selected' : '' ?>>لم ينجح</option>
+                                        <option value="irrelevant" <?= ($reply['owner_outcome'] ?? '') === 'irrelevant' ? 'selected' : '' ?>>خطأ / غير متعلق</option>
+                                    </select>
+                                    <button type="submit" class="text-action">حفظ التقييم</button>
+                                </form>
+                            <?php endif; ?>
                             <?php if ((int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) : ?>
                                 <span class="accepted-inline">✓ الحل المعتمد</span>
                             <?php elseif ($isOwner && $open) : ?>
