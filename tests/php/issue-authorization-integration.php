@@ -258,6 +258,11 @@ if (count($firstDiscussionPage) !== 1 || count($secondDiscussionPage) !== 1 || (
     fwrite(STDERR, "Discussion pagination must return stable, non-overlapping pages.\\n");
     exit(1);
 }
+$liveCursorRows = Issue::replies($helpIssueId, 'newest', '', $adminId, 20, 0, $helperReplyId);
+if (count($liveCursorRows) !== 1 || (int) $liveCursorRows[0]['id'] !== $followupAfterAccepted) {
+    fwrite(STDERR, "Live discussion cursor must return only comments newer than the supplied ID.\\n");
+    exit(1);
+}
 Issue::setPinnedReply($helpIssueId, $adminId, $followupAfterAccepted);
 $pinnedIssue = Issue::find($helpIssueId);
 $pinnedRows = Issue::replies($helpIssueId, 'oldest', '', $adminId);
