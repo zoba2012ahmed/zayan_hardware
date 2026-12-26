@@ -277,9 +277,11 @@
         const feedback = document.querySelector('[data-engagement-feedback]');
         if (button instanceof HTMLButtonElement) button.disabled = true;
         try {
+            const payload = new FormData(form);
+            payload.set('_ajax', '1');
             const response = await fetch(form.action, {
                 method: 'POST',
-                body: new FormData(form),
+                body: payload,
                 credentials: 'same-origin',
                 headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
             });
@@ -323,9 +325,11 @@
         const button = form.querySelector('button[type="submit"]');
         if (button instanceof HTMLButtonElement) button.disabled = true;
         try {
+            const payload = new FormData(form);
+            payload.set('_ajax', '1');
             const response = await fetch(form.action, {
                 method: 'POST',
-                body: new FormData(form),
+                body: payload,
                 credentials: 'same-origin',
                 headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
             });
