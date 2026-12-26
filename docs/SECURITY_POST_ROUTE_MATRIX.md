@@ -29,9 +29,12 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/issues/{id}/delete` | `IssueController::deleteIssue()` | Post owner only | CSRF + soft-delete owner check |
 | POST | `/issues/{id}/vote` | `IssueController::vote()` | Authenticated; cannot vote own reply | CSRF + rate limit + reply ownership validation |
 | POST | `/issues/{id}/report` | `IssueController::report()` | Authenticated non-owner | CSRF + rate limit + reason validation; stored in security_audit_logs.details_json |
-| POST | `/issues/{id}/like` | `IssueController::toggleWorkshopLike()` | Authenticated (Router default) | CSRF + per-user rate limit + work_showcase ownership/type check + unique per-user like |
+| POST | `/issues/{id}/like` | `IssueController::togglePostLike()` | Authenticated (Router default) | CSRF + per-user rate limit + post-owner self-like rejection + unique per-user like; preserves workshop behavior |
 | POST | `/issues/{id}/accept` | `IssueController::accept()` | Post owner only | CSRF + owner/reply relationship checked in model; sets resolved and accepted_reply_id |
 | POST | `/issues/{id}/close` | `IssueController::close()` | Post owner only | CSRF + mandatory outcome/text validation + model ownership/state lock |
+| POST | `/issues/{id}/pin` | `IssueController::pinReply()` | Post owner or admin/moderator | CSRF + locked issue ownership/role check; admins/moderators may pin only an administrative reply |
+| POST | `/issues/{id}/bookmark` | `IssueController::toggleBookmark()` | Authenticated (Router default) | CSRF + per-user rate limit + locked issue existence + unique per-user bookmark |
+| POST | `/issues/{id}/follow` | `IssueController::toggleFollow()` | Authenticated (Router default) | CSRF + per-user rate limit + locked issue existence; owner is automatically retained as follower |
 | POST | `/issues/{id}/reopen` | `IssueController::reopen()` | Post owner only | CSRF + owner row lock + resolved-state transition + status history |
 | POST | `/issues/{id}/replies/{replyId}/outcome` | `IssueController::setReplyOutcome()` | Post owner only | CSRF + issue-owner lock + reply membership + enum validation |
 | POST | `/notifications/read-all` | `NotificationController::readAll()` | Authenticated (Router default) | Direct or delegate checked by CI |
