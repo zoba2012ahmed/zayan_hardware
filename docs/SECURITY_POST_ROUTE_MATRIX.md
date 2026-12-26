@@ -29,6 +29,7 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/issues/{id}/delete` | `IssueController::deleteIssue()` | Post owner only | CSRF + soft-delete owner check |
 | POST | `/issues/{id}/vote` | `IssueController::vote()` | Authenticated; cannot vote own reply | CSRF + rate limit + reply ownership validation |
 | POST | `/issues/{id}/report` | `IssueController::report()` | Authenticated non-owner | CSRF + rate limit + reason validation; stored in security_audit_logs.details_json |
+| GET | `/issues/{id}/discussion-page` | `IssueController::discussionPage()` | Authenticated (Router default) | Per-user rate limit, bounded integer offset/page size, issue visibility check, server-rendered escaped partial |
 | POST | `/issues/{id}/like` | `IssueController::togglePostLike()` | Authenticated (Router default) | CSRF + per-user rate limit + post-owner self-like rejection + unique per-user like; preserves workshop behavior |
 | POST | `/issues/{id}/accept` | `IssueController::accept()` | Post owner only | CSRF + owner/reply relationship checked in model; sets resolved and accepted_reply_id |
 | POST | `/issues/{id}/close` | `IssueController::close()` | Post owner only | CSRF + mandatory outcome/text validation + model ownership/state lock |
