@@ -52,11 +52,13 @@ return static function (Router $router): void {
     $router->post('/issues/{id}/edit', [IssueController::class, 'edit']);
     $router->post('/issues/{id}/delete', [IssueController::class, 'deleteIssue']);
     $router->post('/issues/{id}/vote', [IssueController::class, 'vote']);
-    $router->post('/issues/{id}/like', [IssueController::class, 'toggleWorkshopLike']);
+    $router->post('/issues/{id}/like', [IssueController::class, 'togglePostLike']);
     $router->post('/issues/{id}/accept', [IssueController::class, 'accept']);
     $router->post('/issues/{id}/close', [IssueController::class, 'close']);
     $router->post('/issues/{id}/reopen', [IssueController::class, 'reopen']);
     $router->post('/issues/{id}/pin', [IssueController::class, 'pinReply']);
+    $router->post('/issues/{id}/bookmark', [IssueController::class, 'toggleBookmark']);
+    $router->post('/issues/{id}/follow', [IssueController::class, 'toggleFollow']);
     $router->post('/issues/{id}/report', [IssueController::class, 'report']);
     $router->get('/notifications', [NotificationController::class, 'index']);
     $router->post('/notifications/read-all', [NotificationController::class, 'readAll']);
