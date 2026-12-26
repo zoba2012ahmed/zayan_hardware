@@ -190,6 +190,13 @@
                         stateNode.classList.toggle('issue-state--closed', currentStatus === 'closed_unresolved');
                     }
                     if (summaryNode instanceof HTMLElement) summaryNode.textContent = label;
+                    document.querySelectorAll('[data-accepted-label]').forEach((acceptedLabel) => {
+                        if (!(acceptedLabel instanceof HTMLElement)) return;
+                        acceptedLabel.textContent = currentStatus === 'resolved' ? '✓ الحل المعتمد' : '✓ أفضل إجابة سابقة';
+                        acceptedLabel.closest('.reply-card')?.classList.toggle('reply-card--accepted', currentStatus === 'resolved');
+                    });
+                    const acceptedSummary = document.querySelector('[data-accepted-summary]');
+                    if (acceptedSummary instanceof HTMLElement) acceptedSummary.textContent = currentStatus === 'resolved' ? 'الحل المعتمد' : 'إجابة معتمدة سابقًا';
                     if (updateNode instanceof HTMLElement) {
                         updateNode.textContent = 'تم تحديث حالة المشكلة: ' + label;
                         updateNode.hidden = false;
