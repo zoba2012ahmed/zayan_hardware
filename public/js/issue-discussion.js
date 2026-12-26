@@ -268,4 +268,51 @@
         });
     }
 
+
+    document.addEventListener('submit', async (event) => {
+        const form = event.target instanceof Element ? event.target.closest('[data-engagement-action]') : null;
+        if (!(form instanceof HTMLFormElement)) return;
+        event.preventDefault();
+        const button = form.querySelector('button[type="submit"]');
+        const feedback = document.querySelector('[data-engagement-feedback]');
+        if (button instanceof HTMLButtonElement) button.disabled = true;
+        try {
+            const response = await fetch(form.action, {
+                method: 'POST',
+                body: new FormData(form),
+                credentials: 'same-origin',
+                headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json'}
+            });
+            const result = await response.json();
+            if (!response.ok || !result.ok) throw new Error(result.message || 'تعذر تحديث التفاعل.');
+            const action = form.dataset.engagementAction;
+            if (button instanceof HTMLButtonElement) {
+                const active = action === 'like' ? Boolean(result.liked) : action === 'bookmark' ? Boolean(result.saved) : Boolean(result.following);
+                button.setAttribute('aria-pressed', active ? 'true' : 'false');
+                button.classList.toggle('is-active', active);
+                button.textContent = action === 'like'
+                    ? (active ? 'إلغاء الإعجاب' : 'إعجاب')
+                    : action === 'bookmark'
+                        ? (active ? 'إزالة من المحفوظات' : 'حفظ')
+                        : (active ? 'إلغاء المتابعة' : 'متابعة المنشور');
+            }
+            const engagement = result.engagement || {};
+            const targets = [
+                ['[data-engagement-views]', 'views_count'],
+                ['[data-engagement-likes]', 'likes_count'],
+                ['[data-engagement-comments]', 'comments_count'],
+                ['[data-engagement-replies]', 'replies_count']
+            ];
+            targets.forEach(([selector, key]) => {
+                const target = document.querySelector(selector);
+                if (target instanceof HTMLElement && engagement[key] !== undefined) target.textContent = String(engagement[key]);
+            });
+            if (feedback instanceof HTMLElement) feedback.textContent = 'تم تحديث التفاعل.';
+        } catch (error) {
+            if (feedback instanceof HTMLElement) feedback.textContent = error instanceof Error ? error.message : 'تعذر تحديث التفاعل.';
+        } finally {
+            if (button instanceof HTMLButtonElement) button.disabled = false;
+        }
+    });
+
 })();
