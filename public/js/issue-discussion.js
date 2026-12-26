@@ -195,6 +195,17 @@
                         updateNode.hidden = false;
                     }
                 }
+                const engagementTargets = [
+                    ['[data-engagement-views]', 'viewsCount'],
+                    ['[data-engagement-likes]', 'likesCount'],
+                    ['[data-engagement-comments]', 'commentsCount'],
+                    ['[data-engagement-replies]', 'repliesCount']
+                ];
+                engagementTargets.forEach(([selector, field]) => {
+                    const target = document.querySelector(selector);
+                    const value = page.dataset[field];
+                    if (target instanceof HTMLElement && value !== undefined) target.textContent = value;
+                });
                 const existingIds = new Set([
                     ...Array.from(discussionFeed.querySelectorAll('[id^="reply-"]')).map((node) => node.id),
                     ...pendingNewNodes.map((node) => node.id)
