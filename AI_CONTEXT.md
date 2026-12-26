@@ -1,3 +1,11 @@
+## 2026-12-26 — Post details full-workspace extension
+
+- Active branch: `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; not merged/deployed.
+- Added a responsive details sidebar, copyable Post ID, owner-only mutable per-comment outcome badges, member-visible issue status history, and owner reopen behavior that preserves the accepted-answer reference.
+- Added `issue_replies.owner_outcome` and `issue_status_history` to the canonical fresh-install schema. No local/live database was accessed or changed.
+- 13/13 focused source-contract assertions passed. PHP/JS lint, DB integration, browser/mobile runtime and XAMPP acceptance are not verified. Actions were not triggered because live billing allowance/spending budget were not verified.
+- Remaining scope is tracked in POST-DETAILS-FULL-001 in PLAN.md; do not describe the whole feature as complete.
+
 
 
 ## Shared site-header separation
