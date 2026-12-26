@@ -113,14 +113,16 @@ final class Issue extends Model
     }
 
     /** Aggregate counts and the current member's private interaction state. */
-    public static function postEngagement(int $issueId, int $viewerId): array
+    public static function ensureOwnerFollow(int $issueId): void
     {
-        // The author is always a follower, including posts created before this table existed.
         self::db()->prepare(
             'INSERT IGNORE INTO issue_followers (issue_id, user_id)
              SELECT id, user_id FROM issues WHERE id = ? AND deleted_at IS NULL'
         )->execute([$issueId]);
+    }
 
+    public static function postEngagement(int $issueId, int $viewerId): array
+    {
         $stmt = self::db()->prepare(
             'SELECT
                 i.views_count,
