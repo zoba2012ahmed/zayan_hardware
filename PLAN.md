@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-23.
+ > Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-26.
+> Active post-details extension branch: `feat/post-details-full-experience-20261226` (stacked on PR #33; responsive details/sidebar, Post ID copy, owner-only outcome badges, status history, and reopen action added; full scope remains in progress).
 > Post details/discussion refinement: `feat/post-discussion-closure-20261223` (compact RTL details, owner menu/edit/delete/closure, accepted/manual solution, visitor report/copy, always-open comments, safe @mentions and one attachment; verification pending).
 > Post composer refinement: `feat/post-composer-reference-layout-20261221` (unified name/fault/steps/gallery field, 100-character concise inputs, multi-image selection with primary-image actions, centered heading, compact mobile type choices, softened publish CTA and green focus treatment; local browser review pending).
 > Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
@@ -30,6 +31,7 @@
 
 ## 3. Current Project Status
 
+- The full post-details extension is in progress on `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; it is not merged or deployed. The initial implementation adds a responsive sidebar, copyable Post ID, owner-only comment outcome badges, public status history, and owner reopen behavior.
 - PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The merged baseline has the single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. New profile/workshop work is isolated on `feat/member-workshop-profiles-20261218`.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
@@ -60,7 +62,7 @@
   - Page is responsive and uses AJAX/lazy loading; updates are live without full reload. Use the existing runtime stack and avoid unnecessary external dependencies.
 - **Dependencies:** Existing post details PR #33, composer reference-layout branch, issue/reply/attachment/result/notification services, canonical database/fresh_install.sql, shared layout and UI tokens.
 - **Affected Files:** config/routes.php, app/controllers/IssueController.php, app/models/Issue.php, relevant services, app/views/issues/show.php, app/views/partials/*, public/js/issue-discussion.js, public/css/issue-discussion.css, database/fresh_install.sql, focused PHP integration tests, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/architecture-code-map.md, docs/SECURITY_POST_ROUTE_MATRIX.md, docs/post-details-discussion.md, AI_CONTEXT.md.
-- **Test Results:** Not run for this task yet. Existing PR #33 source assertions and CI are historical evidence for its own earlier code head only; they do not verify this extension. Browser/runtime and local XAMPP acceptance remain pending.
+- **Test Results:** 13/13 focused source-contract assertions passed for schema declarations, owner-only model checks, CSRF route wiring, badge UI, status-history persistence/display, reopen preservation, responsive layout, Post ID copy, and regression-test coverage. The newly added PHP integration assertions have not been executed. PHP lint, JS syntax, disposable DB integration, browser/mobile runtime, and local XAMPP acceptance remain unverified. PR #33's historical CI applies only to its earlier exact head and does not verify this branch.
 - **Commit/PR:** Branch feat/post-details-full-experience-20261226, based on PR #33 head e952a7a3b5706b51225c256f0a7de38cb856149e; no PR created yet.
 - **Implementation Notes:** Existing PR #33 already supplies compact details, owner actions, direct accepted-answer resolution, manual success/failure closure, always-open discussion, safe mention links and one attachment per comment. Do not regress these. The owner-approved 3-day deleted-comment appeal window is a fixed requirement. Do not claim live WebSocket infrastructure; implement using a transport supported by the current stack and document its polling/reconnect behavior if WebSockets are unavailable.
 
