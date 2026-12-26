@@ -250,6 +250,7 @@ final class IssueController extends Controller
         if ($commentStart === false || $commentStart < 0) $commentStart = 0;
 
         $rows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, $offset, $afterId);
+        $engagement = Issue::postEngagement($id, (int) $user['id']);
         $hasMoreReplies = count($rows) > 20;
         if ($hasMoreReplies) array_pop($rows);
         $isOwner = (int) $user['id'] === (int) $issue['user_id'];
@@ -263,6 +264,7 @@ final class IssueController extends Controller
             'issue' => $issue,
             'replies' => $rows,
             'attachments' => Issue::attachments($id),
+            'engagement' => $engagement,
             'currentUser' => $user,
             'isOwner' => $isOwner,
             'resolved' => $resolved,
