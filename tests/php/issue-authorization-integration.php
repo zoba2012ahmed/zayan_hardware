@@ -172,9 +172,39 @@ if (($acceptedState['status'] ?? '') !== 'resolved' || (int) ($acceptedState['ac
     fwrite(STDERR, "Accepting a comment must immediately resolve the post and pin that comment.\\n");
     exit(1);
 }
+Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, 'success');
+$outcomeStmt = $pdo->prepare('SELECT owner_outcome FROM issue_replies WHERE id = ?');
+$outcomeStmt->execute([$helperReplyId]);
+if ($outcomeStmt->fetchColumn() !== 'success') {
+    fwrite(STDERR, "The post owner must be able to mark a comment successful.\\n");
+    exit(1);
+}
+Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, 'failed');
+$outcomeStmt->execute([$helperReplyId]);
+if ($outcomeStmt->fetchColumn() !== 'failed') {
+    fwrite(STDERR, "The post owner must be able to change a comment outcome.\\n");
+    exit(1);
+}
+$assertRejected(
+    static fn () => Issue::setReplyOutcome($helpIssueId, $helperReplyId, $ordinaryUserId, 'irrelevant'),
+    'not_issue_owner',
+    'Changing a comment outcome as a non-owner'
+);
 $followupAfterAccepted = Issue::addReply($helpIssueId, $adminId, 'Owner follow-up after accepted solution');
 if (Issue::replyIssueId($followupAfterAccepted) !== $helpIssueId) {
     fwrite(STDERR, "Comments must remain open after a solution is accepted.\\n");
+    exit(1);
+}
+Issue::reopen($helpIssueId, $adminId, 'Disposable follow-up test');
+$statusStmt->execute([$helpIssueId]);
+$reopenedState = $statusStmt->fetch(PDO::FETCH_ASSOC);
+if (($reopenedState['status'] ?? '') !== 'in_progress' || (int) ($reopenedState['accepted_reply_id'] ?? 0) !== $helperReplyId) {
+    fwrite(STDERR, "Reopening must resume the issue while retaining its accepted-answer history.\\n");
+    exit(1);
+}
+$history = Issue::statusHistory($helpIssueId);
+if (count($history) < 2 || ($history[count($history) - 1]['new_status'] ?? '') !== 'in_progress') {
+    fwrite(STDERR, "Status transitions must be stored in the member-visible history.\\n");
     exit(1);
 }
 
