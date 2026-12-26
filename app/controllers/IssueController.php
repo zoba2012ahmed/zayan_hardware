@@ -237,9 +237,14 @@ final class IssueController extends Controller
         $search = $this->request->query['q'] ?? '';
         $search = is_string($search) ? trim(mb_substr($search, 0, 100)) : '';
         $isOwner = (int) $user['id'] === (int) $issue['user_id'];
+        $replyRows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, 0);
+        $hasMoreReplies = count($replyRows) > 20;
+        if ($hasMoreReplies) array_pop($replyRows);
+        $nextReplyOffset = count($replyRows);
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
-            'replies' => Issue::replies($id, $sort, $search, (int) $user['id']), 'attachments' => Issue::attachments($id),
+            'replies' => $replyRows, 'attachments' => Issue::attachments($id),
+            'hasMoreReplies' => $hasMoreReplies, 'nextReplyOffset' => $nextReplyOffset,
             'search' => $search, 'engagement' => $engagement, 'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
