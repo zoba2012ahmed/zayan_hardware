@@ -7,6 +7,9 @@
 | Post body/status | issues | id, user_id, title, content_type, description, measurements, status, accepted_reply_id, steps_json, created_at, updated_at, closed_at, deleted_at |
 | Comments/replies | issue_replies | id, issue_id, parent_reply_id, user_id, body, owner_outcome, created_at, updated_at, deleted_at |
 | Public status timeline | issue_status_history | issue_id, actor_user_id, old_status, new_status, reason, created_at |
+| Post bookmarks | issue_bookmarks | issue_id, user_id, created_at |
+| Post followers | issue_followers | issue_id, user_id, created_at |
+| Aggregate views | issues.views_count | Integer counter only; no viewer identities stored |
 | Post/comment media | issue_attachments | id, issue_id, uploaded_by, file_path, mime_type, file_size, is_inline, created_at (plus existing original/rendered media metadata fields) |
 | Accepted solution | issues + issue_replies | issues.accepted_reply_id references issue_replies.id |
 | Manual success/failure outcome | issue_results | id, issue_id, submitted_by, was_repaired, final_cause, repair_action, helpful_reply_id, review_status, reviewed_by, reviewed_at, created_at |
@@ -60,12 +63,14 @@ Branch: feat/post-details-full-experience-20261226, draft stacked PR #34 based o
 - Top-level comments are numbered independently of replies. Discussion sorting supports newest, oldest, most liked, and best-answer-first; the pinned comment and accepted answer stay above the selected sort. Search filters comment/reply body and member display name/username.
 - Comment/reply Like toggles use the existing unique reply_votes relation. Liker names are queried only when the current member is the author of that comment/reply; other members receive counts only.
 - One pinned reply is stored on issues.pinned_reply_id. The owner can pin any reply; administrators/moderators can pin an administrative member's reply. Pinning replaces the previous pin.
+- Post likes use the existing unique issue_likes relation; bookmarks and followers have their own unique per-member tables. The owner is automatically inserted as a follower. Followers join issue participants for notifications on comments/replies and status changes.
+- Post engagement exposes aggregate views, likes, top-level comments and replies, plus the current viewer's like/bookmark/follow state. Views are incremented without storing viewer identities.
 
 ### Schema and installation note
 The canonical database/fresh_install.sql now includes issue_replies.owner_outcome and issue_status_history. This repository does not have an incremental migration runner. These additions are included only in the fresh-install schema; do not attempt to run the full schema over an existing database. The owner must use the project's separately approved clean local-development install procedure after confirming the exact local database target. No database has been accessed or modified by this branch.
 
 ### Still pending
-The rest of the agreed full workspace remains in the active task POST-DETAILS-FULL-001: AJAX pagination/search, live discussion updates and new-comment indicator, view/like/bookmark/follow/share counts and actions, mention autocomplete and deduplicated notifications,  full edit/delete/appeal workflows, best-answer history edge cases, mixed media lightbox and primary-image behavior, and full sidebar related-post/profile/statistics content. These must be implemented and verified in focused slices; do not infer them from the current layout work.
+The rest of the agreed full workspace remains in the active task POST-DETAILS-FULL-001: AJAX pagination/search, live discussion updates and new-comment indicator, internal community share delivery, mention autocomplete and deduplicated notifications,  full edit/delete/appeal workflows, best-answer history edge cases, mixed media lightbox and primary-image behavior, and full sidebar related-post/profile/statistics content. These must be implemented and verified in focused slices; do not infer them from the current layout work.
 
 ### Verification
 Focused source-contract checks are planned for owner-only outcomes, status history/reopen, route CSRF, schema declarations and responsive layout. PHP lint, JavaScript syntax, disposable database integration, browser/mobile runtime and local XAMPP acceptance are not yet claimed.
