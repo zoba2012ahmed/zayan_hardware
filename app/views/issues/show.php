@@ -161,7 +161,7 @@ foreach ($replies as $reply) {
                                 </form>
                             <?php else : ?>
                                 <span class="reply-like-count">الإعجابات <?= (int) ($reply['helpful_count'] ?? 0) ?></span>
-                                <?php $replyLikers = \\App\\Models\\Issue::replyLikers((int) $reply['id'], (int) $currentUser['id']); ?>
+                                <?php $replyLikers = \App\Models\Issue::replyLikers((int) $reply['id'], (int) $currentUser['id']); ?>
                                 <?php if ($replyLikers) : ?>
                                     <details class="reply-likers"><summary>من أعجبهم</summary>
                                         <ul><?php foreach ($replyLikers as $liker) : ?><li><a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $liker['username'])) ?>"><?= $e($liker['display_name']) ?></a></li><?php endforeach; ?></ul>
