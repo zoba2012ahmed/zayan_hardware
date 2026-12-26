@@ -439,7 +439,7 @@ final class Issue extends Model
             $reply->execute([$replyId, $issueId]);
             if (!$reply->fetchColumn()) throw new \DomainException('reply_not_in_issue');
 
-            $pdo->prepare('UPDATE issue_replies SET owner_outcome = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
+            $pdo->prepare('UPDATE issue_replies SET owner_outcome = ? WHERE id = ?')
                 ->execute([$outcome, $replyId]);
             $pdo->commit();
         } catch (\Throwable $error) {
