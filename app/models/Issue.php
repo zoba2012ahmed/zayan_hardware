@@ -390,15 +390,16 @@ final class Issue extends Model
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
     }
 
-    public static function replies(int $issueId, string $sort): array
+    public static function replies(int $issueId, string $sort, string $search = ''): array
     {
         $order = match ($sort) {
-            'experts' => 'CASE WHEN u.role IN ("moderator", "admin") THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC',
-            'reputation' => 'reputation_points DESC, helpful_count DESC, r.created_at DESC',
-            'helpful' => 'helpful_count DESC, r.created_at DESC',
-            'newest' => 'r.created_at DESC',
-            default => 'CASE WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC',
+            'oldest' => 'r.created_at ASC, r.id ASC',
+            'most_liked' => 'helpful_count DESC, r.created_at DESC, r.id DESC',
+            'best_answers' => "CASE WHEN r.owner_outcome = 'success' THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC, r.id DESC",
+            default => 'r.created_at DESC, r.id DESC',
         };
+        $search = trim(mb_substr($search, 0, 100));
+        $like = '%' . $search . '%';
         $sql = 'SELECT r.id, r.issue_id, r.user_id, r.parent_reply_id, r.body, r.owner_outcome, r.created_at, r.updated_at, r.deleted_at,
                        u.username, u.display_name, u.role,
                        u.avatar_key, u.avatar_path,
@@ -415,18 +416,13 @@ final class Issue extends Model
                       SELECT 1 FROM issue_replies child
                       WHERE child.parent_reply_id = r.id AND child.deleted_at IS NULL
                   ))
-                ORDER BY ' . $order . ' ';
+                  AND (? = \'\' OR r.body LIKE ? OR u.display_name LIKE ? OR u.username LIKE ?)
+                ORDER BY CASE WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 0 ELSE 1 END, ' . $order;
         $stmt = self::db()->prepare($sql);
-        if ($sort === 'relevant') {
-            $stmt->execute([$issueId, $issueId]);
-        } else {
-            $stmt->execute([$issueId]);
-        }
-        $rows = $stmt->fetchAll();
-        return $rows;
+        $stmt->execute([$issueId, $search, $like, $like, $like, $issueId]);
+        return $stmt->fetchAll();
     }
 
-    /** Set or clear the owner-only outcome badge for a comment/reply. */
     public static function setReplyOutcome(int $issueId, int $replyId, int $ownerId, ?string $outcome): void
     {
         if ($outcome !== null && !in_array($outcome, ['success', 'failed', 'irrelevant'], true)) {
