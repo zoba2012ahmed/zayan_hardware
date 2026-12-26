@@ -418,10 +418,42 @@ final class Issue extends Model
                       WHERE child.parent_reply_id = r.id AND child.deleted_at IS NULL
                   ))
                   AND (? = \'\' OR r.body LIKE ? OR u.display_name LIKE ? OR u.username LIKE ?)
-                ORDER BY CASE WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 0 ELSE 1 END, ' . $order;
+                ORDER BY CASE WHEN r.id = (SELECT pinned_reply_id FROM issues WHERE id = ?) THEN 0 WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 1 ELSE 2 END, ' . $order;
         $stmt = self::db()->prepare($sql);
-        $stmt->execute([$viewerId, $issueId, $search, $like, $like, $like, $issueId]);
+        $stmt->execute([$viewerId, $issueId, $search, $like, $like, $like, $issueId, $issueId]);
         return $stmt->fetchAll();
+    }
+
+    /** Pin one discussion entry; only the post owner or a moderator/admin may do so. */
+    public static function setPinnedReply(int $issueId, int $actorId, ?int $replyId): void
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $issue = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $issue->execute([$issueId]);
+            $ownerId = $issue->fetchColumn();
+            if ($ownerId === false) throw new \\DomainException('issue_not_found');
+
+            $actor = $pdo->prepare('SELECT role FROM users WHERE id = ?');
+            $actor->execute([$actorId]);
+            $role = $actor->fetchColumn();
+            if ((int) $ownerId !== $actorId && !in_array($role, ['admin', 'moderator'], true)) {
+                throw new \\DomainException('not_allowed_to_pin');
+            }
+
+            if ($replyId !== null) {
+                $reply = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE');
+                $reply->execute([$replyId, $issueId]);
+                if (!$reply->fetchColumn()) throw new \\DomainException('reply_not_in_issue');
+            }
+            $pdo->prepare('UPDATE issues SET pinned_reply_id = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
+                ->execute([$replyId, $issueId]);
+            $pdo->commit();
+        } catch (\\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     /** Return liker names only when the viewer owns the comment/reply. */
