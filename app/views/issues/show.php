@@ -95,10 +95,10 @@ foreach ($replies as $reply) {
 
     <section class="card issue-engagement" aria-label="إحصائيات وتفاعلات المنشور">
         <div class="issue-engagement__stats">
-            <div><strong><?= (int) $engagement['views_count'] ?></strong><span>مشاهدة</span></div>
-            <div><strong><?= (int) $engagement['likes_count'] ?></strong><span>إعجاب</span></div>
-            <div><strong><?= (int) $engagement['comments_count'] ?></strong><span>تعليق</span></div>
-            <div><strong><?= (int) $engagement['replies_count'] ?></strong><span>رد</span></div>
+            <div><strong data-engagement-views><?= (int) $engagement['views_count'] ?></strong><span>مشاهدة</span></div>
+            <div><strong data-engagement-likes><?= (int) $engagement['likes_count'] ?></strong><span>إعجاب</span></div>
+            <div><strong data-engagement-comments><?= (int) $engagement['comments_count'] ?></strong><span>تعليق</span></div>
+            <div><strong data-engagement-replies><?= (int) $engagement['replies_count'] ?></strong><span>رد</span></div>
         </div>
         <div class="issue-engagement__actions">
             <?php if (!$isOwner) : ?>
