@@ -141,6 +141,33 @@ $helpIssueId = Issue::create(
     'Disposable help-request fixture for owner and diagnostic authorization checks.',
     ''
 );
+if (!in_array($adminId, Issue::followerIds($helpIssueId), true)) {
+    fwrite(STDERR, "The post author must automatically follow a newly created post.\\n");
+    exit(1);
+}
+Issue::recordView($helpIssueId);
+$initialEngagement = Issue::postEngagement($helpIssueId, $adminId);
+if ($initialEngagement['views_count'] !== 1 || !$initialEngagement['followed_by_viewer']) {
+    fwrite(STDERR, "Post views must be aggregate-only and the author must remain a follower.\\n");
+    exit(1);
+}
+if (!Issue::togglePostLike($helpIssueId, $ordinaryUserId) || Issue::togglePostLike($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "Post likes must toggle without duplicate records.\\n");
+    exit(1);
+}
+$assertRejected(
+    static fn () => Issue::togglePostLike($helpIssueId, $adminId),
+    'cannot_like_own_post',
+    'Liking own post'
+);
+if (!Issue::toggleBookmark($helpIssueId, $ordinaryUserId) || Issue::toggleBookmark($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "Post bookmarks must toggle without duplicate records.\\n");
+    exit(1);
+}
+if (!Issue::toggleFollow($helpIssueId, $ordinaryUserId) || Issue::toggleFollow($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "Post follows must toggle independently.\\n");
+    exit(1);
+}
 $diagnosticId = Issue::addDiagnosticUpdate($helpIssueId, $adminId, 'Owner diagnostic fixture');
 $assertRejected(
     static fn () => Issue::addDiagnosticUpdate($helpIssueId, $ordinaryUserId, 'Unauthorized diagnostic'),
