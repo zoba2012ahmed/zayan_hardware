@@ -23,30 +23,30 @@
             return;
         }
 
-        if (target.closest('[data-copy-issue-link]')) {
-            const url = window.location.href;
+        const copyTarget = target.closest('[data-copy-issue-link], [data-copy-post-id]');
+        if (copyTarget) {
+            const isPostId = copyTarget.hasAttribute('data-copy-post-id');
+            const value = isPostId ? String(copyTarget.getAttribute('data-copy-post-id') || '') : window.location.href;
             try {
                 if (navigator.clipboard && window.isSecureContext) {
-                    await navigator.clipboard.writeText(url);
+                    await navigator.clipboard.writeText(value);
                 } else {
                     const temporary = document.createElement('textarea');
-                    temporary.value = url;
+                    temporary.value = value;
                     temporary.setAttribute('readonly', '');
                     temporary.style.position = 'fixed';
                     temporary.style.opacity = '0';
                     document.body.appendChild(temporary);
                     temporary.select();
-                    document.execCommand('copy');
+                    const copied = document.execCommand('copy');
                     temporary.remove();
+                    if (!copied) throw new Error('clipboard_unavailable');
                 }
-                const button = target.closest('[data-copy-issue-link]');
-                if (button) {
-                    const oldText = button.textContent;
-                    button.textContent = 'تم نسخ الرابط';
-                    window.setTimeout(() => { button.textContent = oldText; }, 1800);
-                }
+                const oldText = copyTarget.textContent;
+                copyTarget.textContent = isPostId ? 'تم نسخ الرقم' : 'تم نسخ الرابط';
+                window.setTimeout(() => { copyTarget.textContent = oldText; }, 1800);
             } catch (_) {
-                window.prompt('انسخ رابط المنشور:', url);
+                window.prompt(isPostId ? 'انسخ رقم المنشور:' : 'انسخ رابط المنشور:', value);
             }
         }
     });
