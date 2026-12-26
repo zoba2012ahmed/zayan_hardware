@@ -525,7 +525,7 @@ final class Issue extends Model
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
     }
 
-    public static function replies(int $issueId, string $sort, string $search = '', int $viewerId = 0): array
+    public static function replies(int $issueId, string $sort, string $search = '', int $viewerId = 0, int $limit = 1000, int $offset = 0, int $afterId = 0): array
     {
         $order = match ($sort) {
             'oldest' => 'r.created_at ASC, r.id ASC',
@@ -553,9 +553,12 @@ final class Issue extends Model
                       WHERE child.parent_reply_id = r.id AND child.deleted_at IS NULL
                   ))
                   AND (? = \'\' OR r.body LIKE ? OR u.display_name LIKE ? OR u.username LIKE ?)
+                  AND (? = 0 OR r.id > ?)
                 ORDER BY CASE WHEN r.id = (SELECT pinned_reply_id FROM issues WHERE id = ?) THEN 0 WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 1 ELSE 2 END, ' . $order;
-        $stmt = self::db()->prepare($sql);
-        $stmt->execute([$viewerId, $issueId, $search, $like, $like, $like, $issueId, $issueId]);
+        $limit = max(1, min(50, $limit));
+        $offset = max(0, min(100000, $offset));
+        $stmt = self::db()->prepare($sql . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
+        $stmt->execute([$viewerId, $issueId, $search, $like, $like, $like, $afterId, $afterId, $issueId, $issueId]);
         return $stmt->fetchAll();
     }
 
