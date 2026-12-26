@@ -38,6 +38,32 @@
 
 ## 4. Active Tasks
 
+### POST-DETAILS-FULL-001 — Complete the post details experience
+- **ID:** POST-DETAILS-FULL-001
+- **Title:** Turn post details into the complete issue follow-up workspace
+- **Description:** Extend the current compact post details/discussion branch into the complete, shareable issue workspace agreed with the owner. Preserve the existing PHP MVC architecture, green RTL design system, security boundaries, and published content.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Standalone direct-link page retains the global header/navigation; desktop uses a main content column plus contextual sidebar; mobile collapses to one column with contextual panels below.
+  - Post header shows author/avatar, publish date/time, state, available device/manufacturer/model/OS metadata only, and copyable Post ID. Main content remains a concise unified body with inline media, primary image cover, gallery and mixed-media lightbox.
+  - Statistics show views, likes, comments and replies; views are aggregate-only. Like, comment, share and bookmark controls reflect current state. Sharing supports copying the URL and sending a link inside the community without an embedded preview.
+  - Post follow is independent from like/bookmark; author follows automatically; followers receive deduplicated notifications for new comments/replies and important status changes.
+  - Discussion supports numbered comments and one reply level, sorting (newest, oldest, most liked, best answers first), search across comments/replies, AJAX infinite scroll, live updates without refresh, and a new-comments indicator that never moves the reader automatically.
+  - Owner can assign each comment/reply one mutable outcome badge: successful, unsuccessful, or unrelated/incorrect. Multiple comments may be successful; only one accepted/best answer exists at a time. Owner alone assigns these badges; administrative moderation remains separate.
+  - Owner can pin one comment; administrators can pin an administrative notice/comment. Best answer is uniquely accepted, resolves the issue, and reopening changes state to in-progress while retaining the accepted-answer audit history.
+  - Every status transition records old/new state, actor, timestamp and optional reason; history is visible to members. Reopen, close, edit, delete, pin, best-answer, and outcome changes use server-side authorization and audit-safe persistence.
+  - Comment/reply edit window is 15 minutes for its author; deletion remains available to its author, owner moderation and admins according to the already agreed policy. Tombstones preserve discussion context and replies.
+  - Mentions autocomplete @username, notify the mentioned member once per mention event, and link to the profile. Comment/reply Like is the only reaction; names are visible only to the content author, counts to others.
+  - Deleted-comment appeal can be submitted by its author within 3 days, with reason and attachments; only administration reviews it. Accepted appeal restores the same record in its original position with its existing replies/reactions and records the restoration.
+  - Existing post-edit rules, media ownership, attachment safety, CSRF, rate limits, private storage, and notification deduplication remain enforced server-side.
+  - Page is responsive and uses AJAX/lazy loading; updates are live without full reload. Use the existing runtime stack and avoid unnecessary external dependencies.
+- **Dependencies:** Existing post details PR #33, composer reference-layout branch, issue/reply/attachment/result/notification services, canonical database/fresh_install.sql, shared layout and UI tokens.
+- **Affected Files:** config/routes.php, app/controllers/IssueController.php, app/models/Issue.php, relevant services, app/views/issues/show.php, app/views/partials/*, public/js/issue-discussion.js, public/css/issue-discussion.css, database/fresh_install.sql, focused PHP integration tests, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/architecture-code-map.md, docs/SECURITY_POST_ROUTE_MATRIX.md, docs/post-details-discussion.md, AI_CONTEXT.md.
+- **Test Results:** Not run for this task yet. Existing PR #33 source assertions and CI are historical evidence for its own earlier code head only; they do not verify this extension. Browser/runtime and local XAMPP acceptance remain pending.
+- **Commit/PR:** Branch feat/post-details-full-experience-20261226, based on PR #33 head e952a7a3b5706b51225c256f0a7de38cb856149e; no PR created yet.
+- **Implementation Notes:** Existing PR #33 already supplies compact details, owner actions, direct accepted-answer resolution, manual success/failure closure, always-open discussion, safe mention links and one attachment per comment. Do not regress these. The owner-approved 3-day deleted-comment appeal window is a fixed requirement. Do not claim live WebSocket infrastructure; implement using a transport supported by the current stack and document its polling/reconnect behavior if WebSockets are unavailable.
+
 ### POST-DETAILS-DISCUSSION-CLOSURE-001 — Compact post details and unify discussion/closure flows
 - **ID:** POST-DETAILS-DISCUSSION-CLOSURE-001
 - **Title:** Replace diagnostic timeline with a compact post and always-open comment discussion
