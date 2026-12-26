@@ -477,7 +477,7 @@ final class IssueController extends Controller
         try {
             Issue::setPinnedReply($id, (int) $user['id'], $replyId ? (int) $replyId : null);
             $this->flash('success', $replyId ? 'تم تثبيت التعليق أعلى النقاش.' : 'تم إلغاء تثبيت التعليق.');
-        } catch (\\DomainException) {
+        } catch (\DomainException) {
             $this->flash('error', 'تثبيت التعليقات متاح لصاحب المنشور والإدارة فقط.');
         }
         return $this->redirect('/issues/' . $id . '#discussion');
