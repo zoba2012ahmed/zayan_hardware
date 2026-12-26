@@ -18,7 +18,7 @@ foreach ($replies as $reply) {
 ?>
 <div class="page-head issue-page-head">
     <a class="issue-back" href="<?= $e($baseUrl) ?>/feed">← المنشورات</a>
-    <span class="issue-state <?= $resolved ? 'issue-state--resolved' : ($archived ? 'issue-state--closed' : '') ?>"><?= $e($statusLabel) ?></span>
+    <span class="issue-state <?= $resolved ? 'issue-state--resolved' : ($archived ? 'issue-state--closed' : '') ?>" data-issue-state><?= $e($statusLabel) ?></span>
 </div>
 
 <div class="container issue-layout"><main class="issue-page">
@@ -155,6 +155,7 @@ foreach ($replies as $reply) {
                 </div>
             </details>
         </div>
+        <div class="discussion-status-update" data-live-status-update hidden></div>
         <button type="button" class="discussion-new-indicator" data-new-discussion hidden>توجد تعليقات جديدة</button>
         <form method="get" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion" class="discussion-search">
             <input type="hidden" name="sort" value="<?= $e($sort) ?>">
@@ -171,7 +172,8 @@ foreach ($replies as $reply) {
              data-sort="<?= $e($sort) ?>"
              data-search="<?= $e((string) $search) ?>"
              data-comment-start="<?= count(array_filter($replies, static fn (array $item): bool => empty($item['parent_reply_id']))) ?>"
-             data-after-id="<?= (int) $lastReplyId ?>">
+             data-after-id="<?= (int) $lastReplyId ?>"
+             data-current-status="<?= $e((string) $issue['status']) ?>">
             <?php if (!$replies) : ?>
                 <div class="card empty-state" data-discussion-empty><p class="empty-state__text">لسه مفيش تعليقات. ابدأ النقاش.</p></div>
             <?php else : ?>
@@ -280,7 +282,7 @@ foreach ($replies as $reply) {
         <section class="card issue-sidebar__card">
             <h2>ملخص المنشور</h2>
             <dl class="issue-sidebar__facts">
-                <div><dt>الحالة</dt><dd><?= $e($statusLabel) ?></dd></div>
+                <div><dt>الحالة</dt><dd data-issue-status-summary><?= $e($statusLabel) ?></dd></div>
                 <div><dt>التعليقات</dt><dd><?= (int) ($issue['reply_count'] ?? 0) ?></dd></div>
                 <div><dt>المرفقات</dt><dd><?= count($visibleAttachments) ?></dd></div>
                 <?php if ($deviceLabel !== '') : ?><div><dt>الجهاز</dt><dd><?= $e($deviceLabel) ?></dd></div><?php endif; ?>
