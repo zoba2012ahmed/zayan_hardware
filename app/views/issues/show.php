@@ -7,6 +7,8 @@ $deviceLabel = trim((string) ($issue['manufacturer_name'] ?? '') . ' ' . (string
 $resolved = $issue['status'] === 'resolved';
 $archived = $issue['status'] === 'closed_unresolved';
 $open = !$resolved && !$archived;
+$statusLabel = $resolved ? 'تم الحل' : ($archived ? 'مغلق' : (($issue['status'] ?? '') === 'in_progress' || ($issue['status'] ?? '') === 'awaiting_confirmation' ? 'قيد المتابعة' : 'نشط'));
+$visibleAttachments = array_values(array_filter($attachments, static fn (array $file): bool => (int) ($file['is_inline'] ?? 0) !== 1));
 $issueAvatarSrc = !empty($issue['author_avatar_path']) ? '/avatar/' . (int) $issue['user_id'] : '/assets/avatars/' . rawurlencode((string) ($issue['author_avatar_key'] ?? 'technician-blue')) . '.svg';
 $acceptedReply = null;
 foreach ($replies as $reply) {
@@ -15,10 +17,10 @@ foreach ($replies as $reply) {
 ?>
 <div class="page-head issue-page-head">
     <a class="issue-back" href="<?= $e($baseUrl) ?>/feed">← المنشورات</a>
-    <span class="issue-state <?= $resolved ? 'issue-state--resolved' : ($archived ? 'issue-state--closed' : '') ?>"><?= $resolved ? 'محلول' : ($archived ? 'مؤرشف' : 'مفتوح') ?></span>
+    <span class="issue-state <?= $resolved ? 'issue-state--resolved' : ($archived ? 'issue-state--closed' : '') ?>"><?= $e($statusLabel) ?></span>
 </div>
 
-<div class="container issue-page">
+<div class="container issue-layout"><main class="issue-page">
     <section class="card issue-original">
         <div class="issue-original__topline">
             <h1 class="issue-original__title"><?= $e((string) $issue['title']) ?></h1>
@@ -35,6 +37,10 @@ foreach ($replies as $reply) {
                     <?php endif; ?>
                 </div>
             </details>
+        </div>
+        <div class="issue-post-id" dir="ltr">
+            <span>Post ID #<?= (int) $issue['id'] ?></span>
+            <button type="button" class="text-action" data-copy-post-id="<?= (int) $issue['id'] ?>">نسخ الرقم</button>
         </div>
         <div class="issue-original__author">
             <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $issue['username'])) ?>">
@@ -67,9 +73,7 @@ foreach ($replies as $reply) {
         <?php if (!empty($issue['measurements'])) : ?>
             <div class="issue-measurements"><strong>القياسات</strong><p dir="auto"><?= nl2br($e((string) $issue['measurements'])) ?></p></div>
         <?php endif; ?>
-        <?php
-        $visibleAttachments = array_values(array_filter($attachments, static fn (array $file): bool => (int) ($file['is_inline'] ?? 0) !== 1));
-        ?>
+        <?php /* Gallery excludes inline body media, which is rendered in place above. */ ?>
         <?php if ($visibleAttachments) : ?>
             <section class="issue-attachments">
                 <h2>المرفقات</h2>
@@ -232,4 +236,26 @@ foreach ($replies as $reply) {
     </dialog>
     <script src="<?= $e($baseUrl) ?>/js/image-viewer.js" defer></script>
     <script src="<?= $e($baseUrl) ?>/js/issue-discussion.js" defer></script>
+    </main>
+    <aside class="issue-sidebar" aria-label="معلومات إضافية عن المنشور">
+        <section class="card issue-sidebar__card">
+            <h2>صاحب المنشور</h2>
+            <a class="issue-sidebar__author" href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $issue['username'])) ?>">
+                <img class="avatar avatar-image" src="<?= $e($baseUrl . $issueAvatarSrc) ?>" alt="" width="42" height="42" loading="lazy">
+                <span><strong><?= $e($issue['author_name']) ?></strong><small>@<?= $e($issue['username']) ?></small></span>
+            </a>
+        </section>
+        <section class="card issue-sidebar__card">
+            <h2>ملخص المنشور</h2>
+            <dl class="issue-sidebar__facts">
+                <div><dt>الحالة</dt><dd><?= $e($statusLabel) ?></dd></div>
+                <div><dt>التعليقات</dt><dd><?= (int) ($issue['reply_count'] ?? 0) ?></dd></div>
+                <div><dt>المرفقات</dt><dd><?= count($visibleAttachments) ?></dd></div>
+                <?php if ($deviceLabel !== '') : ?><div><dt>الجهاز</dt><dd><?= $e($deviceLabel) ?></dd></div><?php endif; ?>
+                <?php if (!empty($issue['operating_system'])) : ?><div><dt>النظام</dt><dd><?= $e((string) $issue['operating_system']) ?></dd></div><?php endif; ?>
+                <?php if (!empty($issue['category'])) : ?><div><dt>التصنيف</dt><dd><?= $e((string) $issue['category']) ?></dd></div><?php endif; ?>
+            </dl>
+        </section>
+        <a class="issue-sidebar__discussion-link" href="#discussion">الانتقال إلى النقاش ↓</a>
+    </aside>
 </div>
