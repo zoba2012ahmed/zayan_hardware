@@ -1,4 +1,4 @@
-<div class="discussion-feed-page"
+<div class="discussion-feed-page" data-current-status="<?= $e((string) $issue['status']) ?>"
      data-has-more="<?= !empty($hasMoreReplies) ? '1' : '0' ?>"
      data-next-offset="<?= (int) $nextReplyOffset ?>"
      data-after-id="<?= $replies ? max(array_map(static fn (array $item): int => (int) $item['id'], $replies)) : 0 ?>"
