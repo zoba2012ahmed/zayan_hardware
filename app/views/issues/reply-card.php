@@ -29,11 +29,11 @@
                                 </form>
                             <?php endif; ?>
                             <?php if ((int) $currentUser['id'] !== (int) $reply['user_id']) : ?>
-                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote" class="reply-like-form">
-                                    <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
+                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote" class="reply-like-form" data-reply-like-form>
+                                    <?= $csrf() ?><input type="hidden" name="_ajax" value="1"><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
                                     <button type="submit" class="text-action reply-like-button <?= !empty($reply['liked_by_viewer']) ? 'is-liked' : '' ?>" aria-pressed="<?= !empty($reply['liked_by_viewer']) ? 'true' : 'false' ?>">
                                         <?= !empty($reply['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>
-                                        <span><?= (int) ($reply['helpful_count'] ?? 0) ?></span>
+                                        <span data-reply-like-count><?= (int) ($reply['helpful_count'] ?? 0) ?></span>
                                     </button>
                                 </form>
                             <?php else : ?>
