@@ -402,6 +402,29 @@ final class IssueController extends Controller
         return $this->redirect('/issues/' . $id . '#discussion');
     }
 
+    public function setReplyOutcome(int $id, string $replyId): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id . '#discussion', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $parsedReplyId = filter_var($replyId, FILTER_VALIDATE_INT);
+        if (!$parsedReplyId || $parsedReplyId < 1 || Issue::replyIssueId((int) $parsedReplyId) !== $id) {
+            return $this->fail('/issues/' . $id . '#discussion', 'التعليق غير صحيح أو لا يتبع هذا المنشور.');
+        }
+        $rawOutcome = $this->string('outcome');
+        $outcome = $rawOutcome === '' ? null : $rawOutcome;
+        if ($outcome !== null && !in_array($outcome, ['success', 'failed', 'irrelevant'], true)) {
+            return $this->fail('/issues/' . $id . '#discussion', 'اختار حالة صحيحة للتعليق.');
+        }
+        try {
+            Issue::setReplyOutcome($id, (int) $parsedReplyId, (int) $user['id'], $outcome);
+            $this->flash('success', $outcome === null ? 'تم إلغاء تقييم التعليق.' : 'تم تحديث تقييم التعليق.');
+        } catch (\DomainException) {
+            $this->flash('error', 'تقييم التعليقات متاح لصاحب المنشور فقط.');
+        }
+        return $this->redirect('/issues/' . $id . '#reply-' . (int) $parsedReplyId);
+    }
+
     public function accept(int $id): Response
     {
         if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
