@@ -115,6 +115,7 @@ CREATE TABLE IF NOT EXISTS issue_replies (
     issue_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
     body TEXT NOT NULL,
+    owner_outcome ENUM('success','failed','irrelevant') NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NULL,
     deleted_at DATETIME NULL,
