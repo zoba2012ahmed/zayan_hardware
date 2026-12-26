@@ -85,4 +85,69 @@
             if (event.target === dialog && dialog instanceof HTMLDialogElement) dialog.close();
         });
     });
+
+    const discussionFeed = document.querySelector('[data-endpoint][data-next-offset]');
+    const discussionSentinel = document.querySelector('[data-discussion-sentinel]');
+    const discussionLoadButton = document.querySelector('[data-load-more]');
+    const discussionLoading = document.querySelector('[data-discussion-loading]');
+
+    if (discussionFeed instanceof HTMLElement) {
+        let loadingDiscussionPage = false;
+        const loadDiscussionPage = async () => {
+            if (loadingDiscussionPage || discussionFeed.dataset.hasMore !== '1') return;
+            loadingDiscussionPage = true;
+            if (discussionLoading instanceof HTMLElement) discussionLoading.hidden = false;
+            if (discussionLoadButton instanceof HTMLButtonElement) discussionLoadButton.disabled = true;
+            try {
+                const url = new URL(discussionFeed.dataset.endpoint || '', window.location.href);
+                url.searchParams.set('sort', discussionFeed.dataset.sort || 'newest');
+                url.searchParams.set('q', discussionFeed.dataset.search || '');
+                url.searchParams.set('offset', discussionFeed.dataset.nextOffset || '0');
+                url.searchParams.set('comment_start', discussionFeed.dataset.commentStart || '0');
+                const response = await fetch(url.toString(), {
+                    credentials: 'same-origin',
+                    headers: {'X-Requested-With': 'XMLHttpRequest', 'Accept': 'text/html'}
+                });
+                if (!response.ok) throw new Error('discussion_page_failed');
+                const html = await response.text();
+                const parsed = new DOMParser().parseFromString(html, 'text/html');
+                const page = parsed.querySelector('.discussion-feed-page');
+                if (!(page instanceof HTMLElement)) throw new Error('discussion_page_invalid');
+                discussionFeed.querySelector('[data-discussion-empty]')?.remove();
+                const existingIds = new Set(Array.from(discussionFeed.querySelectorAll('[id^="reply-"]')).map((node) => node.id));
+                Array.from(page.children).forEach((node) => {
+                    if (!(node instanceof HTMLElement)) return;
+                    if (node.id && existingIds.has(node.id)) return;
+                    discussionFeed.appendChild(document.importNode(node, true));
+                });
+                discussionFeed.dataset.nextOffset = page.dataset.nextOffset || discussionFeed.dataset.nextOffset || '0';
+                discussionFeed.dataset.commentStart = page.dataset.commentStart || discussionFeed.dataset.commentStart || '0';
+                discussionFeed.dataset.hasMore = page.dataset.hasMore || '0';
+                if (discussionLoadButton instanceof HTMLButtonElement) {
+                    discussionLoadButton.hidden = discussionFeed.dataset.hasMore !== '1';
+                    discussionLoadButton.textContent = 'تحميل المزيد من التعليقات';
+                }
+            } catch (_) {
+                if (discussionLoadButton instanceof HTMLButtonElement) {
+                    discussionLoadButton.hidden = false;
+                    discussionLoadButton.textContent = 'تعذر التحميل — حاول مرة أخرى';
+                }
+            } finally {
+                loadingDiscussionPage = false;
+                if (discussionLoading instanceof HTMLElement) discussionLoading.hidden = true;
+                if (discussionLoadButton instanceof HTMLButtonElement) discussionLoadButton.disabled = false;
+            }
+        };
+
+        discussionLoadButton?.addEventListener('click', loadDiscussionPage);
+        if ('IntersectionObserver' in window && discussionSentinel instanceof HTMLElement) {
+            const observer = new IntersectionObserver((entries) => {
+                if (entries.some((entry) => entry.isIntersecting)) loadDiscussionPage();
+            }, {rootMargin: '420px 0px'});
+            observer.observe(discussionSentinel);
+        } else if (discussionLoadButton instanceof HTMLButtonElement) {
+            discussionLoadButton.hidden = discussionFeed.dataset.hasMore !== '1';
+        }
+    }
+
 })();
