@@ -732,6 +732,21 @@ final class Issue extends Model
         return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
     }
 
+    public static function replyLikeState(int $replyId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT
+                (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS like_count,
+                EXISTS(SELECT 1 FROM reply_votes v WHERE v.reply_id = r.id AND v.user_id = ?) AS liked_by_viewer
+             FROM issue_replies r
+             WHERE r.id = ? AND r.deleted_at IS NULL'
+        );
+        $stmt->execute([$viewerId, $replyId]);
+        $row = $stmt->fetch();
+        if (!$row) throw new \DomainException('reply_not_available');
+        return ['count' => (int) $row['like_count'], 'liked' => (bool) $row['liked_by_viewer']];
+    }
+
     public static function replyAuthor(int $replyId): ?int
     {
         $stmt = self::db()->prepare('SELECT r.user_id FROM issue_replies r JOIN issues i ON i.id = r.issue_id WHERE r.id = ? AND r.deleted_at IS NULL AND i.deleted_at IS NULL LIMIT 1');
