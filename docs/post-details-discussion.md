@@ -57,6 +57,7 @@ Branch: feat/post-details-full-experience-20261226, based on the open post-detai
 - The owner can set or clear a per-comment outcome badge: success, failed, or irrelevant. Multiple comments may carry success; this does not replace the unique accepted_reply_id best-answer field. The model locks the owning issue and validates ownership at the database write boundary.
 - A public status timeline is stored in issue_status_history. Accepting a best answer and manual closure record the previous/new status, actor, timestamp and reason.
 - The owner can reopen a resolved post. Reopening sets status to in_progress and retains accepted_reply_id so the previously accepted answer remains part of the historical discussion.
+- Top-level comments are numbered independently of replies. Discussion sorting supports newest, oldest, most liked, and best-answer-first; the accepted answer is pinned to the top regardless of selected sort. Search filters comment/reply body and member display name/username.
 
 ### Schema and installation note
 The canonical database/fresh_install.sql now includes issue_replies.owner_outcome and issue_status_history. This repository does not have an incremental migration runner. These additions are included only in the fresh-install schema; do not attempt to run the full schema over an existing database. The owner must use the project's separately approved clean local-development install procedure after confirming the exact local database target. No database has been accessed or modified by this branch.
