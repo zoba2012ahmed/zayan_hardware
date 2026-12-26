@@ -718,7 +718,7 @@ final class Issue extends Model
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                "SELECT r.issue_id, i.accepted_reply_id FROM issue_replies r
+                "SELECT r.issue_id, i.accepted_reply_id, i.status FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
                    AND i.status IN ('open','in_progress','awaiting_confirmation') AND i.deleted_at IS NULL FOR UPDATE"
@@ -738,6 +738,7 @@ final class Issue extends Model
                         repair_confirmed_at = NULL, repair_confirmed_by = NULL, closed_at = NULL,
                         updated_at = UTC_TIMESTAMP() WHERE id = ?"
                 )->execute([$issueId]);
+                self::recordStatusChange($pdo, $issueId, $userId, (string) $row['status'], 'in_progress', 'تم حذف أفضل إجابة مع استئناف المتابعة');
             }
             $pdo->commit();
             return $issueId;
