@@ -111,12 +111,19 @@ foreach ($replies as $reply) {
             <details class="sort-menu">
                 <summary aria-label="ترتيب التعليقات">☷ <span>ترتيب</span></summary>
                 <div class="sort-menu__options">
-                    <?php foreach (['relevant' => 'الأكثر صلة', 'experts' => 'الخبراء أولًا', 'reputation' => 'أعلى سمعة', 'helpful' => 'الأكثر إفادة', 'newest' => 'الأحدث أولًا'] as $key => $label) : ?>
-                        <a class="<?= $sort === $key ? 'is-active' : '' ?>" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>?sort=<?= $e($key) ?>#discussion"><?= $e($label) ?></a>
+                    <?php foreach (['newest' => 'الأحدث أولًا', 'oldest' => 'الأقدم أولًا', 'most_liked' => 'الأكثر إعجابًا', 'best_answers' => 'أفضل الإجابات أولًا'] as $key => $label) : ?>
+                        <a class="<?= $sort === $key ? 'is-active' : '' ?>" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>?sort=<?= $e($key) ?>&q=<?= rawurlencode((string) $search) ?>#discussion"><?= $e($label) ?></a>
                     <?php endforeach; ?>
                 </div>
             </details>
         </div>
+        <form method="get" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion" class="discussion-search">
+            <input type="hidden" name="sort" value="<?= $e($sort) ?>">
+            <label class="sr-only" for="discussion-search-input">ابحث في التعليقات والردود</label>
+            <input id="discussion-search-input" type="search" name="q" maxlength="100" value="<?= $e((string) $search) ?>" placeholder="ابحث في التعليقات أو باسم العضو...">
+            <?php if ($search !== '') : ?><a class="text-action" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion">مسح البحث</a><?php endif; ?>
+            <button type="submit" class="btn btn--secondary">بحث</button>
+        </form>
 
         <?php if (!$replies) : ?>
             <div class="card empty-state"><p class="empty-state__text">لسه مفيش تعليقات. ابدأ النقاش.</p></div>
