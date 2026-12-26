@@ -278,3 +278,6 @@
 .reply-likers li+li{margin-top:.35rem}
 .reply-likers a{color:var(--color-ink);text-decoration:none}
 .reply-likers a:hover{color:var(--color-primary)}
+
+.reply-pinned-badge{display:inline-flex;align-self:start;width:max-content;padding:.22rem .6rem;border-radius:999px;background:var(--color-primary-soft);color:var(--color-primary);font-size:.7rem;font-weight:850}
+.reply-pin-form{display:inline-flex;align-items:center}
