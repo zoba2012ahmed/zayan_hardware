@@ -229,8 +229,11 @@
                 [...priorityNodes, ...ordinaryNodes].forEach((node) => fragment.appendChild(node));
                 discussionFeed.prepend(fragment);
             } else if (sort === 'oldest') {
-                [...ordinaryNodes, ...priorityNodes].forEach((node) => fragment.appendChild(node));
-                discussionFeed.appendChild(fragment);
+                priorityNodes.forEach((node) => fragment.appendChild(node));
+                discussionFeed.prepend(fragment);
+                const ordinaryFragment = document.createDocumentFragment();
+                ordinaryNodes.forEach((node) => ordinaryFragment.appendChild(node));
+                discussionFeed.appendChild(ordinaryFragment);
             } else {
                 priorityNodes.forEach((node) => fragment.appendChild(node));
                 discussionFeed.prepend(fragment);
