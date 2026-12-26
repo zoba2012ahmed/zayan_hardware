@@ -390,7 +390,7 @@ final class Issue extends Model
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
     }
 
-    public static function replies(int $issueId, string $sort, string $search = ''): array
+    public static function replies(int $issueId, string $sort, string $search = '', int $viewerId = 0): array
     {
         $order = match ($sort) {
             'oldest' => 'r.created_at ASC, r.id ASC',
@@ -406,7 +406,8 @@ final class Issue extends Model
                        parent_user.display_name AS parent_author_name, parent.user_id AS parent_author_id,
                        parent.deleted_at AS parent_deleted_at,
                        COALESCE((SELECT SUM(re.points) FROM reputation_events re WHERE re.user_id = u.id), 0) AS reputation_points,
-                       (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS helpful_count
+                       (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS helpful_count,
+                       (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id AND v.user_id = ?) AS liked_by_viewer
                 FROM issue_replies r
                 JOIN users u ON u.id = r.user_id
                 LEFT JOIN issue_replies parent ON parent.id = r.parent_reply_id
@@ -419,7 +420,23 @@ final class Issue extends Model
                   AND (? = \'\' OR r.body LIKE ? OR u.display_name LIKE ? OR u.username LIKE ?)
                 ORDER BY CASE WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 0 ELSE 1 END, ' . $order;
         $stmt = self::db()->prepare($sql);
-        $stmt->execute([$issueId, $search, $like, $like, $like, $issueId]);
+        $stmt->execute([$viewerId, $issueId, $search, $like, $like, $like, $issueId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Return liker names only when the viewer owns the comment/reply. */
+    public static function replyLikers(int $replyId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT u.display_name, u.username
+             FROM issue_replies r
+             JOIN reply_votes v ON v.reply_id = r.id
+             JOIN users u ON u.id = v.user_id
+             WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
+             ORDER BY v.created_at DESC
+             LIMIT 100'
+        );
+        $stmt->execute([$replyId, $viewerId]);
         return $stmt->fetchAll();
     }
 
