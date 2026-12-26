@@ -29,7 +29,7 @@ foreach ($replies as $reply) {
                 <div class="issue-menu__items">
                     <?php if ($isOwner) : ?>
                         <a href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit">تعديل المنشور</a>
-                        <?php if ($open) : ?><button type="button" data-open-dialog="close-issue-dialog">إنهاء النقاش</button><?php endif; ?>
+                        <?php if ($open) : ?><button type="button" data-open-dialog="close-issue-dialog">إنهاء النقاش</button><?php elseif ($resolved) : ?><button type="button" data-open-dialog="reopen-issue-dialog">إعادة فتح المشكلة</button><?php endif; ?>
                         <button type="button" class="is-danger" data-open-dialog="delete-issue-dialog">حذف المنشور</button>
                     <?php else : ?>
                         <button type="button" data-copy-issue-link>نسخ رابط المنشور</button>
@@ -216,6 +216,15 @@ foreach ($replies as $reply) {
                 <button class="btn btn--primary" type="submit">تأكيد النتيجة</button>
             </form>
         </dialog>
+        <dialog class="issue-action-dialog" id="reopen-issue-dialog" data-issue-dialog>
+            <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reopen" class="issue-action-dialog__form">
+                <?= $csrf() ?>
+                <header><h2>إعادة فتح المشكلة</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
+                <p class="muted">ستعود الحالة إلى «قيد المتابعة»، وسيظل الحل السابق محفوظًا في سجل المنشور.</p>
+                <label class="field"><span class="field__label">سبب إعادة الفتح (اختياري)</span><textarea class="field__input" name="reason" rows="3" maxlength="1000"></textarea></label>
+                <div class="issue-dialog-actions"><button type="button" class="btn btn--secondary" data-close-dialog>إلغاء</button><button type="submit" class="btn btn--primary">إعادة الفتح</button></div>
+            </form>
+        </dialog>
         <dialog class="issue-action-dialog" id="delete-issue-dialog" data-issue-dialog>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/delete" class="issue-action-dialog__form">
                 <?= $csrf() ?>
@@ -272,6 +281,25 @@ foreach ($replies as $reply) {
                 <?php if (!empty($issue['operating_system'])) : ?><div><dt>النظام</dt><dd><?= $e((string) $issue['operating_system']) ?></dd></div><?php endif; ?>
                 <?php if (!empty($issue['category'])) : ?><div><dt>التصنيف</dt><dd><?= $e((string) $issue['category']) ?></dd></div><?php endif; ?>
             </dl>
+        </section>
+        <section class="card issue-sidebar__card issue-status-history">
+            <h2>سجل حالة المشكلة</h2>
+            <?php if (!empty($statusHistory)) : ?>
+                <ol>
+                    <?php foreach ($statusHistory as $event) : ?>
+                        <?php
+                        $statusNames = ['open' => 'نشط', 'in_progress' => 'قيد المتابعة', 'awaiting_confirmation' => 'بانتظار التأكيد', 'resolved' => 'تم الحل', 'closed_unresolved' => 'مغلق'];
+                        ?>
+                        <li>
+                            <strong><?= $e($statusNames[$event['new_status']] ?? (string) $event['new_status']) ?></strong>
+                            <small><?= $e($event['actor_name']) ?> · <?= $e($event['created_at']) ?></small>
+                            <?php if (!empty($event['reason'])) : ?><p><?= $e((string) $event['reason']) ?></p><?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            <?php else : ?>
+                <p class="muted">لا توجد تغييرات مسجلة على الحالة حتى الآن.</p>
+            <?php endif; ?>
         </section>
         <a class="issue-sidebar__discussion-link" href="#discussion">الانتقال إلى النقاش ↓</a>
     </aside>
