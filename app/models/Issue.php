@@ -433,24 +433,33 @@ final class Issue extends Model
             $issue = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
             $issue->execute([$issueId]);
             $ownerId = $issue->fetchColumn();
-            if ($ownerId === false) throw new \\DomainException('issue_not_found');
+            if ($ownerId === false) throw new \DomainException('issue_not_found');
 
             $actor = $pdo->prepare('SELECT role FROM users WHERE id = ?');
             $actor->execute([$actorId]);
             $role = $actor->fetchColumn();
             if ((int) $ownerId !== $actorId && !in_array($role, ['admin', 'moderator'], true)) {
-                throw new \\DomainException('not_allowed_to_pin');
+                throw new \DomainException('not_allowed_to_pin');
             }
 
             if ($replyId !== null) {
-                $reply = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE');
+                $reply = $pdo->prepare(
+                    'SELECT r.id, u.role FROM issue_replies r
+                     JOIN users u ON u.id = r.user_id
+                     WHERE r.id = ? AND r.issue_id = ? AND r.deleted_at IS NULL
+                     FOR UPDATE'
+                );
                 $reply->execute([$replyId, $issueId]);
-                if (!$reply->fetchColumn()) throw new \\DomainException('reply_not_in_issue');
+                $target = $reply->fetch();
+                if (!$target) throw new \DomainException('reply_not_in_issue');
+                if ((int) $ownerId !== $actorId && !in_array($target['role'], ['admin', 'moderator'], true)) {
+                    throw new \DomainException('admin_pin_requires_admin_comment');
+                }
             }
             $pdo->prepare('UPDATE issues SET pinned_reply_id = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$replyId, $issueId]);
             $pdo->commit();
-        } catch (\\Throwable $error) {
+        } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
