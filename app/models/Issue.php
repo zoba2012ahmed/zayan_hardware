@@ -452,6 +452,58 @@ final class Issue extends Model
         }
     }
 
+    /** Public, append-only timeline of post status transitions. */
+    public static function statusHistory(int $issueId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT h.old_status, h.new_status, h.reason, h.created_at,
+                    u.display_name AS actor_name, u.username AS actor_username
+             FROM issue_status_history h
+             JOIN users u ON u.id = h.actor_user_id
+             WHERE h.issue_id = ?
+             ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $stmt->execute([$issueId]);
+        return $stmt->fetchAll();
+    }
+
+    private static function recordStatusChange(\PDO $pdo, int $issueId, int $actorId, string $oldStatus, string $newStatus, ?string $reason): void
+    {
+        if ($oldStatus === $newStatus) return;
+        $stmt = $pdo->prepare(
+            'INSERT INTO issue_status_history (issue_id, actor_user_id, old_status, new_status, reason)
+             VALUES (?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([$issueId, $actorId, $oldStatus, $newStatus, $reason !== null ? mb_substr(trim($reason), 0, 1000) : null]);
+    }
+
+    /** Reopen a solved post without deleting its accepted-answer reference. */
+    public static function reopen(int $issueId, int $ownerId, string $reason): void
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                "SELECT status FROM issues
+                 WHERE id = ? AND user_id = ? AND status = 'resolved' AND deleted_at IS NULL
+                 FOR UPDATE"
+            );
+            $stmt->execute([$issueId, $ownerId]);
+            $oldStatus = $stmt->fetchColumn();
+            if (!is_string($oldStatus)) throw new \DomainException('post_not_reopenable');
+
+            $pdo->prepare(
+                "UPDATE issues SET status = 'in_progress', closed_at = NULL, updated_at = UTC_TIMESTAMP()
+                 WHERE id = ?"
+            )->execute([$issueId]);
+            self::recordStatusChange($pdo, $issueId, $ownerId, $oldStatus, 'in_progress', $reason);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
     public static function attachments(int $issueId): array
     {
         $stmt = self::db()->prepare('SELECT id, issue_id, file_path, original_file_path, rendered_file_path, editor_state, sort_order, mime_type, file_size, is_inline FROM issue_attachments WHERE issue_id = ? ORDER BY sort_order, id');
@@ -761,9 +813,10 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT status FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
-            if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
+            $oldStatus = $stmt->fetchColumn();
+            if (!is_string($oldStatus)) throw new \DomainException('not_owner_or_closed');
             $stmt = $pdo->prepare('SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
             $stmt->execute([$replyId, $issueId]);
             $reply = $stmt->fetch();
@@ -771,6 +824,7 @@ final class Issue extends Model
             if ((int) $reply['user_id'] === $ownerId) throw new \DomainException('cannot_accept_own_reply');
             $pdo->prepare("UPDATE issues SET accepted_reply_id = ?, status = 'resolved', closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?")
                 ->execute([$replyId, $issueId]);
+            self::recordStatusChange($pdo, $issueId, $ownerId, $oldStatus, 'resolved', 'تم اعتماد أفضل إجابة');
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -919,9 +973,10 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT status FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
-            if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
+            $oldStatus = $stmt->fetchColumn();
+            if (!is_string($oldStatus)) throw new \DomainException('not_owner_or_closed');
             if ($helpfulReplyId !== null) {
                 $stmt = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
                 $stmt->execute([$helpfulReplyId, $issueId]);
@@ -934,6 +989,7 @@ final class Issue extends Model
             $nextStatus = $repaired ? 'resolved' : 'closed_unresolved';
             $pdo->prepare('UPDATE issues SET accepted_reply_id = NULL, status = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$nextStatus, $issueId]);
+            self::recordStatusChange($pdo, $issueId, $ownerId, $oldStatus, $nextStatus, $cause);
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
