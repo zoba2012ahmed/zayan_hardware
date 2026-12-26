@@ -200,6 +200,7 @@ final class IssueController extends Controller
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
             'replies' => Issue::replies($id, $sort), 'attachments' => Issue::attachments($id),
+            'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
     }
@@ -459,6 +460,27 @@ final class IssueController extends Controller
             $this->flash('error', 'اعتماد الحل متاح لصاحب المنشور فقط، ويجب أن يكون الرد تابعًا لنفس العطل.');
         }
         return $this->redirect('/issues/' . $id . '#discussion');
+    }
+
+    public function reopen(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $reason = trim($this->string('reason'));
+        if (mb_strlen($reason) > 1000) return $this->fail('/issues/' . $id, 'سبب إعادة الفتح طويل جدًا.');
+        try {
+            Issue::reopen($id, (int) $user['id'], $reason);
+            NotificationService::notifyIssueParticipants(
+                $id, (int) $user['id'], 'status_changed', 'تمت إعادة فتح المشكلة',
+                $reason !== '' ? $reason : 'أعاد صاحب المنشور فتح المشكلة لمتابعة التشخيص.',
+                'issue-reopened:' . $id . ':' . time()
+            );
+            $this->flash('success', 'تمت إعادة فتح المشكلة وأصبحت قيد المتابعة.');
+        } catch (\\DomainException) {
+            $this->flash('error', 'إعادة الفتح متاحة لصاحب المنشور بعد اعتماد الحل فقط.');
+        }
+        return $this->redirect('/issues/' . $id);
     }
 
     public function close(int $id): Response
