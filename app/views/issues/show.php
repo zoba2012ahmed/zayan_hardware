@@ -127,6 +127,7 @@ foreach ($replies as $reply) {
             <?php else : ?>
                 <span class="issue-engagement__auto-follow">أنت تتابع منشورك تلقائيًا</span>
             <?php endif; ?>
+            <span class="issue-engagement__feedback" data-engagement-feedback role="status" aria-live="polite"></span>
         </div>
     </section>
 
