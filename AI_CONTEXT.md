@@ -3,7 +3,7 @@
 - Active branch: `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; draft PR #34; not merged/deployed.
 - Added a responsive details sidebar, copyable Post ID, owner-only mutable per-comment outcome badges, member-visible issue status history, owner reopen behavior that preserves the accepted-answer reference, numbered top-level comments, agreed sort modes/search, comment/reply likes with author-only liker names, owner/admin comment pinning, post likes/bookmarks/follow, aggregate view counts, follower notifications, bounded AJAX infinite-scroll discussion pages, and 10-second live polling for comments/status/counters with a non-intrusive new-content indicator.
 - Added `issue_replies.owner_outcome` and `issue_status_history` to the canonical fresh-install schema. No local/live database was accessed or changed.
-- 34/34 focused source-contract assertions passed. PHP/JS lint, DB integration, browser/mobile runtime and XAMPP acceptance are not verified. Actions were not triggered because live billing allowance/spending budget were not verified.
+- 35/35 focused source-contract assertions passed. PHP/JS lint, DB integration, browser/mobile runtime and XAMPP acceptance are not verified. Actions were not triggered because live billing allowance/spending budget were not verified.
 - Remaining scope is tracked in POST-DETAILS-FULL-001 in PLAN.md: internal community share delivery (no general chat/conversation routes exist yet), deleted-comment appeal/restoration within 3 days, mention autocomplete, and richer media-primary/gallery/lightbox behavior. Do not describe the whole feature as complete.
 
 
