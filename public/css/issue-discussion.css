@@ -293,3 +293,9 @@
 .issue-engagement__actions .text-action.is-active{background:var(--color-primary-soft);color:var(--color-primary);font-weight:850}
 .issue-engagement__auto-follow{color:var(--color-muted);font-size:.72rem;font-weight:700}
 @media(max-width:520px){.issue-engagement{padding:.8rem}.issue-engagement__stats strong{font-size:.9rem}.issue-engagement__stats span{font-size:.65rem}.issue-engagement__actions{gap:.35rem}}
+
+.discussion-feed{display:grid;gap:.8rem}
+.discussion-feed__sentinel{height:1px;pointer-events:none}
+.discussion-feed__loading{padding:.75rem;text-align:center;color:var(--color-muted);font-size:.78rem}
+.discussion-feed__load-more{justify-self:center;min-height:2.5rem;font-size:.78rem}
+.discussion-feed__load-more[hidden],.discussion-feed__loading[hidden]{display:none!important}
