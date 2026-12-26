@@ -115,11 +115,18 @@ final class Issue extends Model
     /** Aggregate counts and the current member's private interaction state. */
     public static function postEngagement(int $issueId, int $viewerId): array
     {
+        // The author is always a follower, including posts created before this table existed.
+        self::db()->prepare(
+            'INSERT IGNORE INTO issue_followers (issue_id, user_id)
+             SELECT id, user_id FROM issues WHERE id = ? AND deleted_at IS NULL'
+        )->execute([$issueId]);
+
         $stmt = self::db()->prepare(
             'SELECT
                 i.views_count,
                 (SELECT COUNT(*) FROM issue_likes l WHERE l.issue_id = i.id) AS likes_count,
-                (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.deleted_at IS NULL) AS comments_count,
+                (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.parent_reply_id IS NULL AND r.deleted_at IS NULL) AS comments_count,
+                (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.parent_reply_id IS NOT NULL AND r.deleted_at IS NULL) AS replies_count,
                 (SELECT COUNT(*) FROM issue_followers f WHERE f.issue_id = i.id) AS followers_count,
                 EXISTS(SELECT 1 FROM issue_likes l WHERE l.issue_id = i.id AND l.user_id = ?) AS liked_by_viewer,
                 EXISTS(SELECT 1 FROM issue_bookmarks b WHERE b.issue_id = i.id AND b.user_id = ?) AS bookmarked_by_viewer,
@@ -132,6 +139,7 @@ final class Issue extends Model
             'views_count' => (int) ($row['views_count'] ?? 0),
             'likes_count' => (int) ($row['likes_count'] ?? 0),
             'comments_count' => (int) ($row['comments_count'] ?? 0),
+            'replies_count' => (int) ($row['replies_count'] ?? 0),
             'followers_count' => (int) ($row['followers_count'] ?? 0),
             'liked_by_viewer' => (bool) ($row['liked_by_viewer'] ?? false),
             'bookmarked_by_viewer' => (bool) ($row['bookmarked_by_viewer'] ?? false),
