@@ -32,6 +32,8 @@ This matrix is generated from `config/routes.php` at the Phase 2 security review
 | POST | `/issues/{id}/like` | `IssueController::toggleWorkshopLike()` | Authenticated (Router default) | CSRF + per-user rate limit + work_showcase ownership/type check + unique per-user like |
 | POST | `/issues/{id}/accept` | `IssueController::accept()` | Post owner only | CSRF + owner/reply relationship checked in model; sets resolved and accepted_reply_id |
 | POST | `/issues/{id}/close` | `IssueController::close()` | Post owner only | CSRF + mandatory outcome/text validation + model ownership/state lock |
+| POST | `/issues/{id}/reopen` | `IssueController::reopen()` | Post owner only | CSRF + owner row lock + resolved-state transition + status history |
+| POST | `/issues/{id}/replies/{replyId}/outcome` | `IssueController::setReplyOutcome()` | Post owner only | CSRF + issue-owner lock + reply membership + enum validation |
 | POST | `/notifications/read-all` | `NotificationController::readAll()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/notifications/{id}/open` | `NotificationController::open()` | Authenticated (Router default) | Direct or delegate checked by CI |
 | POST | `/push/subscribe` | `PushController::subscribe()` | Authenticated (Router default) | Direct or delegate checked by CI |
