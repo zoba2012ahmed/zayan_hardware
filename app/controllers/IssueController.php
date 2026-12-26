@@ -377,6 +377,15 @@ final class IssueController extends Controller
             if ($parentReplyId && $parentAuthorId) {
                 NotificationService::notify($parentAuthorId, (int) $user['id'], $id, $replyId, 'reply_to_comment', 'رد جديد على تعليقك', $resolvedBody, '/issues/' . $id . '#reply-' . (int) $parentReplyId, 'reply-to-comment:' . $replyId);
                 if ((int) $issue['user_id'] !== (int) $parentAuthorId) NotificationService::notify((int) $issue['user_id'], (int) $user['id'], $id, $replyId, 'new_reply', $replyTitle, $resolvedBody, '/issues/' . $id . '#discussion', 'new-reply:' . $replyId);
+                foreach (Issue::followerIds($id) as $followerId) {
+                    if ($followerId === (int) $user['id'] || $followerId === (int) $parentAuthorId || $followerId === (int) $issue['user_id']) continue;
+                    NotificationService::notify(
+                        $followerId, (int) $user['id'], $id, $replyId, 'followed_post_reply',
+                        'رد جديد في منشور تتابعه', $resolvedBody,
+                        '/issues/' . $id . '#reply-' . $replyId,
+                        'followed-post-reply:' . $replyId . ':' . $followerId
+                    );
+                }
             } else {
                 NotificationService::notifyIssueParticipants($id, (int) $user['id'], 'new_reply', $replyTitle, $resolvedBody, 'new-reply:' . $replyId);
             }
