@@ -267,3 +267,14 @@
 @media(max-width:520px){.discussion-search{gap:.4rem}.discussion-search input[type=search]{flex-basis:100%}.discussion-search .btn{min-width:4.5rem}}
 
 .reply-number{display:inline-grid;place-items:center;align-self:start;flex:0 0 auto;min-width:1.8rem;height:1.8rem;padding-inline:.25rem;border-radius:.55rem;background:var(--color-primary-soft);color:var(--color-primary);font-size:.7rem;font-weight:900;direction:ltr}
+
+.reply-like-form{display:inline-flex;align-items:center}
+.reply-like-button{display:inline-flex;align-items:center;gap:.35rem}
+.reply-like-button span,.reply-like-count{color:var(--color-muted);font-size:.72rem;font-weight:800}
+.reply-like-button.is-liked{color:var(--color-primary);font-weight:850}
+.reply-likers{position:relative;font-size:.72rem}
+.reply-likers summary{cursor:pointer;color:var(--color-muted);font-weight:750}
+.reply-likers ul{position:absolute;z-index:8;inset-inline-start:0;top:calc(100% + .25rem);min-width:10rem;max-height:12rem;overflow:auto;margin:0;padding:.5rem .8rem;list-style:none;border:1px solid var(--color-border);border-radius:.65rem;background:var(--color-surface);box-shadow:var(--shadow-float)}
+.reply-likers li+li{margin-top:.35rem}
+.reply-likers a{color:var(--color-ink);text-decoration:none}
+.reply-likers a:hover{color:var(--color-primary)}
