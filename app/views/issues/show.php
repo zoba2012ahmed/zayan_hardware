@@ -151,6 +151,23 @@ foreach ($replies as $reply) {
                             <span class="reply-outcome reply-outcome--<?= $e((string) $reply['owner_outcome']) ?>"><?= $e($outcomeLabels[$reply['owner_outcome']] ?? '') ?></span>
                         <?php endif; ?>
                         <footer class="reply-card__actions">
+                            <?php if ((int) $currentUser['id'] !== (int) $reply['user_id']) : ?>
+                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote" class="reply-like-form">
+                                    <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
+                                    <button type="submit" class="text-action reply-like-button <?= !empty($reply['liked_by_viewer']) ? 'is-liked' : '' ?>" aria-pressed="<?= !empty($reply['liked_by_viewer']) ? 'true' : 'false' ?>">
+                                        <?= !empty($reply['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>
+                                        <span><?= (int) ($reply['helpful_count'] ?? 0) ?></span>
+                                    </button>
+                                </form>
+                            <?php else : ?>
+                                <span class="reply-like-count">الإعجابات <?= (int) ($reply['helpful_count'] ?? 0) ?></span>
+                                <?php $replyLikers = \\App\\Models\\Issue::replyLikers((int) $reply['id'], (int) $currentUser['id']); ?>
+                                <?php if ($replyLikers) : ?>
+                                    <details class="reply-likers"><summary>من أعجبهم</summary>
+                                        <ul><?php foreach ($replyLikers as $liker) : ?><li><a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $liker['username'])) ?>"><?= $e($liker['display_name']) ?></a></li><?php endforeach; ?></ul>
+                                    </details>
+                                <?php endif; ?>
+                            <?php endif; ?>
                             <?php if ($isOwner) : ?>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/outcome" class="reply-outcome-form">
                                     <?= $csrf() ?>
