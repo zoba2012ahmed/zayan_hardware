@@ -712,9 +712,11 @@ final class Issue extends Model
         $stmt = self::db()->prepare(
             'SELECT user_id FROM issues WHERE id = ?
              UNION
-             SELECT user_id FROM issue_replies WHERE issue_id = ? AND deleted_at IS NULL'
+             SELECT user_id FROM issue_replies WHERE issue_id = ? AND deleted_at IS NULL
+             UNION
+             SELECT user_id FROM issue_followers WHERE issue_id = ?'
         );
-        $stmt->execute([$issueId, $issueId]);
+        $stmt->execute([$issueId, $issueId, $issueId]);
         return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
     }
 
