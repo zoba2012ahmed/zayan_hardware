@@ -94,7 +94,7 @@ foreach ($replies as $reply) {
 
     <?php if ($acceptedReply !== null) : ?>
         <section class="card accepted-solution">
-            <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong>الحل المعتمد</strong></div>
+            <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong><?= $resolved ? 'الحل المعتمد' : 'إجابة معتمدة سابقًا' ?></strong></div>
             <div class="accepted-solution__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $acceptedReply['body'], $attachments, $baseUrl) ?></div>
             <span class="muted"><?= $e($acceptedReply['display_name']) ?> · <?= $e($acceptedReply['created_at']) ?></span>
         </section>
@@ -165,7 +165,7 @@ foreach ($replies as $reply) {
                                 </form>
                             <?php endif; ?>
                             <?php if ((int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) : ?>
-                                <span class="accepted-inline">✓ الحل المعتمد</span>
+                                <span class="accepted-inline">✓ <?= $resolved ? 'الحل المعتمد' : 'أفضل إجابة سابقة' ?></span>
                             <?php elseif ($isOwner && $open) : ?>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/accept">
                                     <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
