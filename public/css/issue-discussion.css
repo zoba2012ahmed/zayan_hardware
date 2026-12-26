@@ -265,3 +265,5 @@
 .discussion-search input[type=search]{flex:1 1 14rem;min-width:0;min-height:2.65rem;padding:.55rem .75rem;border:1px solid var(--color-border);border-radius:.7rem;background:var(--color-surface);color:var(--color-ink);font:inherit;font-size:.82rem}
 .discussion-search .btn{min-height:2.65rem;padding:.45rem .8rem;font-size:.78rem}
 @media(max-width:520px){.discussion-search{gap:.4rem}.discussion-search input[type=search]{flex-basis:100%}.discussion-search .btn{min-width:4.5rem}}
+
+.reply-number{display:inline-grid;place-items:center;align-self:start;flex:0 0 auto;min-width:1.8rem;height:1.8rem;padding-inline:.25rem;border-radius:.55rem;background:var(--color-primary-soft);color:var(--color-primary);font-size:.7rem;font-weight:900;direction:ltr}
