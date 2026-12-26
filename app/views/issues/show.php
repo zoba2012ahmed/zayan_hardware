@@ -133,7 +133,7 @@ foreach ($replies as $reply) {
 
     <?php if ($acceptedReply !== null) : ?>
         <section class="card accepted-solution">
-            <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong><?= $resolved ? 'الحل المعتمد' : 'إجابة معتمدة سابقًا' ?></strong></div>
+            <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong data-accepted-summary><?= $resolved ? 'الحل المعتمد' : 'إجابة معتمدة سابقًا' ?></strong></div>
             <div class="accepted-solution__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $acceptedReply['body'], $attachments, $baseUrl) ?></div>
             <span class="muted"><?= $e($acceptedReply['display_name']) ?> · <?= $e($acceptedReply['created_at']) ?></span>
         </section>
