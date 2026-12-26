@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-23.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-26.
+> Active post-details extension branch: `feat/post-details-full-experience-20261226` (stacked on PR #33; responsive details/sidebar, Post ID copy, owner-only outcome badges, status history/reopen, numbered comments, sorting/search, comment likes/private liker lists, owner/admin pinning, post likes/bookmarks/follow, aggregate engagement stats, AJAX infinite-scroll pagination, live comment/status polling, and new-comment indicator added; full scope remains in progress).
 > Post details/discussion refinement: `feat/post-discussion-closure-20261223` (compact RTL details, owner menu/edit/delete/closure, accepted/manual solution, visitor report/copy, always-open comments, safe @mentions and one attachment; verification pending).
 > Post composer refinement: `feat/post-composer-reference-layout-20261221` (unified name/fault/steps/gallery field, 100-character concise inputs, multi-image selection with primary-image actions, centered heading, compact mobile type choices, softened publish CTA and green focus treatment; local browser review pending).
 > Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
@@ -30,6 +31,7 @@
 
 ## 3. Current Project Status
 
+- The full post-details extension is in progress on `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; it is not merged or deployed. The initial implementation adds a responsive sidebar, copyable Post ID, owner-only comment outcome badges, public status history, and owner reopen behavior.
 - PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The merged baseline has the single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. New profile/workshop work is isolated on `feat/member-workshop-profiles-20261218`.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
@@ -37,6 +39,32 @@
 - No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### POST-DETAILS-FULL-001 — Complete the post details experience
+- **ID:** POST-DETAILS-FULL-001
+- **Title:** Turn post details into the complete issue follow-up workspace
+- **Description:** Extend the current compact post details/discussion branch into the complete, shareable issue workspace agreed with the owner. Preserve the existing PHP MVC architecture, green RTL design system, security boundaries, and published content.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Standalone direct-link page retains the global header/navigation; desktop uses a main content column plus contextual sidebar; mobile collapses to one column with contextual panels below.
+  - Post header shows author/avatar, publish date/time, state, available device/manufacturer/model/OS metadata only, and copyable Post ID. Main content remains a concise unified body with inline media, primary image cover, gallery and mixed-media lightbox.
+  - Statistics show views, likes, comments and replies; views are aggregate-only. Like, comment, share and bookmark controls reflect current state. Sharing supports copying the URL and sending a link inside the community without an embedded preview.
+  - Post follow is independent from like/bookmark; author follows automatically; followers receive deduplicated notifications for new comments/replies and important status changes.
+  - Discussion supports numbered comments and one reply level, sorting (newest, oldest, most liked, best answers first), search across comments/replies, AJAX infinite scroll, live updates without refresh, and a new-comments indicator that never moves the reader automatically.
+  - Owner can assign each comment/reply one mutable outcome badge: successful, unsuccessful, or unrelated/incorrect. Multiple comments may be successful; only one accepted/best answer exists at a time. Owner alone assigns these badges; administrative moderation remains separate.
+  - Owner can pin one comment; administrators can pin an administrative notice/comment. Best answer is uniquely accepted, resolves the issue, and reopening changes state to in-progress while retaining the accepted-answer audit history.
+  - Every status transition records old/new state, actor, timestamp and optional reason; history is visible to members. Reopen, close, edit, delete, pin, best-answer, and outcome changes use server-side authorization and audit-safe persistence.
+  - Comment/reply edit window is 15 minutes for its author; deletion remains available to its author, owner moderation and admins according to the already agreed policy. Tombstones preserve discussion context and replies.
+  - Mentions autocomplete @username, notify the mentioned member once per mention event, and link to the profile. Comment/reply Like is the only reaction; names are visible only to the content author, counts to others.
+  - Deleted-comment appeal can be submitted by its author within 3 days, with reason and attachments; only administration reviews it. Accepted appeal restores the same record in its original position with its existing replies/reactions and records the restoration.
+  - Existing post-edit rules, media ownership, attachment safety, CSRF, rate limits, private storage, and notification deduplication remain enforced server-side.
+  - Page is responsive and uses AJAX/lazy loading; updates are live without full reload. Use the existing runtime stack and avoid unnecessary external dependencies.
+- **Dependencies:** Existing post details PR #33, composer reference-layout branch, issue/reply/attachment/result/notification services, canonical database/fresh_install.sql, shared layout and UI tokens.
+- **Affected Files:** config/routes.php, app/controllers/IssueController.php, app/models/Issue.php, relevant services, app/views/issues/show.php, app/views/issues/reply-card.php, app/views/issues/replies-fragment.php, app/views/partials/*, public/js/issue-discussion.js, public/css/issue-discussion.css, database/fresh_install.sql, focused PHP integration tests, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/architecture-code-map.md, docs/SECURITY_POST_ROUTE_MATRIX.md, docs/post-details-discussion.md, AI_CONTEXT.md.
+- **Test Results:** 35/35 focused source-contract assertions passed for schema declarations, owner-only outcome/pin guards, CSRF route wiring, badge and pin UI, status-history persistence/display, reopen preservation, responsive layout, Post ID copy, like toggles/private liker lookup, sorting/search, post follow/bookmark/like state, aggregate counters, bounded AJAX discussion pagination, 10-second live polling/new-comment indicator, live status and counter refresh, AJAX post/comment reaction controls with progressive form fallback, and regression-test coverage. The newly added PHP integration assertions have not been executed. PHP lint, JS syntax, disposable DB integration, browser/mobile runtime, and local XAMPP acceptance remain unverified. PR #33's historical CI applies only to its earlier exact head and does not verify this branch.
+- **Commit/PR:** Branch feat/post-details-full-experience-20261226; draft stacked PR #34 https://github.com/zoba2012ahmed/zayan_hardware/pull/34 targeting feat/post-discussion-closure-20261223; not merged.
+- **Implementation Notes:** Existing PR #33 already supplies compact details, owner actions, direct accepted-answer resolution, manual success/failure closure, always-open discussion, safe mention links and one attachment per comment. Do not regress these. The owner-approved 3-day deleted-comment appeal window is a fixed requirement. Do not claim live WebSocket infrastructure; implement using a transport supported by the current stack and document its polling/reconnect behavior if WebSockets are unavailable.
 
 ### POST-DETAILS-DISCUSSION-CLOSURE-001 — Compact post details and unify discussion/closure flows
 - **ID:** POST-DETAILS-DISCUSSION-CLOSURE-001
@@ -724,7 +752,7 @@
 - Graphify dependency graph passed: GitHub Actions run `49201991857`.
 - Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
 - Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
-- Main baseline verification above applies only to its recorded 36-table commit. The current feature branch canonical schema has 37 application tables and 29 triggers (source-parsed); the new updater and feature branch have no PHP lint, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
+- Main baseline verification above applies only to its recorded 36-table commit. The current post-details branch adds issue_status_history, issue_bookmarks and issue_followers plus owner_outcome, pinned_reply_id and views_count. The new branch has no PHP lint, JavaScript syntax, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
@@ -736,9 +764,10 @@
 - PR #49: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/49 — merged as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`.
 - PR #51: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/51 — audio integration merged as `7437b190335dc4bffba3d6a542b0372a4e85dbca`.
 - PR #52: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/52 — documentation follow-up merged as `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
+- PR #34: https://github.com/zoba2012ahmed/zayan_hardware/pull/34 — draft stacked post-details foundation, based on feat/post-discussion-closure-20261223; not merged.
 - Current verification runs on `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`: PHP `41577446468`, Graphify `41577446626`, database matrix `41577446614`.
 - PR #48 (audio recording/trimming): source was integrated on `integration/audio-feature-merge-20261103` as merge commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`. PR #51 merged the integration branch into `main` as `7437b190335dc4bffba3d6a542b0372a4e85dbca` on 2026-11-03. GitHub also marks source PR #48 merged through the second parent commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`.
 
 ## 12. Next Priority
 
-Next priority: finish syntax/source verification and obtain local mobile-browser acceptance for POST-COMPOSER-REFERENCE-LAYOUT-001; then open a draft PR after confirming GitHub Actions usage/spending controls, without merging until the owner reviews the rendered result.
+Next priority: implement the owner-approved 3-day deleted-comment appeal and restoration workflow (including private evidence attachments and reviewer separation), then run PHP/JS syntax checks and the integration suite on a disposable database. Keep PR #34 draft and do not merge or run fresh_install.sql against an existing database.

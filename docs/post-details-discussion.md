@@ -5,14 +5,18 @@
 | Concern | Existing table | Existing columns used |
 |---|---|---|
 | Post body/status | issues | id, user_id, title, content_type, description, measurements, status, accepted_reply_id, steps_json, created_at, updated_at, closed_at, deleted_at |
-| Comments/replies | issue_replies | id, issue_id, parent_reply_id, user_id, body, created_at, updated_at, deleted_at |
+| Comments/replies | issue_replies | id, issue_id, parent_reply_id, user_id, body, owner_outcome, created_at, updated_at, deleted_at |
+| Public status timeline | issue_status_history | issue_id, actor_user_id, old_status, new_status, reason, created_at |
+| Post bookmarks | issue_bookmarks | issue_id, user_id, created_at |
+| Post followers | issue_followers | issue_id, user_id, created_at |
+| Aggregate views | issues.views_count | Integer counter only; no viewer identities stored |
 | Post/comment media | issue_attachments | id, issue_id, uploaded_by, file_path, mime_type, file_size, is_inline, created_at (plus existing original/rendered media metadata fields) |
 | Accepted solution | issues + issue_replies | issues.accepted_reply_id references issue_replies.id |
 | Manual success/failure outcome | issue_results | id, issue_id, submitted_by, was_repaired, final_cause, repair_action, helpful_reply_id, review_status, reviewed_by, reviewed_at, created_at |
 | Visitor reports | security_audit_logs | id, actor_user_id, target_user_id, action, details_json, ip_hash, created_at |
 | Mention target | users | id, username, display_name |
 
-No dedicated @mentions table exists or is required: plain @username tokens are safely linked to the existing profile route. No report table is required: issue_reported entries are recorded in security_audit_logs.details_json. No new column or table is required, so no SQL migration is produced.
+No dedicated @mentions table exists or is required: plain @username tokens are safely linked to the existing profile route. No report table is required: issue_reported entries are recorded in security_audit_logs.details_json. The full-details extension adds owner_outcome to issue_replies and issue_status_history to the canonical fresh-install schema; no incremental migration runner exists.
 
 ## Routes and source files
 
@@ -43,3 +47,32 @@ No dedicated @mentions table exists or is required: plain @username tokens are s
 - PHP/JavaScript lint, browser interaction, upload persistence and disposable MySQL/MariaDB integration: not run yet.
 - GitHub Actions was not triggered under the repository's documented Actions quota/spending safeguard.
 - Branch: feat/post-discussion-closure-20261223; not merged/deployed.
+
+
+## Full-details extension (2026-12-26)
+
+Branch: feat/post-details-full-experience-20261226, draft stacked PR #34 based on the open post-details PR #33 branch. This is unmerged and not deployed.
+
+### Implemented in this extension
+- Desktop details layout now has a main discussion column and contextual sidebar; below 820px the sidebar moves below the main content, and narrow phones use a single sidebar column.
+- The post status label uses the agreed Arabic terms: نشط، قيد المتابعة، تم الحل، مغلق.
+- Post ID is displayed and can be copied independently of the post URL.
+- The owner can set or clear a per-comment outcome badge: success, failed, or irrelevant. Multiple comments may carry success; this does not replace the unique accepted_reply_id best-answer field. The model locks the owning issue and validates ownership at the database write boundary.
+- A public status timeline is stored in issue_status_history. Accepting a best answer and manual closure record the previous/new status, actor, timestamp and reason.
+- The owner can reopen a resolved post. Reopening sets status to in_progress and retains accepted_reply_id so the previously accepted answer remains part of the historical discussion.
+- Top-level comments are numbered independently of replies. Discussion sorting supports newest, oldest, most liked, and best-answer-first; the pinned comment and accepted answer stay above the selected sort. Search filters comment/reply body and member display name/username.
+- Comment/reply Like toggles use the existing unique reply_votes relation. Liker names are queried only when the current member is the author of that comment/reply; other members receive counts only.
+- One pinned reply is stored on issues.pinned_reply_id. The owner can pin any reply; administrators/moderators can pin an administrative member's reply. Pinning replaces the previous pin.
+- Post likes use the existing unique issue_likes relation; bookmarks and followers have their own unique per-member tables. The owner is automatically inserted as a follower. Followers join issue participants for notifications on comments/replies and status changes.
+- Post engagement exposes aggregate views, likes, top-level comments and replies, plus the current viewer's like/bookmark/follow state. Views are incremented without storing viewer identities.
+- Discussion pages are loaded in bounded batches of 20 via GET /issues/{id}/discussion-page. The first page is server-rendered; later pages use the same reusable reply-card partial and IntersectionObserver with a manual load-more fallback. The client preserves sort/search, offsets and comment numbering, and deduplicates already-rendered IDs.
+- A 10-second polling cycle checks for new comments/replies, status changes and aggregate counter changes. Post like/bookmark/follow and comment Like controls use JSON responses to update state without reload, while ordinary form submissions remain available without JavaScript. Reopening changes the accepted answer label to historical while retaining its original reference. It pauses while the tab is hidden. New discussion entries are held behind an indicator and are not inserted or scrolled into view until the member clicks it; no WebSocket infrastructure is present, so this is near-real-time polling rather than push delivery.
+
+### Schema and installation note
+The canonical database/fresh_install.sql now includes issue_replies.owner_outcome and issue_status_history. This repository does not have an incremental migration runner. These additions are included only in the fresh-install schema; do not attempt to run the full schema over an existing database. The owner must use the project's separately approved clean local-development install procedure after confirming the exact local database target. No database has been accessed or modified by this branch.
+
+### Still pending
+The rest of the agreed full workspace remains in the active task POST-DETAILS-FULL-001: AJAX pagination/search, internal community share delivery, internal community share delivery, mention autocomplete and deduplicated notifications,  full edit/delete/appeal workflows, best-answer history edge cases, mixed media lightbox and primary-image behavior, and full sidebar related-post/profile/statistics content. These must be implemented and verified in focused slices; do not infer them from the current layout work.
+
+### Verification
+Focused source-contract checks are planned for owner-only outcomes, status history/reopen, route CSRF, schema declarations and responsive layout. PHP lint, JavaScript syntax, disposable database integration, browser/mobile runtime and local XAMPP acceptance are not yet claimed.

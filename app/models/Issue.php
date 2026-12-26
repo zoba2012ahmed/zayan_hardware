@@ -99,7 +99,144 @@ final class Issue extends Model
             $measurements !== '' ? $measurements : null,
             $steps !== [] ? json_encode($steps, JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR) : null,
         ]);
-        return (int) self::db()->lastInsertId();
+        $issueId = (int) self::db()->lastInsertId();
+        self::db()->prepare('INSERT INTO issue_followers (issue_id, user_id) VALUES (?, ?)')
+            ->execute([$issueId, $userId]);
+        return $issueId;
+    }
+
+    /** Increment the aggregate view counter; no viewer identity is stored. */
+    public static function recordView(int $issueId): void
+    {
+        self::db()->prepare('UPDATE issues SET views_count = views_count + 1 WHERE id = ? AND deleted_at IS NULL')
+            ->execute([$issueId]);
+    }
+
+    /** Aggregate counts and the current member's private interaction state. */
+    public static function ensureOwnerFollow(int $issueId): void
+    {
+        self::db()->prepare(
+            'INSERT IGNORE INTO issue_followers (issue_id, user_id)
+             SELECT id, user_id FROM issues WHERE id = ? AND deleted_at IS NULL'
+        )->execute([$issueId]);
+    }
+
+    public static function postEngagement(int $issueId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT
+                i.views_count,
+                (SELECT COUNT(*) FROM issue_likes l WHERE l.issue_id = i.id) AS likes_count,
+                (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.parent_reply_id IS NULL AND r.deleted_at IS NULL) AS comments_count,
+                (SELECT COUNT(*) FROM issue_replies r WHERE r.issue_id = i.id AND r.parent_reply_id IS NOT NULL AND r.deleted_at IS NULL) AS replies_count,
+                (SELECT COUNT(*) FROM issue_followers f WHERE f.issue_id = i.id) AS followers_count,
+                EXISTS(SELECT 1 FROM issue_likes l WHERE l.issue_id = i.id AND l.user_id = ?) AS liked_by_viewer,
+                EXISTS(SELECT 1 FROM issue_bookmarks b WHERE b.issue_id = i.id AND b.user_id = ?) AS bookmarked_by_viewer,
+                EXISTS(SELECT 1 FROM issue_followers f WHERE f.issue_id = i.id AND f.user_id = ?) AS followed_by_viewer
+             FROM issues i WHERE i.id = ? AND i.deleted_at IS NULL LIMIT 1'
+        );
+        $stmt->execute([$viewerId, $viewerId, $viewerId, $issueId]);
+        $row = $stmt->fetch() ?: [];
+        return [
+            'views_count' => (int) ($row['views_count'] ?? 0),
+            'likes_count' => (int) ($row['likes_count'] ?? 0),
+            'comments_count' => (int) ($row['comments_count'] ?? 0),
+            'replies_count' => (int) ($row['replies_count'] ?? 0),
+            'followers_count' => (int) ($row['followers_count'] ?? 0),
+            'liked_by_viewer' => (bool) ($row['liked_by_viewer'] ?? false),
+            'bookmarked_by_viewer' => (bool) ($row['bookmarked_by_viewer'] ?? false),
+            'followed_by_viewer' => (bool) ($row['followed_by_viewer'] ?? false),
+        ];
+    }
+
+    public static function followerIds(int $issueId): array
+    {
+        $stmt = self::db()->prepare('SELECT user_id FROM issue_followers WHERE issue_id = ?');
+        $stmt->execute([$issueId]);
+        return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    public static function togglePostLike(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $issue = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $issue->execute([$issueId]);
+            $ownerId = $issue->fetchColumn();
+            if ($ownerId === false) throw new \DomainException('issue_not_found');
+            if ((int) $ownerId === $userId) throw new \DomainException('cannot_like_own_post');
+            $existing = $pdo->prepare('SELECT 1 FROM issue_likes WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $existing->execute([$issueId, $userId]);
+            if ($existing->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_likes WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $liked = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_likes (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $liked = true;
+            }
+            $pdo->commit();
+            return $liked;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    public static function toggleBookmark(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $stmt->execute([$issueId]);
+            if (!$stmt->fetchColumn()) throw new \DomainException('issue_not_found');
+            $stmt = $pdo->prepare('SELECT 1 FROM issue_bookmarks WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            if ($stmt->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_bookmarks WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $saved = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_bookmarks (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $saved = true;
+            }
+            $pdo->commit();
+            return $saved;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    public static function toggleFollow(int $issueId, int $userId): bool
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $stmt->execute([$issueId]);
+            $ownerId = $stmt->fetchColumn();
+            if ($ownerId === false) throw new \DomainException('issue_not_found');
+            if ((int) $ownerId === $userId) {
+                $pdo->prepare('INSERT IGNORE INTO issue_followers (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $pdo->commit();
+                return true;
+            }
+            $stmt = $pdo->prepare('SELECT 1 FROM issue_followers WHERE issue_id = ? AND user_id = ? FOR UPDATE');
+            $stmt->execute([$issueId, $userId]);
+            if ($stmt->fetchColumn()) {
+                $pdo->prepare('DELETE FROM issue_followers WHERE issue_id = ? AND user_id = ?')->execute([$issueId, $userId]);
+                $following = false;
+            } else {
+                $pdo->prepare('INSERT INTO issue_followers (issue_id, user_id) VALUES (?, ?)')->execute([$issueId, $userId]);
+                $following = true;
+            }
+            $pdo->commit();
+            return $following;
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function addAttachment(int $issueId, int $userId, string $filePath, string $mimeType, int $fileSize, bool $isInline = false): int
@@ -390,22 +527,31 @@ final class Issue extends Model
         if ($stmt->rowCount() !== 1) throw new \DomainException('not_owner_or_already_deleted');
     }
 
-    public static function replies(int $issueId, string $sort): array
+    public static function latestReplyId(int $issueId): int
+    {
+        $stmt = self::db()->prepare('SELECT COALESCE(MAX(id), 0) FROM issue_replies WHERE issue_id = ?');
+        $stmt->execute([$issueId]);
+        return (int) $stmt->fetchColumn();
+    }
+
+    public static function replies(int $issueId, string $sort, string $search = '', int $viewerId = 0, int $limit = 1000, int $offset = 0, int $afterId = 0): array
     {
         $order = match ($sort) {
-            'experts' => 'CASE WHEN u.role IN ("moderator", "admin") THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC',
-            'reputation' => 'reputation_points DESC, helpful_count DESC, r.created_at DESC',
-            'helpful' => 'helpful_count DESC, r.created_at DESC',
-            'newest' => 'r.created_at DESC',
-            default => 'CASE WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC',
+            'oldest' => 'r.created_at ASC, r.id ASC',
+            'most_liked' => 'helpful_count DESC, r.created_at DESC, r.id DESC',
+            'best_answers' => "CASE WHEN r.owner_outcome = 'success' THEN 0 ELSE 1 END, helpful_count DESC, r.created_at DESC, r.id DESC",
+            default => 'r.created_at DESC, r.id DESC',
         };
-        $sql = 'SELECT r.id, r.issue_id, r.user_id, r.parent_reply_id, r.body, r.created_at, r.updated_at, r.deleted_at,
+        $search = trim(mb_substr($search, 0, 100));
+        $like = '%' . $search . '%';
+        $sql = 'SELECT r.id, r.issue_id, r.user_id, r.parent_reply_id, r.body, r.owner_outcome, r.created_at, r.updated_at, r.deleted_at,
                        u.username, u.display_name, u.role,
                        u.avatar_key, u.avatar_path,
                        parent_user.display_name AS parent_author_name, parent.user_id AS parent_author_id,
                        parent.deleted_at AS parent_deleted_at,
                        COALESCE((SELECT SUM(re.points) FROM reputation_events re WHERE re.user_id = u.id), 0) AS reputation_points,
-                       (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS helpful_count
+                       (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS helpful_count,
+                       (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id AND v.user_id = ?) AS liked_by_viewer
                 FROM issue_replies r
                 JOIN users u ON u.id = r.user_id
                 LEFT JOIN issue_replies parent ON parent.id = r.parent_reply_id
@@ -415,15 +561,148 @@ final class Issue extends Model
                       SELECT 1 FROM issue_replies child
                       WHERE child.parent_reply_id = r.id AND child.deleted_at IS NULL
                   ))
-                ORDER BY ' . $order . ' ';
-        $stmt = self::db()->prepare($sql);
-        if ($sort === 'relevant') {
-            $stmt->execute([$issueId, $issueId]);
-        } else {
-            $stmt->execute([$issueId]);
+                  AND (? = \'\' OR r.body LIKE ? OR u.display_name LIKE ? OR u.username LIKE ?)
+                  AND (? = 0 OR r.id > ?)
+                ORDER BY CASE WHEN r.id = (SELECT pinned_reply_id FROM issues WHERE id = ?) THEN 0 WHEN r.id = (SELECT accepted_reply_id FROM issues WHERE id = ?) THEN 1 ELSE 2 END, ' . $order;
+        $limit = max(1, min(50, $limit));
+        $offset = max(0, min(100000, $offset));
+        $stmt = self::db()->prepare($sql . ' LIMIT ' . $limit . ' OFFSET ' . $offset);
+        $stmt->execute([$viewerId, $issueId, $search, $like, $like, $like, $afterId, $afterId, $issueId, $issueId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Pin one discussion entry; only the post owner or a moderator/admin may do so. */
+    public static function setPinnedReply(int $issueId, int $actorId, ?int $replyId): void
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $issue = $pdo->prepare('SELECT user_id FROM issues WHERE id = ? AND deleted_at IS NULL FOR UPDATE');
+            $issue->execute([$issueId]);
+            $ownerId = $issue->fetchColumn();
+            if ($ownerId === false) throw new \DomainException('issue_not_found');
+
+            $actor = $pdo->prepare('SELECT role FROM users WHERE id = ?');
+            $actor->execute([$actorId]);
+            $role = $actor->fetchColumn();
+            if ((int) $ownerId !== $actorId && !in_array($role, ['admin', 'moderator'], true)) {
+                throw new \DomainException('not_allowed_to_pin');
+            }
+
+            if ($replyId !== null) {
+                $reply = $pdo->prepare(
+                    'SELECT r.id, u.role FROM issue_replies r
+                     JOIN users u ON u.id = r.user_id
+                     WHERE r.id = ? AND r.issue_id = ? AND r.deleted_at IS NULL
+                     FOR UPDATE'
+                );
+                $reply->execute([$replyId, $issueId]);
+                $target = $reply->fetch();
+                if (!$target) throw new \DomainException('reply_not_in_issue');
+                if ((int) $ownerId !== $actorId && !in_array($target['role'], ['admin', 'moderator'], true)) {
+                    throw new \DomainException('admin_pin_requires_admin_comment');
+                }
+            }
+            $pdo->prepare('UPDATE issues SET pinned_reply_id = ?, updated_at = UTC_TIMESTAMP() WHERE id = ?')
+                ->execute([$replyId, $issueId]);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
         }
-        $rows = $stmt->fetchAll();
-        return $rows;
+    }
+
+    /** Return liker names only when the viewer owns the comment/reply. */
+    public static function replyLikers(int $replyId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT u.display_name, u.username
+             FROM issue_replies r
+             JOIN reply_votes v ON v.reply_id = r.id
+             JOIN users u ON u.id = v.user_id
+             WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
+             ORDER BY v.created_at DESC
+             LIMIT 100'
+        );
+        $stmt->execute([$replyId, $viewerId]);
+        return $stmt->fetchAll();
+    }
+
+    public static function setReplyOutcome(int $issueId, int $replyId, int $ownerId, ?string $outcome): void
+    {
+        if ($outcome !== null && !in_array($outcome, ['success', 'failed', 'irrelevant'], true)) {
+            throw new \DomainException('invalid_reply_outcome');
+        }
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $issue = $pdo->prepare('SELECT id FROM issues WHERE id = ? AND user_id = ? AND deleted_at IS NULL FOR UPDATE');
+            $issue->execute([$issueId, $ownerId]);
+            if (!$issue->fetchColumn()) throw new \DomainException('not_issue_owner');
+
+            $reply = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE');
+            $reply->execute([$replyId, $issueId]);
+            if (!$reply->fetchColumn()) throw new \DomainException('reply_not_in_issue');
+
+            $pdo->prepare('UPDATE issue_replies SET owner_outcome = ? WHERE id = ?')
+                ->execute([$outcome, $replyId]);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
+    }
+
+    /** Public, append-only timeline of post status transitions. */
+    public static function statusHistory(int $issueId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT h.old_status, h.new_status, h.reason, h.created_at,
+                    u.display_name AS actor_name, u.username AS actor_username
+             FROM issue_status_history h
+             JOIN users u ON u.id = h.actor_user_id
+             WHERE h.issue_id = ?
+             ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $stmt->execute([$issueId]);
+        return $stmt->fetchAll();
+    }
+
+    private static function recordStatusChange(\PDO $pdo, int $issueId, int $actorId, string $oldStatus, string $newStatus, ?string $reason): void
+    {
+        if ($oldStatus === $newStatus) return;
+        $stmt = $pdo->prepare(
+            'INSERT INTO issue_status_history (issue_id, actor_user_id, old_status, new_status, reason)
+             VALUES (?, ?, ?, ?, ?)'
+        );
+        $stmt->execute([$issueId, $actorId, $oldStatus, $newStatus, $reason !== null ? mb_substr(trim($reason), 0, 1000) : null]);
+    }
+
+    /** Reopen a solved post without deleting its accepted-answer reference. */
+    public static function reopen(int $issueId, int $ownerId, string $reason): void
+    {
+        $pdo = self::db();
+        $pdo->beginTransaction();
+        try {
+            $stmt = $pdo->prepare(
+                "SELECT status FROM issues
+                 WHERE id = ? AND user_id = ? AND status = 'resolved' AND deleted_at IS NULL
+                 FOR UPDATE"
+            );
+            $stmt->execute([$issueId, $ownerId]);
+            $oldStatus = $stmt->fetchColumn();
+            if (!is_string($oldStatus)) throw new \DomainException('post_not_reopenable');
+
+            $pdo->prepare(
+                "UPDATE issues SET status = 'in_progress', closed_at = NULL, updated_at = UTC_TIMESTAMP()
+                 WHERE id = ?"
+            )->execute([$issueId]);
+            self::recordStatusChange($pdo, $issueId, $ownerId, $oldStatus, 'in_progress', $reason);
+            $pdo->commit();
+        } catch (\Throwable $error) {
+            if ($pdo->inTransaction()) $pdo->rollBack();
+            throw $error;
+        }
     }
 
     public static function attachments(int $issueId): array
@@ -445,10 +724,27 @@ final class Issue extends Model
         $stmt = self::db()->prepare(
             'SELECT user_id FROM issues WHERE id = ?
              UNION
-             SELECT user_id FROM issue_replies WHERE issue_id = ? AND deleted_at IS NULL'
+             SELECT user_id FROM issue_replies WHERE issue_id = ? AND deleted_at IS NULL
+             UNION
+             SELECT user_id FROM issue_followers WHERE issue_id = ?'
         );
-        $stmt->execute([$issueId, $issueId]);
+        $stmt->execute([$issueId, $issueId, $issueId]);
         return array_map('intval', $stmt->fetchAll(\PDO::FETCH_COLUMN));
+    }
+
+    public static function replyLikeState(int $replyId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT
+                (SELECT COUNT(*) FROM reply_votes v WHERE v.reply_id = r.id) AS like_count,
+                EXISTS(SELECT 1 FROM reply_votes v WHERE v.reply_id = r.id AND v.user_id = ?) AS liked_by_viewer
+             FROM issue_replies r
+             WHERE r.id = ? AND r.deleted_at IS NULL'
+        );
+        $stmt->execute([$viewerId, $replyId]);
+        $row = $stmt->fetch();
+        if (!$row) throw new \DomainException('reply_not_available');
+        return ['count' => (int) $row['like_count'], 'liked' => (bool) $row['liked_by_viewer']];
     }
 
     public static function replyAuthor(int $replyId): ?int
@@ -640,7 +936,7 @@ final class Issue extends Model
         $pdo->beginTransaction();
         try {
             $stmt = $pdo->prepare(
-                "SELECT r.issue_id, i.accepted_reply_id FROM issue_replies r
+                "SELECT r.issue_id, i.accepted_reply_id, i.status FROM issue_replies r
                  JOIN issues i ON i.id = r.issue_id
                  WHERE r.id = ? AND r.user_id = ? AND r.deleted_at IS NULL
                    AND i.status IN ('open','in_progress','awaiting_confirmation') AND i.deleted_at IS NULL FOR UPDATE"
@@ -660,6 +956,7 @@ final class Issue extends Model
                         repair_confirmed_at = NULL, repair_confirmed_by = NULL, closed_at = NULL,
                         updated_at = UTC_TIMESTAMP() WHERE id = ?"
                 )->execute([$issueId]);
+                self::recordStatusChange($pdo, $issueId, $userId, (string) $row['status'], 'in_progress', 'تم حذف أفضل إجابة مع استئناف المتابعة');
             }
             $pdo->commit();
             return $issueId;
@@ -735,9 +1032,10 @@ final class Issue extends Model
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT status FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
-            if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
+            $oldStatus = $stmt->fetchColumn();
+            if (!is_string($oldStatus)) throw new \DomainException('not_owner_or_closed');
             $stmt = $pdo->prepare('SELECT id, user_id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
             $stmt->execute([$replyId, $issueId]);
             $reply = $stmt->fetch();
@@ -745,6 +1043,7 @@ final class Issue extends Model
             if ((int) $reply['user_id'] === $ownerId) throw new \DomainException('cannot_accept_own_reply');
             $pdo->prepare("UPDATE issues SET accepted_reply_id = ?, status = 'resolved', closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?")
                 ->execute([$replyId, $issueId]);
+            self::recordStatusChange($pdo, $issueId, $ownerId, $oldStatus, 'resolved', 'تم اعتماد أفضل إجابة');
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();
@@ -861,41 +1160,15 @@ final class Issue extends Model
         }
     }
 
-    public static function reopen(int $issueId, int $ownerId): void
-    {
-        $pdo = self::db();
-        $pdo->beginTransaction();
-        try {
-            $stmt = $pdo->prepare("SELECT status FROM issues WHERE id = ? AND user_id = ? AND content_type = 'help_request' AND status IN ('resolved','closed_unresolved') AND deleted_at IS NULL FOR UPDATE");
-            $stmt->execute([$issueId, $ownerId]);
-            $status = $stmt->fetchColumn();
-            if ($status === false) {
-                throw new \DomainException('not_reopenable');
-            }
-            $stmt = $pdo->prepare("SELECT review_status FROM issue_results WHERE issue_id = ? ORDER BY created_at DESC LIMIT 1");
-            $stmt->execute([$issueId]);
-            $review = $stmt->fetchColumn();
-            if ($review === false || $review === 'pending') {
-                throw new \DomainException('result_pending_review');
-            }
-            $pdo->prepare("UPDATE issues SET status = 'open', accepted_reply_id = NULL,
-                repair_confirmed_at = NULL, repair_confirmed_by = NULL, closed_at = NULL,
-                updated_at = UTC_TIMESTAMP() WHERE id = ?")->execute([$issueId]);
-            $pdo->commit();
-        } catch (\Throwable $e) {
-            if ($pdo->inTransaction()) $pdo->rollBack();
-            throw $e;
-        }
-    }
-
     public static function closeWithResult(int $issueId, int $ownerId, bool $repaired, string $cause, string $action, ?int $helpfulReplyId): void
     {
         $pdo = self::db();
         $pdo->beginTransaction();
         try {
-            $stmt = $pdo->prepare("SELECT id FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
+            $stmt = $pdo->prepare("SELECT status FROM issues WHERE id = ? AND user_id = ? AND status IN ('open','in_progress','awaiting_confirmation') AND deleted_at IS NULL FOR UPDATE");
             $stmt->execute([$issueId, $ownerId]);
-            if (!$stmt->fetchColumn()) throw new \DomainException('not_owner_or_closed');
+            $oldStatus = $stmt->fetchColumn();
+            if (!is_string($oldStatus)) throw new \DomainException('not_owner_or_closed');
             if ($helpfulReplyId !== null) {
                 $stmt = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL');
                 $stmt->execute([$helpfulReplyId, $issueId]);
@@ -908,6 +1181,7 @@ final class Issue extends Model
             $nextStatus = $repaired ? 'resolved' : 'closed_unresolved';
             $pdo->prepare('UPDATE issues SET accepted_reply_id = NULL, status = ?, closed_at = UTC_TIMESTAMP(), updated_at = UTC_TIMESTAMP() WHERE id = ?')
                 ->execute([$nextStatus, $issueId]);
+            self::recordStatusChange($pdo, $issueId, $ownerId, $oldStatus, $nextStatus, $cause);
             $pdo->commit();
         } catch (\Throwable $e) {
             if ($pdo->inTransaction()) $pdo->rollBack();

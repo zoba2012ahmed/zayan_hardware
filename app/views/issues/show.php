@@ -7,6 +7,9 @@ $deviceLabel = trim((string) ($issue['manufacturer_name'] ?? '') . ' ' . (string
 $resolved = $issue['status'] === 'resolved';
 $archived = $issue['status'] === 'closed_unresolved';
 $open = !$resolved && !$archived;
+$canManagePin = $isOwner || in_array((string) ($currentUser['role'] ?? ''), ['admin', 'moderator'], true);
+$statusLabel = $resolved ? 'تم الحل' : ($archived ? 'مغلق' : (($issue['status'] ?? '') === 'in_progress' || ($issue['status'] ?? '') === 'awaiting_confirmation' ? 'قيد المتابعة' : 'نشط'));
+$visibleAttachments = array_values(array_filter($attachments, static fn (array $file): bool => (int) ($file['is_inline'] ?? 0) !== 1));
 $issueAvatarSrc = !empty($issue['author_avatar_path']) ? '/avatar/' . (int) $issue['user_id'] : '/assets/avatars/' . rawurlencode((string) ($issue['author_avatar_key'] ?? 'technician-blue')) . '.svg';
 $acceptedReply = null;
 foreach ($replies as $reply) {
@@ -15,10 +18,10 @@ foreach ($replies as $reply) {
 ?>
 <div class="page-head issue-page-head">
     <a class="issue-back" href="<?= $e($baseUrl) ?>/feed">← المنشورات</a>
-    <span class="issue-state <?= $resolved ? 'issue-state--resolved' : ($archived ? 'issue-state--closed' : '') ?>"><?= $resolved ? 'محلول' : ($archived ? 'مؤرشف' : 'مفتوح') ?></span>
+    <span class="issue-state <?= $resolved ? 'issue-state--resolved' : ($archived ? 'issue-state--closed' : '') ?>" data-issue-state><?= $e($statusLabel) ?></span>
 </div>
 
-<div class="container issue-page">
+<div class="container issue-layout"><main class="issue-page">
     <section class="card issue-original">
         <div class="issue-original__topline">
             <h1 class="issue-original__title"><?= $e((string) $issue['title']) ?></h1>
@@ -27,7 +30,7 @@ foreach ($replies as $reply) {
                 <div class="issue-menu__items">
                     <?php if ($isOwner) : ?>
                         <a href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit">تعديل المنشور</a>
-                        <?php if ($open) : ?><button type="button" data-open-dialog="close-issue-dialog">إنهاء النقاش</button><?php endif; ?>
+                        <?php if ($open) : ?><button type="button" data-open-dialog="close-issue-dialog">إنهاء النقاش</button><?php elseif ($resolved) : ?><button type="button" data-open-dialog="reopen-issue-dialog">إعادة فتح المشكلة</button><?php endif; ?>
                         <button type="button" class="is-danger" data-open-dialog="delete-issue-dialog">حذف المنشور</button>
                     <?php else : ?>
                         <button type="button" data-copy-issue-link>نسخ رابط المنشور</button>
@@ -35,6 +38,10 @@ foreach ($replies as $reply) {
                     <?php endif; ?>
                 </div>
             </details>
+        </div>
+        <div class="issue-post-id" dir="ltr">
+            <span>Post ID #<?= (int) $issue['id'] ?></span>
+            <button type="button" class="text-action" data-copy-post-id="<?= (int) $issue['id'] ?>">نسخ الرقم</button>
         </div>
         <div class="issue-original__author">
             <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $issue['username'])) ?>">
@@ -67,9 +74,7 @@ foreach ($replies as $reply) {
         <?php if (!empty($issue['measurements'])) : ?>
             <div class="issue-measurements"><strong>القياسات</strong><p dir="auto"><?= nl2br($e((string) $issue['measurements'])) ?></p></div>
         <?php endif; ?>
-        <?php
-        $visibleAttachments = array_values(array_filter($attachments, static fn (array $file): bool => (int) ($file['is_inline'] ?? 0) !== 1));
-        ?>
+        <?php /* Gallery excludes inline body media, which is rendered in place above. */ ?>
         <?php if ($visibleAttachments) : ?>
             <section class="issue-attachments">
                 <h2>المرفقات</h2>
@@ -88,9 +93,47 @@ foreach ($replies as $reply) {
         <?php endif; ?>
     </section>
 
+    <section class="card issue-engagement" aria-label="إحصائيات وتفاعلات المنشور">
+        <div class="issue-engagement__stats">
+            <div><strong data-engagement-views><?= (int) $engagement['views_count'] ?></strong><span>مشاهدة</span></div>
+            <div><strong data-engagement-likes><?= (int) $engagement['likes_count'] ?></strong><span>إعجاب</span></div>
+            <div><strong data-engagement-comments><?= (int) $engagement['comments_count'] ?></strong><span>تعليق</span></div>
+            <div><strong data-engagement-replies><?= (int) $engagement['replies_count'] ?></strong><span>رد</span></div>
+        </div>
+        <div class="issue-engagement__actions">
+            <?php if (!$isOwner) : ?>
+                <form method="post" class="issue-engagement__form" data-engagement-action="like" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/like">
+                    <?= $csrf() ?>
+                    <button type="submit" class="text-action <?= !empty($engagement['liked_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['liked_by_viewer']) ? 'true' : 'false' ?>">
+                        <?= !empty($engagement['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>
+                    </button>
+                </form>
+            <?php endif; ?>
+            <a class="text-action" href="#discussion">تعليق</a>
+            <button type="button" class="text-action" data-copy-issue-link>مشاركة الرابط</button>
+            <form method="post" class="issue-engagement__form" data-engagement-action="bookmark" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/bookmark">
+                <?= $csrf() ?>
+                <button type="submit" class="text-action <?= !empty($engagement['bookmarked_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['bookmarked_by_viewer']) ? 'true' : 'false' ?>">
+                    <?= !empty($engagement['bookmarked_by_viewer']) ? 'إزالة من المحفوظات' : 'حفظ' ?>
+                </button>
+            </form>
+            <?php if (!$isOwner) : ?>
+                <form method="post" class="issue-engagement__form" data-engagement-action="follow" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/follow">
+                    <?= $csrf() ?>
+                    <button type="submit" class="text-action <?= !empty($engagement['followed_by_viewer']) ? 'is-active' : '' ?>" aria-pressed="<?= !empty($engagement['followed_by_viewer']) ? 'true' : 'false' ?>">
+                        <?= !empty($engagement['followed_by_viewer']) ? 'إلغاء المتابعة' : 'متابعة المنشور' ?>
+                    </button>
+                </form>
+            <?php else : ?>
+                <span class="issue-engagement__auto-follow">أنت تتابع منشورك تلقائيًا</span>
+            <?php endif; ?>
+            <span class="issue-engagement__feedback" data-engagement-feedback role="status" aria-live="polite"></span>
+        </div>
+    </section>
+
     <?php if ($acceptedReply !== null) : ?>
         <section class="card accepted-solution">
-            <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong>الحل المعتمد</strong></div>
+            <div class="accepted-solution__heading"><span class="accepted-check">✓</span><strong data-accepted-summary><?= $resolved ? 'الحل المعتمد' : 'إجابة معتمدة سابقًا' ?></strong></div>
             <div class="accepted-solution__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $acceptedReply['body'], $attachments, $baseUrl) ?></div>
             <span class="muted"><?= $e($acceptedReply['display_name']) ?> · <?= $e($acceptedReply['created_at']) ?></span>
         </section>
@@ -107,57 +150,44 @@ foreach ($replies as $reply) {
             <details class="sort-menu">
                 <summary aria-label="ترتيب التعليقات">☷ <span>ترتيب</span></summary>
                 <div class="sort-menu__options">
-                    <?php foreach (['relevant' => 'الأكثر صلة', 'experts' => 'الخبراء أولًا', 'reputation' => 'أعلى سمعة', 'helpful' => 'الأكثر إفادة', 'newest' => 'الأحدث أولًا'] as $key => $label) : ?>
-                        <a class="<?= $sort === $key ? 'is-active' : '' ?>" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>?sort=<?= $e($key) ?>#discussion"><?= $e($label) ?></a>
+                    <?php foreach (['newest' => 'الأحدث أولًا', 'oldest' => 'الأقدم أولًا', 'most_liked' => 'الأكثر إعجابًا', 'best_answers' => 'أفضل الإجابات أولًا'] as $key => $label) : ?>
+                        <a class="<?= $sort === $key ? 'is-active' : '' ?>" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>?sort=<?= $e($key) ?>&q=<?= rawurlencode((string) $search) ?>#discussion"><?= $e($label) ?></a>
                     <?php endforeach; ?>
                 </div>
             </details>
         </div>
+        <div class="discussion-status-update" data-live-status-update hidden></div>
+        <button type="button" class="discussion-new-indicator" data-new-discussion hidden>توجد تعليقات جديدة</button>
+        <form method="get" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion" class="discussion-search">
+            <input type="hidden" name="sort" value="<?= $e($sort) ?>">
+            <label class="sr-only" for="discussion-search-input">ابحث في التعليقات والردود</label>
+            <input id="discussion-search-input" type="search" name="q" maxlength="100" value="<?= $e((string) $search) ?>" placeholder="ابحث في التعليقات أو باسم العضو...">
+            <?php if ($search !== '') : ?><a class="text-action" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion">مسح البحث</a><?php endif; ?>
+            <button type="submit" class="btn btn--secondary">بحث</button>
+        </form>
 
-        <?php if (!$replies) : ?>
-            <div class="card empty-state"><p class="empty-state__text">لسه مفيش تعليقات. ابدأ النقاش.</p></div>
-        <?php else : ?>
-            <?php foreach ($replies as $reply) : ?>
-                <article id="reply-<?= (int) $reply['id'] ?>" class="card reply-card <?= (int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0) ? 'reply-card--accepted' : '' ?>">
-                    <?php if (!empty($reply['deleted_at'])) : ?>
-                        <strong>تعليق محذوف</strong>
-                        <p class="muted">تم الاحتفاظ بالردود المرتبطة به.</p>
-                    <?php else : ?>
-                        <header class="reply-card__head">
-                            <a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $reply['username'])) ?>">
-                                <img class="avatar avatar-image" src="<?= $e($baseUrl . (!empty($reply['avatar_path']) ? '/avatar/' . (int) $reply['user_id'] : '/assets/avatars/' . rawurlencode((string) ($reply['avatar_key'] ?? 'technician-blue')) . '.svg')) ?>" alt="" width="38" height="38" loading="lazy">
-                            </a>
-                            <div class="reply-card__identity">
-                                <strong><a href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $reply['username'])) ?>"><?= $e($reply['display_name']) ?></a></strong>
-                                <span class="muted"><?= $e($reply['created_at']) ?></span>
-                            </div>
-                            <?php if (in_array($reply['role'], ['admin', 'moderator'], true)) : ?><span class="badge">خبير معتمد</span><?php endif; ?>
-                        </header>
-                        <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
-                        <footer class="reply-card__actions">
-                            <?php if ((int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) : ?>
-                                <span class="accepted-inline">✓ الحل المعتمد</span>
-                            <?php elseif ($isOwner && $open) : ?>
-                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/accept">
-                                    <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
-                                    <button class="text-action text-action--primary" type="submit">اعتماد كحل</button>
-                                </form>
-                            <?php endif; ?>
-                            <?php if ((int) $currentUser['id'] === (int) $reply['user_id'] && $open) : ?>
-                                <details class="reply-edit"><summary class="text-action">تعديل</summary>
-                                    <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
-                                        <?= $csrf() ?>
-                                        <?php $editorFieldName = 'body'; $editorLabel = 'تعديل التعليق'; $editorPlaceholder = 'اكتب تعليقك...'; $editorValue = (string) $reply['body']; $editorMaxLength = 5000; $editorRows = 3; $editorRequired = true; $editorMaxFiles = 1; require __DIR__ . '/../partials/content-editor.php'; ?>
-                                        <button class="btn btn--secondary" type="submit">حفظ التعديل</button>
-                                    </form>
-                                </details>
-                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/delete">
-                                    <?= $csrf() ?><button class="text-action text-action--danger" type="submit">حذف تعليقي</button>
-                                </form>
-                            <?php endif; ?>
-                            <?php if (empty($reply['parent_reply_id'])) : ?>
-                                <details class="reply-to-comment"><summary class="text-action">رد</summary>
-                                    <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reply" class="issue-form" enctype="multipart/form-data">
+        <div id="discussion-feed" class="discussion-feed"
+             data-endpoint="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/discussion-page"
+             data-next-offset="<?= (int) $nextReplyOffset ?>"
+             data-has-more="<?= $hasMoreReplies ? '1' : '0' ?>"
+             data-sort="<?= $e($sort) ?>"
+             data-search="<?= $e((string) $search) ?>"
+             data-comment-start="<?= count(array_filter($replies, static fn (array $item): bool => empty($item['parent_reply_id']))) ?>"
+             data-after-id="<?= (int) $lastReplyId ?>"
+             data-current-status="<?= $e((string) $issue['status']) ?>">
+            <?php if (!$replies) : ?>
+                <div class="card empty-state" data-discussion-empty><p class="empty-state__text">لسه مفيش تعليقات. ابدأ النقاش.</p></div>
+            <?php else : ?>
+                <?php $commentNumber = 0; foreach ($replies as $reply) : ?>
+                    <?php require __DIR__ . '/reply-card.php'; ?>
+                <?php endforeach; ?>
+            <?php endif; ?>
+        </div>
+        <div class="discussion-feed__loading" data-discussion-loading hidden>جارٍ تحميل التعليقات...</div>
+        <div class="discussion-feed__sentinel" data-discussion-sentinel aria-hidden="true"></div>
+        <button type="button" class="btn btn--secondary discussion-feed__load-more" data-load-more <?= $hasMoreReplies ? '' : 'hidden' ?>>تحميل المزيد من التعليقات</button>
+
+        <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reply" class="issue-form" enctype="multipart/form-data">
                                         <?= $csrf() ?><input type="hidden" name="parent_reply_id" value="<?= (int) $reply['id'] ?>">
                                         <?php $editorFieldName = 'body'; $editorLabel = 'الرد'; $editorPlaceholder = 'اكتب ردك أو اذكر فنيًا باستخدام @username...'; $editorValue = ''; $editorMaxLength = 5000; $editorRows = 2; $editorRequired = true; $editorCompact = true; $editorMaxFiles = 1; require __DIR__ . '/../partials/content-editor.php'; ?>
                                         <button class="btn btn--secondary" type="submit">نشر الرد</button>
@@ -193,6 +223,15 @@ foreach ($replies as $reply) {
                     <textarea class="field__input" name="outcome_text" rows="4" maxlength="5000" required data-outcome-text></textarea>
                 </label>
                 <button class="btn btn--primary" type="submit">تأكيد النتيجة</button>
+            </form>
+        </dialog>
+        <dialog class="issue-action-dialog" id="reopen-issue-dialog" data-issue-dialog>
+            <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reopen" class="issue-action-dialog__form">
+                <?= $csrf() ?>
+                <header><h2>إعادة فتح المشكلة</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
+                <p class="muted">ستعود الحالة إلى «قيد المتابعة»، وسيظل الحل السابق محفوظًا في سجل المنشور.</p>
+                <label class="field"><span class="field__label">سبب إعادة الفتح (اختياري)</span><textarea class="field__input" name="reason" rows="3" maxlength="1000"></textarea></label>
+                <div class="issue-dialog-actions"><button type="button" class="btn btn--secondary" data-close-dialog>إلغاء</button><button type="submit" class="btn btn--primary">إعادة الفتح</button></div>
             </form>
         </dialog>
         <dialog class="issue-action-dialog" id="delete-issue-dialog" data-issue-dialog>
@@ -232,4 +271,45 @@ foreach ($replies as $reply) {
     </dialog>
     <script src="<?= $e($baseUrl) ?>/js/image-viewer.js" defer></script>
     <script src="<?= $e($baseUrl) ?>/js/issue-discussion.js" defer></script>
+    </main>
+    <aside class="issue-sidebar" aria-label="معلومات إضافية عن المنشور">
+        <section class="card issue-sidebar__card">
+            <h2>صاحب المنشور</h2>
+            <a class="issue-sidebar__author" href="<?= $e($baseUrl) ?>/profile/<?= $e(rawurlencode((string) $issue['username'])) ?>">
+                <img class="avatar avatar-image" src="<?= $e($baseUrl . $issueAvatarSrc) ?>" alt="" width="42" height="42" loading="lazy">
+                <span><strong><?= $e($issue['author_name']) ?></strong><small>@<?= $e($issue['username']) ?></small></span>
+            </a>
+        </section>
+        <section class="card issue-sidebar__card">
+            <h2>ملخص المنشور</h2>
+            <dl class="issue-sidebar__facts">
+                <div><dt>الحالة</dt><dd data-issue-status-summary><?= $e($statusLabel) ?></dd></div>
+                <div><dt>التعليقات</dt><dd><?= (int) ($issue['reply_count'] ?? 0) ?></dd></div>
+                <div><dt>المرفقات</dt><dd><?= count($visibleAttachments) ?></dd></div>
+                <?php if ($deviceLabel !== '') : ?><div><dt>الجهاز</dt><dd><?= $e($deviceLabel) ?></dd></div><?php endif; ?>
+                <?php if (!empty($issue['operating_system'])) : ?><div><dt>النظام</dt><dd><?= $e((string) $issue['operating_system']) ?></dd></div><?php endif; ?>
+                <?php if (!empty($issue['category'])) : ?><div><dt>التصنيف</dt><dd><?= $e((string) $issue['category']) ?></dd></div><?php endif; ?>
+            </dl>
+        </section>
+        <section class="card issue-sidebar__card issue-status-history">
+            <h2>سجل حالة المشكلة</h2>
+            <?php if (!empty($statusHistory)) : ?>
+                <ol>
+                    <?php foreach ($statusHistory as $event) : ?>
+                        <?php
+                        $statusNames = ['open' => 'نشط', 'in_progress' => 'قيد المتابعة', 'awaiting_confirmation' => 'بانتظار التأكيد', 'resolved' => 'تم الحل', 'closed_unresolved' => 'مغلق'];
+                        ?>
+                        <li>
+                            <strong><?= $e($statusNames[$event['new_status']] ?? (string) $event['new_status']) ?></strong>
+                            <small><?= $e($event['actor_name']) ?> · <?= $e($event['created_at']) ?></small>
+                            <?php if (!empty($event['reason'])) : ?><p><?= $e((string) $event['reason']) ?></p><?php endif; ?>
+                        </li>
+                    <?php endforeach; ?>
+                </ol>
+            <?php else : ?>
+                <p class="muted">لا توجد تغييرات مسجلة على الحالة حتى الآن.</p>
+            <?php endif; ?>
+        </section>
+        <a class="issue-sidebar__discussion-link" href="#discussion">الانتقال إلى النقاش ↓</a>
+    </aside>
 </div>

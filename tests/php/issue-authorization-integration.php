@@ -141,6 +141,41 @@ $helpIssueId = Issue::create(
     'Disposable help-request fixture for owner and diagnostic authorization checks.',
     ''
 );
+if (!in_array($adminId, Issue::followerIds($helpIssueId), true)) {
+    fwrite(STDERR, "The post author must automatically follow a newly created post.\\n");
+    exit(1);
+}
+Issue::recordView($helpIssueId);
+$initialEngagement = Issue::postEngagement($helpIssueId, $adminId);
+if ($initialEngagement['views_count'] !== 1 || !$initialEngagement['followed_by_viewer']) {
+    fwrite(STDERR, "Post views must be aggregate-only and the author must remain a follower.\\n");
+    exit(1);
+}
+if (!Issue::togglePostLike($helpIssueId, $ordinaryUserId) || Issue::togglePostLike($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "Post likes must toggle without duplicate records.\\n");
+    exit(1);
+}
+$assertRejected(
+    static fn () => Issue::togglePostLike($helpIssueId, $adminId),
+    'cannot_like_own_post',
+    'Liking own post'
+);
+if (!Issue::toggleBookmark($helpIssueId, $ordinaryUserId) || Issue::toggleBookmark($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "Post bookmarks must toggle without duplicate records.\\n");
+    exit(1);
+}
+if (!Issue::toggleFollow($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "A member must be able to follow a post independently.\\n");
+    exit(1);
+}
+if (!in_array($ordinaryUserId, Issue::participantIds($helpIssueId), true)) {
+    fwrite(STDERR, "Post followers must be included in notification participants.\\n");
+    exit(1);
+}
+if (Issue::toggleFollow($helpIssueId, $ordinaryUserId)) {
+    fwrite(STDERR, "A member must be able to unfollow a post.\\n");
+    exit(1);
+}
 $diagnosticId = Issue::addDiagnosticUpdate($helpIssueId, $adminId, 'Owner diagnostic fixture');
 $assertRejected(
     static fn () => Issue::addDiagnosticUpdate($helpIssueId, $ordinaryUserId, 'Unauthorized diagnostic'),
@@ -172,9 +207,97 @@ if (($acceptedState['status'] ?? '') !== 'resolved' || (int) ($acceptedState['ac
     fwrite(STDERR, "Accepting a comment must immediately resolve the post and pin that comment.\\n");
     exit(1);
 }
+Issue::vote($helperReplyId, $adminId);
+$likedRows = Issue::replies($helpIssueId, 'newest', '', $adminId);
+$likedRow = array_values(array_filter($likedRows, static fn (array $row): bool => (int) $row['id'] === $helperReplyId))[0] ?? null;
+if (!$likedRow || (int) $likedRow['liked_by_viewer'] !== 1 || (int) $likedRow['helpful_count'] !== 1) {
+    fwrite(STDERR, "Comment likes must toggle and expose the current viewer state and count.\\n");
+    exit(1);
+}
+$authorLikers = Issue::replyLikers($helperReplyId, $ordinaryUserId);
+$nonAuthorLikers = Issue::replyLikers($helperReplyId, $adminId);
+if (count($authorLikers) !== 1 || $nonAuthorLikers !== []) {
+    fwrite(STDERR, "Only the comment author may retrieve the names of its likers.\\n");
+    exit(1);
+}
+Issue::vote($helperReplyId, $adminId);
+$unlikedRows = Issue::replies($helpIssueId, 'newest', '', $adminId);
+$unlikedRow = array_values(array_filter($unlikedRows, static fn (array $row): bool => (int) $row['id'] === $helperReplyId))[0] ?? null;
+if (!$unlikedRow || (int) $unlikedRow['liked_by_viewer'] !== 0 || (int) $unlikedRow['helpful_count'] !== 0) {
+    fwrite(STDERR, "Comment likes must support unlike without duplicate records.\\n");
+    exit(1);
+}
+Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, 'success');
+$outcomeStmt = $pdo->prepare('SELECT owner_outcome FROM issue_replies WHERE id = ?');
+$outcomeStmt->execute([$helperReplyId]);
+if ($outcomeStmt->fetchColumn() !== 'success') {
+    fwrite(STDERR, "The post owner must be able to mark a comment successful.\\n");
+    exit(1);
+}
+Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, 'failed');
+$outcomeStmt->execute([$helperReplyId]);
+if ($outcomeStmt->fetchColumn() !== 'failed') {
+    fwrite(STDERR, "The post owner must be able to change a comment outcome.\\n");
+    exit(1);
+}
+$assertRejected(
+    static fn () => Issue::setReplyOutcome($helpIssueId, $helperReplyId, $ordinaryUserId, 'irrelevant'),
+    'not_issue_owner',
+    'Changing a comment outcome as a non-owner'
+);
 $followupAfterAccepted = Issue::addReply($helpIssueId, $adminId, 'Owner follow-up after accepted solution');
 if (Issue::replyIssueId($followupAfterAccepted) !== $helpIssueId) {
     fwrite(STDERR, "Comments must remain open after a solution is accepted.\\n");
+    exit(1);
+}
+$searchResults = Issue::replies($helpIssueId, 'newest', 'Helper answer fixture');
+if (!in_array($helperReplyId, array_map(static fn (array $reply): int => (int) $reply['id'], $searchResults), true)) {
+    fwrite(STDERR, "Discussion search must return matching comments.\\n");
+    exit(1);
+}
+$bestFirst = Issue::replies($helpIssueId, 'best_answers');
+if (($bestFirst[0]['id'] ?? 0) !== $helperReplyId) {
+    fwrite(STDERR, "The accepted answer must remain pinned first in best-answer sorting.\\n");
+    exit(1);
+}
+$firstDiscussionPage = Issue::replies($helpIssueId, 'oldest', '', $adminId, 1, 0);
+$secondDiscussionPage = Issue::replies($helpIssueId, 'oldest', '', $adminId, 1, 1);
+if (count($firstDiscussionPage) !== 1 || count($secondDiscussionPage) !== 1 || (int) $firstDiscussionPage[0]['id'] !== $helperReplyId || (int) $secondDiscussionPage[0]['id'] !== $followupAfterAccepted) {
+    fwrite(STDERR, "Discussion pagination must return stable, non-overlapping pages.\\n");
+    exit(1);
+}
+$liveCursorRows = Issue::replies($helpIssueId, 'newest', '', $adminId, 20, 0, $helperReplyId);
+if (count($liveCursorRows) !== 1 || (int) $liveCursorRows[0]['id'] !== $followupAfterAccepted) {
+    fwrite(STDERR, "Live discussion cursor must return only comments newer than the supplied ID.\\n");
+    exit(1);
+}
+Issue::setPinnedReply($helpIssueId, $adminId, $followupAfterAccepted);
+$pinnedIssue = Issue::find($helpIssueId);
+$pinnedRows = Issue::replies($helpIssueId, 'oldest', '', $adminId);
+if ((int) ($pinnedIssue['pinned_reply_id'] ?? 0) !== $followupAfterAccepted || (int) ($pinnedRows[0]['id'] ?? 0) !== $followupAfterAccepted) {
+    fwrite(STDERR, "The pinned comment must remain first regardless of discussion sort.\\n");
+    exit(1);
+}
+$assertRejected(
+    static fn () => Issue::setPinnedReply($helpIssueId, $ordinaryUserId, $helperReplyId),
+    'not_allowed_to_pin',
+    'Pinning a comment as a non-owner/non-moderator'
+);
+Issue::setPinnedReply($helpIssueId, $adminId, null);
+if (!empty(Issue::find($helpIssueId)['pinned_reply_id'])) {
+    fwrite(STDERR, "The post owner must be able to unpin the current comment.\\n");
+    exit(1);
+}
+Issue::reopen($helpIssueId, $adminId, 'Disposable follow-up test');
+$statusStmt->execute([$helpIssueId]);
+$reopenedState = $statusStmt->fetch(PDO::FETCH_ASSOC);
+if (($reopenedState['status'] ?? '') !== 'in_progress' || (int) ($reopenedState['accepted_reply_id'] ?? 0) !== $helperReplyId) {
+    fwrite(STDERR, "Reopening must resume the issue while retaining its accepted-answer history.\\n");
+    exit(1);
+}
+$history = Issue::statusHistory($helpIssueId);
+if (count($history) < 2 || ($history[count($history) - 1]['new_status'] ?? '') !== 'in_progress') {
+    fwrite(STDERR, "Status transitions must be stored in the member-visible history.\\n");
     exit(1);
 }
 

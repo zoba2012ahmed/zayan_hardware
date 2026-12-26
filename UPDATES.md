@@ -1,3 +1,23 @@
+## 2026-12-26 — Post details full-workspace foundation
+
+- Created the dedicated stacked branch `feat/post-details-full-experience-20261226` from the open post-details PR #33 head; no existing branch or local workspace was overwritten.
+- Converted the compact details view into a responsive main-column/sidebar workspace. On narrower screens the sidebar moves below the discussion; the narrow-phone layout becomes one column.
+- Standardized visible post states to «نشط»، «قيد المتابعة»، «تم الحل»، and «مغلق»; added a copyable Post ID with clipboard fallback and visible confirmation.
+- Added owner-only mutable per-comment outcome badges (نجح / لم ينجح / خطأ أو غير متعلق), independent of the single accepted/best-answer reference. Server-side model locking and ownership validation protect the write.
+- Added the canonical fresh-install table `issue_status_history`; accepted-answer and manual closure transitions now record old/new status, actor, timestamp and reason. The owner can reopen a resolved post as «قيد المتابعة» without clearing the accepted-answer reference.
+- Added focused integration assertions for owner-only outcome changes, outcome editing, accepted-answer retention after reopen, status-history persistence, comment search, and best-answer-first sorting.
+- Added independent numbering for top-level comments, four agreed sort modes, search by comment/reply text or member name/username, and an invariant that pinned comments and the accepted answer remain at the top under every sort.
+- Added Like/unlike for comments and replies using the existing unique reply_votes relation; the current member's state and count are shown, while liker names are queried only for the author of that comment/reply.
+- Added a single pinned-reply reference. The post owner may pin any reply; moderators/admins may pin an administrative member's reply. Pinning replaces the previous pin, and the owner/admin can unpin.
+- Added post likes, bookmarks, and independent follow/unfollow state with CSRF/rate-limited routes. Authors are automatically followers; followers are included in participant notifications for new comments, replies, and status changes.
+- Added bounded 20-item AJAX discussion pages with a shared server-rendered reply partial, IntersectionObserver loading near the list end, manual fallback, stable offsets, deduplication, and continuous top-level comment numbering.
+- Added 10-second polling for new comments/replies and issue status, a non-intrusive new-content indicator that does not move the reader automatically, and live refresh of view/like/comment/reply counters. Polling pauses while the browser tab is hidden.
+- Added aggregate-only view counts and post engagement counters for likes, root comments, and replies. No view identities are stored. Added post action controls for like, comment, copy-link share, bookmark and follow.
+- Verification: 35/35 focused source-contract assertions passed. The PHP integration test additions, PHP lint, JavaScript syntax, disposable database matrix, browser/mobile runtime and local XAMPP behavior have not been run. The repository's Actions quota/billing policy was read; no workflow was triggered because live billing allowance and spending budget were not verified.
+- Database: only `database/fresh_install.sql` was changed; no database was accessed or modified. Existing databases must not receive the full fresh-install schema.
+- Status: implementation is partial and remains IN PROGRESS; remaining scope includes internal community share delivery (the repository has no general messaging/conversation routes), the 3-day deleted-comment appeal and restoration workflow, mention autocomplete, richer media-primary/gallery/lightbox behavior, and remaining sidebar polish.
+- Branch: `feat/post-details-full-experience-20261226`; draft stacked PR #34 https://github.com/zoba2012ahmed/zayan_hardware/pull/34 targeting PR #33's branch; not merged.
+
 ## 2026-12-23 — Compact post details, owner actions and persistent comments
 - Replaced the separate diagnostic timeline and add/edit/delete diagnostic forms with one compact post card and a numbered «الفحوصات» list; removed the redundant post-result summary UI and old confirmation/reopen endpoints.
 - Added a compact RTL top bar and post-title menu. Owners receive edit, manual close and delete actions; non-owners receive copy-link and report only. Mutations remain CSRF-protected and ownership is enforced in controller/model writes.

@@ -76,7 +76,9 @@ CREATE TABLE IF NOT EXISTS issues (
     description TEXT NOT NULL,
     measurements TEXT NULL,
     status ENUM('open','resolved','closed_unresolved') NOT NULL DEFAULT 'open',
+    views_count INT UNSIGNED NOT NULL DEFAULT 0,
     accepted_reply_id BIGINT UNSIGNED NULL,
+    pinned_reply_id BIGINT UNSIGNED NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     closed_at DATETIME NULL,
@@ -110,11 +112,32 @@ CREATE TABLE IF NOT EXISTS issue_likes (
     CONSTRAINT fk_issue_likes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS issue_bookmarks (
+    issue_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (issue_id, user_id),
+    KEY idx_issue_bookmarks_user_created (user_id, created_at),
+    CONSTRAINT fk_issue_bookmarks_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_bookmarks_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS issue_followers (
+    issue_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (issue_id, user_id),
+    KEY idx_issue_followers_user_created (user_id, created_at),
+    CONSTRAINT fk_issue_followers_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_followers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS issue_replies (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     issue_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
     body TEXT NOT NULL,
+    owner_outcome ENUM('success','failed','irrelevant') NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
     updated_at DATETIME NULL,
     deleted_at DATETIME NULL,
@@ -125,9 +148,28 @@ CREATE TABLE IF NOT EXISTS issue_replies (
     CONSTRAINT fk_issue_replies_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+CREATE TABLE IF NOT EXISTS issue_status_history (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    issue_id BIGINT UNSIGNED NOT NULL,
+    actor_user_id BIGINT UNSIGNED NOT NULL,
+    old_status VARCHAR(32) NOT NULL,
+    new_status VARCHAR(32) NOT NULL,
+    reason VARCHAR(1000) NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    KEY idx_issue_status_history_issue_created (issue_id, created_at, id),
+    KEY idx_issue_status_history_actor (actor_user_id),
+    CONSTRAINT fk_issue_status_history_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_status_history_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 ALTER TABLE issues
     ADD CONSTRAINT fk_issues_accepted_reply
     FOREIGN KEY (accepted_reply_id) REFERENCES issue_replies(id) ON DELETE SET NULL;
+
+ALTER TABLE issues
+    ADD CONSTRAINT fk_issues_pinned_reply
+    FOREIGN KEY (pinned_reply_id) REFERENCES issue_replies(id) ON DELETE SET NULL;
 
 CREATE TABLE IF NOT EXISTS reply_votes (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
