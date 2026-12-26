@@ -42,6 +42,7 @@ return static function (Router $router): void {
     $router->post('/admin/device-model-suggestions/{id}', [DeviceCatalogController::class, 'moderate']);
 
     $router->get('/issues/{id}', [IssueController::class, 'show']);
+    $router->get('/issues/{id}/discussion-page', [IssueController::class, 'discussionPage']);
     $router->get('/issues/{id}/edit', [IssueController::class, 'editForm']);
     $router->getPublic('/attachments/{id}', [IssueController::class, 'attachment']);
     $router->get('/issues/{id}/audio', [IssueController::class, 'audio']);
