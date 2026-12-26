@@ -304,3 +304,6 @@
 .discussion-new-indicator[hidden],.discussion-status-update[hidden]{display:none!important}
 .discussion-status-update{padding:.65rem .8rem;border-radius:.7rem;background:var(--color-primary-soft);color:var(--color-primary);font-size:.78rem;font-weight:800;text-align:center}
 .reply-card--new{outline:2px solid var(--color-primary-border);outline-offset:2px;scroll-margin-top:6rem}
+
+.issue-engagement__feedback{flex-basis:100%;min-height:1rem;color:var(--color-muted);font-size:.7rem}
+.issue-engagement__form button:disabled{opacity:.6;cursor:wait}
