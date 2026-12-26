@@ -241,11 +241,15 @@ final class IssueController extends Controller
         $offsetRaw = $this->request->query['offset'] ?? '0';
         $offset = filter_var($offsetRaw, FILTER_VALIDATE_INT);
         if ($offset === false || $offset < 0) return new Response('Invalid offset', 400);
+        $afterIdRaw = $this->request->query['after_id'] ?? '0';
+        $afterId = filter_var($afterIdRaw, FILTER_VALIDATE_INT);
+        if ($afterId === false || $afterId < 0) return new Response('Invalid cursor', 400);
+        if ($afterId > 0) $offset = 0;
         $commentStartRaw = $this->request->query['comment_start'] ?? '0';
         $commentStart = filter_var($commentStartRaw, FILTER_VALIDATE_INT);
         if ($commentStart === false || $commentStart < 0) $commentStart = 0;
 
-        $rows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, $offset);
+        $rows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, $offset, $afterId);
         $hasMoreReplies = count($rows) > 20;
         if ($hasMoreReplies) array_pop($rows);
         $isOwner = (int) $user['id'] === (int) $issue['user_id'];
@@ -287,10 +291,11 @@ final class IssueController extends Controller
         $hasMoreReplies = count($replyRows) > 20;
         if ($hasMoreReplies) array_pop($replyRows);
         $nextReplyOffset = count($replyRows);
+        $lastReplyId = $replyRows ? max(array_map(static fn (array $row): int => (int) $row['id'], $replyRows)) : 0;
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
             'replies' => $replyRows, 'attachments' => Issue::attachments($id),
-            'hasMoreReplies' => $hasMoreReplies, 'nextReplyOffset' => $nextReplyOffset,
+            'hasMoreReplies' => $hasMoreReplies, 'nextReplyOffset' => $nextReplyOffset, 'lastReplyId' => $lastReplyId,
             'search' => $search, 'engagement' => $engagement, 'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
