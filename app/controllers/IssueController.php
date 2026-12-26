@@ -294,7 +294,7 @@ final class IssueController extends Controller
         $hasMoreReplies = count($replyRows) > 20;
         if ($hasMoreReplies) array_pop($replyRows);
         $nextReplyOffset = count($replyRows);
-        $lastReplyId = $replyRows ? max(array_map(static fn (array $row): int => (int) $row['id'], $replyRows)) : 0;
+        $lastReplyId = Issue::latestReplyId($id);
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
             'replies' => $replyRows, 'attachments' => Issue::attachments($id),
