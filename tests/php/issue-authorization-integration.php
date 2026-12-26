@@ -195,6 +195,16 @@ if (Issue::replyIssueId($followupAfterAccepted) !== $helpIssueId) {
     fwrite(STDERR, "Comments must remain open after a solution is accepted.\\n");
     exit(1);
 }
+$searchResults = Issue::replies($helpIssueId, 'newest', 'Helper answer fixture');
+if (!in_array($helperReplyId, array_map(static fn (array $reply): int => (int) $reply['id'], $searchResults), true)) {
+    fwrite(STDERR, "Discussion search must return matching comments.\\n");
+    exit(1);
+}
+$bestFirst = Issue::replies($helpIssueId, 'best_answers');
+if (($bestFirst[0]['id'] ?? 0) !== $helperReplyId) {
+    fwrite(STDERR, "The accepted answer must remain pinned first in best-answer sorting.\\n");
+    exit(1);
+}
 Issue::reopen($helpIssueId, $adminId, 'Disposable follow-up test');
 $statusStmt->execute([$helpIssueId]);
 $reopenedState = $statusStmt->fetch(PDO::FETCH_ASSOC);
