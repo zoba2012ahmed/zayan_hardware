@@ -60,3 +60,13 @@ Static source maps and GitHub CI do not prove the owner's XAMPP database, local 
 - `issue_replies.owner_outcome` stores the owner's mutable badge separately from `issues.accepted_reply_id`, so multiple comments can be marked successful while one accepted answer remains unique.
 - `issue_status_history` is an append-only member-visible timeline. The model records transitions in the same transaction as accepted-answer resolution/manual closure. Reopening a resolved post sets in_progress but intentionally preserves accepted_reply_id.
 - These schema changes are part of `database/fresh_install.sql` only. No incremental migration runner exists; never replay the complete schema against an existing database.
+
+
+## Post details engagement and live discussion (2026-12-26)
+
+- `issues.views_count` is incremented when the authenticated details page is opened. No per-view identity table exists; the UI exposes only the aggregate.
+- `issue_likes` is shared with the existing work-showcase like flow. The post details controller routes regular posts to `Issue::togglePostLike` and preserves the existing work-showcase method for showcase entries.
+- `issue_bookmarks` and `issue_followers` use a composite (issue_id, user_id) primary key. New posts insert their owner as a follower; legacy posts are backfilled for the owner on first details view. Followers are unioned into `Issue::participantIds`, so existing notification fan-out includes them for top-level comments and status changes; nested replies explicitly notify followers with a per-reply/per-recipient event identity.
+- Discussion pages use bounded LIMIT/OFFSET queries and the reusable `app/views/issues/reply-card.php` partial. `GET /issues/{id}/discussion-page` is authenticated, per-user rate limited, and supports both offsets and an after-ID cursor.
+- The browser loads additional pages through IntersectionObserver with a manual fallback. A 10-second polling loop checks for new comments/replies, current status and aggregate engagement counters, pauses while the tab is hidden, and holds new entries behind a click-to-view indicator.
+- The app has no general conversation/group messaging routes. The current Share action copies the canonical post URL; internal member/group/conversation delivery remains an explicit follow-up rather than a fabricated messaging implementation.
