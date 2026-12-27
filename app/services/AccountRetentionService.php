@@ -20,12 +20,12 @@ final class AccountRetentionService
 {
     private const LOCK_NAME = 'zayan_hardware_account_retention';
 
-    public static function run(bool $execute = false, int $limit = 100): array
+    public static function run(bool $execute = false, int $limit = 100, ?array $requestIds = null): array
     {
         $limit = max(1, min(500, $limit));
         $pdo = Database::connection();
         self::assertRequiredSchema($pdo);
-        $due = self::dueRequests($pdo, $limit);
+        $due = self::dueRequests($pdo, $limit, $requestIds);
 
         if (!$execute) {
             return [
@@ -203,19 +203,38 @@ final class AccountRetentionService
         return $stmt->fetchColumn() !== false;
     }
 
-    private static function dueRequests(PDO $pdo, int $limit): array
+    private static function dueRequests(PDO $pdo, int $limit, ?array $requestIds = null): array
     {
-        $stmt = $pdo->query(
-            "SELECT r.id
-             FROM account_deletion_requests r
-             INNER JOIN users u ON u.id = r.user_id
-             WHERE r.status = 'pending'
-               AND r.scheduled_purge_at IS NOT NULL
-               AND r.scheduled_purge_at <= UTC_TIMESTAMP()
-               AND u.account_status = 'deletion_pending'
-             ORDER BY r.scheduled_purge_at ASC, r.id ASC
-             LIMIT " . $limit
-        );
+        $sql = "SELECT r.id
+                FROM account_deletion_requests r
+                INNER JOIN users u ON u.id = r.user_id
+                WHERE r.status = 'pending'
+                  AND r.scheduled_purge_at IS NOT NULL
+                  AND r.scheduled_purge_at <= UTC_TIMESTAMP()
+                  AND u.account_status = 'deletion_pending'";
+        $params = [];
+
+        // A caller may narrow a run to known request IDs (used by the isolated
+        // integration test). The default null retains the worker's normal
+        // all-due-requests behavior; an empty allow-list intentionally matches none.
+        if ($requestIds !== null) {
+            $ids = [];
+            foreach ($requestIds as $requestId) {
+                if (!is_int($requestId) || $requestId < 1) {
+                    throw new \InvalidArgumentException('Account-retention request IDs must be positive integers.');
+                }
+                $ids[$requestId] = $requestId;
+            }
+            $ids = array_values($ids);
+            if (!$ids) return [];
+
+            $sql .= ' AND r.id IN (' . implode(',', array_fill(0, count($ids), '?')) . ')';
+            $params = $ids;
+        }
+
+        $sql .= ' ORDER BY r.scheduled_purge_at ASC, r.id ASC LIMIT ' . $limit;
+        $stmt = $pdo->prepare($sql);
+        $stmt->execute($params);
         return $stmt->fetchAll(PDO::FETCH_ASSOC);
     }
 

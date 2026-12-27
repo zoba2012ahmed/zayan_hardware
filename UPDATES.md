@@ -1,3 +1,22 @@
+### 2026-12-27 — Harden account-retention integration isolation
+
+- **Type:** Security / Test isolation
+- **Changes:** Added a strict CLI and `DB_NAME=zayan_fresh_install_test` guard; verified configured loopback host/port and actual connected database identity; replaced schema-changing fallback setup with read-only schema preflight.
+- **Worker isolation:** `AccountRetentionService::run()` now accepts an optional request-ID allow-list. Existing default behavior is unchanged; the integration test supplies only its own request IDs and checks that a separate due request remains untouched.
+- **Fixture safety:** Unique usernames/emails/phones/draft UUIDs/media UUIDs and trigger name; admin role restoration and rollback-sentinel cancellation are protected.
+- **Verification:** Static source-contract review passed. PHP lint and owner-side integration execution remain pending. No DB test was run; no local database/filesystem was accessed. Actions not triggered.
+- **Tracking:** `ACCOUNT-RETENTION-TEST-SAFETY-001`; draft PR #36: https://github.com/zoba2012ahmed/zayan_hardware/pull/36.
+- **Operational boundary:** No account-retention CLI worker or cron is approved. Never run against `zayanhardware_db` or shared/production data.
+
+### 2026-12-27 — Account-retention integration safety review
+
+- **Type:** Security / Test isolation review
+- **Finding:** Static review found that `tests/php/account-retention-integration.php` has no explicit disposable DB-name guard, adds columns/tables/constraints through DDL, and calls `AccountRetentionService::run(true, 100)` without limiting execution to its own fixture request IDs.
+- **Impact:** The service selects every due pending deletion request in the connected database. Running the current test could anonymize unrelated due accounts. The test also leaves database fixtures behind and uses fixed draft/media UUIDs that collide on rerun.
+- **Decision:** Test remains unrun and blocked. No DB/schema/filesystem changes were made. No account-retention worker, CLI entry point, or cron is approved.
+- **Tracking:** `ACCOUNT-RETENTION-TEST-SAFETY-001` and `ACCOUNT-RETENTION-TEST-UNSAFE-001` in `PLAN.md`; branch `fix/account-retention-test-safety-20261227`.
+- **Next:** Add a strict disposable DB guard, scope worker execution to test-owned request IDs, remove schema-mutating fallbacks, and make fixtures repeatable/cleanable before considering runtime verification.
+
 ## 2026-12-27 — Validate canonical issue content types before insert
 - Updated the authorization and reply-tombstone integration fixtures from the obsolete `technical_post` value to the schema-supported `knowledge_share` value.
 - Added an allow-list guard to `Issue::create()` for `help_request`, `knowledge_share`, and `work_showcase`; unsupported values now raise `DomainException('invalid_content_type')` before SQL execution.

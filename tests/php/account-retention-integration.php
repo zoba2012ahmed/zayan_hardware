@@ -6,6 +6,11 @@ use App\Models\Database;
 use App\Services\AccountRetentionService;
 use App\Services\ContentEditorService;
 
+if (PHP_SAPI !== 'cli' || (string) getenv('DB_NAME') !== 'zayan_fresh_install_test') {
+    fwrite(STDERR, "Account retention integration is restricted to zayan_fresh_install_test.\n");
+    exit(2);
+}
+
 $root = dirname(__DIR__, 2);
 spl_autoload_register(static function (string $class) use ($root): void {
     $map = [
@@ -29,18 +34,6 @@ function retentionExpect(bool $condition, string $message): void
     if (!$condition) throw new RuntimeException($message);
 }
 
-function ensureTestColumn(PDO $pdo, string $table, string $column, string $definition): void
-{
-    $stmt = $pdo->prepare(
-        'SELECT 1 FROM information_schema.COLUMNS
-         WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? AND COLUMN_NAME = ?'
-    );
-    $stmt->execute([$table, $column]);
-    if ($stmt->fetchColumn() === false) {
-        $pdo->exec("ALTER TABLE `$table` ADD COLUMN `$column` $definition");
-    }
-}
-
 function retentionCount(PDO $pdo, string $table): int
 {
     $allowed = [
@@ -53,6 +46,13 @@ function retentionCount(PDO $pdo, string $table): int
     ];
     if (!in_array($table, $allowed, true)) throw new InvalidArgumentException('Invalid test table.');
     return (int) $pdo->query("SELECT COUNT(*) FROM `$table`")->fetchColumn();
+}
+
+function retentionUuid(): string
+{
+    $hex = bin2hex(random_bytes(16));
+    return substr($hex, 0, 8) . '-' . substr($hex, 8, 4) . '-'
+        . substr($hex, 12, 4) . '-' . substr($hex, 16, 4) . '-' . substr($hex, 20, 12);
 }
 
 function createPublicHelpPost(PDO $pdo, int $requesterId, int $helperId, string $label): array
@@ -86,188 +86,56 @@ function createPublicHelpPost(PDO $pdo, int $requesterId, int $helperId, string 
 }
 
 App::boot($root);
+$dbConfig = (array) App::config('database', []);
+if (($dbConfig['name'] ?? null) !== 'zayan_fresh_install_test'
+    || !in_array((string) ($dbConfig['host'] ?? ''), ['127.0.0.1', 'localhost', '::1'], true)
+    || (int) ($dbConfig['port'] ?? 0) !== 3306) {
+    fwrite(STDERR, "Account retention integration requires the local zayan_fresh_install_test database on loopback:3306.\n");
+    exit(2);
+}
 $pdo = Database::connection();
-
-foreach ([
-    'username' => "VARCHAR(48) NOT NULL DEFAULT ''",
-    'display_name' => "VARCHAR(80) NOT NULL DEFAULT ''",
-    'email' => 'VARCHAR(190) NULL',
-    'phone' => 'VARCHAR(32) NULL',
-    'password_hash' => "VARCHAR(255) NOT NULL DEFAULT ''",
-    'role' => "VARCHAR(24) NOT NULL DEFAULT 'member'",
-    'account_status' => "VARCHAR(24) NOT NULL DEFAULT 'active'",
-    'last_login_at' => 'DATETIME NULL',
-    'updated_at' => 'DATETIME NULL',
-] as $column => $definition) {
-    ensureTestColumn($pdo, 'users', $column, $definition);
+if ((string) $pdo->query('SELECT DATABASE()')->fetchColumn() !== 'zayan_fresh_install_test') {
+    fwrite(STDERR, "Connected database identity did not match zayan_fresh_install_test.\n");
+    exit(2);
 }
 
-$fixtures = [
-    "CREATE TABLE IF NOT EXISTS account_deletion_requests (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        user_id BIGINT UNSIGNED NOT NULL,
-        status ENUM('pending','cancelled','completed') NOT NULL DEFAULT 'pending',
-        scheduled_purge_at DATETIME NULL,
-        completed_at DATETIME NULL,
-        note VARCHAR(255) NULL,
-        PRIMARY KEY (id),
-        KEY idx_test_deletion_due (status, scheduled_purge_at),
-        CONSTRAINT fk_test_retention_request_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS security_audit_logs (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        actor_user_id BIGINT UNSIGNED NULL,
-        target_user_id BIGINT UNSIGNED NULL,
-        action VARCHAR(80) NOT NULL,
-        details_json LONGTEXT NULL,
-        ip_hash CHAR(64) NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_audit_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE SET NULL,
-        CONSTRAINT fk_test_audit_target FOREIGN KEY (target_user_id) REFERENCES users(id) ON DELETE SET NULL
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS admin_password_resets (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        user_id BIGINT UNSIGNED NOT NULL,
-        admin_id BIGINT UNSIGNED NOT NULL,
-        note VARCHAR(255) NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_reset_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_reset_admin FOREIGN KEY (admin_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS push_subscriptions (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        user_id BIGINT UNSIGNED NOT NULL,
-        endpoint VARCHAR(2048) NOT NULL,
-        endpoint_hash CHAR(64) NOT NULL,
-        public_key VARCHAR(128) NOT NULL,
-        auth_token VARCHAR(128) NOT NULL,
-        user_agent VARCHAR(255) NULL,
-        last_used_at DATETIME NULL,
-        PRIMARY KEY (id),
-        KEY idx_test_push_user (user_id),
-        CONSTRAINT fk_test_push_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS technician_profiles (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        user_id BIGINT UNSIGNED NOT NULL,
-        device_focus ENUM('iphone','android') NULL,
-        tech_level ENUM('fast','board') NOT NULL DEFAULT 'fast',
-        board_experience ENUM('lt1','1-3','3-5','5-10','gt10') NULL,
-        level_verified TINYINT(1) NOT NULL DEFAULT 0,
-        workshop_name VARCHAR(120) NULL,
-        biography TEXT NULL,
-        PRIMARY KEY (id),
-        UNIQUE KEY uq_test_profile_user (user_id),
-        CONSTRAINT fk_test_profile_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS issue_replies (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        issue_id BIGINT UNSIGNED NOT NULL,
-        user_id BIGINT UNSIGNED NOT NULL,
-        body TEXT NOT NULL,
-        deleted_at DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_reply_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_reply_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS issue_diagnostic_updates (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        issue_id BIGINT UNSIGNED NOT NULL,
-        user_id BIGINT UNSIGNED NOT NULL,
-        body TEXT NOT NULL,
-        deleted_at DATETIME NULL,
-        created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
-        updated_at DATETIME NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_diagnostic_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_diagnostic_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS issue_results (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        issue_id BIGINT UNSIGNED NOT NULL,
-        submitted_by BIGINT UNSIGNED NOT NULL,
-        was_repaired TINYINT(1) NOT NULL DEFAULT 0,
-        final_cause TEXT NOT NULL,
-        repair_action TEXT NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_result_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_result_user FOREIGN KEY (submitted_by) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS issue_edit_history (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        issue_id BIGINT UNSIGNED NOT NULL,
-        editor_id BIGINT UNSIGNED NOT NULL,
-        previous_title VARCHAR(180) NOT NULL,
-        previous_description TEXT NOT NULL,
-        previous_measurements TEXT NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_issue_history_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_issue_history_user FOREIGN KEY (editor_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS issue_reply_edit_history (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        issue_reply_id BIGINT UNSIGNED NOT NULL,
-        editor_id BIGINT UNSIGNED NOT NULL,
-        previous_body TEXT NOT NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_reply_history_reply FOREIGN KEY (issue_reply_id) REFERENCES issue_replies(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_reply_history_user FOREIGN KEY (editor_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS issue_diagnostic_update_edit_history (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        diagnostic_update_id BIGINT UNSIGNED NOT NULL,
-        editor_id BIGINT UNSIGNED NOT NULL,
-        previous_body TEXT NOT NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_diag_history_update FOREIGN KEY (diagnostic_update_id) REFERENCES issue_diagnostic_updates(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_diag_history_user FOREIGN KEY (editor_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS reply_votes (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        reply_id BIGINT UNSIGNED NOT NULL,
-        user_id BIGINT UNSIGNED NOT NULL,
-        vote_type VARCHAR(20) NOT NULL DEFAULT 'helpful',
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_vote_reply FOREIGN KEY (reply_id) REFERENCES issue_replies(id) ON DELETE RESTRICT,
-        CONSTRAINT fk_test_vote_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
-    "CREATE TABLE IF NOT EXISTS reputation_events (
-        id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
-        user_id BIGINT UNSIGNED NOT NULL,
-        event_key VARCHAR(190) NOT NULL,
-        points INT NOT NULL,
-        reason VARCHAR(255) NOT NULL,
-        PRIMARY KEY (id),
-        CONSTRAINT fk_test_reputation_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
-    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci",
+$requiredTables = [
+    'users', 'technician_profiles', 'account_deletion_requests', 'security_audit_logs',
+    'admin_password_resets', 'terms_acceptances', 'push_subscriptions', 'issues',
+    'issue_attachments', 'issue_replies', 'issue_diagnostic_updates', 'issue_results',
+    'issue_edit_history', 'issue_reply_edit_history', 'issue_diagnostic_update_edit_history',
+    'reply_votes', 'reputation_events', 'skill_domains', 'user_device_specializations',
+    'user_skill_domains', 'user_skill_ratings', 'skill_tests', 'skill_test_attempts',
+    'post_drafts', 'post_draft_media', 'help_requests', 'help_request_messages',
+    'help_request_attachments', 'help_request_publications', 'help_public_posts',
 ];
-foreach ($fixtures as $sql) $pdo->exec($sql);
-
-// Match the live users contact invariant, including the corrected post-015
-// exception that permits contactless accounts only after anonymization.
-$contactCheckQuery = $pdo->prepare(
-    "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS
-     WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_users_contact'
-     LIMIT 1"
+$tableCheck = $pdo->prepare(
+    'SELECT 1 FROM information_schema.TABLES
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = ? LIMIT 1'
 );
-$contactCheckQuery->execute();
-$contactCheckClause = $contactCheckQuery->fetchColumn();
-if ($contactCheckClause === false) {
-    $pdo->exec(
-        "ALTER TABLE users ADD CONSTRAINT chk_users_contact
-         CHECK (email IS NOT NULL OR phone IS NOT NULL OR account_status = 'deleted')"
-    );
-} else {
-    $normalizedClause = strtolower(preg_replace('/[\\x60\\s]+/', '', (string) $contactCheckClause) ?? '');
-    retentionExpect(
-        str_contains($normalizedClause, 'account_status') && str_contains($normalizedClause, 'deleted'),
-        'The users contact check must include the migration 015 deleted-account exception.'
-    );
+foreach ($requiredTables as $table) {
+    $tableCheck->execute([$table]);
+    retentionExpect($tableCheck->fetchColumn() !== false, "Required fresh-install table is missing: {$table}");
 }
 
+$contactCheck = $pdo->prepare(
+    "SELECT CHECK_CLAUSE FROM information_schema.CHECK_CONSTRAINTS
+     WHERE CONSTRAINT_SCHEMA = DATABASE() AND CONSTRAINT_NAME = 'chk_users_contact' LIMIT 1"
+);
+$contactCheck->execute();
+$contactClause = $contactCheck->fetchColumn();
+$normalizedContactClause = strtolower(preg_replace('/[\\x60\\s]+/', '', (string) $contactClause) ?? '');
+retentionExpect(
+    $contactClause !== false
+    && str_contains($normalizedContactClause, 'account_status')
+    && str_contains($normalizedContactClause, 'deleted'),
+    'The canonical deleted-account contact CHECK must exist; apply the reviewed fresh-install schema first.'
+);
+
+// Validate required retention schema without allowing the worker to process any row.
+AccountRetentionService::run(false, 1, []);
+
+$fixtureToken = bin2hex(random_bytes(6));
 $pdo->beginTransaction();
 try {
     $userInsert = $pdo->prepare(
@@ -276,9 +144,9 @@ try {
              avatar_key, avatar_path, accept_help_requests, last_login_at)
          VALUES (?, ?, ?, ?, ?, 'member', 'active', 'technician-orange', NULL, 1, UTC_TIMESTAMP())"
     );
-    $userInsert->execute(['retention_owner_' . bin2hex(random_bytes(3)), 'Original Owner', 'owner@example.test', '+201000000001', password_hash('temporary-password', PASSWORD_DEFAULT)]);
+    $userInsert->execute(['ar_o_' . $fixtureToken, 'Original Owner', 'owner+' . $fixtureToken . '@example.test', '+201' . random_int(100000000, 999999999), password_hash('temporary-password', PASSWORD_DEFAULT)]);
     $ownerId = (int) $pdo->lastInsertId();
-    $userInsert->execute(['retention_helper_' . bin2hex(random_bytes(3)), 'Original Helper', 'helper@example.test', '+201000000002', password_hash('helper-password', PASSWORD_DEFAULT)]);
+    $userInsert->execute(['ar_h_' . $fixtureToken, 'Original Helper', 'helper+' . $fixtureToken . '@example.test', '+201' . random_int(100000000, 999999999), password_hash('helper-password', PASSWORD_DEFAULT)]);
     $helperId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
@@ -286,7 +154,7 @@ try {
             (username, display_name, email, phone, password_hash, role, account_status,
              avatar_key, avatar_path, accept_help_requests, last_login_at)
          VALUES (?, ?, ?, ?, ?, 'member', 'active', 'technician-violet', NULL, 1, UTC_TIMESTAMP())"
-    )->execute(['retention_rollback_' . bin2hex(random_bytes(3)), 'Rollback Owner', 'rollback@example.test', '+201000000003', password_hash('rollback-password', PASSWORD_DEFAULT)]);
+    )->execute(['ar_r_' . $fixtureToken, 'Rollback Owner', 'rollback+' . $fixtureToken . '@example.test', '+201' . random_int(100000000, 999999999), password_hash('rollback-password', PASSWORD_DEFAULT)]);
     $rollbackUserId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
@@ -312,7 +180,7 @@ try {
         'INSERT INTO skill_tests
             (skill_domain_id, title, version, questions_json, pass_score, max_attempts, cooldown_minutes, is_active, created_by)
          VALUES (?, ?, ?, ?, 70, 3, 1440, 1, ?)'
-    )->execute([$powerDomainId, 'Retention CI power test', 'retention-v1', '{"questions":[]}', $ownerId]);
+    )->execute([$powerDomainId, 'Retention CI ' . $fixtureToken, 'retention-' . $fixtureToken, '{"questions":[]}', $ownerId]);
     $skillTestId = (int) $pdo->lastInsertId();
     $pdo->prepare(
         'INSERT INTO skill_test_attempts
@@ -381,8 +249,8 @@ try {
         "INSERT INTO reputation_events (user_id, event_key, points, reason) VALUES (?, ?, 5, 'Test technical contribution')"
     )->execute([$helperId, 'retention-test:' . bin2hex(random_bytes(3))]);
 
-    $draftId = '33333333-3333-4333-8333-333333333333';
-    $mediaUuid = '44444444-4444-4444-8444-444444444444';
+    $draftId = retentionUuid();
+    $mediaUuid = retentionUuid();
     $pdo->prepare(
         'INSERT INTO post_drafts (id, user_id, revision, payload_json, last_synced_at)
          VALUES (?, ?, 1, JSON_OBJECT("title", "Retained draft"), UTC_TIMESTAMP())'
@@ -428,7 +296,7 @@ try {
     $pdo->prepare(
         'INSERT INTO push_subscriptions (user_id, endpoint, endpoint_hash, public_key, auth_token, user_agent, last_used_at)
          VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
-    )->execute([$ownerId, 'https://push.example.test/owner', str_repeat('e', 64), 'real-public-key', 'real-auth-token', 'Retention CI']);
+    )->execute([$ownerId, 'https://push.example.test/' . $fixtureToken, str_repeat('e', 64), 'real-public-key', 'real-auth-token', 'Retention CI']);
     $pushId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
@@ -477,7 +345,7 @@ retentionExpect(
 
 // Both registration-stage and profile-editing methods must use the final
 // post-migration schema and preserve assessment-backed skill ratings.
-$registrationUsername = 'retention_owner_' . $ownerId . '_updated';
+$registrationUsername = 'ar_upd_' . $ownerId;
 App\Models\User::saveRegistrationStage2(
     $ownerId,
     $registrationUsername,
@@ -511,15 +379,27 @@ retentionExpect(
 );
 retentionExpect(is_file($technicalFile), 'Editing cleanup must not delete the technical attachment file.');
 
-$preview = AccountRetentionService::run(false, 100);
+$preview = AccountRetentionService::run(false, 100, [$deletionRequestId]);
 retentionExpect($preview['mode'] === 'dry-run' && $preview['due'] === 1 && $preview['processed'] === 0, 'Dry-run must report one due request without changing data.');
 $stillPending = $pdo->prepare('SELECT account_status, email FROM users WHERE id = ?');
 $stillPending->execute([$ownerId]);
 $pendingBeforeExecute = $stillPending->fetch(PDO::FETCH_ASSOC);
-retentionExpect($pendingBeforeExecute['account_status'] === 'deletion_pending' && $pendingBeforeExecute['email'] === 'owner@example.test', 'Dry-run must not anonymize the account.');
+retentionExpect($pendingBeforeExecute['account_status'] === 'deletion_pending' && $pendingBeforeExecute['email'] === 'owner+' . $fixtureToken . '@example.test', 'Dry-run must not anonymize the account.');
 
-$execution = AccountRetentionService::run(true, 100);
+$execution = AccountRetentionService::run(true, 100, [$deletionRequestId]);
 retentionExpect($execution['mode'] === 'execute' && $execution['processed'] === 1 && $execution['errors'] === [], 'One due account must be anonymized without worker errors.');
+
+$untouchedRollback = $pdo->prepare(
+    'SELECT u.account_status, r.status FROM users u
+     INNER JOIN account_deletion_requests r ON r.user_id = u.id WHERE u.id = ?'
+);
+$untouchedRollback->execute([$rollbackUserId]);
+$untouchedRollbackState = $untouchedRollback->fetch(PDO::FETCH_ASSOC);
+retentionExpect(
+    $untouchedRollbackState['account_status'] === 'deletion_pending'
+    && $untouchedRollbackState['status'] === 'pending',
+    'A due request outside the explicit request-ID allow-list must remain untouched.'
+);
 
 $userStmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
 $userStmt->execute([$ownerId]);
@@ -612,48 +492,66 @@ $afterCounts = [];
 foreach ($technicalTables as $table) $afterCounts[$table] = retentionCount($pdo, $table);
 retentionExpect($beforeCounts === $afterCounts, 'No technical post, reply, diagnosis, repair result, attachment, publication, help message, or draft row may be deleted.');
 
-$repeat = AccountRetentionService::run(true, 100);
+$repeat = AccountRetentionService::run(true, 100, [$deletionRequestId]);
 retentionExpect($repeat['due'] === 0 && $repeat['processed'] === 0, 'Repeated worker execution must not process the same completed request twice.');
 
 // A manually queued deletion request must never demote the last active admin.
-$pdo->prepare(
-    "INSERT INTO users
-        (username, display_name, email, phone, password_hash, role, account_status,
-         avatar_key, avatar_path, accept_help_requests, last_login_at)
-     VALUES (?, 'Last Admin', ?, ?, ?, 'admin', 'active', 'technician-blue', NULL, 1, UTC_TIMESTAMP())"
-)->execute([
-    'retention_last_admin_' . bin2hex(random_bytes(3)),
-    'last-admin@example.test',
-    '+201000000004',
-    password_hash('admin-password', PASSWORD_DEFAULT),
-]);
-$lastAdminId = (int) $pdo->lastInsertId();
-$pdo->prepare(
-    "INSERT INTO account_deletion_requests (user_id, status, scheduled_purge_at)
-     VALUES (?, 'pending', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE))"
-)->execute([$lastAdminId]);
-$lastAdminRequestId = (int) $pdo->lastInsertId();
-$pdo->prepare("UPDATE users SET account_status = 'deletion_pending' WHERE id = ?")->execute([$lastAdminId]);
+// Temporarily demote existing active admins and restore their original roles in finally.
+$existingActiveAdminIds = array_map('intval', $pdo->query(
+    "SELECT id FROM users WHERE role = 'admin' AND account_status = 'active'"
+)->fetchAll(PDO::FETCH_COLUMN));
+$pdo->exec("UPDATE users SET role = 'member' WHERE role = 'admin' AND account_status = 'active'");
+$lastAdminId = null;
+$lastAdminRequestId = null;
+try {
+    $pdo->prepare(
+        "INSERT INTO users
+            (username, display_name, email, phone, password_hash, role, account_status,
+             avatar_key, avatar_path, accept_help_requests, last_login_at)
+         VALUES (?, 'Last Admin', ?, ?, ?, 'admin', 'active', 'technician-blue', NULL, 1, UTC_TIMESTAMP())"
+    )->execute([
+        'ar_a_' . $fixtureToken,
+        'last-admin+' . $fixtureToken . '@example.test',
+        '+201' . random_int(100000000, 999999999),
+        password_hash('admin-password', PASSWORD_DEFAULT),
+    ]);
+    $lastAdminId = (int) $pdo->lastInsertId();
+    $pdo->prepare(
+        "INSERT INTO account_deletion_requests (user_id, status, scheduled_purge_at)
+         VALUES (?, 'pending', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE))"
+    )->execute([$lastAdminId]);
+    $lastAdminRequestId = (int) $pdo->lastInsertId();
+    $pdo->prepare("UPDATE users SET account_status = 'deletion_pending' WHERE id = ?")->execute([$lastAdminId]);
 
-$adminGuardRun = AccountRetentionService::run(true, 100);
-retentionExpect(
-    $adminGuardRun['processed'] === 0 && count($adminGuardRun['errors'] ?? []) === 1,
-    'The worker must refuse to anonymize the final administrator.'
-);
-$adminGuardUser = $pdo->prepare('SELECT role, account_status, email FROM users WHERE id = ?');
-$adminGuardUser->execute([$lastAdminId]);
-$adminGuardState = $adminGuardUser->fetch(PDO::FETCH_ASSOC);
-retentionExpect(
-    $adminGuardState['role'] === 'admin'
-    && $adminGuardState['account_status'] === 'deletion_pending'
-    && $adminGuardState['email'] === 'last-admin@example.test',
-    'The last administrator must remain unchanged when retention is blocked.'
-);
-$adminGuardRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
-$adminGuardRequest->execute([$lastAdminRequestId]);
-retentionExpect($adminGuardRequest->fetchColumn() === 'pending', 'Blocked last-admin request must remain pending.');
-$pdo->prepare("UPDATE users SET account_status = 'active' WHERE id = ?")->execute([$lastAdminId]);
-$pdo->prepare("UPDATE account_deletion_requests SET status = 'cancelled' WHERE id = ?")->execute([$lastAdminRequestId]);
+    $adminGuardRun = AccountRetentionService::run(true, 100, [$lastAdminRequestId]);
+    retentionExpect(
+        $adminGuardRun['processed'] === 0 && count($adminGuardRun['errors'] ?? []) === 1,
+        'The worker must refuse to anonymize the final administrator.'
+    );
+    $adminGuardUser = $pdo->prepare('SELECT role, account_status, email FROM users WHERE id = ?');
+    $adminGuardUser->execute([$lastAdminId]);
+    $adminGuardState = $adminGuardUser->fetch(PDO::FETCH_ASSOC);
+    retentionExpect(
+        $adminGuardState['role'] === 'admin'
+        && $adminGuardState['account_status'] === 'deletion_pending'
+        && $adminGuardState['email'] === 'last-admin+' . $fixtureToken . '@example.test',
+        'The last administrator must remain unchanged when retention is blocked.'
+    );
+    $adminGuardRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
+    $adminGuardRequest->execute([$lastAdminRequestId]);
+    retentionExpect($adminGuardRequest->fetchColumn() === 'pending', 'Blocked last-admin request must remain pending.');
+} finally {
+    if ($lastAdminId !== null) {
+        $pdo->prepare("UPDATE users SET account_status = 'active', role = 'member' WHERE id = ?")->execute([$lastAdminId]);
+    }
+    if ($lastAdminRequestId !== null) {
+        $pdo->prepare("UPDATE account_deletion_requests SET status = 'cancelled' WHERE id = ?")->execute([$lastAdminRequestId]);
+    }
+    $restoreAdmin = $pdo->prepare("UPDATE users SET role = 'admin' WHERE id = ?");
+    foreach ($existingActiveAdminIds as $existingAdminId) {
+        $restoreAdmin->execute([$existingAdminId]);
+    }
+}
 
 // A failure at the final audit insert must roll back every identity and profile change.
 $rollbackPublic = createPublicHelpPost($pdo, $rollbackUserId, $helperId, 'Rollback public article');
@@ -669,8 +567,9 @@ $pdo->prepare(
 $rollbackRequestId = (int) $pdo->lastInsertId();
 $pdo->prepare("UPDATE users SET account_status = 'deletion_pending' WHERE id = ?")->execute([$rollbackUserId]);
 
+$rollbackTrigger = 'trg_test_retention_rollback_' . bin2hex(random_bytes(4));
 $pdo->exec(
-    "CREATE TRIGGER trg_test_retention_rollback
+    "CREATE TRIGGER `{$rollbackTrigger}`
      BEFORE INSERT ON security_audit_logs
      FOR EACH ROW
      BEGIN
@@ -680,22 +579,24 @@ $pdo->exec(
      END"
 );
 try {
-    $failedRun = AccountRetentionService::run(true, 100);
+    $failedRun = AccountRetentionService::run(true, 100, [$rollbackRequestId]);
     retentionExpect(count($failedRun['errors'] ?? []) === 1 && $failedRun['processed'] === 0, 'Injected audit failure must be reported.');
 } finally {
-    $pdo->exec('DROP TRIGGER IF EXISTS trg_test_retention_rollback');
+    $pdo->exec('DROP TRIGGER IF EXISTS `' . $rollbackTrigger . '`');
 }
 
 $rollbackStmt = $pdo->prepare('SELECT account_status, email FROM users WHERE id = ?');
 $rollbackStmt->execute([$rollbackUserId]);
 $rollbackState = $rollbackStmt->fetch(PDO::FETCH_ASSOC);
-retentionExpect($rollbackState['account_status'] === 'deletion_pending' && $rollbackState['email'] === 'rollback@example.test', 'Failed execution must roll identity changes back.');
+retentionExpect($rollbackState['account_status'] === 'deletion_pending' && $rollbackState['email'] === 'rollback+' . $fixtureToken . '@example.test', 'Failed execution must roll identity changes back.');
 $rollbackRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
 $rollbackRequest->execute([$rollbackRequestId]);
 retentionExpect($rollbackRequest->fetchColumn() === 'pending', 'Failed execution must leave the deletion request pending.');
 $rollbackPublicStmt = $pdo->prepare('SELECT requester_display_name FROM help_public_posts WHERE id = ?');
 $rollbackPublicStmt->execute([$rollbackPublic['post_id']]);
 retentionExpect($rollbackPublicStmt->fetchColumn() === 'Original requester', 'Failed execution must roll public author anonymization back.');
+$pdo->prepare("UPDATE users SET account_status = 'active' WHERE id = ?")->execute([$rollbackUserId]);
+$pdo->prepare("UPDATE account_deletion_requests SET status = 'cancelled' WHERE id = ?")->execute([$rollbackRequestId]);
 
 @unlink($technicalFile);
 @rmdir($issueDirectory);
