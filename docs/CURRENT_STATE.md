@@ -1,3 +1,9 @@
+## 2026-12-27 — Canonical content-type validation
+- Added model-boundary validation in `Issue::create()` for the three supported content types and a deterministic `invalid_content_type` domain error for unsupported values.
+- Corrected authorization and reply-tombstone test fixtures to use `knowledge_share`; the authorization test now includes a negative assertion for the obsolete `technical_post` value.
+- Dedicated branch: `fix/issue-content-type-validation-20261227`. No schema or local database was changed.
+- PHP lint and disposable database integration are pending owner-side execution; no Actions workflow was triggered.
+
 ## 2026-12-27 — Correct post-details PHP parse error
 - The owner's local PHP syntax sweep found an orphaned duplicate reply-card fragment in `app/views/issues/show.php`, producing an unmatched `endif` parse error at line 196.
 - Removed the duplicated 13-line fragment. The discussion feed still includes `reply-card.php` once, and the top-level comment composer remains once after the feed.
