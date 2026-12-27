@@ -1,6 +1,7 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-23.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-27.
+> Active post-details extension branch: `feat/post-details-full-experience-20261226` (stacked on PR #33; responsive details/sidebar, Post ID copy, owner-only outcome badges, status history/reopen, numbered comments, sorting/search, comment likes/private liker lists, owner/admin pinning, post likes/bookmarks/follow, aggregate engagement stats, AJAX infinite-scroll pagination, live comment/status polling, and new-comment indicator added; full scope remains in progress).
 > Post details/discussion refinement: `feat/post-discussion-closure-20261223` (compact RTL details, owner menu/edit/delete/closure, accepted/manual solution, visitor report/copy, always-open comments, safe @mentions and one attachment; verification pending).
 > Post composer refinement: `feat/post-composer-reference-layout-20261221` (unified name/fault/steps/gallery field, 100-character concise inputs, multi-image selection with primary-image actions, centered heading, compact mobile type choices, softened publish CTA and green focus treatment; local browser review pending).
 > Composer and workshop media UX refinement: `fix/composer-workshop-media-ux-20261219` (image-first «طاولتي» upload, complete composer quick navigation, accessible selected-image feedback; review pending).
@@ -25,11 +26,12 @@
 - Runtime configuration: `config/database.php` reads `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` through `App::env()`.
 - Canonical intended database name: `zayanhardware_db`.
 - Environment template: `.env.example`; real `.env` is local/private and must never be committed or exposed.
-- Private uploads/logs remain outside `public/`; the repository has no incremental migration runner or upgrade SQL. The canonical fresh-install schema is imported manually into a new empty database.
+- Private uploads/logs remain outside `public/`; the branch includes a controlled CLI-only forward updater for the local XAMPP database; each pending SQL update is backed up and checksum-recorded. The canonical fresh-install schema is imported only into a new empty database.
 - Fresh install: `database/fresh_install.sql` only against a newly created empty database. Existing-database adoption requires backup, isolated restore, schema comparison, and explicit reviewed plan.
 
 ## 3. Current Project Status
 
+- The full post-details extension is in progress on `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; it is not merged or deployed. The initial implementation adds a responsive sidebar, copyable Post ID, owner-only comment outcome badges, public status history, and owner reopen behavior.
 - PR #8 was merged into `main` as `d1707300b60f0668a9ca6ebc0982411a27149c9b`. The merged baseline has the single direct-publish composer, no draft persistence, no incremental SQL/migration runner/ledger, and one 36-table canonical fresh-install schema. New profile/workshop work is isolated on `feat/member-workshop-profiles-20261218`.
 - PR #49 (`chore/repository-db-name-consolidation`) was squash-merged on 2026-11-02. It sets the DB default and sample environment to `zayanhardware_db`, aligns fresh-install and backup/restore examples, corrects the canonical repository reference, and adds this plan.
 - Merge is source-control completion only; local `.env`, actual DB existence/connectivity, and local workspace state remain unverified.
@@ -37,6 +39,32 @@
 - No local XAMPP database has been changed by the GitHub updater work. Owner explicitly reconfirmed on 2026-12-18 that the current experimental local database may be dropped and recreated; exact target verification is still a mandatory precondition. The current feature branch's PHP, Graphify, and fresh-install database CI results are recorded under DB-RESET-ARCH-001; local browser/runtime acceptance remains pending.
 
 ## 4. Active Tasks
+
+### POST-DETAILS-FULL-001 — Complete the post details experience
+- **ID:** POST-DETAILS-FULL-001
+- **Title:** Turn post details into the complete issue follow-up workspace
+- **Description:** Extend the current compact post details/discussion branch into the complete, shareable issue workspace agreed with the owner. Preserve the existing PHP MVC architecture, green RTL design system, security boundaries, and published content.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:**
+  - Standalone direct-link page retains the global header/navigation; desktop uses a main content column plus contextual sidebar; mobile collapses to one column with contextual panels below.
+  - Post header shows author/avatar, publish date/time, state, available device/manufacturer/model/OS metadata only, and copyable Post ID. Main content remains a concise unified body with inline media, primary image cover, gallery and mixed-media lightbox.
+  - Statistics show views, likes, comments and replies; views are aggregate-only. Like, comment, share and bookmark controls reflect current state. Sharing supports copying the URL and sending a link inside the community without an embedded preview.
+  - Post follow is independent from like/bookmark; author follows automatically; followers receive deduplicated notifications for new comments/replies and important status changes.
+  - Discussion supports numbered comments and one reply level, sorting (newest, oldest, most liked, best answers first), search across comments/replies, AJAX infinite scroll, live updates without refresh, and a new-comments indicator that never moves the reader automatically.
+  - Owner can assign each comment/reply one mutable outcome badge: successful, unsuccessful, or unrelated/incorrect. Multiple comments may be successful; only one accepted/best answer exists at a time. Owner alone assigns these badges; administrative moderation remains separate. Every actual badge change (including clearing) is recorded with previous/new values, actor and timestamp in an owner-only audit history; no-op updates are deduplicated.
+  - Owner can pin one comment; administrators can pin an administrative notice/comment. Best answer is uniquely accepted, resolves the issue, and reopening changes state to in-progress while retaining the accepted-answer audit history.
+  - Every status transition records old/new state, actor, timestamp and optional reason; history is visible to members. Reopen, close, edit, delete, pin, best-answer, and outcome changes use server-side authorization and audit-safe persistence.
+  - Comment/reply edit window is 15 minutes for its author; deletion remains available to its author, owner moderation and admins according to the already agreed policy. Tombstones preserve discussion context and replies.
+  - Mentions autocomplete @username, notify the mentioned member once per mention event, and link to the profile. Comment/reply Like is the only reaction; names are visible only to the content author, counts to others.
+  - Deleted-comment appeal can be submitted by its author within 3 days, with reason and attachments; only administration reviews it. Accepted appeal restores the same record in its original position with its existing replies/reactions and records the restoration.
+  - Existing post-edit rules, media ownership, attachment safety, CSRF, rate limits, private storage, and notification deduplication remain enforced server-side.
+  - Page is responsive and uses AJAX/lazy loading; updates are live without full reload. Use the existing runtime stack and avoid unnecessary external dependencies.
+- **Dependencies:** Existing post details PR #33, composer reference-layout branch, issue/reply/attachment/result/notification services, canonical database/fresh_install.sql, shared layout and UI tokens.
+- **Affected Files:** config/routes.php, app/controllers/IssueController.php, app/models/Issue.php, relevant services, app/views/issues/show.php, app/views/issues/reply-card.php, app/views/issues/replies-fragment.php, app/views/partials/*, public/js/issue-discussion.js, public/css/issue-discussion.css, database/fresh_install.sql, focused PHP integration tests, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/architecture-code-map.md, docs/SECURITY_POST_ROUTE_MATRIX.md, docs/post-details-discussion.md, AI_CONTEXT.md.
+- **Test Results:** 35/35 focused source-contract assertions passed for the initial extension. Added a new append-only owner outcome audit table and integration assertions for initial assignment, changed outcome, clearing, actor attribution and no-op deduplication; these new assertions have not yet been executed. PHP lint, JS syntax, disposable DB integration, browser/mobile runtime, and local XAMPP acceptance remain unverified. PHP lint, JS syntax, disposable DB integration, browser/mobile runtime, and local XAMPP acceptance remain unverified. PR #33's historical CI applies only to its earlier exact head and does not verify this branch.
+- **Commit/PR:** Branch feat/post-details-full-experience-20261226; draft stacked PR #34 https://github.com/zoba2012ahmed/zayan_hardware/pull/34 targeting feat/post-discussion-closure-20261223; not merged.
+- **Implementation Notes:** Existing PR #33 already supplies compact details, owner actions, direct accepted-answer resolution, manual success/failure closure, always-open discussion, safe mention links and one attachment per comment. Do not regress these. The owner-approved 3-day deleted-comment appeal window is a fixed requirement. Do not claim live WebSocket infrastructure; implement using a transport supported by the current stack and document its polling/reconnect behavior if WebSockets are unavailable.
 
 ### POST-DETAILS-DISCUSSION-CLOSURE-001 — Compact post details and unify discussion/closure flows
 - **ID:** POST-DETAILS-DISCUSSION-CLOSURE-001
@@ -595,6 +623,46 @@
 
 ## 6. Bugs & Technical Debt
 
+### DB-UPDATER-INVENTORY-ORDER-001 — Normalize canonical inventory ordering
+- **ID:** DB-UPDATER-INVENTORY-ORDER-001
+- **Title:** Prevent false canonical schema mismatches caused by database collation ordering
+- **Description:** Sort actual table and trigger inventories in PHP before strict comparison with the sorted canonical inventories.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Identical table/trigger sets pass verification regardless of information_schema collation order; genuinely missing or extra objects still fail.
+- **Dependencies:** Existing local forward updater and canonical fresh-install schema.
+- **Affected Files:** bin/db-update.php, tests/php/database-update-forward-schema-policy.php, PLAN.md.
+- **Test Results:** Regression assertion added; execution pending on the owner's local checkout. Local DB inventory reported 41/41 tables and 29/29 triggers with no missing or extra objects.
+- **Commit/PR:** Branch feat/post-details-full-experience-20261226; stacked PR #34; not merged.
+- **Implementation Notes:** Normalize actual table and trigger arrays using sort(..., SORT_STRING) before strict equality checks.
+
+
+### DB-SCHEMA-POST-001 — Upgrade existing local database for post-details schema
+- **ID:** DB-SCHEMA-POST-001
+- **Title:** Apply the post-details engagement schema to an existing local database
+- **Description:** The active post-details branch reads aggregate views and writes outcome/status/follow data, but an older local schema lacks `issues.views_count` and other branch-introduced objects. Add a checksum-pinned forward SQL update and make the local updater safely recognize missing canonical objects supplied by pending updates.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Preserve all existing rows; add `issues.views_count`, `issues.pinned_reply_id`, `issue_replies.owner_outcome`, restore the missing `issue_likes` table, and add the four post-details tables; take a private mysqldump backup before applying; dry-run lists the update; updater rejects missing objects not covered by pending SQL and rejects unexpected tables/triggers; final canonical table/trigger inventory passes.
+- **Dependencies:** Active branch `feat/post-details-full-experience-20261226`; local XAMPP MariaDB, `.env` target verification, mysqldump backup.
+- **Affected Files:** `database/updates/20261227_000000_post_details_engagement_schema.sql`, `bin/db-update.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `AI_CONTEXT.md`, `tests/php/database-update-forward-schema-policy.php`.
+- **Test Results:** The initial dry-run/apply stopped at a stale baseline requirement for `issue_likes`; the baseline was corrected and the forward update now restores that table idempotently. Owner subsequently recreated the local experimental database and verified 42 tables and 29 triggers, with both `fresh_install_v1` and `20261227_000000_post_details_engagement_schema` recorded in `schema_update_log`. `bin/db-update.php --dry-run` passed with no pending updates (exit 0); `tests/php/database-update-forward-schema-policy.php` passed 16/16 checks (exit 0). Disposable MySQL/MariaDB integration and full application runtime verification remain pending.
+- **Commit/PR:** Active branch `feat/post-details-full-experience-20261226`; draft PR #34; not merged.
+- **Implementation Notes:** Never replay `database/fresh_install.sql` against this non-empty database. The updater must validate that every missing canonical table/trigger is created by a pending update before applying DDL. The local 36-table database is one table short of the 37-table base schema (`issue_likes` missing); the pending update now restores it and creates the four post-details tables.
+
+### POST-DETAILS-SHOW-PARSE-001 — Remove duplicated reply-card markup from issue details
+- **ID:** POST-DETAILS-SHOW-PARSE-001
+- **Title:** Remove duplicated reply-card markup from issue details
+- **Description:** The end of the discussion feed in `app/views/issues/show.php` contained a second, orphaned copy of the nested-reply form and closing PHP control structures already owned by `app/views/issues/reply-card.php`. This caused a PHP parse error at line 196 and interrupted rendering of the details page.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** `php -l app/views/issues/show.php` passes; the discussion feed still renders each reply through the existing `reply-card.php` partial; the top-level comment composer remains present exactly once; focused regression checks pass.
+- **Dependencies:** None.
+- **Affected Files:** `app/views/issues/show.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `AI_CONTEXT.md`.
+- **Test Results:** Before the correction, owner-side PHP lint reported `unexpected token "endif", expecting end of file` at line 196. The duplicated 13-line fragment was removed by source review and the original partial include and single top-level composer were confirmed in the updated source. Post-fix local PHP lint is pending owner update; CLI boot, public-router policy, and POST CSRF policy passed before the fix (CSRF: 45 routes checked; 2 public POST routes allow-listed).
+- **Commit/PR:** Commit `ae5296909fc633ef625c6a0303ad77faba276636` on `feat/post-details-full-experience-20261226`; included in draft PR #34; not merged.
+- **Implementation Notes:** Reply rendering and nested reply controls remain exclusively in `reply-card.php`. Only the orphaned duplicate fragment was removed; the standalone comment composer and surrounding discussion controls were retained.
+
 ### PHP-FEED-QUOTE-001 — Fix Issue feed SQL string parse error
 - **ID:** PHP-FEED-QUOTE-001
 - **Title:** Fix Issue feed SQL string parse error
@@ -719,12 +787,15 @@
 
 ## 10. Testing & Verification
 
+- **DB-SCHEMA-POST-001 (2026-12-27):** Forward-only, backup-gated schema update is recorded in the local experimental database. Owner verified 42 tables, 29 triggers, both schema-ledger entries, and updater dry-run PASS with no pending updates (exit 0). The focused forward-schema policy test passed 16/16 (exit 0). Disposable DB integration remains pending.
+- **POST-DETAILS-SHOW-PARSE-001 (2026-12-27):** Owner-side PHP lint exposed an orphaned duplicate reply-card fragment in `app/views/issues/show.php` (parse error at line 196). Removed the duplicate from the existing branch; the `reply-card.php` include and single comment composer remain. Pre-fix CLI boot, router and CSRF checks passed (45 routes; 2 allow-listed). Post-fix PHP lint and complete syntax sweep are pending.
+
 - Final verified source commit for the greenfield schema retirement: `39325d680bd3de5fdd565940d9f93d3d25b1e04e`.
 - PHP syntax check passed: GitHub Actions run `49201991954`.
 - Graphify dependency graph passed: GitHub Actions run `49201991857`.
 - Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
 - Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
-- Main baseline verification above applies only to its recorded 36-table commit. The current feature branch canonical schema has 37 application tables and 29 triggers (source-parsed); the new updater and feature branch have no PHP lint, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
+- Main baseline verification above applies only to its recorded 36-table commit. The current post-details branch adds issue_status_history, issue_bookmarks, issue_followers and issue_reply_outcome_history plus owner_outcome, pinned_reply_id and views_count. The new branch has no PHP lint, JavaScript syntax, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
@@ -736,9 +807,10 @@
 - PR #49: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/49 — merged as `5d1dcf841db9c1a2fd9af2415bb3d3ea98512f36`.
 - PR #51: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/51 — audio integration merged as `7437b190335dc4bffba3d6a542b0372a4e85dbca`.
 - PR #52: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite/pull/52 — documentation follow-up merged as `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`.
+- PR #34: https://github.com/zoba2012ahmed/zayan_hardware/pull/34 — draft stacked post-details foundation, based on feat/post-discussion-closure-20261223; not merged.
 - Current verification runs on `7baee0a19fc2147d8b7a46bc4b4d7717db776e0e`: PHP `41577446468`, Graphify `41577446626`, database matrix `41577446614`.
 - PR #48 (audio recording/trimming): source was integrated on `integration/audio-feature-merge-20261103` as merge commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`. PR #51 merged the integration branch into `main` as `7437b190335dc4bffba3d6a542b0372a4e85dbca` on 2026-11-03. GitHub also marks source PR #48 merged through the second parent commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`.
 
 ## 12. Next Priority
 
-Next priority: finish syntax/source verification and obtain local mobile-browser acceptance for POST-COMPOSER-REFERENCE-LAYOUT-001; then open a draft PR after confirming GitHub Actions usage/spending controls, without merging until the owner reviews the rendered result.
+Next priority: have the owner pull the latest feature-branch commit and rerun PHP syntax checks (especially `app/views/issues/show.php`), then complete isolated disposable-database integration and local page acceptance. After those checks, implement the owner-approved 3-day deleted-comment appeal/restoration workflow. Keep PR #34 draft and never replay `fresh_install.sql` against an existing database.

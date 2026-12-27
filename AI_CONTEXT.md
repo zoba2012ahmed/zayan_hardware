@@ -1,3 +1,23 @@
+## 2026-12-27 — Post-details view parse correction
+- Owner's local syntax sweep found a PHP parse error in `app/views/issues/show.php` at line 196: a duplicated orphaned reply-card fragment remained after the discussion-feed loop.
+- Removed the duplicate. `reply-card.php` remains the single renderer for reply cards and nested reply controls; the standalone top-level comment composer remains in `show.php`.
+- Commit: `ae5296909fc633ef625c6a0303ad77faba276636` on `feat/post-details-full-experience-20261226`, draft PR #34. Post-fix PHP lint and browser/runtime verification are pending.
+- Owner-side checks before this correction: CLI boot PASS, public routes PASS, POST CSRF policy PASS (45 routes; 2 allow-listed); database updater dry-run PASS with no pending updates and forward-schema policy 16/16 PASS.
+
+## 2026-12-27 — Post-details local database schema drift
+
+- The active post-details branch now includes a forward SQL update for the branch-introduced view count, pinned reply, owner outcome field, follower/bookmark/status-history/outcome-history schema.
+- `bin/db-update.php` preflights missing and unexpected canonical tables/triggers against pending updates before applying DDL; backups and checksum ledger remain required.
+- The owner's local database is not accessible through GitHub. No local DB or .env was read, and no migration was executed. Use the documented feature-branch dry-run/apply commands only after confirming local `DB_NAME=zayanhardware_db` and XAMPP identity.
+
+## 2026-12-26 — Post details full-workspace extension
+
+- Active branch: `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; draft PR #34; not merged/deployed.
+- Added a responsive details sidebar, copyable Post ID, owner-only mutable per-comment outcome badges, member-visible issue status history, owner reopen behavior that preserves the accepted-answer reference, numbered top-level comments, agreed sort modes/search, comment/reply likes with author-only liker names, owner/admin comment pinning, post likes/bookmarks/follow, aggregate view counts, follower notifications, bounded AJAX infinite-scroll discussion pages, and 10-second live polling for comments/status/counters with a non-intrusive new-content indicator.
+- Added `issue_replies.owner_outcome` and `issue_status_history` to the canonical fresh-install schema. No local/live database was accessed or changed.
+- 35/35 focused source-contract assertions passed. PHP/JS lint, DB integration, browser/mobile runtime and XAMPP acceptance are not verified. Actions were not triggered because live billing allowance/spending budget were not verified.
+- Remaining scope is tracked in POST-DETAILS-FULL-001 in PLAN.md: internal community share delivery (no general chat/conversation routes exist yet), deleted-comment appeal/restoration within 3 days, mention autocomplete, and richer media-primary/gallery/lightbox behavior. Do not describe the whole feature as complete.
+
 
 
 ## Shared site-header separation

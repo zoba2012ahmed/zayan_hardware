@@ -42,18 +42,24 @@ return static function (Router $router): void {
     $router->post('/admin/device-model-suggestions/{id}', [DeviceCatalogController::class, 'moderate']);
 
     $router->get('/issues/{id}', [IssueController::class, 'show']);
+    $router->get('/issues/{id}/discussion-page', [IssueController::class, 'discussionPage']);
     $router->get('/issues/{id}/edit', [IssueController::class, 'editForm']);
     $router->getPublic('/attachments/{id}', [IssueController::class, 'attachment']);
     $router->get('/issues/{id}/audio', [IssueController::class, 'audio']);
     $router->post('/issues/{id}/reply', [IssueController::class, 'reply']);
     $router->post('/issues/{id}/replies/{replyId}/edit', [IssueController::class, 'editReply']);
     $router->post('/issues/{id}/replies/{replyId}/delete', [IssueController::class, 'deleteReply']);
+    $router->post('/issues/{id}/replies/{replyId}/outcome', [IssueController::class, 'setReplyOutcome']);
     $router->post('/issues/{id}/edit', [IssueController::class, 'edit']);
     $router->post('/issues/{id}/delete', [IssueController::class, 'deleteIssue']);
     $router->post('/issues/{id}/vote', [IssueController::class, 'vote']);
-    $router->post('/issues/{id}/like', [IssueController::class, 'toggleWorkshopLike']);
+    $router->post('/issues/{id}/like', [IssueController::class, 'togglePostLike']);
     $router->post('/issues/{id}/accept', [IssueController::class, 'accept']);
     $router->post('/issues/{id}/close', [IssueController::class, 'close']);
+    $router->post('/issues/{id}/reopen', [IssueController::class, 'reopen']);
+    $router->post('/issues/{id}/pin', [IssueController::class, 'pinReply']);
+    $router->post('/issues/{id}/bookmark', [IssueController::class, 'toggleBookmark']);
+    $router->post('/issues/{id}/follow', [IssueController::class, 'toggleFollow']);
     $router->post('/issues/{id}/report', [IssueController::class, 'report']);
     $router->get('/notifications', [NotificationController::class, 'index']);
     $router->post('/notifications/read-all', [NotificationController::class, 'readAll']);

@@ -136,6 +136,8 @@ try {
         $tableQuery = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> 'schema_update_log' ORDER BY TABLE_NAME");
         $tableQuery->execute([$databaseName]);
         $actualTables = array_map('strval', $tableQuery->fetchAll(PDO::FETCH_COLUMN));
+        // Match PHP's ordering on both sides; information_schema collation order can differ.
+        sort($actualTables, SORT_STRING);
         $expected = $expectedTables;
         sort($expected, SORT_STRING);
         if ($actualTables !== $expected) {
@@ -145,6 +147,7 @@ try {
         $triggerQuery = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? ORDER BY TRIGGER_NAME');
         $triggerQuery->execute([$databaseName]);
         $actualTriggers = array_map('strval', $triggerQuery->fetchAll(PDO::FETCH_COLUMN));
+        sort($actualTriggers, SORT_STRING);
         $expectedTriggerNames = $expectedTriggers;
         sort($expectedTriggerNames, SORT_STRING);
         if ($actualTriggers !== $expectedTriggerNames) {
@@ -152,7 +155,8 @@ try {
         }
     };
 
-    if ($tableCount === 0) {
+    $freshInstallImported = $tableCount === 0;
+    if ($freshInstallImported) {
         if (isset($options['dry-run'])) {
             echo "[DRY RUN] Would import database/fresh_install.sql into empty {$databaseName}.\n";
             @unlink($optionFile);
@@ -164,8 +168,6 @@ try {
         $tableCount = (int) $tableQuery->fetchColumn();
         if ($tableCount !== count($expectedTables)) throw new RuntimeException("Fresh schema verification failed: {$tableCount} application tables found; expected " . count($expectedTables) . '.');
         echo "[PASS] Fresh schema imported ({$tableCount} tables).\n";
-    } elseif ($tableCount < count($expectedTables)) {
-        throw new RuntimeException("Refusing to update a partial/non-empty schema ({$tableCount} tables). No SQL was applied.");
     } else {
         echo "[PASS] Existing schema detected ({$tableCount} tables); fresh-install SQL was not replayed.\n";
     }
@@ -183,16 +185,24 @@ try {
     }
 
     $baseline = 'fresh_install_v1';
-    $baselineCheck = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
-    if ($hasLedger) $baselineCheck->execute([$baseline]);
-    if (!$hasLedger || $baselineCheck->fetchColumn() === false) {
-        $canonicalTables = ['users', 'issues', 'issue_likes', 'reputation_events', 'account_deletion_requests', 'security_audit_logs'];
+    $baselineRecorded = false;
+    if ($hasLedger) {
+        $baselineCheck = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
+        $baselineCheck->execute([$baseline]);
+        $baselineRecorded = $baselineCheck->fetchColumn() !== false;
+    }
+    if (!$baselineRecorded) {
+        // Validate the parent tables required by the forward update. Optional feature tables
+        // such as issue_likes are allowed to be absent here and are restored by a pending update.
+        $canonicalTables = ['users', 'issues', 'issue_replies'];
         foreach ($canonicalTables as $table) {
             $check = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?");
             $check->execute([$databaseName, $table]);
             if ((int) $check->fetchColumn() !== 1) throw new RuntimeException("Schema baseline check failed: missing {$table}.");
         }
-        $verifyCanonicalSchema();
+        // Existing installations may intentionally be behind the canonical schema.
+        // Their missing objects are validated against pending forward updates below.
+        if ($freshInstallImported) $verifyCanonicalSchema();
         if (!isset($options['dry-run'])) {
             $pdo->prepare("INSERT INTO `{$databaseName}`.schema_update_log (update_id, checksum) VALUES (?, ?)")->execute([$baseline, hash_file('sha256', $schemaFile)]);
         }
@@ -206,8 +216,8 @@ try {
         $id = basename($file, '.sql');
         if (preg_match('/^\d{8}_\d{6}_[a-z0-9_]+$/D', $id) !== 1) throw new RuntimeException("Invalid update filename: {$id}");
         $checksum = hash_file('sha256', $file);
-        $check = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
         if (!$hasLedger) { $pending[] = [$id, $file, $checksum]; continue; }
+        $check = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
         $check->execute([$id]);
         $appliedChecksum = $check->fetchColumn();
         if ($appliedChecksum !== false) {
@@ -215,6 +225,40 @@ try {
             continue;
         }
         $pending[] = [$id, $file, $checksum];
+    }
+
+    // Preflight schema drift before applying any DDL. Every missing canonical
+    // table/trigger must be explicitly created by a pending forward update;
+    // unexpected objects are rejected rather than silently adopted.
+    $actualTableQuery = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> 'schema_update_log' ORDER BY TABLE_NAME");
+    $actualTableQuery->execute([$databaseName]);
+    $actualTables = array_map('strval', $actualTableQuery->fetchAll(PDO::FETCH_COLUMN));
+    $missingTables = array_values(array_diff($expectedTables, $actualTables));
+    $extraTables = array_values(array_diff($actualTables, $expectedTables));
+    if ($extraTables !== []) throw new RuntimeException('Unexpected database tables detected: ' . implode(', ', $extraTables) . '. No SQL was applied.');
+
+    $actualTriggerQuery = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? ORDER BY TRIGGER_NAME');
+    $actualTriggerQuery->execute([$databaseName]);
+    $actualTriggerNames = array_map('strval', $actualTriggerQuery->fetchAll(PDO::FETCH_COLUMN));
+    $missingTriggers = array_values(array_diff($expectedTriggers, $actualTriggerNames));
+    $extraTriggers = array_values(array_diff($actualTriggerNames, $expectedTriggers));
+    if ($extraTriggers !== []) throw new RuntimeException('Unexpected database triggers detected: ' . implode(', ', $extraTriggers) . '. No SQL was applied.');
+
+    $pendingCreatesTables = [];
+    $pendingCreatesTriggers = [];
+    foreach ($pending as [, $pendingFile]) {
+        $pendingSql = file_get_contents($pendingFile);
+        if ($pendingSql === false) throw new RuntimeException('Could not inspect a pending SQL update.');
+        preg_match_all('/^\\s*CREATE\\s+TABLE(?:\\s+IF\\s+NOT\\s+EXISTS)?\\s+`?([A-Za-z0-9_]+)`?/im', $pendingSql, $createdTableMatches);
+        preg_match_all('/^\\s*CREATE\\s+TRIGGER\\s+`?([A-Za-z0-9_]+)`?/im', $pendingSql, $createdTriggerMatches);
+        $pendingCreatesTables = array_merge($pendingCreatesTables, $createdTableMatches[1] ?? []);
+        $pendingCreatesTriggers = array_merge($pendingCreatesTriggers, $createdTriggerMatches[1] ?? []);
+    }
+    $uncoveredTables = array_values(array_diff($missingTables, $pendingCreatesTables));
+    $uncoveredTriggers = array_values(array_diff($missingTriggers, $pendingCreatesTriggers));
+    if ($uncoveredTables !== [] || $uncoveredTriggers !== []) {
+        $missingObjects = array_merge($uncoveredTables, $uncoveredTriggers);
+        throw new RuntimeException('Existing schema is incomplete and pending updates do not create: ' . implode(', ', $missingObjects) . '. No SQL was applied.');
     }
 
     if ($pending === []) {

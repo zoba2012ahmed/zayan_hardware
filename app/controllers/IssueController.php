@@ -162,30 +162,122 @@ final class IssueController extends Controller
     }
 
     /** Toggle a like on a photo-first workshop portfolio entry. */
-    public function toggleWorkshopLike(int $id): Response
+    public function togglePostLike(int $id): Response
     {
         $user = AuthService::user();
-        if (!$user) return $this->redirect('/login');
-        if (!Csrf::verify($this->request->input('_token'))) {
-            return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!$user) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
+        if (!Csrf::verify($this->request->input('_token'))) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        if (!RateLimiter::allowForUser('issues.like', (int) $user['id'], 40, 600, 60)) {
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'تفاعلات كثيرة في وقت قصير.'], 429) : $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
         }
-        if (!RateLimiter::allowForUser('workshop.like', (int) $user['id'], 30, 600, 60)) {
-            return $this->fail('/issues/' . $id, 'تفاعلات كثيرة في وقت قصير. انتظر قليلًا ثم حاول مرة أخرى.');
-        }
+        $issue = Issue::find($id);
+        if (!$issue) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'المنشور غير موجود.'], 404) : $this->notFound();
         try {
-            Issue::toggleWorkshopLike($id, (int) $user['id']);
-            $issue = Issue::find($id);
-            $this->flash('success', 'تم تحديث إعجابك.');
-            if ($issue && !empty($issue['username'])) {
+            if (($issue['content_type'] ?? '') === 'work_showcase') {
+                Issue::toggleWorkshopLike($id, (int) $user['id']);
+            } else {
+                Issue::togglePostLike($id, (int) $user['id']);
+            }
+            $engagement = Issue::postEngagement($id, (int) $user['id']);
+            if ($this->string('_ajax') === '1') return Response::json(['ok' => true, 'liked' => $engagement['liked_by_viewer'], 'engagement' => $engagement]);
+            if (($issue['content_type'] ?? '') === 'work_showcase' && !empty($issue['username'])) {
                 return $this->redirect('/profile/' . rawurlencode((string) $issue['username']) . '#workshop');
             }
             return $this->redirect('/issues/' . $id);
         } catch (\DomainException $error) {
-            $message = $error->getMessage() === 'cannot_like_own_work'
-                ? 'لا يمكنك الإعجاب بعملك أنت.'
-                : 'العمل غير متاح أو لم يعد موجودًا.';
-            return $this->fail('/issues/' . $id, $message);
+            $message = $error->getMessage() === 'cannot_like_own_post' || $error->getMessage() === 'cannot_like_own_work'
+                ? 'لا يمكنك الإعجاب بمنشورك أنت.'
+                : 'المنشور غير متاح أو لم يعد موجودًا.';
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => $message], 403) : $this->fail('/issues/' . $id, $message);
         }
+    }
+
+    public function toggleBookmark(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
+        if (!RateLimiter::allowForUser('issues.bookmark', (int) $user['id'], 40, 600, 60)) {
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'طلبات كثيرة في وقت قصير.'], 429) : $this->fail('/issues/' . $id, 'طلبات كثيرة في وقت قصير. حاول مرة أخرى لاحقًا.');
+        }
+        try {
+            $saved = Issue::toggleBookmark($id, (int) $user['id']);
+            if ($this->string('_ajax') === '1') return Response::json(['ok' => true, 'saved' => $saved, 'engagement' => Issue::postEngagement($id, (int) $user['id'])]);
+            $this->flash('success', $saved ? 'تم حفظ المنشور في المحفوظات.' : 'تمت إزالة المنشور من المحفوظات.');
+        } catch (\DomainException) {
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'المنشور غير متاح.'], 404) : $this->fail('/issues/' . $id, 'المنشور غير متاح أو لم يعد موجودًا.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function toggleFollow(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
+        if (!RateLimiter::allowForUser('issues.follow', (int) $user['id'], 30, 600, 60)) {
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'طلبات متابعة كثيرة.'], 429) : $this->fail('/issues/' . $id, 'طلبات متابعة كثيرة في وقت قصير. حاول لاحقًا.');
+        }
+        try {
+            $following = Issue::toggleFollow($id, (int) $user['id']);
+            if ($this->string('_ajax') === '1') return Response::json(['ok' => true, 'following' => $following, 'engagement' => Issue::postEngagement($id, (int) $user['id'])]);
+            $this->flash('success', $following ? 'تمت متابعة المنشور.' : 'تم إلغاء متابعة المنشور.');
+        } catch (\DomainException) {
+            return $this->string('_ajax') === '1' ? Response::json(['ok' => false, 'message' => 'المنشور غير متاح.'], 404) : $this->fail('/issues/' . $id, 'المنشور غير متاح أو لم يعد موجودًا.');
+        }
+        return $this->redirect('/issues/' . $id);
+    }
+
+    public function discussionPage(int $id): Response
+    {
+        $user = AuthService::user();
+        if (!$user) return new Response('Unauthorized', 401);
+        if (!RateLimiter::allowForUser('issues.discussion_page', (int) $user['id'], 200, 300, 400)) {
+            return new Response('Too many requests', 429);
+        }
+        $issue = Issue::find($id);
+        if (!$issue) return new Response('Not found', 404);
+
+        $sort = $this->request->query['sort'] ?? 'newest';
+        $sort = is_string($sort) && in_array($sort, ['newest', 'oldest', 'most_liked', 'best_answers'], true) ? $sort : 'newest';
+        $search = $this->request->query['q'] ?? '';
+        $search = is_string($search) ? trim(mb_substr($search, 0, 100)) : '';
+        $offsetRaw = $this->request->query['offset'] ?? '0';
+        $offset = filter_var($offsetRaw, FILTER_VALIDATE_INT);
+        if ($offset === false || $offset < 0) return new Response('Invalid offset', 400);
+        $afterIdRaw = $this->request->query['after_id'] ?? '0';
+        $afterId = filter_var($afterIdRaw, FILTER_VALIDATE_INT);
+        if ($afterId === false || $afterId < 0) return new Response('Invalid cursor', 400);
+        if ($afterId > 0) $offset = 0;
+        $commentStartRaw = $this->request->query['comment_start'] ?? '0';
+        $commentStart = filter_var($commentStartRaw, FILTER_VALIDATE_INT);
+        if ($commentStart === false || $commentStart < 0) $commentStart = 0;
+
+        $rows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, $offset, $afterId);
+        $engagement = Issue::postEngagement($id, (int) $user['id']);
+        $hasMoreReplies = count($rows) > 20;
+        if ($hasMoreReplies) array_pop($rows);
+        $isOwner = (int) $user['id'] === (int) $issue['user_id'];
+        $resolved = ($issue['status'] ?? '') === 'resolved';
+        $archived = ($issue['status'] ?? '') === 'closed_unresolved';
+        $open = !$resolved && !$archived;
+        $canManagePin = $isOwner || in_array((string) ($user['role'] ?? ''), ['admin', 'moderator'], true);
+
+        return $this->view('issues/replies-fragment', [
+            'title' => $issue['title'],
+            'issue' => $issue,
+            'replies' => $rows,
+            'attachments' => Issue::attachments($id),
+            'engagement' => $engagement,
+            'currentUser' => $user,
+            'isOwner' => $isOwner,
+            'resolved' => $resolved,
+            'open' => $open,
+            'canManagePin' => $canManagePin,
+            'commentStart' => $commentStart,
+            'hasMoreReplies' => $hasMoreReplies,
+            'nextReplyOffset' => $offset + count($rows),
+        ], 200, '');
     }
 
     public function show(int $id): Response
@@ -194,12 +286,24 @@ final class IssueController extends Controller
         if (!$user) return $this->redirect('/login');
         $issue = Issue::find($id);
         if (!$issue) return $this->notFound();
-        $sort = $this->request->query['sort'] ?? 'relevant';
-        $sort = is_string($sort) && in_array($sort, ['relevant', 'experts', 'reputation', 'helpful', 'newest'], true) ? $sort : 'relevant';
+        Issue::recordView($id);
+        Issue::ensureOwnerFollow($id);
+        $engagement = Issue::postEngagement($id, (int) $user['id']);
+        $sort = $this->request->query['sort'] ?? 'newest';
+        $sort = is_string($sort) && in_array($sort, ['newest', 'oldest', 'most_liked', 'best_answers'], true) ? $sort : 'newest';
+        $search = $this->request->query['q'] ?? '';
+        $search = is_string($search) ? trim(mb_substr($search, 0, 100)) : '';
         $isOwner = (int) $user['id'] === (int) $issue['user_id'];
+        $replyRows = Issue::replies($id, $sort, $search, (int) $user['id'], 21, 0);
+        $hasMoreReplies = count($replyRows) > 20;
+        if ($hasMoreReplies) array_pop($replyRows);
+        $nextReplyOffset = count($replyRows);
+        $lastReplyId = Issue::latestReplyId($id);
         return $this->view('issues/show', [
             'title' => $issue['title'], 'active' => 'home', 'issue' => $issue,
-            'replies' => Issue::replies($id, $sort), 'attachments' => Issue::attachments($id),
+            'replies' => $replyRows, 'attachments' => Issue::attachments($id),
+            'hasMoreReplies' => $hasMoreReplies, 'nextReplyOffset' => $nextReplyOffset, 'lastReplyId' => $lastReplyId,
+            'search' => $search, 'engagement' => $engagement, 'statusHistory' => Issue::statusHistory($id),
             'sort' => $sort, 'isOwner' => $isOwner, 'currentUser' => $user,
         ]);
     }
@@ -336,6 +440,15 @@ final class IssueController extends Controller
             if ($parentReplyId && $parentAuthorId) {
                 NotificationService::notify($parentAuthorId, (int) $user['id'], $id, $replyId, 'reply_to_comment', 'رد جديد على تعليقك', $resolvedBody, '/issues/' . $id . '#reply-' . (int) $parentReplyId, 'reply-to-comment:' . $replyId);
                 if ((int) $issue['user_id'] !== (int) $parentAuthorId) NotificationService::notify((int) $issue['user_id'], (int) $user['id'], $id, $replyId, 'new_reply', $replyTitle, $resolvedBody, '/issues/' . $id . '#discussion', 'new-reply:' . $replyId);
+                foreach (Issue::followerIds($id) as $followerId) {
+                    if ($followerId === (int) $user['id'] || $followerId === (int) $parentAuthorId || $followerId === (int) $issue['user_id']) continue;
+                    NotificationService::notify(
+                        $followerId, (int) $user['id'], $id, $replyId, 'followed_post_reply',
+                        'رد جديد في منشور تتابعه', $resolvedBody,
+                        '/issues/' . $id . '#reply-' . $replyId,
+                        'followed-post-reply:' . $replyId . ':' . $followerId
+                    );
+                }
             } else {
                 NotificationService::notifyIssueParticipants($id, (int) $user['id'], 'new_reply', $replyTitle, $resolvedBody, 'new-reply:' . $replyId);
             }
@@ -380,26 +493,51 @@ final class IssueController extends Controller
 
     public function vote(int $id): Response
     {
-        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $ajax = $this->string('_ajax') === '1';
+        if (!Csrf::verify($this->request->input('_token'))) return $ajax ? Response::json(['ok' => false, 'message' => 'انتهت صلاحية الصفحة.'], 419) : $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
         $user = AuthService::user();
-        if (!$user) return $this->redirect('/login');
+        if (!$user) return $ajax ? Response::json(['ok' => false, 'message' => 'سجل الدخول أولًا.'], 401) : $this->redirect('/login');
         if (!RateLimiter::allowForUser('issues.vote', (int) $user['id'], 40, 300, 120)) {
-            return $this->fail('/issues/' . $id . '#discussion', 'وصلت للحد المسموح من تقييم الردود في فترة قصيرة. حاول مرة أخرى لاحقًا.');
+            return $ajax ? Response::json(['ok' => false, 'message' => 'وصلت للحد المسموح من الإعجابات.'], 429) : $this->fail('/issues/' . $id . '#discussion', 'وصلت للحد المسموح من الإعجابات في فترة قصيرة. حاول مرة أخرى لاحقًا.');
         }
         $replyId = filter_var($this->request->input('reply_id'), FILTER_VALIDATE_INT);
-        if (!$replyId || $replyId < 1) return $this->fail('/issues/' . $id, 'الرد غير صحيح.');
+        if (!$replyId || $replyId < 1) return $ajax ? Response::json(['ok' => false, 'message' => 'الرد غير صحيح.'], 400) : $this->fail('/issues/' . $id, 'الرد غير صحيح.');
         try {
             $issue = Issue::find($id);
-            if (!$issue) return $this->notFound();
+            if (!$issue) return $ajax ? Response::json(['ok' => false, 'message' => 'المنشور غير موجود.'], 404) : $this->notFound();
             if (Issue::replyIssueId((int) $replyId) !== $id) {
-                return $this->fail('/issues/' . $id, 'الرد لا يتبع هذا المنشور.');
+                return $ajax ? Response::json(['ok' => false, 'message' => 'الرد لا يتبع هذا المنشور.'], 404) : $this->fail('/issues/' . $id, 'الرد لا يتبع هذا المنشور.');
             }
             Issue::vote((int) $replyId, (int) $user['id']);
-            $this->flash('success', 'تم تحديث تقييم الإفادة.');
+            if ($ajax) return Response::json(['ok' => true] + Issue::replyLikeState((int) $replyId, (int) $user['id']));
+            $this->flash('success', 'تم تحديث الإعجاب.');
         } catch (\DomainException) {
-            $this->flash('error', 'لا يمكنك تقييم ردك أو أن الرد غير متاح.');
+            return $ajax ? Response::json(['ok' => false, 'message' => 'لا يمكنك الإعجاب بردك أو أن الرد غير متاح.'], 403) : $this->fail('/issues/' . $id, 'لا يمكنك الإعجاب بردك أو أن الرد غير متاح.');
         }
         return $this->redirect('/issues/' . $id . '#discussion');
+    }
+
+    public function setReplyOutcome(int $id, string $replyId): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id . '#discussion', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $parsedReplyId = filter_var($replyId, FILTER_VALIDATE_INT);
+        if (!$parsedReplyId || $parsedReplyId < 1 || Issue::replyIssueId((int) $parsedReplyId) !== $id) {
+            return $this->fail('/issues/' . $id . '#discussion', 'التعليق غير صحيح أو لا يتبع هذا المنشور.');
+        }
+        $rawOutcome = $this->string('outcome');
+        $outcome = $rawOutcome === '' ? null : $rawOutcome;
+        if ($outcome !== null && !in_array($outcome, ['success', 'failed', 'irrelevant'], true)) {
+            return $this->fail('/issues/' . $id . '#discussion', 'اختار حالة صحيحة للتعليق.');
+        }
+        try {
+            Issue::setReplyOutcome($id, (int) $parsedReplyId, (int) $user['id'], $outcome);
+            $this->flash('success', $outcome === null ? 'تم إلغاء تقييم التعليق.' : 'تم تحديث تقييم التعليق.');
+        } catch (\DomainException) {
+            $this->flash('error', 'تقييم التعليقات متاح لصاحب المنشور فقط.');
+        }
+        return $this->redirect('/issues/' . $id . '#reply-' . (int) $parsedReplyId);
     }
 
     public function accept(int $id): Response
@@ -436,6 +574,46 @@ final class IssueController extends Controller
             $this->flash('error', 'اعتماد الحل متاح لصاحب المنشور فقط، ويجب أن يكون الرد تابعًا لنفس العطل.');
         }
         return $this->redirect('/issues/' . $id . '#discussion');
+    }
+
+    public function pinReply(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id . '#discussion', 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $rawReplyId = $this->string('reply_id');
+        $replyId = $rawReplyId === '' ? null : filter_var($rawReplyId, FILTER_VALIDATE_INT);
+        if ($rawReplyId !== '' && (!$replyId || $replyId < 1 || Issue::replyIssueId((int) $replyId) !== $id)) {
+            return $this->fail('/issues/' . $id . '#discussion', 'التعليق المراد تثبيته غير صحيح.');
+        }
+        try {
+            Issue::setPinnedReply($id, (int) $user['id'], $replyId ? (int) $replyId : null);
+            $this->flash('success', $replyId ? 'تم تثبيت التعليق أعلى النقاش.' : 'تم إلغاء تثبيت التعليق.');
+        } catch (\DomainException) {
+            $this->flash('error', 'تثبيت التعليقات متاح لصاحب المنشور والإدارة فقط.');
+        }
+        return $this->redirect('/issues/' . $id . '#discussion');
+    }
+
+    public function reopen(int $id): Response
+    {
+        if (!Csrf::verify($this->request->input('_token'))) return $this->fail('/issues/' . $id, 'انتهت صلاحية الصفحة. أعد المحاولة.');
+        $user = AuthService::user();
+        if (!$user) return $this->redirect('/login');
+        $reason = trim($this->string('reason'));
+        if (mb_strlen($reason) > 1000) return $this->fail('/issues/' . $id, 'سبب إعادة الفتح طويل جدًا.');
+        try {
+            Issue::reopen($id, (int) $user['id'], $reason);
+            NotificationService::notifyIssueParticipants(
+                $id, (int) $user['id'], 'status_changed', 'تمت إعادة فتح المشكلة',
+                $reason !== '' ? $reason : 'أعاد صاحب المنشور فتح المشكلة لمتابعة التشخيص.',
+                'issue-reopened:' . $id . ':' . time()
+            );
+            $this->flash('success', 'تمت إعادة فتح المشكلة وأصبحت قيد المتابعة.');
+        } catch (\DomainException) {
+            $this->flash('error', 'إعادة الفتح متاحة لصاحب المنشور بعد اعتماد الحل فقط.');
+        }
+        return $this->redirect('/issues/' . $id);
     }
 
     public function close(int $id): Response

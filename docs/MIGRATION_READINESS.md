@@ -10,6 +10,10 @@ Zayan Hardware has one authoritative clean-install schema and a controlled local
 
 The updater verifies the XAMPP server identity, requires an explicit database confirmation, takes a private `mysqldump` backup before each pending SQL update, and records applied update IDs/checksums in `schema_update_log`. It rejects remote servers, unexpected database names, partial schemas, and modified applied SQL files. It never drops or truncates a database.
 
+## Existing-schema forward-update preflight
+
+An existing installation may have fewer tables than the current canonical schema when pending forward updates add those tables. The updater therefore does not equate a lower table count with an unrecoverable partial schema. Before DDL, it compares actual tables/triggers with the canonical inventory and verifies that every missing canonical table/trigger is explicitly created by a pending SQL update; unexpected objects or uncovered missing objects are rejected. Existing schemas are never replayed from the fresh-install file. A private backup is still required before each update.
+
 ## Making a schema change
 
 1. Update `database/fresh_install.sql` so new installations receive the complete current schema.
