@@ -1,15 +1,45 @@
 -- Forward-only, data-preserving upgrade for the post-details engagement workspace.
+-- Idempotent object guards support both older installations and fresh installs
+-- whose canonical schema already contains these objects.
 -- The local updater takes a private mysqldump backup before applying this file.
--- Do not edit after it has been applied; add a new update for future changes.
 
-ALTER TABLE issues
-    ADD COLUMN views_count INT UNSIGNED NOT NULL DEFAULT 0 AFTER status,
-    ADD COLUMN pinned_reply_id BIGINT UNSIGNED NULL AFTER accepted_reply_id;
+SET @has_views_count = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'issues' AND COLUMN_NAME = 'views_count'
+);
+SET @ddl = IF(@has_views_count = 0,
+    'ALTER TABLE issues ADD COLUMN views_count INT UNSIGNED NOT NULL DEFAULT 0 AFTER status',
+    'SELECT 1'
+);
+PREPARE zayan_stmt FROM @ddl;
+EXECUTE zayan_stmt;
+DEALLOCATE PREPARE zayan_stmt;
 
-ALTER TABLE issue_replies
-    ADD COLUMN owner_outcome ENUM('success','failed','irrelevant') NULL AFTER body;
+SET @has_pinned_reply_id = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'issues' AND COLUMN_NAME = 'pinned_reply_id'
+);
+SET @ddl = IF(@has_pinned_reply_id = 0,
+    'ALTER TABLE issues ADD COLUMN pinned_reply_id BIGINT UNSIGNED NULL AFTER accepted_reply_id',
+    'SELECT 1'
+);
+PREPARE zayan_stmt FROM @ddl;
+EXECUTE zayan_stmt;
+DEALLOCATE PREPARE zayan_stmt;
 
-CREATE TABLE issue_followers (
+SET @has_owner_outcome = (
+    SELECT COUNT(*) FROM information_schema.COLUMNS
+    WHERE TABLE_SCHEMA = DATABASE() AND TABLE_NAME = 'issue_replies' AND COLUMN_NAME = 'owner_outcome'
+);
+SET @ddl = IF(@has_owner_outcome = 0,
+    'ALTER TABLE issue_replies ADD COLUMN owner_outcome ENUM(''success'',''failed'',''irrelevant'') NULL AFTER body',
+    'SELECT 1'
+);
+PREPARE zayan_stmt FROM @ddl;
+EXECUTE zayan_stmt;
+DEALLOCATE PREPARE zayan_stmt;
+
+CREATE TABLE IF NOT EXISTS issue_followers (
     issue_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -19,7 +49,7 @@ CREATE TABLE issue_followers (
     CONSTRAINT fk_issue_followers_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE issue_bookmarks (
+CREATE TABLE IF NOT EXISTS issue_bookmarks (
     issue_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
     created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
@@ -29,7 +59,7 @@ CREATE TABLE issue_bookmarks (
     CONSTRAINT fk_issue_bookmarks_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE issue_status_history (
+CREATE TABLE IF NOT EXISTS issue_status_history (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     issue_id BIGINT UNSIGNED NOT NULL,
     actor_user_id BIGINT UNSIGNED NOT NULL,
@@ -44,7 +74,7 @@ CREATE TABLE issue_status_history (
     CONSTRAINT fk_issue_status_history_actor FOREIGN KEY (actor_user_id) REFERENCES users(id) ON DELETE RESTRICT
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
-CREATE TABLE issue_reply_outcome_history (
+CREATE TABLE IF NOT EXISTS issue_reply_outcome_history (
     id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
     issue_id BIGINT UNSIGNED NOT NULL,
     reply_id BIGINT UNSIGNED NOT NULL,
