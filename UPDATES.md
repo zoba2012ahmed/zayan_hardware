@@ -2,7 +2,7 @@
 - Added `database/updates/20261227_000000_post_details_engagement_schema.sql` to add the missing aggregate view/pinned-reply fields, per-reply outcome field, and four post-details tables without deleting or rewriting existing rows.
 - Updated `bin/db-update.php` so older non-empty schemas can proceed only when every missing canonical table/trigger is explicitly created by a pending forward update; unexpected objects or uncovered missing objects stop before DDL. Existing databases are never replayed from `fresh_install.sql`.
 - The updater retains its private mysqldump-before-each-update and checksum ledger behavior.
-- Verification: 14/14 source-contract assertions passed. Added a 13-check PHP regression script at `tests/php/database-update-forward-schema-policy.php`; it has not yet been executed. PHP lint, disposable MySQL/MariaDB migration, local XAMPP dry-run/apply, and browser/runtime acceptance remain unverified. No live/local database was accessed.
+- Verification: 18/18 source-contract assertions passed. Added a 14-check PHP regression script at `tests/php/database-update-forward-schema-policy.php`; it has not yet been executed. PHP lint, disposable MySQL/MariaDB migration, local XAMPP dry-run/apply, and browser/runtime acceptance remain unverified. No live/local database was accessed.
 
 ## 2026-12-27 — Preserve comment outcome changes in an owner-only audit trail
 - Added the append-only `issue_reply_outcome_history` table to the canonical fresh-install schema, recording issue, comment, acting post owner, previous outcome, new outcome and timestamp.
