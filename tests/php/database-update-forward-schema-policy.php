@@ -29,6 +29,9 @@ $checks = [
             $updateQuery = strpos($updater, "\n        \$check = \$pdo->prepare");
             return $baselineGuarded && $noLedgerBranch !== false && $updateQuery !== false && $noLedgerBranch < $updateQuery;
         })(),
+    'canonical inventory comparison normalizes database ordering' =>
+        str_contains($updater, 'sort($actualTables, SORT_STRING);')
+        && str_contains($updater, 'sort($actualTriggers, SORT_STRING);'),
     'preflight detects missing canonical tables' =>
         str_contains($updater, '$missingTables = array_values(array_diff($expectedTables, $actualTables));'),
     'preflight detects missing canonical triggers' =>
