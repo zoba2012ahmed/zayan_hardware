@@ -1,3 +1,11 @@
+## 2026-12-27 — Account-retention integration safety finding
+
+- Do not run `tests/php/account-retention-integration.php` in its current form.
+- Static review found no explicit disposable DB-name guard; the test performs ALTER/CREATE DDL and invokes `AccountRetentionService::run(true, 100)`, which processes all due pending deletion requests in the connected database rather than only its own fixture.
+- A run could anonymize unrelated due accounts. The test also leaves DB fixtures and uses fixed draft/media UUIDs that collide on rerun.
+- No runtime test or DB/filesystem change was performed. No CLI retention worker or cron is approved.
+- Remediation is tracked by `ACCOUNT-RETENTION-TEST-SAFETY-001` on `fix/account-retention-test-safety-20261227`.
+
 ## 2026-12-27 — Canonical issue content-type guard
 - Dedicated fix branch: `fix/issue-content-type-validation-20261227`, based on `feat/post-details-full-experience-20261226`.
 - `Issue::create()` now explicitly permits only `help_request`, `knowledge_share`, and `work_showcase`; unsupported values throw `DomainException('invalid_content_type')` before SQL.
