@@ -187,19 +187,6 @@ foreach ($replies as $reply) {
         <div class="discussion-feed__sentinel" data-discussion-sentinel aria-hidden="true"></div>
         <button type="button" class="btn btn--secondary discussion-feed__load-more" data-load-more <?= $hasMoreReplies ? '' : 'hidden' ?>>تحميل المزيد من التعليقات</button>
 
-        <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reply" class="issue-form" enctype="multipart/form-data">
-                                        <?= $csrf() ?><input type="hidden" name="parent_reply_id" value="<?= (int) $reply['id'] ?>">
-                                        <?php $editorFieldName = 'body'; $editorLabel = 'الرد'; $editorPlaceholder = 'اكتب ردك أو اذكر فنيًا باستخدام @username...'; $editorValue = ''; $editorMaxLength = 5000; $editorRows = 2; $editorRequired = true; $editorCompact = true; $editorMaxFiles = 1; require __DIR__ . '/../partials/content-editor.php'; ?>
-                                        <button class="btn btn--secondary" type="submit">نشر الرد</button>
-                                    </form>
-                                </details>
-                            <?php endif; ?>
-                        </footer>
-                    <?php endif; ?>
-                </article>
-            <?php endforeach; ?>
-        <?php endif; ?>
-
         <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reply" class="card issue-form reply-composer" enctype="multipart/form-data">
             <h3>اكتب تعليقك</h3>
             <?= $csrf() ?>
