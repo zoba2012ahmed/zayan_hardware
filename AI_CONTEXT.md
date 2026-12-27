@@ -1,3 +1,9 @@
+## 2026-12-27 — Post-details view parse correction
+- Owner's local syntax sweep found a PHP parse error in `app/views/issues/show.php` at line 196: a duplicated orphaned reply-card fragment remained after the discussion-feed loop.
+- Removed the duplicate. `reply-card.php` remains the single renderer for reply cards and nested reply controls; the standalone top-level comment composer remains in `show.php`.
+- Commit: `ae5296909fc633ef625c6a0303ad77faba276636` on `feat/post-details-full-experience-20261226`, draft PR #34. Post-fix PHP lint and browser/runtime verification are pending.
+- Owner-side checks before this correction: CLI boot PASS, public routes PASS, POST CSRF policy PASS (45 routes; 2 allow-listed); database updater dry-run PASS with no pending updates and forward-schema policy 16/16 PASS.
+
 ## 2026-12-27 — Post-details local database schema drift
 
 - The active post-details branch now includes a forward SQL update for the branch-introduced view count, pinned reply, owner outcome field, follower/bookmark/status-history/outcome-history schema.
