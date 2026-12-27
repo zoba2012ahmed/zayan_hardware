@@ -684,3 +684,8 @@ The test now captures the pending-task count before the injected confirmed-rollb
 ## 2026-12-27 — ContentWrite reputation fixture isolation
 
 A read-only diagnostic found 71 accumulated reputation events for the shared integration admin user (70 positive test fixture events and one violation event), yielding a 6.50 score. The integration test incorrectly reused that account while asserting a zero-star baseline. The test now creates a uniquely named synthetic owner for each run and uses its new ID, preserving existing admin reputation history. Runtime verification remains pending.
+
+
+### ContentWrite runtime verification — 2026-12-27
+
+The owner executed `php -l tests/php/content-write-integration.php` successfully and ran the test against `zayan_fresh_install_test`. Result: `Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.`, exit code 0. The test emits non-blocking logger write warnings; logger filesystem access remains separate technical debt. The test's per-run synthetic owner username was shortened to comply with `users.username VARCHAR(20)`.
