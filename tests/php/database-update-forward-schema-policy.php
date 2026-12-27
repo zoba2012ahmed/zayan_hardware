@@ -26,7 +26,7 @@ $checks = [
         (function () use ($updater): bool {
             $baselineGuarded = str_contains($updater, "if (\$hasLedger) {\n        \$baselineCheck = \$pdo->prepare");
             $noLedgerBranch = strpos($updater, 'if (!$hasLedger) { $pending[] = [$id, $file, $checksum]; continue; }');
-            $updateQuery = strpos($updater, '$check = $pdo->prepare');
+            $updateQuery = strpos($updater, "\n        \\$check = \\$pdo->prepare");
             return $baselineGuarded && $noLedgerBranch !== false && $updateQuery !== false && $noLedgerBranch < $updateQuery;
         })(),
     'preflight detects missing canonical tables' =>
