@@ -1,3 +1,9 @@
+## 2026-12-27 — Fix PHP parse error in post details discussion
+- Removed the orphaned duplicate nested-reply form and unmatched PHP closing directives from `app/views/issues/show.php`. Reply cards continue to render through the existing `reply-card.php` partial, which remains the single owner of per-reply actions and nested-reply forms.
+- Preserved the top-level comment composer and discussion feed controls.
+- Owner's pre-fix PHP syntax sweep pinpointed `unexpected token "endif"` at line 196. The CLI boot, public router policy and POST CSRF policy tests passed before the source correction (CSRF policy: 45 routes checked; 2 public POST routes allow-listed).
+- Source correction committed as `ae5296909fc633ef625c6a0303ad77faba276636` on `feat/post-details-full-experience-20261226`, within draft PR #34. Post-fix PHP lint and local browser acceptance remain pending; no GitHub Actions workflow was triggered.
+
 ## 2026-12-27 — Repair forward database upgrade for post-details schema
 - Added `database/updates/20261227_000000_post_details_engagement_schema.sql` to add the missing aggregate view/pinned-reply fields, per-reply outcome field, restore the missing canonical `issue_likes` table, and create the four post-details tables without deleting or rewriting existing rows.
 - Updated `bin/db-update.php` so older non-empty schemas can proceed only when every missing canonical table/trigger is explicitly created by a pending forward update; unexpected objects or uncovered missing objects stop before DDL. Existing databases are never replayed from `fresh_install.sql`.
