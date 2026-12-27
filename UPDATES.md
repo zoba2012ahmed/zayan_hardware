@@ -829,3 +829,15 @@ Use this format for future updates:
 - Kept the image attachment section directly beneath the main field so selected image previews appear below the complete name/fault/steps editor.
 - Changed the top-right exit control from an external-link glyph to a plain directional arrow while retaining its accessible Arabic label and destination.
 - Verification: 12/12 focused source assertions passed and JavaScript syntax compilation passed. Browser/mobile rendering and upload persistence remain unverified.
+
+
+### 2026-12-27 — Isolate confirmed-rollback recovery assertion
+
+- **Type:** Fix / Testing
+- **Summary:** Changed the ContentWrite integration test to compare pending ambiguous-commit recovery-task counts before and after the confirmed-rollback scenario. This prevents historical recovery records from causing a false failure while still detecting a task created by the scenario.
+- **Code areas:** `tests/php/content-write-integration.php`.
+- **Database:** None. Existing recovery records are preserved.
+- **Safety:** No recovery task is deleted, modified, or marked complete; the ambiguous-commit scenario continues to verify its task by the exact issue aggregate ID.
+- **Verification:** Read-only inspection of `zayan_fresh_install_test` found one pre-existing pending task (ID 2, issue 11). Updated test has not yet been run locally; GitHub Actions were not triggered.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Test correction prepared on `fix/issue-content-type-validation-20261227`; runtime verification pending.
