@@ -1,6 +1,6 @@
 # Zayan Hardware — Project Plan
 
-> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-26.
+> Single source of truth for project status, active work, backlog, bugs, decisions, verification, and next priority. Updated: 2026-12-27.
 > Active post-details extension branch: `feat/post-details-full-experience-20261226` (stacked on PR #33; responsive details/sidebar, Post ID copy, owner-only outcome badges, status history/reopen, numbered comments, sorting/search, comment likes/private liker lists, owner/admin pinning, post likes/bookmarks/follow, aggregate engagement stats, AJAX infinite-scroll pagination, live comment/status polling, and new-comment indicator added; full scope remains in progress).
 > Post details/discussion refinement: `feat/post-discussion-closure-20261223` (compact RTL details, owner menu/edit/delete/closure, accepted/manual solution, visitor report/copy, always-open comments, safe @mentions and one attachment; verification pending).
 > Post composer refinement: `feat/post-composer-reference-layout-20261221` (unified name/fault/steps/gallery field, 100-character concise inputs, multi-image selection with primary-image actions, centered heading, compact mobile type choices, softened publish CTA and green focus treatment; local browser review pending).
@@ -623,6 +623,19 @@
 
 ## 6. Bugs & Technical Debt
 
+### DB-SCHEMA-POST-001 — Upgrade existing local database for post-details schema
+- **ID:** DB-SCHEMA-POST-001
+- **Title:** Apply the post-details engagement schema to an existing local database
+- **Description:** The active post-details branch reads aggregate views and writes outcome/status/follow data, but an older local schema lacks `issues.views_count` and other branch-introduced objects. Add a checksum-pinned forward SQL update and make the local updater safely recognize missing canonical objects supplied by pending updates.
+- **Priority:** P0
+- **State:** IN PROGRESS
+- **Acceptance Criteria:** Preserve all existing rows; add `issues.views_count`, `issues.pinned_reply_id`, `issue_replies.owner_outcome`, and the four branch-added tables; take a private mysqldump backup before applying; dry-run lists the update; updater rejects missing objects not covered by pending SQL and rejects unexpected tables/triggers; final canonical table/trigger inventory passes.
+- **Dependencies:** Active branch `feat/post-details-full-experience-20261226`; local XAMPP MariaDB, `.env` target verification, mysqldump backup.
+- **Affected Files:** `database/updates/20261227_000000_post_details_engagement_schema.sql`, `bin/db-update.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `AI_CONTEXT.md`.
+- **Test Results:** Source review confirms the migration matches the four new canonical tables and the two added columns plus one reply outcome column. Static updater-contract checks pending; PHP lint, disposable MySQL/MariaDB migration, local dry-run/apply, and live page verification not yet run.
+- **Commit/PR:** Active branch `feat/post-details-full-experience-20261226`; draft PR #34; not merged.
+- **Implementation Notes:** Never replay `database/fresh_install.sql` against this non-empty database. The updater must validate that every missing canonical table/trigger is created by a pending update before applying DDL.
+
 ### PHP-FEED-QUOTE-001 — Fix Issue feed SQL string parse error
 - **ID:** PHP-FEED-QUOTE-001
 - **Title:** Fix Issue feed SQL string parse error
@@ -746,6 +759,8 @@
 - Owner-approved local experimental DB replacement is allowed only after exact target verification; no destructive operations against hosted/shared/production data.
 
 ## 10. Testing & Verification
+
+- **DB-SCHEMA-POST-001 (2026-12-27):** Added a forward-only, backup-gated SQL update for post-details schema drift and updated the updater to preflight missing/extra tables and triggers against pending SQL. Verification remains source-level only; no local or disposable database has been accessed.
 
 - Final verified source commit for the greenfield schema retirement: `39325d680bd3de5fdd565940d9f93d3d25b1e04e`.
 - PHP syntax check passed: GitHub Actions run `49201991954`.
