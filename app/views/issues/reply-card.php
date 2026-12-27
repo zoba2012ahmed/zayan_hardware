@@ -16,8 +16,8 @@
                         </header>
                         <?php if ((int) $reply['id'] === (int) ($issue['pinned_reply_id'] ?? 0)) : ?><span class="reply-pinned-badge">تعليق مثبت</span><?php endif; ?>
                         <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
+                        <?php $outcomeLabels = ['success' => 'نجح', 'failed' => 'لم ينجح', 'irrelevant' => 'خطأ / غير متعلق']; ?>
                         <?php if (!empty($reply['owner_outcome'])) : ?>
-                            <?php $outcomeLabels = ['success' => 'نجح', 'failed' => 'لم ينجح', 'irrelevant' => 'خطأ / غير متعلق']; ?>
                             <span class="reply-outcome reply-outcome--<?= $e((string) $reply['owner_outcome']) ?>"><?= $e($outcomeLabels[$reply['owner_outcome']] ?? '') ?></span>
                         <?php endif; ?>
                         <footer class="reply-card__actions">
