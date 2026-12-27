@@ -35,6 +35,22 @@ bash bin/update-local.sh
 
 The script requires the checkout to be on a clean `main` branch, fast-forward pulls from `origin/main`, displays the database dry-run, and then applies pending SQL. It requires XAMPP PHP at `/opt/lampp/bin/php` with PDO MySQL enabled, Git, and XAMPP's `mysql` and `mysqldump` clients. If the working tree is not clean or the branch is not `main`, it stops without updating.
 
+## Updating the active post-details feature branch
+
+The post-details feature branch includes a forward update for older local schemas. Because `bin/update-local.sh` is intentionally restricted to a clean `main` checkout, do not use that wrapper while testing the stacked feature branch. After pulling the feature branch, first run the updater dry-run from the repository root:
+
+```bash
+/opt/lampp/bin/php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db --dry-run
+```
+
+Review the pending update and verify that the private `.env` still targets the local XAMPP database `zayanhardware_db`. Then apply it through the same updater (which takes a private `mysqldump` backup before each SQL file):
+
+```bash
+/opt/lampp/bin/php bin/db-update.php --database=zayanhardware_db --confirm-database=zayanhardware_db
+```
+
+The updater must finish with `DATABASE UPDATE CHECK PASSED`. If it stops, do not run the SQL manually or replay `fresh_install.sql`; retain the error and backup for review.
+
 ## Adding a schema change
 
 1. Update `database/fresh_install.sql` so clean installations receive the latest schema.
