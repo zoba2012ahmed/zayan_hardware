@@ -623,6 +623,20 @@
 
 ## 6. Bugs & Technical Debt
 
+### DB-UPDATER-INVENTORY-ORDER-001 — Normalize canonical inventory ordering
+- **ID:** DB-UPDATER-INVENTORY-ORDER-001
+- **Title:** Prevent false canonical schema mismatches caused by database collation ordering
+- **Description:** Sort actual table and trigger inventories in PHP before strict comparison with the sorted canonical inventories.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Identical table/trigger sets pass verification regardless of information_schema collation order; genuinely missing or extra objects still fail.
+- **Dependencies:** Existing local forward updater and canonical fresh-install schema.
+- **Affected Files:** bin/db-update.php, tests/php/database-update-forward-schema-policy.php, PLAN.md.
+- **Test Results:** Regression assertion added; execution pending on the owner's local checkout. Local DB inventory reported 41/41 tables and 29/29 triggers with no missing or extra objects.
+- **Commit/PR:** Branch feat/post-details-full-experience-20261226; stacked PR #34; not merged.
+- **Implementation Notes:** Normalize actual table and trigger arrays using sort(..., SORT_STRING) before strict equality checks.
+
+
 ### DB-SCHEMA-POST-001 — Upgrade existing local database for post-details schema
 - **ID:** DB-SCHEMA-POST-001
 - **Title:** Apply the post-details engagement schema to an existing local database
