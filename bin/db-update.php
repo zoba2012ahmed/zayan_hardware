@@ -189,7 +189,9 @@ try {
         $baselineRecorded = $baselineCheck->fetchColumn() !== false;
     }
     if (!$baselineRecorded) {
-        $canonicalTables = ['users', 'issues', 'issue_likes', 'reputation_events', 'account_deletion_requests', 'security_audit_logs'];
+        // Validate the parent tables required by the forward update. Optional feature tables
+        // such as issue_likes are allowed to be absent here and are restored by a pending update.
+        $canonicalTables = ['users', 'issues', 'issue_replies'];
         foreach ($canonicalTables as $table) {
             $check = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?");
             $check->execute([$databaseName, $table]);
