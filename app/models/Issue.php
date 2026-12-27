@@ -640,17 +640,41 @@ final class Issue extends Model
             $issue->execute([$issueId, $ownerId]);
             if (!$issue->fetchColumn()) throw new \DomainException('not_issue_owner');
 
-            $reply = $pdo->prepare('SELECT id FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE');
+            $reply = $pdo->prepare('SELECT owner_outcome FROM issue_replies WHERE id = ? AND issue_id = ? AND deleted_at IS NULL FOR UPDATE');
             $reply->execute([$replyId, $issueId]);
-            if (!$reply->fetchColumn()) throw new \DomainException('reply_not_in_issue');
+            $previousOutcome = $reply->fetchColumn();
+            if ($previousOutcome === false) throw new \DomainException('reply_not_in_issue');
+            $previousOutcome = $previousOutcome === null ? null : (string) $previousOutcome;
 
-            $pdo->prepare('UPDATE issue_replies SET owner_outcome = ? WHERE id = ?')
-                ->execute([$outcome, $replyId]);
+            if ($previousOutcome !== $outcome) {
+                $pdo->prepare(
+                    'INSERT INTO issue_reply_outcome_history (issue_id, reply_id, actor_user_id, previous_outcome, new_outcome)
+                     VALUES (?, ?, ?, ?, ?)'
+                )->execute([$issueId, $replyId, $ownerId, $previousOutcome, $outcome]);
+                $pdo->prepare('UPDATE issue_replies SET owner_outcome = ? WHERE id = ?')
+                    ->execute([$outcome, $replyId]);
+            }
             $pdo->commit();
         } catch (\Throwable $error) {
             if ($pdo->inTransaction()) $pdo->rollBack();
             throw $error;
         }
+    }
+
+    /** Owner-only audit history for mutable comment outcome labels. */
+    public static function replyOutcomeHistory(int $issueId, int $replyId, int $viewerId): array
+    {
+        $stmt = self::db()->prepare(
+            'SELECT h.previous_outcome, h.new_outcome, h.created_at,
+                    u.display_name AS actor_name
+             FROM issue_reply_outcome_history h
+             JOIN issues i ON i.id = h.issue_id
+             JOIN users u ON u.id = h.actor_user_id
+             WHERE h.issue_id = ? AND h.reply_id = ? AND i.user_id = ?
+             ORDER BY h.created_at ASC, h.id ASC'
+        );
+        $stmt->execute([$issueId, $replyId, $viewerId]);
+        return $stmt->fetchAll();
     }
 
     /** Public, append-only timeline of post status transitions. */
