@@ -296,7 +296,7 @@ try {
     $pdo->prepare(
         'INSERT INTO push_subscriptions (user_id, endpoint, endpoint_hash, public_key, auth_token, user_agent, last_used_at)
          VALUES (?, ?, ?, ?, ?, ?, UTC_TIMESTAMP())'
-    )->execute([$ownerId, 'https://push.example.test/owner', str_repeat('e', 64), 'real-public-key', 'real-auth-token', 'Retention CI']);
+    )->execute([$ownerId, 'https://push.example.test/' . $fixtureToken, str_repeat('e', 64), 'real-public-key', 'real-auth-token', 'Retention CI']);
     $pushId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
@@ -384,7 +384,7 @@ retentionExpect($preview['mode'] === 'dry-run' && $preview['due'] === 1 && $prev
 $stillPending = $pdo->prepare('SELECT account_status, email FROM users WHERE id = ?');
 $stillPending->execute([$ownerId]);
 $pendingBeforeExecute = $stillPending->fetch(PDO::FETCH_ASSOC);
-retentionExpect($pendingBeforeExecute['account_status'] === 'deletion_pending' && $pendingBeforeExecute['email'] === 'owner@example.test', 'Dry-run must not anonymize the account.');
+retentionExpect($pendingBeforeExecute['account_status'] === 'deletion_pending' && $pendingBeforeExecute['email'] === 'owner+' . $fixtureToken . '@example.test', 'Dry-run must not anonymize the account.');
 
 $execution = AccountRetentionService::run(true, 100, [$deletionRequestId]);
 retentionExpect($execution['mode'] === 'execute' && $execution['processed'] === 1 && $execution['errors'] === [], 'One due account must be anonymized without worker errors.');
@@ -534,7 +534,7 @@ try {
     retentionExpect(
         $adminGuardState['role'] === 'admin'
         && $adminGuardState['account_status'] === 'deletion_pending'
-        && $adminGuardState['email'] === 'last-admin@example.test',
+        && $adminGuardState['email'] === 'last-admin+' . $fixtureToken . '@example.test',
         'The last administrator must remain unchanged when retention is blocked.'
     );
     $adminGuardRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
@@ -588,7 +588,7 @@ try {
 $rollbackStmt = $pdo->prepare('SELECT account_status, email FROM users WHERE id = ?');
 $rollbackStmt->execute([$rollbackUserId]);
 $rollbackState = $rollbackStmt->fetch(PDO::FETCH_ASSOC);
-retentionExpect($rollbackState['account_status'] === 'deletion_pending' && $rollbackState['email'] === 'rollback@example.test', 'Failed execution must roll identity changes back.');
+retentionExpect($rollbackState['account_status'] === 'deletion_pending' && $rollbackState['email'] === 'rollback+' . $fixtureToken . '@example.test', 'Failed execution must roll identity changes back.');
 $rollbackRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
 $rollbackRequest->execute([$rollbackRequestId]);
 retentionExpect($rollbackRequest->fetchColumn() === 'pending', 'Failed execution must leave the deletion request pending.');
