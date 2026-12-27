@@ -31,7 +31,13 @@ $checks = [
     'preflight rejects unexpected tables and triggers' =>
         str_contains($updater, 'Unexpected database tables detected:') && str_contains($updater, 'Unexpected database triggers detected:'),
     'private backup occurs before forward SQL execution' =>
-        strpos($updater, 'echo "[BACKUP]') < strpos($updater, '$runSql($file, $databaseName)'),
+        (function () use ($updater): bool {
+            $backupPosition = strpos($updater, 'echo "[BACKUP]');
+            $sqlPosition = strpos($updater, '$runSql($file, $databaseName)');
+            return $backupPosition !== false && $sqlPosition !== false && $backupPosition < $sqlPosition;
+        })(),
+    'forward update checksums are pinned in the schema ledger' =>
+        str_contains($updater, "hash_file('sha256', \$file)") && str_contains($updater, 'schema_update_log'),
     'views_count is guarded and present in canonical schema' =>
         str_contains($migration, "COLUMN_NAME = 'views_count'") && str_contains($fresh, 'views_count INT UNSIGNED NOT NULL DEFAULT 0'),
     'pinned_reply_id is guarded and present in canonical schema' =>
