@@ -221,7 +221,7 @@ final class AccountRetentionService
             $ids = [];
             foreach ($requestIds as $requestId) {
                 if (!is_int($requestId) || $requestId < 1) {
-                    throw new \\InvalidArgumentException('Account-retention request IDs must be positive integers.');
+                    throw new \InvalidArgumentException('Account-retention request IDs must be positive integers.');
                 }
                 $ids[$requestId] = $requestId;
             }
