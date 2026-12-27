@@ -785,4 +785,4 @@
 
 ## 12. Next Priority
 
-Next priority: implement the owner-approved 3-day deleted-comment appeal and restoration workflow (including private evidence attachments and reviewer separation), then run PHP/JS syntax checks and the integration suite on a disposable database. Keep PR #34 draft and do not merge or run fresh_install.sql against an existing database.
+Next priority: complete the safe forward database update on the owner's local XAMPP database, verify the post-details page no longer raises schema errors, and run the PHP regression/syntax checks. Then implement the owner-approved 3-day deleted-comment appeal and restoration workflow. Keep PR #34 draft and do not merge or run fresh_install.sql against an existing database.
