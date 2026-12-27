@@ -63,13 +63,12 @@ The service contains safeguards intended for a future controlled worker: it refu
 The existing request flow disables the account immediately and schedules anonymization for 30 days later. A sole active administrator cannot submit this request; the platform must have another active administrator before the first admin can leave. The current application does not yet expose a self-service cancellation screen for a pending request; do not advertise the grace period as a cancellation guarantee until that workflow exists.
 
 
-## Integration-test safety hold
+## Integration-test isolation and execution boundary
 
-Do not execute `tests/php/account-retention-integration.php` until the tracked test-isolation remediation is complete. Static review on 2026-12-27 found that the current harness:
+The account-retention integration test is restricted to a local disposable database. It now aborts unless the CLI environment explicitly sets `DB_NAME=zayan_fresh_install_test`, the loaded configuration points to a loopback database on port 3306, and the actual connection reports the same database name. Its schema preflight is read-only; it does not add columns, tables, or CHECK constraints.
 
-- Does not assert an explicit disposable database name before booting the application or connecting to PDO.
-- Alters the `users` table and creates fallback tables/constraints, so it is not a read-only schema preflight.
-- Calls `AccountRetentionService::run(true, 100)` without scoping it to the request IDs created by the test. The service selects every due pending request in the connected database; unrelated accounts could therefore be anonymized.
-- Leaves database fixtures behind and uses fixed draft/media UUIDs that can collide on a later run.
+The test passes explicit request IDs to `AccountRetentionService::run()`. The service's default behavior remains unchanged when no allow-list is supplied, but test invocations cannot process unrelated due deletion requests. A separate due fixture verifies that an out-of-scope request remains pending. The test uses unique generated fixture identifiers, restores existing active-admin roles, cancels its rollback sentinel request, and drops its uniquely named temporary trigger in `finally`.
 
-The test was not run and no data or schema was changed during this review. Keep account-retention execution disabled. Before runtime verification, require a strict disposable DB guard, fixture-request scoping, canonical-schema preflight without DDL fallbacks, unique/repeatable fixtures, and cleanup or an isolated disposable-schema lifecycle. This test restriction does not authorize a CLI worker or cron schedule.
+**Runtime verification is still pending.** Static source-contract checks passed, but PHP lint and the owner-side integration test have not yet run. Synthetic database fixture rows remain in `zayan_fresh_install_test`; this is an explicitly disposable test database. Never execute this test against `zayanhardware_db`, a shared database, or production. If a clean test baseline is needed, reset only the verified disposable database using the documented fresh-install procedure.
+
+No CLI retention worker or cron job is approved. The service must not be invoked manually or scheduled outside the guarded integration test without a separate security review, staging acceptance, verified backup/restore, and explicit owner approval.
