@@ -850,6 +850,8 @@
 
 ## 10. Testing & Verification
 
+- **2026-12-27 account-retention safety review:** Static source-contract checks passed for explicit CLI/DB-name/loopback/port/actual-connection guards, read-only schema preflight, absence of fallback ALTER/CREATE TABLE DDL, request-ID allow-list filtering, all integration calls scoped to fixture IDs, unrelated due-request sentinel, unique fixture identifiers, admin-role restoration, and rollback request cancellation. PHP lint and runtime integration remain pending; test not executed.
+
 - **2026-12-27 owner runtime batch:** 13/13 tests passed, each reported exit code 0: `issue-authorization-integration.php`, `reply-tombstone-integration.php`, `device-catalog-integration.php`, `help-request-media-integration.php`, `auth-session-version-integration.php`, `admin-roster-integration.php`, `rate-limiter-integration.php`, `rate-limiter-api.php`, `upload-policy.php`, `logging-exception-redaction.php`, `logging-http-access.php`, `post-route-csrf-policy.php` (45 routes checked; 2 public POST allow-listed), and `router-public-routes.php`.
 - **2026-12-27 ContentWrite:** PHP lint passed; integration passed with exit code 0. Logger write warnings were non-blocking.
 - **Not run:** Account retention integration pending isolated safety review; GitHub Actions intentionally not triggered.
@@ -866,6 +868,8 @@
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
+
+- PR #36: https://github.com/zoba2012ahmed/zayan_hardware/pull/36 — draft account-retention test-isolation remediation, stacked on PR #35; not merged.
 
 - Repository: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite
 - Target main before synchronization: `7ec6c4844df85be07573e29e10debba557871880`.
