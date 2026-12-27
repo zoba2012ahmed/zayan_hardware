@@ -1,3 +1,13 @@
+### 2026-12-27 — Harden account-retention integration isolation
+
+- **Type:** Security / Test isolation
+- **Changes:** Added a strict CLI and `DB_NAME=zayan_fresh_install_test` guard; verified configured loopback host/port and actual connected database identity; replaced schema-changing fallback setup with read-only schema preflight.
+- **Worker isolation:** `AccountRetentionService::run()` now accepts an optional request-ID allow-list. Existing default behavior is unchanged; the integration test supplies only its own request IDs and checks that a separate due request remains untouched.
+- **Fixture safety:** Unique usernames/emails/phones/draft UUIDs/media UUIDs and trigger name; admin role restoration and rollback-sentinel cancellation are protected.
+- **Verification:** Static source-contract review passed. PHP lint and owner-side integration execution remain pending. No DB test was run; no local database/filesystem was accessed. Actions not triggered.
+- **Tracking:** `ACCOUNT-RETENTION-TEST-SAFETY-001`; draft PR #36: https://github.com/zoba2012ahmed/zayan_hardware/pull/36.
+- **Operational boundary:** No account-retention CLI worker or cron is approved. Never run against `zayanhardware_db` or shared/production data.
+
 ### 2026-12-27 — Account-retention integration safety review
 
 - **Type:** Security / Test isolation review
