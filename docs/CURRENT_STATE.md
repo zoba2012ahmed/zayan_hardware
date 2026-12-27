@@ -672,3 +672,10 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - The active composer branch combines the optional device/part name and fault description in one main field directly under the post-type selector, with one section marker. The attachments grid remains immediately below this main field.
 - The top-right exit control uses a plain arrow rather than an external-link/open-exit symbol.
 - Focused source verification passed (12/12 assertions plus JavaScript syntax compilation). Local browser/mobile acceptance and actual upload persistence are not verified.
+
+
+## 2026-12-27 — Content-write rollback test isolation
+
+A read-only diagnostic of the disposable local database `zayan_fresh_install_test` found one pre-existing pending `commit_outcome_unknown` recovery task (ID 2, aggregate issue 11). The ContentWrite integration test previously asserted that the entire table contained zero pending ambiguous-commit tasks after a confirmed rollback. That global assertion incorrectly failed in the presence of historical recovery data.
+
+The test now captures the pending-task count before the injected confirmed-rollback scenario and asserts that the count is unchanged afterward. Existing recovery records are intentionally preserved. The updated test still requires local execution; no test pass or runtime fix is claimed yet.
