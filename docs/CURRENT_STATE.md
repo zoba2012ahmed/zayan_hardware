@@ -1,3 +1,9 @@
+## 2026-12-27 — Correct post-details PHP parse error
+- The owner's local PHP syntax sweep found an orphaned duplicate reply-card fragment in `app/views/issues/show.php`, producing an unmatched `endif` parse error at line 196.
+- Removed the duplicated 13-line fragment. The discussion feed still includes `reply-card.php` once, and the top-level comment composer remains once after the feed.
+- Correction is committed on `feat/post-details-full-experience-20261226` as `ae5296909fc633ef625c6a0303ad77faba276636`; draft PR #34 remains open and unmerged.
+- Pre-fix CLI boot, router public-routes and CSRF policy checks passed; the CSRF test checked 45 routes with 2 public POST allow-listed. Re-run PHP lint after updating; post-fix runtime/browser acceptance is not yet established.
+
 ## 2026-12-27 — Existing database compatibility for post details
 - The reported `Unknown column 'views_count'` is caused by the active branch being ahead of the local database schema.
 - Added a forward-only update covering `issues.views_count`, `issues.pinned_reply_id`, `issue_replies.owner_outcome`, restoring the missing canonical `issue_likes` table, and the branch-added follower, bookmark, status-history, and outcome-history tables.
