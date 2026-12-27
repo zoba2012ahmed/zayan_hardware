@@ -860,3 +860,12 @@ Use this format for future updates:
 - **Fixture correction:** The synthetic owner username now fits the schema's `VARCHAR(20)` limit (`cw_` plus 16 random hexadecimal characters).
 - **Warning:** The application logger still reports that it cannot write `storage/logs/app-2026-12-27.log`; the integration test nevertheless completed successfully. Logger permissions remain a separate investigation.
 - **GitHub Actions:** Not triggered.
+
+
+### 2026-12-27 — Focused integration and policy batch passed
+
+- **Result:** Owner ran 13 tests against `zayan_fresh_install_test`; all 13 returned exit code 0.
+- **Coverage:** Issue authorization, reply tombstones, device catalog moderation, personal-help media transactions/recovery, auth session invalidation, admin roster invariants, rate limiting/API consistency, upload validation, log redaction, HTTP access logging, POST CSRF policy (45 routes), and public route policy.
+- **Warnings:** Help-request media test emitted logger file-write warnings, but completed successfully. Logger filesystem access remains a separate issue.
+- **Excluded:** Account-retention integration was not run pending isolated review of its schema/data mutations.
+- **CI:** GitHub Actions not triggered.
