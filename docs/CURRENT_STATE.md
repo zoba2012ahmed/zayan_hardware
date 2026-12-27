@@ -694,3 +694,10 @@ The owner executed `php -l tests/php/content-write-integration.php` successfully
 ### Focused verification batch — 2026-12-27
 
 Owner runtime results: 13/13 focused integration and policy tests passed with exit code 0. Coverage included issue authorization, reply tombstones, device catalog, help-request media, auth session version, admin roster, rate limiter, upload policy, logging redaction/access, POST CSRF policy (45 routes), and public router policy. Help-request media emitted non-blocking logger write warnings. Account-retention integration remains unrun pending safety review. GitHub Actions were not triggered.
+
+
+### Account-retention integration safety review — 2026-12-27
+
+Static review of `tests/php/account-retention-integration.php` found a P0 test-isolation risk. The test has no explicit disposable database guard, performs schema-changing DDL/fallback object creation, and calls the global retention worker with a broad limit. `AccountRetentionService::run(true, 100)` selects all due pending deletion requests in the connected database, not only the test fixture. This could anonymize unrelated due accounts if the test is run against a database containing them. The test also leaves fixture rows and uses fixed draft/media UUIDs that conflict on reruns.
+
+The test was not executed; no database, schema, or filesystem changes were made. Keep account-retention execution disabled. Remediation is tracked in `ACCOUNT-RETENTION-TEST-SAFETY-001`; no CLI worker or cron is approved.
