@@ -510,7 +510,7 @@ try {
              avatar_key, avatar_path, accept_help_requests, last_login_at)
          VALUES (?, 'Last Admin', ?, ?, ?, 'admin', 'active', 'technician-blue', NULL, 1, UTC_TIMESTAMP())"
     )->execute([
-        'ar_admin_' . $fixtureToken,
+        'ar_a_' . $fixtureToken,
         'last-admin+' . $fixtureToken . '@example.test',
         '+201' . random_int(100000000, 999999999),
         password_hash('admin-password', PASSWORD_DEFAULT),
