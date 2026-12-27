@@ -1,3 +1,9 @@
+## 2026-12-27 — Existing database compatibility for post details
+- The reported `Unknown column 'views_count'` is caused by the active branch being ahead of the local database schema.
+- Added a forward-only update covering `issues.views_count`, `issues.pinned_reply_id`, `issue_replies.owner_outcome`, and the branch-added follower, bookmark, status-history, and outcome-history tables.
+- Hardened the local updater to preflight missing/extra canonical tables and triggers against pending SQL before applying DDL; the existing private backup and checksum ledger remain mandatory.
+- No database was accessed. PHP lint, disposable database integration, local updater execution, and browser acceptance remain unverified.
+
 ## 2026-12-27 — Comment outcome audit trail
 - Owner changes to a comment's «نجح / لم ينجح / خطأ» outcome now create append-only history containing the previous/new values, actor and timestamp. The state change and audit insert share one transaction; unchanged selections do not add duplicate history.
 - The history is queryable only by the post owner and displayed in a per-comment disclosure. The canonical fresh-install schema adds `issue_reply_outcome_history`; no local database was accessed or modified.
