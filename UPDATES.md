@@ -1,3 +1,10 @@
+## 2026-12-27 — Validate canonical issue content types before insert
+- Updated the authorization and reply-tombstone integration fixtures from the obsolete `technical_post` value to the schema-supported `knowledge_share` value.
+- Added an allow-list guard to `Issue::create()` for `help_request`, `knowledge_share`, and `work_showcase`; unsupported values now raise `DomainException('invalid_content_type')` before SQL execution.
+- Added a negative integration assertion proving that the obsolete type is rejected at the model boundary.
+- No database schema, route, or existing data was changed.
+- Verification: implementation committed to a dedicated fix branch; PHP lint and disposable-database integration have not yet run on the owner's XAMPP environment. GitHub Actions were not triggered under the repository's Actions budget policy. Draft PR #35 targets `feat/post-details-full-experience-20261226` and remains unmerged: https://github.com/zoba2012ahmed/zayan_hardware/pull/35.
+
 ## 2026-12-27 — Fix PHP parse error in post details discussion
 - Removed the orphaned duplicate nested-reply form and unmatched PHP closing directives from `app/views/issues/show.php`. Reply cards continue to render through the existing `reply-card.php` partial, which remains the single owner of per-reply actions and nested-reply forms.
 - Preserved the top-level comment composer and discussion feed controls.
@@ -822,3 +829,43 @@ Use this format for future updates:
 - Kept the image attachment section directly beneath the main field so selected image previews appear below the complete name/fault/steps editor.
 - Changed the top-right exit control from an external-link glyph to a plain directional arrow while retaining its accessible Arabic label and destination.
 - Verification: 12/12 focused source assertions passed and JavaScript syntax compilation passed. Browser/mobile rendering and upload persistence remain unverified.
+
+
+### 2026-12-27 — Isolate confirmed-rollback recovery assertion
+
+- **Type:** Fix / Testing
+- **Summary:** Changed the ContentWrite integration test to compare pending ambiguous-commit recovery-task counts before and after the confirmed-rollback scenario. This prevents historical recovery records from causing a false failure while still detecting a task created by the scenario.
+- **Code areas:** `tests/php/content-write-integration.php`.
+- **Database:** None. Existing recovery records are preserved.
+- **Safety:** No recovery task is deleted, modified, or marked complete; the ambiguous-commit scenario continues to verify its task by the exact issue aggregate ID.
+- **Verification:** Read-only inspection of `zayan_fresh_install_test` found one pre-existing pending task (ID 2, issue 11). Updated test has not yet been run locally; GitHub Actions were not triggered.
+- **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
+- **Status:** Test correction prepared on `fix/issue-content-type-validation-20261227`; runtime verification pending.
+
+
+### 2026-12-27 — Isolate ContentWrite reputation fixtures
+
+- **Type:** Fix / Testing
+- **Summary:** ContentWrite integration now creates a uniquely named synthetic owner per run rather than reusing integration_admin (user ID 1). This keeps the initial zero-reputation assertion deterministic and prevents test runs from accumulating reputation events on the shared admin fixture.
+- **Evidence:** Read-only inspection found 71 existing events for user 1 (70 positive test fixtures and one confirmed-violation fixture), with a net reputation score of 6.50.
+- **Data safety:** Existing users and reputation events are preserved; the test uses a fresh user ID for its reputation scenarios.
+- **Verification:** PHP lint and ContentWrite integration rerun are pending on the owner machine. GitHub Actions were not triggered.
+- **Status:** Prepared on `fix/issue-content-type-validation-20261227`; PR #35 remains draft.
+
+
+### 2026-12-27 — ContentWrite integration verified
+
+- **Verification:** Owner reported PHP lint passed for `tests/php/content-write-integration.php`.
+- **Integration result:** `Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.` Exit code: 0.
+- **Fixture correction:** The synthetic owner username now fits the schema's `VARCHAR(20)` limit (`cw_` plus 16 random hexadecimal characters).
+- **Warning:** The application logger still reports that it cannot write `storage/logs/app-2026-12-27.log`; the integration test nevertheless completed successfully. Logger permissions remain a separate investigation.
+- **GitHub Actions:** Not triggered.
+
+
+### 2026-12-27 — Focused integration and policy batch passed
+
+- **Result:** Owner ran 13 tests against `zayan_fresh_install_test`; all 13 returned exit code 0.
+- **Coverage:** Issue authorization, reply tombstones, device catalog moderation, personal-help media transactions/recovery, auth session invalidation, admin roster invariants, rate limiting/API consistency, upload validation, log redaction, HTTP access logging, POST CSRF policy (45 routes), and public route policy.
+- **Warnings:** Help-request media test emitted logger file-write warnings, but completed successfully. Logger filesystem access remains a separate issue.
+- **Excluded:** Account-retention integration was not run pending isolated review of its schema/data mutations.
+- **CI:** GitHub Actions not triggered.

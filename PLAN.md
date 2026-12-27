@@ -40,6 +40,35 @@
 
 ## 4. Active Tasks
 
+
+### CONTENT-WRITE-ROLLBACK-ISOLATION-001 — Isolate recovery-task rollback assertion
+- **ID:** CONTENT-WRITE-ROLLBACK-ISOLATION-001
+- **Title:** Make confirmed-rollback integration assertion independent of historical recovery records
+- **Description:** Compare the pending ambiguous-commit recovery-task count immediately before and after the injected confirmed-rollback scenario. Preserve existing recovery records and assert that this scenario adds none.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** The test passes when pre-existing pending recovery tasks exist; a confirmed rollback must leave the count unchanged; the subsequent ambiguous-commit scenario must still create and verify its own task by aggregate ID; no recovery data is deleted or modified.
+- **Dependencies:** ContentWriteService rollback compensation behavior and disposable integration database.
+- **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Root cause reproduced by read-only inspection of `zayan_fresh_install_test`: one pre-existing pending `commit_outcome_unknown` task (ID 2, issue 11) caused the former global-zero assertion to fail. Updated assertion is not yet run locally.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; stacked draft PR #35; not merged.
+- **Implementation Notes:** Capture the count before the injected pre-commit failure and require the count to remain equal afterward. Do not delete or resolve historical recovery tasks.
+
+
+### ISSUE-CONTENT-TYPE-VALIDATION-001 — Reject unsupported post types before database writes
+- **ID:** ISSUE-CONTENT-TYPE-VALIDATION-001
+- **Title:** Align integration fixtures with canonical content types and validate model input
+- **Description:** Replace the obsolete `technical_post` fixture type with the supported `knowledge_share` type in authorization and reply-tombstone integration tests. Enforce the canonical `help_request`, `knowledge_share`, and `work_showcase` allow-list at the `Issue::create()` model boundary so unsupported values fail predictably before SQL execution.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Both integration fixtures use canonical ENUM values; `Issue::create()` rejects unsupported values with `DomainException('invalid_content_type')` before preparing/executing INSERT; canonical types remain accepted; no schema/route changes.
+- **Dependencies:** Canonical `issues.content_type` ENUM in `database/fresh_install.sql`.
+- **Affected Files:** `app/models/Issue.php`, `tests/php/issue-authorization-integration.php`, `tests/php/reply-tombstone-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `AI_CONTEXT.md`.
+- **Test Results:** Source change prepared; PHP lint and disposable-database integration results are pending owner-side execution. GitHub Actions intentionally not triggered pending the repository's Actions budget policy.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; draft PR #35 targets `feat/post-details-full-experience-20261226`: https://github.com/zoba2012ahmed/zayan_hardware/pull/35; not merged.
+- **Implementation Notes:** Keep the canonical ENUM unchanged. The negative integration assertion deliberately passes `technical_post` only to verify model-level rejection.
+
+
 ### POST-DETAILS-FULL-001 — Complete the post details experience
 - **ID:** POST-DETAILS-FULL-001
 - **Title:** Turn post details into the complete issue follow-up workspace
@@ -710,6 +739,21 @@
 
 ## 8. Completed Tasks
 
+### CONTENT-WRITE-REPUTATION-ISOLATION-001 — Isolate reputation integration fixtures
+- **ID:** CONTENT-WRITE-REPUTATION-ISOLATION-001
+- **Title:** Use a fresh synthetic owner for each ContentWrite integration run
+- **Description:** Stop reusing user ID 1 for reputation tests. Create a uniquely named synthetic member for each run so historical reputation events cannot affect the zero-star baseline or accumulate on the integration admin.
+- **Priority:** P1
+- **State:** COMPLETED
+- **Acceptance Criteria:** Every run creates a new fixture owner; initial reputation is zero; positive and negative reputation assertions remain scoped to that owner; no existing user reputation rows are modified or deleted.
+- **Dependencies:** Disposable integration database and existing user schema defaults.
+- **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** PHP lint passed. ContentWrite integration passed with exit code 0. Thirteen additional integration/policy tests passed, each with exit code 0 (Issue authorization, reply tombstone, device catalog, help-request media, auth session version, admin roster, rate limiter integration/API, upload policy, logging exception redaction, HTTP access logging, POST CSRF policy, and public router policy). Logger file-write warnings remain non-blocking. Read-only inspection found 71 historical events on integration_admin; those records were preserved.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; stacked draft PR #35; not merged.
+- **Implementation Notes:** Insert a unique `cw_owner_<random>` member fixture before creating issues and use its generated ID throughout the test. Preserve all historical reputation events.
+
+
+
 ### UI-ISSUE-WIZARD-001 — Split issue creation into two server-backed stages
 
 - **Description:** Replace the single long issue composer with two distinct PHP-rendered pages using the registration wizard visual language. Stage 1 contains the title, written/audio details, and image/video attachments. Stage 2 contains post type, device/manufacturer, help category, tested steps, and final publish.
@@ -772,6 +816,10 @@
 - Owner-approved local experimental DB replacement is allowed only after exact target verification; no destructive operations against hosted/shared/production data.
 
 ## 10. Testing & Verification
+
+- **2026-12-27 owner runtime batch:** 13/13 tests passed, each reported exit code 0: `issue-authorization-integration.php`, `reply-tombstone-integration.php`, `device-catalog-integration.php`, `help-request-media-integration.php`, `auth-session-version-integration.php`, `admin-roster-integration.php`, `rate-limiter-integration.php`, `rate-limiter-api.php`, `upload-policy.php`, `logging-exception-redaction.php`, `logging-http-access.php`, `post-route-csrf-policy.php` (45 routes checked; 2 public POST allow-listed), and `router-public-routes.php`.
+- **2026-12-27 ContentWrite:** PHP lint passed; integration passed with exit code 0. Logger write warnings were non-blocking.
+- **Not run:** Account retention integration pending isolated safety review; GitHub Actions intentionally not triggered.
 
 - **DB-SCHEMA-POST-001 (2026-12-27):** Forward-only, backup-gated schema update is recorded in the local experimental database. Owner verified 42 tables, 29 triggers, both schema-ledger entries, and updater dry-run PASS with no pending updates (exit 0). The focused forward-schema policy test passed 16/16 (exit 0). Disposable DB integration remains pending.
 - **POST-DETAILS-SHOW-PARSE-001 (2026-12-27):** Owner-side PHP lint exposed an orphaned duplicate reply-card fragment in `app/views/issues/show.php` (parse error at line 196). Removed the duplicate from the existing branch; the `reply-card.php` include and single comment composer remain. Pre-fix CLI boot, router and CSRF checks passed (45 routes; 2 allow-listed). Post-fix PHP lint and complete syntax sweep are pending.

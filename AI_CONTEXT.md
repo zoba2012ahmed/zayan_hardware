@@ -1,3 +1,9 @@
+## 2026-12-27 — Canonical issue content-type guard
+- Dedicated fix branch: `fix/issue-content-type-validation-20261227`, based on `feat/post-details-full-experience-20261226`.
+- `Issue::create()` now explicitly permits only `help_request`, `knowledge_share`, and `work_showcase`; unsupported values throw `DomainException('invalid_content_type')` before SQL.
+- Authorization and reply-tombstone fixtures now create `knowledge_share` posts. The authorization test also checks rejection of the obsolete `technical_post` value.
+- Schema unchanged. PHP lint and disposable DB integration still require local verification; Actions were not triggered. Draft PR #35 targets `feat/post-details-full-experience-20261226`: https://github.com/zoba2012ahmed/zayan_hardware/pull/35; it is not merged.
+
 ## 2026-12-27 — Post-details view parse correction
 - Owner's local syntax sweep found a PHP parse error in `app/views/issues/show.php` at line 196: a duplicated orphaned reply-card fragment remained after the discussion-feed loop.
 - Removed the duplicate. `reply-card.php` remains the single renderer for reply cards and nested reply controls; the standalone top-level comment composer remains in `show.php`.

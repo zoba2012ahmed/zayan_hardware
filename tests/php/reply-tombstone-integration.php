@@ -40,7 +40,7 @@ $ownerId = 1;
 
 $issueId = Issue::create(
     $ownerId,
-    'technical_post',
+    'knowledge_share',
     'Reply tombstone integration fixture',
     null,
     null,

@@ -84,7 +84,10 @@ $removeTree = static function (string $path) use (&$removeTree): void {
     @rmdir($path);
 };
 
-$ownerId = 1;
+$ownerName = 'cw_' . bin2hex(random_bytes(8));
+$pdo->prepare('INSERT INTO users (username, display_name, email, password_hash) VALUES (?, ?, ?, ?)')
+    ->execute([$ownerName, 'Content Write Fixture Owner', $ownerName . '@fresh.test', 'synthetic-test-hash']);
+$ownerId = (int) $pdo->lastInsertId();
 $createdIssueIds = [];
 try {
     $source = makeUploadFile($sourceRoot, 'success.pdf');
@@ -579,6 +582,11 @@ try {
 
     // A failed COMMIT followed by a successful ROLLBACK is a confirmed rollback:
     // remove the moved file and do not create an unnecessary recovery task.
+    // Compare against the pre-existing count so earlier recovery records do not
+    // make this isolated assertion fail or get mistaken for records from this run.
+    $pendingUnknownTasksBeforeRollback = (int) $pdo->query(
+        "SELECT COUNT(*) FROM storage_recovery_tasks WHERE reason_code = 'commit_outcome_unknown' AND status = 'pending'"
+    )->fetchColumn();
     $commitRollbackSource = makeUploadFile($sourceRoot, 'commit-failure-rollback.pdf');
     $commitRollbackTitle = 'Commit failure rollback ' . bin2hex(random_bytes(4));
     $commitRollbackService = new ContentWriteService(
@@ -610,10 +618,13 @@ try {
     $issueCount->execute([$commitRollbackTitle]);
     expectContentWrite((int) $issueCount->fetchColumn() === 0, 'Confirmed commit rollback must leave no issue row.');
     expectContentWrite(count(glob($storageRoot . '/issues/*/*') ?: []) === 2, 'Confirmed commit rollback must remove its moved file.');
-    $unknownTaskCount = $pdo->query(
+    $pendingUnknownTasksAfterRollback = (int) $pdo->query(
         "SELECT COUNT(*) FROM storage_recovery_tasks WHERE reason_code = 'commit_outcome_unknown' AND status = 'pending'"
+    )->fetchColumn();
+    expectContentWrite(
+        $pendingUnknownTasksAfterRollback === $pendingUnknownTasksBeforeRollback,
+        'A confirmed rollback must not add an ambiguous-commit recovery task.'
     );
-    expectContentWrite((int) $unknownTaskCount->fetchColumn() === 0, 'A confirmed rollback must not create an ambiguous-commit recovery task.');
 
     // Simulate a COMMIT accepted by MySQL while its acknowledgement is lost.
     // The service must preserve the committed file and record a reconciliation task.

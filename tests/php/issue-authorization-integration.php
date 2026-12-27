@@ -37,9 +37,20 @@ $pdo = Database::connection();
 $adminId = 1;
 $ordinaryUserId = 3;
 
+$invalidContentTypeRejected = false;
+try {
+    Issue::create($adminId, 'technical_post', 'Invalid content type fixture', null, null, 'This must be rejected before SQL execution.', '');
+} catch (DomainException $error) {
+    $invalidContentTypeRejected = $error->getMessage() === 'invalid_content_type';
+}
+if (!$invalidContentTypeRejected) {
+    fwrite(STDERR, "Unsupported post types must be rejected by the model before database insertion.\n");
+    exit(1);
+}
+
 $issueId = Issue::create(
     $adminId,
-    'technical_post',
+    'knowledge_share',
     'Issue authorization integration fixture',
     null,
     null,

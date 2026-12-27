@@ -1,3 +1,9 @@
+## 2026-12-27 — Canonical content-type validation
+- Added model-boundary validation in `Issue::create()` for the three supported content types and a deterministic `invalid_content_type` domain error for unsupported values.
+- Corrected authorization and reply-tombstone test fixtures to use `knowledge_share`; the authorization test now includes a negative assertion for the obsolete `technical_post` value.
+- Dedicated branch: `fix/issue-content-type-validation-20261227`. No schema or local database was changed.
+- PHP lint and disposable database integration are pending owner-side execution; no Actions workflow was triggered. Draft PR #35 targets `feat/post-details-full-experience-20261226` and remains unmerged: https://github.com/zoba2012ahmed/zayan_hardware/pull/35.
+
 ## 2026-12-27 — Correct post-details PHP parse error
 - The owner's local PHP syntax sweep found an orphaned duplicate reply-card fragment in `app/views/issues/show.php`, producing an unmatched `endif` parse error at line 196.
 - Removed the duplicated 13-line fragment. The discussion feed still includes `reply-card.php` once, and the top-level comment composer remains once after the feed.
@@ -666,3 +672,25 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - The active composer branch combines the optional device/part name and fault description in one main field directly under the post-type selector, with one section marker. The attachments grid remains immediately below this main field.
 - The top-right exit control uses a plain arrow rather than an external-link/open-exit symbol.
 - Focused source verification passed (12/12 assertions plus JavaScript syntax compilation). Local browser/mobile acceptance and actual upload persistence are not verified.
+
+
+## 2026-12-27 — Content-write rollback test isolation
+
+A read-only diagnostic of the disposable local database `zayan_fresh_install_test` found one pre-existing pending `commit_outcome_unknown` recovery task (ID 2, aggregate issue 11). The ContentWrite integration test previously asserted that the entire table contained zero pending ambiguous-commit tasks after a confirmed rollback. That global assertion incorrectly failed in the presence of historical recovery data.
+
+The test now captures the pending-task count before the injected confirmed-rollback scenario and asserts that the count is unchanged afterward. Existing recovery records are intentionally preserved. The updated test still requires local execution; no test pass or runtime fix is claimed yet.
+
+
+## 2026-12-27 — ContentWrite reputation fixture isolation
+
+A read-only diagnostic found 71 accumulated reputation events for the shared integration admin user (70 positive test fixture events and one violation event), yielding a 6.50 score. The integration test incorrectly reused that account while asserting a zero-star baseline. The test now creates a uniquely named synthetic owner for each run and uses its new ID, preserving existing admin reputation history. Runtime verification remains pending.
+
+
+### ContentWrite runtime verification — 2026-12-27
+
+The owner executed `php -l tests/php/content-write-integration.php` successfully and ran the test against `zayan_fresh_install_test`. Result: `Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.`, exit code 0. The test emits non-blocking logger write warnings; logger filesystem access remains separate technical debt. The test's per-run synthetic owner username was shortened to comply with `users.username VARCHAR(20)`.
+
+
+### Focused verification batch — 2026-12-27
+
+Owner runtime results: 13/13 focused integration and policy tests passed with exit code 0. Coverage included issue authorization, reply tombstones, device catalog, help-request media, auth session version, admin roster, rate limiter, upload policy, logging redaction/access, POST CSRF policy (45 routes), and public router policy. Help-request media emitted non-blocking logger write warnings. Account-retention integration remains unrun pending safety review. GitHub Actions were not triggered.
