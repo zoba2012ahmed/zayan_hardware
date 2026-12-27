@@ -84,7 +84,7 @@ $removeTree = static function (string $path) use (&$removeTree): void {
     @rmdir($path);
 };
 
-$ownerName = 'cw_owner_' . bin2hex(random_bytes(6));
+$ownerName = 'cw_' . bin2hex(random_bytes(8));
 $pdo->prepare('INSERT INTO users (username, display_name, email, password_hash) VALUES (?, ?, ?, ?)')
     ->execute([$ownerName, 'Content Write Fixture Owner', $ownerName . '@fresh.test', 'synthetic-test-hash']);
 $ownerId = (int) $pdo->lastInsertId();
