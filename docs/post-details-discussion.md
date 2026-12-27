@@ -1,5 +1,13 @@
 # Post details, comments and closure
 
+## Comment outcome audit history (2026-12-27)
+
+- `issue_reply_outcome_history` records every actual owner outcome change, including initial assignment and clearing, with issue/reply IDs, owner actor, previous/new enum values and timestamp.
+- `Issue::setReplyOutcome()` locks the issue and reply, verifies owner authorization, and commits the history row and current `owner_outcome` update together. A repeated no-op selection does not create an event.
+- `Issue::replyOutcomeHistory()` scopes reads to the owning member; the reply card displays the history only in the owner's controls.
+- The table is included only in `database/fresh_install.sql`. There is no incremental migration runner; do not execute the complete schema against an existing database.
+- Integration assertions cover assignment, change, clear, actor attribution and no-op deduplication. They have not yet been executed.
+
 ## Existing schema mapping (discovered from database/fresh_install.sql)
 
 | Concern | Existing table | Existing columns used |
