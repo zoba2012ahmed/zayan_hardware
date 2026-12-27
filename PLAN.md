@@ -632,9 +632,22 @@
 - **Acceptance Criteria:** Preserve all existing rows; add `issues.views_count`, `issues.pinned_reply_id`, `issue_replies.owner_outcome`, restore the missing `issue_likes` table, and add the four post-details tables; take a private mysqldump backup before applying; dry-run lists the update; updater rejects missing objects not covered by pending SQL and rejects unexpected tables/triggers; final canonical table/trigger inventory passes.
 - **Dependencies:** Active branch `feat/post-details-full-experience-20261226`; local XAMPP MariaDB, `.env` target verification, mysqldump backup.
 - **Affected Files:** `database/updates/20261227_000000_post_details_engagement_schema.sql`, `bin/db-update.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/LOCAL_DATABASE_UPDATE.md`, `docs/MIGRATION_READINESS.md`, `AI_CONTEXT.md`, `tests/php/database-update-forward-schema-policy.php`.
-- **Test Results:** The owner's first local dry-run and apply both stopped at a stale baseline requirement for `issue_likes`; the apply path may have created only the empty `schema_update_log` table before stopping. No forward SQL was reached. Corrected the baseline to require only migration parent tables and added idempotent creation of `issue_likes` using the exact canonical definition. 16/16 source-contract assertions passed. Added `tests/php/database-update-forward-schema-policy.php` (16 assertions), not yet executed. PHP lint, disposable MySQL/MariaDB migration, retry dry-run/apply, and live page verification remain unverified.
+- **Test Results:** The initial dry-run/apply stopped at a stale baseline requirement for `issue_likes`; the baseline was corrected and the forward update now restores that table idempotently. Owner subsequently recreated the local experimental database and verified 42 tables and 29 triggers, with both `fresh_install_v1` and `20261227_000000_post_details_engagement_schema` recorded in `schema_update_log`. `bin/db-update.php --dry-run` passed with no pending updates (exit 0); `tests/php/database-update-forward-schema-policy.php` passed 16/16 checks (exit 0). Disposable MySQL/MariaDB integration and full application runtime verification remain pending.
 - **Commit/PR:** Active branch `feat/post-details-full-experience-20261226`; draft PR #34; not merged.
 - **Implementation Notes:** Never replay `database/fresh_install.sql` against this non-empty database. The updater must validate that every missing canonical table/trigger is created by a pending update before applying DDL. The local 36-table database is one table short of the 37-table base schema (`issue_likes` missing); the pending update now restores it and creates the four post-details tables.
+
+### POST-DETAILS-SHOW-PARSE-001 — Remove duplicated reply-card markup from issue details
+- **ID:** POST-DETAILS-SHOW-PARSE-001
+- **Title:** Remove duplicated reply-card markup from issue details
+- **Description:** The end of the discussion feed in `app/views/issues/show.php` contained a second, orphaned copy of the nested-reply form and closing PHP control structures already owned by `app/views/issues/reply-card.php`. This caused a PHP parse error at line 196 and interrupted rendering of the details page.
+- **Priority:** P0
+- **State:** IN REVIEW
+- **Acceptance Criteria:** `php -l app/views/issues/show.php` passes; the discussion feed still renders each reply through the existing `reply-card.php` partial; the top-level comment composer remains present exactly once; focused regression checks pass.
+- **Dependencies:** None.
+- **Affected Files:** `app/views/issues/show.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `AI_CONTEXT.md`.
+- **Test Results:** Before the correction, owner-side PHP lint reported `unexpected token "endif", expecting end of file` at line 196. The duplicated 13-line fragment was removed by source review and the original partial include and single top-level composer were confirmed in the updated source. Post-fix local PHP lint is pending owner update; CLI boot, public-router policy, and POST CSRF policy passed before the fix (CSRF: 45 routes checked; 2 public POST routes allow-listed).
+- **Commit/PR:** Commit `ae5296909fc633ef625c6a0303ad77faba276636` on `feat/post-details-full-experience-20261226`; included in draft PR #34; not merged.
+- **Implementation Notes:** Reply rendering and nested reply controls remain exclusively in `reply-card.php`. Only the orphaned duplicate fragment was removed; the standalone comment composer and surrounding discussion controls were retained.
 
 ### PHP-FEED-QUOTE-001 — Fix Issue feed SQL string parse error
 - **ID:** PHP-FEED-QUOTE-001
@@ -760,7 +773,8 @@
 
 ## 10. Testing & Verification
 
-- **DB-SCHEMA-POST-001 (2026-12-27):** Added a forward-only, backup-gated SQL update for post-details schema drift and updated the updater to preflight missing/extra tables and triggers against pending SQL. Verification remains source-level only; no local or disposable database has been accessed.
+- **DB-SCHEMA-POST-001 (2026-12-27):** Forward-only, backup-gated schema update is recorded in the local experimental database. Owner verified 42 tables, 29 triggers, both schema-ledger entries, and updater dry-run PASS with no pending updates (exit 0). The focused forward-schema policy test passed 16/16 (exit 0). Disposable DB integration remains pending.
+- **POST-DETAILS-SHOW-PARSE-001 (2026-12-27):** Owner-side PHP lint exposed an orphaned duplicate reply-card fragment in `app/views/issues/show.php` (parse error at line 196). Removed the duplicate from the existing branch; the `reply-card.php` include and single comment composer remain. Pre-fix CLI boot, router and CSRF checks passed (45 routes; 2 allow-listed). Post-fix PHP lint and complete syntax sweep are pending.
 
 - Final verified source commit for the greenfield schema retirement: `39325d680bd3de5fdd565940d9f93d3d25b1e04e`.
 - PHP syntax check passed: GitHub Actions run `49201991954`.
@@ -785,4 +799,4 @@
 
 ## 12. Next Priority
 
-Next priority: complete the safe forward database update on the owner's local XAMPP database, verify the post-details page no longer raises schema errors, and run the PHP regression/syntax checks. Then implement the owner-approved 3-day deleted-comment appeal and restoration workflow. Keep PR #34 draft and do not merge or run fresh_install.sql against an existing database.
+Next priority: have the owner pull the latest feature-branch commit and rerun PHP syntax checks (especially `app/views/issues/show.php`), then complete isolated disposable-database integration and local page acceptance. After those checks, implement the owner-approved 3-day deleted-comment appeal/restoration workflow. Keep PR #34 draft and never replay `fresh_install.sql` against an existing database.
