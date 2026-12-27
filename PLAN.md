@@ -40,6 +40,20 @@
 
 ## 4. Active Tasks
 
+### CONTENT-WRITE-REPUTATION-ISOLATION-001 — Isolate reputation integration fixtures
+- **ID:** CONTENT-WRITE-REPUTATION-ISOLATION-001
+- **Title:** Use a fresh synthetic owner for each ContentWrite integration run
+- **Description:** Stop reusing user ID 1 for reputation tests. Create a uniquely named synthetic member for each run so historical reputation events cannot affect the zero-star baseline or accumulate on the integration admin.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Every run creates a new fixture owner; initial reputation is zero; positive and negative reputation assertions remain scoped to that owner; no existing user reputation rows are modified or deleted.
+- **Dependencies:** Disposable integration database and existing user schema defaults.
+- **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Read-only inspection found 71 historical events on integration_admin (70 positive test fixture events and one violation; net score 6.50). The integration test has not yet been rerun after this correction.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; stacked draft PR #35; not merged.
+- **Implementation Notes:** Insert a unique `cw_owner_<random>` member fixture before creating issues and use its generated ID throughout the test. Preserve all historical reputation events.
+
+
 ### CONTENT-WRITE-ROLLBACK-ISOLATION-001 — Isolate recovery-task rollback assertion
 - **ID:** CONTENT-WRITE-ROLLBACK-ISOLATION-001
 - **Title:** Make confirmed-rollback integration assertion independent of historical recovery records
