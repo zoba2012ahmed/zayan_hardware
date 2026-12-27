@@ -45,6 +45,12 @@ $checks = [
         })(),
     'forward update checksums are pinned in the schema ledger' =>
         str_contains($updater, "hash_file('sha256', \$file)") && str_contains($updater, 'schema_update_log'),
+    'legacy baseline checks only required parent tables, not optional issue_likes' =>
+        str_contains($updater, "$canonicalTables = ['users', 'issues', 'issue_replies'];")
+        && str_contains($updater, 'Optional feature tables'),
+    'missing issue_likes is recreated by the forward update' =>
+        str_contains($migration, 'CREATE TABLE IF NOT EXISTS issue_likes')
+        && str_contains($fresh, 'CREATE TABLE IF NOT EXISTS issue_likes'),
     'views_count is guarded and present in canonical schema' =>
         str_contains($migration, "COLUMN_NAME = 'views_count'") && str_contains($fresh, 'views_count INT UNSIGNED NOT NULL DEFAULT 0'),
     'pinned_reply_id is guarded and present in canonical schema' =>
