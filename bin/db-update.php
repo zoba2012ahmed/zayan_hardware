@@ -182,9 +182,13 @@ try {
     }
 
     $baseline = 'fresh_install_v1';
-    $baselineCheck = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
-    if ($hasLedger) $baselineCheck->execute([$baseline]);
-    if (!$hasLedger || $baselineCheck->fetchColumn() === false) {
+    $baselineRecorded = false;
+    if ($hasLedger) {
+        $baselineCheck = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
+        $baselineCheck->execute([$baseline]);
+        $baselineRecorded = $baselineCheck->fetchColumn() !== false;
+    }
+    if (!$baselineRecorded) {
         $canonicalTables = ['users', 'issues', 'issue_likes', 'reputation_events', 'account_deletion_requests', 'security_audit_logs'];
         foreach ($canonicalTables as $table) {
             $check = $pdo->prepare("SELECT COUNT(*) FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_NAME = ?");
@@ -207,8 +211,8 @@ try {
         $id = basename($file, '.sql');
         if (preg_match('/^\d{8}_\d{6}_[a-z0-9_]+$/D', $id) !== 1) throw new RuntimeException("Invalid update filename: {$id}");
         $checksum = hash_file('sha256', $file);
-        $check = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
         if (!$hasLedger) { $pending[] = [$id, $file, $checksum]; continue; }
+        $check = $pdo->prepare("SELECT checksum FROM `{$databaseName}`.schema_update_log WHERE update_id = ?");
         $check->execute([$id]);
         $appliedChecksum = $check->fetchColumn();
         if ($appliedChecksum !== false) {
