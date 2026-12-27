@@ -86,7 +86,7 @@ final class Issue extends Model
     public static function create(int $userId, string $type, string $title, ?string $deviceModel, ?string $category, string $description, string $measurements, array $steps = []): int
     {
         if (!in_array($type, ['help_request', 'knowledge_share', 'work_showcase'], true)) {
-            throw new \\DomainException('invalid_content_type');
+            throw new \DomainException('invalid_content_type');
         }
 
         $stmt = self::db()->prepare(
