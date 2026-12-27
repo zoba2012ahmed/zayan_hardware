@@ -40,6 +40,20 @@
 
 ## 4. Active Tasks
 
+### CONTENT-WRITE-ROLLBACK-ISOLATION-001 — Isolate recovery-task rollback assertion
+- **ID:** CONTENT-WRITE-ROLLBACK-ISOLATION-001
+- **Title:** Make confirmed-rollback integration assertion independent of historical recovery records
+- **Description:** Compare the pending ambiguous-commit recovery-task count immediately before and after the injected confirmed-rollback scenario. Preserve existing recovery records and assert that this scenario adds none.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** The test passes when pre-existing pending recovery tasks exist; a confirmed rollback must leave the count unchanged; the subsequent ambiguous-commit scenario must still create and verify its own task by aggregate ID; no recovery data is deleted or modified.
+- **Dependencies:** ContentWriteService rollback compensation behavior and disposable integration database.
+- **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
+- **Test Results:** Root cause reproduced by read-only inspection of `zayan_fresh_install_test`: one pre-existing pending `commit_outcome_unknown` task (ID 2, issue 11) caused the former global-zero assertion to fail. Updated assertion is not yet run locally.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; stacked draft PR #35; not merged.
+- **Implementation Notes:** Capture the count before the injected pre-commit failure and require the count to remain equal afterward. Do not delete or resolve historical recovery tasks.
+
+
 ### ISSUE-CONTENT-TYPE-VALIDATION-001 — Reject unsupported post types before database writes
 - **ID:** ISSUE-CONTENT-TYPE-VALIDATION-001
 - **Title:** Align integration fixtures with canonical content types and validate model input
