@@ -1,3 +1,10 @@
+## 2026-12-27 — Validate canonical issue content types before insert
+- Updated the authorization and reply-tombstone integration fixtures from the obsolete `technical_post` value to the schema-supported `knowledge_share` value.
+- Added an allow-list guard to `Issue::create()` for `help_request`, `knowledge_share`, and `work_showcase`; unsupported values now raise `DomainException('invalid_content_type')` before SQL execution.
+- Added a negative integration assertion proving that the obsolete type is rejected at the model boundary.
+- No database schema, route, or existing data was changed.
+- Verification: implementation committed to a dedicated fix branch; PHP lint and disposable-database integration have not yet run on the owner's XAMPP environment. GitHub Actions were not triggered under the repository's Actions budget policy.
+
 ## 2026-12-27 — Fix PHP parse error in post details discussion
 - Removed the orphaned duplicate nested-reply form and unmatched PHP closing directives from `app/views/issues/show.php`. Reply cards continue to render through the existing `reply-card.php` partial, which remains the single owner of per-reply actions and nested-reply forms.
 - Preserved the top-level comment composer and discussion feed controls.
