@@ -1,3 +1,9 @@
+## 2026-12-27 — Post-details local database schema drift
+
+- The active post-details branch now includes a forward SQL update for the branch-introduced view count, pinned reply, owner outcome field, follower/bookmark/status-history/outcome-history schema.
+- `bin/db-update.php` preflights missing and unexpected canonical tables/triggers against pending updates before applying DDL; backups and checksum ledger remain required.
+- The owner's local database is not accessible through GitHub. No local DB or .env was read, and no migration was executed. Use the documented feature-branch dry-run/apply commands only after confirming local `DB_NAME=zayanhardware_db` and XAMPP identity.
+
 ## 2026-12-26 — Post details full-workspace extension
 
 - Active branch: `feat/post-details-full-experience-20261226`, based on PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`; draft PR #34; not merged/deployed.
