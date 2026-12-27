@@ -50,7 +50,7 @@
 - **Dependencies:** Canonical `issues.content_type` ENUM in `database/fresh_install.sql`.
 - **Affected Files:** `app/models/Issue.php`, `tests/php/issue-authorization-integration.php`, `tests/php/reply-tombstone-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `AI_CONTEXT.md`.
 - **Test Results:** Source change prepared; PHP lint and disposable-database integration results are pending owner-side execution. GitHub Actions intentionally not triggered pending the repository's Actions budget policy.
-- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; PR creation pending.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; draft PR #35 targets `feat/post-details-full-experience-20261226`: https://github.com/zoba2012ahmed/zayan_hardware/pull/35; not merged.
 - **Implementation Notes:** Keep the canonical ENUM unchanged. The negative integration assertion deliberately passes `technical_post` only to verify model-level rejection.
 
 
