@@ -57,6 +57,18 @@
                                     </select>
                                     <button type="submit" class="text-action">حفظ التقييم</button>
                                 </form>
+                                <?php $outcomeHistory = \App\Models\Issue::replyOutcomeHistory((int) $issue['id'], (int) $reply['id'], (int) $currentUser['id']); ?>
+                                <?php if ($outcomeHistory) : ?>
+                                    <details class="reply-outcome-history">
+                                        <summary class="text-action">سجل تغييرات التقييم</summary>
+                                        <ol>
+                                            <?php foreach ($outcomeHistory as $change) : ?>
+                                                <?php $previousLabel = $outcomeLabels[$change['previous_outcome'] ?? ''] ?? 'بدون تقييم'; $newLabel = $outcomeLabels[$change['new_outcome'] ?? ''] ?? 'بدون تقييم'; ?>
+                                                <li><span><?= $e($previousLabel) ?> ← <?= $e($newLabel) ?></span><small class="muted"><?= $e($change['actor_name']) ?> · <?= $e($change['created_at']) ?></small></li>
+                                            <?php endforeach; ?>
+                                        </ol>
+                                    </details>
+                                <?php endif; ?>
                             <?php endif; ?>
                             <?php if ((int) $reply['id'] === (int) ($issue['accepted_reply_id'] ?? 0)) : ?>
                                 <span class="accepted-inline" data-accepted-label>✓ <?= $resolved ? 'الحل المعتمد' : 'أفضل إجابة سابقة' ?></span>
