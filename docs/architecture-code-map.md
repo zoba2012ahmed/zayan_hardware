@@ -52,6 +52,12 @@ Static source maps and GitHub CI do not prove the owner's XAMPP database, local 
 - Frontend behavior: public/js/issue-discussion.js controls owner closure/delete dialogs, visitor copy/report dialogs and required outcome text; public/css/issue-discussion.css provides the compact RTL layout. The shared bottom navigation remains in the application layout and is not modified.
 
 
+## Comment outcome audit history (2026-12-27)
+
+- The owner-only `POST /issues/{id}/replies/{replyId}/outcome` mutation locks the issue and reply, verifies ownership and stores the old/new outcome in `issue_reply_outcome_history` in the same transaction as the current badge update.
+- The history read is constrained by issue owner and is rendered only inside the owner's reply controls. Other members continue to see only the current public outcome badge.
+- This is a fresh-install schema addition only; never replay the full schema against an existing database.
+
 ## Post details full-workspace extension (2026-12-26)
 
 - The details view now wraps the main issue/discussion in a responsive workspace with a contextual sidebar; below 820px the sidebar moves beneath the main column.
