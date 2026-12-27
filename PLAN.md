@@ -884,4 +884,4 @@
 
 ## 12. Next Priority
 
-Next priority: harden ACCOUNT-RETENTION-TEST-SAFETY-001 before any account-retention integration execution. The current harness is unsafe and must remain unrun. Keep PR #35 draft/unmerged and never replay `fresh_install.sql` against an existing database.
+Next priority: owner-side PHP lint and guarded account-retention integration verification on `zayan_fresh_install_test` for ACCOUNT-RETENTION-TEST-SAFETY-001. Do not run against `zayanhardware_db` or shared/production data. Keep PR #35 and PR #36 draft/unmerged; never replay `fresh_install.sql` against an existing database.
