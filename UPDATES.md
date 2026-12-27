@@ -1,3 +1,10 @@
+## 2026-12-27 — Preserve comment outcome changes in an owner-only audit trail
+- Added the append-only `issue_reply_outcome_history` table to the canonical fresh-install schema, recording issue, comment, acting post owner, previous outcome, new outcome and timestamp.
+- The owner-only outcome mutation locks the comment, writes the audit event and updates the current badge in one transaction. Repeating the same value creates no duplicate event.
+- Added an owner-only «سجل تغييرات التقييم» disclosure under each comment's outcome controls; other members cannot retrieve the history through the model query.
+- Extended disposable database integration assertions for initial assignment, changing a result, clearing it, actor attribution and no-op deduplication.
+- Verification not yet run: PHP lint, JavaScript syntax, disposable MySQL/MariaDB integration and browser/mobile runtime. The schema change is fresh-install-only; do not run the full schema against an existing database.
+
 ## 2026-12-26 — Post details full-workspace foundation
 
 - Created the dedicated stacked branch `feat/post-details-full-experience-20261226` from the open post-details PR #33 head; no existing branch or local workspace was overwritten.
