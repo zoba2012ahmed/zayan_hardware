@@ -240,6 +240,28 @@ if ($outcomeStmt->fetchColumn() !== 'failed') {
     fwrite(STDERR, "The post owner must be able to change a comment outcome.\\n");
     exit(1);
 }
+$outcomeHistoryStmt = $pdo->prepare(
+    'SELECT previous_outcome, new_outcome, actor_user_id
+     FROM issue_reply_outcome_history WHERE issue_id = ? AND reply_id = ? ORDER BY id'
+);
+$outcomeHistoryStmt->execute([$helpIssueId, $helperReplyId]);
+$outcomeHistory = $outcomeHistoryStmt->fetchAll(PDO::FETCH_ASSOC);
+if (count($outcomeHistory) !== 2
+    || $outcomeHistory[0]['previous_outcome'] !== null
+    || $outcomeHistory[0]['new_outcome'] !== 'success'
+    || $outcomeHistory[1]['previous_outcome'] !== 'success'
+    || $outcomeHistory[1]['new_outcome'] !== 'failed'
+    || (int) $outcomeHistory[1]['actor_user_id'] !== $adminId) {
+    fwrite(STDERR, "Every changed comment outcome must retain its previous/new value and owner actor.\\n");
+    exit(1);
+}
+Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, null);
+Issue::setReplyOutcome($helpIssueId, $helperReplyId, $adminId, null);
+$outcomeHistoryStmt->execute([$helpIssueId, $helperReplyId]);
+if (count($outcomeHistoryStmt->fetchAll(PDO::FETCH_ASSOC)) !== 3) {
+    fwrite(STDERR, "Clearing an outcome must be audited once and repeated no-op updates must not duplicate history.\\n");
+    exit(1);
+}
 $assertRejected(
     static fn () => Issue::setReplyOutcome($helpIssueId, $helperReplyId, $ordinaryUserId, 'irrelevant'),
     'not_issue_owner',
