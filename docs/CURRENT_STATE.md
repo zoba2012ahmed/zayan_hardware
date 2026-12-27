@@ -679,3 +679,8 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 A read-only diagnostic of the disposable local database `zayan_fresh_install_test` found one pre-existing pending `commit_outcome_unknown` recovery task (ID 2, aggregate issue 11). The ContentWrite integration test previously asserted that the entire table contained zero pending ambiguous-commit tasks after a confirmed rollback. That global assertion incorrectly failed in the presence of historical recovery data.
 
 The test now captures the pending-task count before the injected confirmed-rollback scenario and asserts that the count is unchanged afterward. Existing recovery records are intentionally preserved. The updated test still requires local execution; no test pass or runtime fix is claimed yet.
+
+
+## 2026-12-27 — ContentWrite reputation fixture isolation
+
+A read-only diagnostic found 71 accumulated reputation events for the shared integration admin user (70 positive test fixture events and one violation event), yielding a 6.50 score. The integration test incorrectly reused that account while asserting a zero-star baseline. The test now creates a uniquely named synthetic owner for each run and uses its new ID, preserving existing admin reputation history. Runtime verification remains pending.
