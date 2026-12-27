@@ -44,7 +44,7 @@ try {
     $invalidContentTypeRejected = $error->getMessage() === 'invalid_content_type';
 }
 if (!$invalidContentTypeRejected) {
-    fwrite(STDERR, "Unsupported post types must be rejected by the model before database insertion.\\n");
+    fwrite(STDERR, "Unsupported post types must be rejected by the model before database insertion.\n");
     exit(1);
 }
 
