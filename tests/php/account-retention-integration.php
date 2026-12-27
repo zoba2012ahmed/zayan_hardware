@@ -135,6 +135,7 @@ retentionExpect(
 // Validate required retention schema without allowing the worker to process any row.
 AccountRetentionService::run(false, 1, []);
 
+$fixtureToken = bin2hex(random_bytes(6));
 $pdo->beginTransaction();
 try {
     $userInsert = $pdo->prepare(
@@ -143,9 +144,9 @@ try {
              avatar_key, avatar_path, accept_help_requests, last_login_at)
          VALUES (?, ?, ?, ?, ?, 'member', 'active', 'technician-orange', NULL, 1, UTC_TIMESTAMP())"
     );
-    $userInsert->execute(['retention_owner_' . bin2hex(random_bytes(3)), 'Original Owner', 'owner@example.test', '+201000000001', password_hash('temporary-password', PASSWORD_DEFAULT)]);
+    $userInsert->execute(['ar_o_' . $fixtureToken, 'Original Owner', 'owner+' . $fixtureToken . '@example.test', '+201' . random_int(100000000, 999999999), password_hash('temporary-password', PASSWORD_DEFAULT)]);
     $ownerId = (int) $pdo->lastInsertId();
-    $userInsert->execute(['retention_helper_' . bin2hex(random_bytes(3)), 'Original Helper', 'helper@example.test', '+201000000002', password_hash('helper-password', PASSWORD_DEFAULT)]);
+    $userInsert->execute(['ar_h_' . $fixtureToken, 'Original Helper', 'helper+' . $fixtureToken . '@example.test', '+201' . random_int(100000000, 999999999), password_hash('helper-password', PASSWORD_DEFAULT)]);
     $helperId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
@@ -153,7 +154,7 @@ try {
             (username, display_name, email, phone, password_hash, role, account_status,
              avatar_key, avatar_path, accept_help_requests, last_login_at)
          VALUES (?, ?, ?, ?, ?, 'member', 'active', 'technician-violet', NULL, 1, UTC_TIMESTAMP())"
-    )->execute(['retention_rollback_' . bin2hex(random_bytes(3)), 'Rollback Owner', 'rollback@example.test', '+201000000003', password_hash('rollback-password', PASSWORD_DEFAULT)]);
+    )->execute(['ar_r_' . $fixtureToken, 'Rollback Owner', 'rollback+' . $fixtureToken . '@example.test', '+201' . random_int(100000000, 999999999), password_hash('rollback-password', PASSWORD_DEFAULT)]);
     $rollbackUserId = (int) $pdo->lastInsertId();
 
     $pdo->prepare(
@@ -179,7 +180,7 @@ try {
         'INSERT INTO skill_tests
             (skill_domain_id, title, version, questions_json, pass_score, max_attempts, cooldown_minutes, is_active, created_by)
          VALUES (?, ?, ?, ?, 70, 3, 1440, 1, ?)'
-    )->execute([$powerDomainId, 'Retention CI power test', 'retention-v1', '{"questions":[]}', $ownerId]);
+    )->execute([$powerDomainId, 'Retention CI ' . $fixtureToken, 'retention-' . $fixtureToken, '{"questions":[]}', $ownerId]);
     $skillTestId = (int) $pdo->lastInsertId();
     $pdo->prepare(
         'INSERT INTO skill_test_attempts
@@ -344,7 +345,7 @@ retentionExpect(
 
 // Both registration-stage and profile-editing methods must use the final
 // post-migration schema and preserve assessment-backed skill ratings.
-$registrationUsername = 'retention_owner_' . $ownerId . '_updated';
+$registrationUsername = 'ar_upd_' . $ownerId;
 App\Models\User::saveRegistrationStage2(
     $ownerId,
     $registrationUsername,
@@ -509,9 +510,9 @@ try {
              avatar_key, avatar_path, accept_help_requests, last_login_at)
          VALUES (?, 'Last Admin', ?, ?, ?, 'admin', 'active', 'technician-blue', NULL, 1, UTC_TIMESTAMP())"
     )->execute([
-        'retention_last_admin_' . bin2hex(random_bytes(3)),
-        'last-admin@example.test',
-        '+201000000004',
+        'ar_admin_' . $fixtureToken,
+        'last-admin+' . $fixtureToken . '@example.test',
+        '+201' . random_int(100000000, 999999999),
         password_hash('admin-password', PASSWORD_DEFAULT),
     ]);
     $lastAdminId = (int) $pdo->lastInsertId();
