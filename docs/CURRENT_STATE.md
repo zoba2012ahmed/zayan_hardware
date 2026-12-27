@@ -701,3 +701,10 @@ Owner runtime results: 13/13 focused integration and policy tests passed with ex
 Static review of `tests/php/account-retention-integration.php` found a P0 test-isolation risk. The test has no explicit disposable database guard, performs schema-changing DDL/fallback object creation, and calls the global retention worker with a broad limit. `AccountRetentionService::run(true, 100)` selects all due pending deletion requests in the connected database, not only the test fixture. This could anonymize unrelated due accounts if the test is run against a database containing them. The test also leaves fixture rows and uses fixed draft/media UUIDs that conflict on reruns.
 
 The test was not executed; no database, schema, or filesystem changes were made. Keep account-retention execution disabled. Remediation is tracked in `ACCOUNT-RETENTION-TEST-SAFETY-001`; no CLI worker or cron is approved.
+
+
+### Account-retention integration isolation update — 2026-12-27
+
+The account-retention test and service now include source-level safety changes: CLI/DB-name/loopback/port/actual-database guards, read-only schema preflight instead of fallback ALTER/CREATE TABLE/CHECK DDL, and an optional request-ID allow-list on the service. Every integration test worker call is scoped to its own fixture ID; a separate due request is asserted untouched. Fixture usernames/emails/phones and UUIDs are unique; the temporary rollback trigger is uniquely named; existing admin roles are restored and the rollback sentinel is cancelled.
+
+Static source-contract checks passed. PHP lint and owner-side execution against `zayan_fresh_install_test` are still pending. The test has not been run. Synthetic database fixtures persist in the disposable test database; never run this test against `zayanhardware_db`, shared, or production data. No CLI worker or cron is approved.
