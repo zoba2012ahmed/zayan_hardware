@@ -40,6 +40,20 @@
 
 ## 4. Active Tasks
 
+### ISSUE-CONTENT-TYPE-VALIDATION-001 — Reject unsupported post types before database writes
+- **ID:** ISSUE-CONTENT-TYPE-VALIDATION-001
+- **Title:** Align integration fixtures with canonical content types and validate model input
+- **Description:** Replace the obsolete `technical_post` fixture type with the supported `knowledge_share` type in authorization and reply-tombstone integration tests. Enforce the canonical `help_request`, `knowledge_share`, and `work_showcase` allow-list at the `Issue::create()` model boundary so unsupported values fail predictably before SQL execution.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Both integration fixtures use canonical ENUM values; `Issue::create()` rejects unsupported values with `DomainException('invalid_content_type')` before preparing/executing INSERT; canonical types remain accepted; no schema/route changes.
+- **Dependencies:** Canonical `issues.content_type` ENUM in `database/fresh_install.sql`.
+- **Affected Files:** `app/models/Issue.php`, `tests/php/issue-authorization-integration.php`, `tests/php/reply-tombstone-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `AI_CONTEXT.md`.
+- **Test Results:** Source change prepared; PHP lint and disposable-database integration results are pending owner-side execution. GitHub Actions intentionally not triggered pending the repository's Actions budget policy.
+- **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; PR creation pending.
+- **Implementation Notes:** Keep the canonical ENUM unchanged. The negative integration assertion deliberately passes `technical_post` only to verify model-level rejection.
+
+
 ### POST-DETAILS-FULL-001 — Complete the post details experience
 - **ID:** POST-DETAILS-FULL-001
 - **Title:** Turn post details into the complete issue follow-up workspace
