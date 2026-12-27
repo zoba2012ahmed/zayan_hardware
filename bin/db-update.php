@@ -136,6 +136,8 @@ try {
         $tableQuery = $pdo->prepare("SELECT TABLE_NAME FROM information_schema.TABLES WHERE TABLE_SCHEMA = ? AND TABLE_TYPE = 'BASE TABLE' AND TABLE_NAME <> 'schema_update_log' ORDER BY TABLE_NAME");
         $tableQuery->execute([$databaseName]);
         $actualTables = array_map('strval', $tableQuery->fetchAll(PDO::FETCH_COLUMN));
+        // Match PHP's ordering on both sides; information_schema collation order can differ.
+        sort($actualTables, SORT_STRING);
         $expected = $expectedTables;
         sort($expected, SORT_STRING);
         if ($actualTables !== $expected) {
@@ -145,6 +147,7 @@ try {
         $triggerQuery = $pdo->prepare('SELECT TRIGGER_NAME FROM information_schema.TRIGGERS WHERE TRIGGER_SCHEMA = ? ORDER BY TRIGGER_NAME');
         $triggerQuery->execute([$databaseName]);
         $actualTriggers = array_map('strval', $triggerQuery->fetchAll(PDO::FETCH_COLUMN));
+        sort($actualTriggers, SORT_STRING);
         $expectedTriggerNames = $expectedTriggers;
         sort($expectedTriggerNames, SORT_STRING);
         if ($actualTriggers !== $expectedTriggerNames) {
