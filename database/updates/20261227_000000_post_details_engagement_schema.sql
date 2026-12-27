@@ -39,6 +39,16 @@ PREPARE zayan_stmt FROM @ddl;
 EXECUTE zayan_stmt;
 DEALLOCATE PREPARE zayan_stmt;
 
+CREATE TABLE IF NOT EXISTS issue_likes (
+    issue_id BIGINT UNSIGNED NOT NULL,
+    user_id BIGINT UNSIGNED NOT NULL,
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    PRIMARY KEY (issue_id, user_id),
+    KEY idx_issue_likes_user_created (user_id, created_at),
+    CONSTRAINT fk_issue_likes_issue FOREIGN KEY (issue_id) REFERENCES issues(id) ON DELETE RESTRICT,
+    CONSTRAINT fk_issue_likes_user FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE RESTRICT
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
 CREATE TABLE IF NOT EXISTS issue_followers (
     issue_id BIGINT UNSIGNED NOT NULL,
     user_id BIGINT UNSIGNED NOT NULL,
