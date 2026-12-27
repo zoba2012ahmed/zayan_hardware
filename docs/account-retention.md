@@ -61,3 +61,15 @@ The service contains safeguards intended for a future controlled worker: it refu
 ## Grace period note
 
 The existing request flow disables the account immediately and schedules anonymization for 30 days later. A sole active administrator cannot submit this request; the platform must have another active administrator before the first admin can leave. The current application does not yet expose a self-service cancellation screen for a pending request; do not advertise the grace period as a cancellation guarantee until that workflow exists.
+
+
+## Integration-test safety hold
+
+Do not execute `tests/php/account-retention-integration.php` until the tracked test-isolation remediation is complete. Static review on 2026-12-27 found that the current harness:
+
+- Does not assert an explicit disposable database name before booting the application or connecting to PDO.
+- Alters the `users` table and creates fallback tables/constraints, so it is not a read-only schema preflight.
+- Calls `AccountRetentionService::run(true, 100)` without scoping it to the request IDs created by the test. The service selects every due pending request in the connected database; unrelated accounts could therefore be anonymized.
+- Leaves database fixtures behind and uses fixed draft/media UUIDs that can collide on a later run.
+
+The test was not run and no data or schema was changed during this review. Keep account-retention execution disabled. Before runtime verification, require a strict disposable DB guard, fixture-request scoping, canonical-schema preflight without DDL fallbacks, unique/repeatable fixtures, and cleanup or an isolated disposable-schema lifecycle. This test restriction does not authorize a CLI worker or cron schedule.
