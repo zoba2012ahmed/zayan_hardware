@@ -44,24 +44,21 @@
 
 - **ID:** ACCOUNT-RETENTION-TEST-SAFETY-001
 - **Title:** Make account-retention integration safe, isolated, and repeatable
-- **Description:** Harden the account-retention integration harness before it is ever executed. The current test lacks an explicit disposable-database guard, performs schema-changing DDL/fallback table creation, invokes the retention worker without restricting it to its own fixture request IDs, leaves database fixtures behind, and uses fixed draft/media UUIDs that prevent reliable reruns.
+- **Description:** Harden the account-retention integration harness before runtime verification. Add an explicit local disposable-database guard, scope each test worker invocation to its own request IDs, remove schema-changing fallback DDL, and make generated fixtures repeatable.
 - **Priority:** P0
-- **State:** PENDING
+- **State:** IN REVIEW
 - **Acceptance Criteria:**
-  - Abort before application/database boot unless the explicitly supplied database is exactly `zayan_fresh_install_test`; verify expected local test connection identity and never accept the canonical application database.
-  - Run the retention service only against request IDs created by this test; prove that unrelated due requests remain unchanged.
-  - Require the canonical fresh-install schema and fail read-only when required tables/columns/constraints are absent; remove automatic ALTER/CREATE TABLE/CHECK-constraint fallback mutations from the test.
-  - Replace fixed fixture UUIDs/names with unique values and make the test safely repeatable.
-  - Clean up every test-owned row/file/trigger, or run in a dedicated disposable schema with an explicit reset lifecycle that cannot touch another database.
-  - Preserve technical content, stable attribution, reputation, and all pre-existing records; verify last-admin protection and full rollback behavior.
-  - Run PHP lint and focused test only after the safety guard/isolation changes are reviewed; record exact exit codes. Do not trigger Actions without verified billing allowance.
+  - Abort before application boot unless `DB_NAME=zayan_fresh_install_test`; after boot verify the configured DB name, loopback host, port 3306, and actual `SELECT DATABASE()`.
+  - The service accepts an optional positive-integer request-ID allow-list; the default `null` behavior remains unchanged for future worker callers. An empty allow-list selects no rows.
+  - Every integration-test service call supplies explicit fixture request IDs; a separate due rollback fixture proves unrelated due requests remain unchanged.
+  - Test setup performs read-only schema/table/constraint preflight and no longer executes `ALTER TABLE`, `CREATE TABLE`, or fallback CHECK-constraint DDL. A uniquely named temporary trigger remains solely for injected rollback testing and is dropped in `finally`.
+  - Use unique fixture usernames, emails, phones, draft/media UUIDs, and trigger names; keep usernames within the canonical schema limit. Restore pre-existing active admin roles in `finally` and cancel the rollback sentinel request after assertions.
+  - Run PHP lint and the focused integration test on the owner machine against the guarded disposable database; record exact exit codes. GitHub Actions remain deferred pending verified billing allowance.
 - **Dependencies:** Canonical `database/fresh_install.sql`; scoped test seam for `AccountRetentionService`; isolated disposable MariaDB database.
-- **Affected Files:** `tests/php/account-retention-integration.php`, `app/services/AccountRetentionService.php` (only if a narrowly scoped request-ID filter is required), `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/account-retention.md`, `AI_CONTEXT.md`.
-- **Test Results:** Static source review only; test was not executed. Confirmed that the test calls `AccountRetentionService::run(true, 100)` three times, and `run()` selects all due pending requests globally. The test also alters/creates schema objects and leaves fixture rows; fixed draft/media UUIDs collide on rerun.
-- **Commit/PR:** Branch `fix/account-retention-test-safety-20261227`, stacked on `fix/issue-content-type-validation-20261227`; PR pending.
-- **Implementation Notes:** Keep the worker disabled operationally: no CLI entry point or cron is approved. A test-only request allow-list must default to unrestricted only for existing deliberate worker callers, while the integration test must always pass its explicit fixture IDs. Do not execute the current test to "see what happens".
-
-
+- **Affected Files:** `tests/php/account-retention-integration.php`, `app/services/AccountRetentionService.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/account-retention.md`, `AI_CONTEXT.md`.
+- **Test Results:** Static source-contract review passed for the DB guard, loopback/port and actual DB identity checks, absence of schema fallback DDL, scoped service calls, unrelated-request sentinel, unique fixture IDs/trigger, admin-role restoration, and rollback-request cancellation. PHP lint and owner runtime integration are pending; no test execution is claimed.
+- **Commit/PR:** Branch `fix/account-retention-test-safety-20261227`; draft PR #36: https://github.com/zoba2012ahmed/zayan_hardware/pull/36; stacked on PR #35; not merged.
+- **Implementation Notes:** The service's normal all-due behavior remains the default when no allow-list is supplied. Synthetic DB rows remain in the explicitly named disposable test database; generated identifiers are unique so reruns do not collide. Never run the test against `zayanhardware_db` or a shared/production database.
 
 ### CONTENT-WRITE-ROLLBACK-ISOLATION-001 — Isolate recovery-task rollback assertion
 - **ID:** CONTENT-WRITE-ROLLBACK-ISOLATION-001
@@ -674,18 +671,18 @@
 
 ## 6. Bugs & Technical Debt
 
-### ACCOUNT-RETENTION-TEST-UNSAFE-001 — Account-retention integration harness can mutate unrelated data
+### ACCOUNT-RETENTION-TEST-UNSAFE-001 — Account-retention integration harness safety remediation
 - **ID:** ACCOUNT-RETENTION-TEST-UNSAFE-001
 - **Title:** Prevent unscoped account anonymization and schema mutation in the retention test
 - **Description:** The current integration test has no explicit DB-name safety guard, performs ALTER/CREATE DDL, and invokes the global due-request worker. A test run could anonymize unrelated due accounts in whichever database the application connects to.
 - **Priority:** P0
-- **State:** IN PROGRESS
-- **Acceptance Criteria:** Track and close through ACCOUNT-RETENTION-TEST-SAFETY-001; no execution until isolation is verified.
+- **State:** IN REVIEW
+- **Acceptance Criteria:** Track and close through ACCOUNT-RETENTION-TEST-SAFETY-001; require owner-side lint/runtime verification before marking resolved.
 - **Dependencies:** ACCOUNT-RETENTION-TEST-SAFETY-001.
 - **Affected Files:** `tests/php/account-retention-integration.php`, `app/services/AccountRetentionService.php`, retention documentation.
-- **Test Results:** Static review only; no runtime test executed. The current test was explicitly excluded from the 13-test batch.
-- **Commit/PR:** Branch `fix/account-retention-test-safety-20261227`; PR pending.
-- **Implementation Notes:** Test-only issue; do not invoke the service manually, create a CLI worker, or schedule cron.
+- **Test Results:** Initial static review identified the unscoped execution risk. The test now has an exact disposable DB guard and explicit request-ID scoping; runtime verification remains pending.
+- **Commit/PR:** Branch `fix/account-retention-test-safety-20261227`; draft PR #36; not merged.
+- **Implementation Notes:** No production CLI worker or cron is approved; only the guarded integration test may exercise the service.
 
 
 ### DB-SCHEMA-POST-001 — Upgrade existing local database for post-details schema
