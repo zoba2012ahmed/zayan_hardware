@@ -689,3 +689,8 @@ A read-only diagnostic found 71 accumulated reputation events for the shared int
 ### ContentWrite runtime verification — 2026-12-27
 
 The owner executed `php -l tests/php/content-write-integration.php` successfully and ran the test against `zayan_fresh_install_test`. Result: `Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.`, exit code 0. The test emits non-blocking logger write warnings; logger filesystem access remains separate technical debt. The test's per-run synthetic owner username was shortened to comply with `users.username VARCHAR(20)`.
+
+
+### Focused verification batch — 2026-12-27
+
+Owner runtime results: 13/13 focused integration and policy tests passed with exit code 0. Coverage included issue authorization, reply tombstones, device catalog, help-request media, auth session version, admin roster, rate limiter, upload policy, logging redaction/access, POST CSRF policy (45 routes), and public router policy. Help-request media emitted non-blocking logger write warnings. Account-retention integration remains unrun pending safety review. GitHub Actions were not triggered.
