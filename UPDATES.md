@@ -851,3 +851,12 @@ Use this format for future updates:
 - **Data safety:** Existing users and reputation events are preserved; the test uses a fresh user ID for its reputation scenarios.
 - **Verification:** PHP lint and ContentWrite integration rerun are pending on the owner machine. GitHub Actions were not triggered.
 - **Status:** Prepared on `fix/issue-content-type-validation-20261227`; PR #35 remains draft.
+
+
+### 2026-12-27 — ContentWrite integration verified
+
+- **Verification:** Owner reported PHP lint passed for `tests/php/content-write-integration.php`.
+- **Integration result:** `Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.` Exit code: 0.
+- **Fixture correction:** The synthetic owner username now fits the schema's `VARCHAR(20)` limit (`cw_` plus 16 random hexadecimal characters).
+- **Warning:** The application logger still reports that it cannot write `storage/logs/app-2026-12-27.log`; the integration test nevertheless completed successfully. Logger permissions remain a separate investigation.
+- **GitHub Actions:** Not triggered.
