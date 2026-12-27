@@ -1,3 +1,8 @@
+## 2026-12-27 — Comment outcome audit trail
+- Owner changes to a comment's «نجح / لم ينجح / خطأ» outcome now create append-only history containing the previous/new values, actor and timestamp. The state change and audit insert share one transaction; unchanged selections do not add duplicate history.
+- The history is queryable only by the post owner and displayed in a per-comment disclosure. The canonical fresh-install schema adds `issue_reply_outcome_history`; no local database was accessed or modified.
+- Added disposable database integration assertions. PHP/JS lint, database integration and browser/mobile acceptance remain unverified.
+
 ## 2026-12-26 — Current post-details feature branch
 
 - Active extension branch: `feat/post-details-full-experience-20261226`, draft PR #34 based on the existing open PR #33 head `e952a7a3b5706b51225c256f0a7de38cb856149e`. It is stacked and unmerged; it is not deployed.
