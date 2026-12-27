@@ -841,3 +841,13 @@ Use this format for future updates:
 - **Verification:** Read-only inspection of `zayan_fresh_install_test` found one pre-existing pending task (ID 2, issue 11). Updated test has not yet been run locally; GitHub Actions were not triggered.
 - **Documentation:** `PLAN.md` · `docs/CURRENT_STATE.md`.
 - **Status:** Test correction prepared on `fix/issue-content-type-validation-20261227`; runtime verification pending.
+
+
+### 2026-12-27 — Isolate ContentWrite reputation fixtures
+
+- **Type:** Fix / Testing
+- **Summary:** ContentWrite integration now creates a uniquely named synthetic owner per run rather than reusing integration_admin (user ID 1). This keeps the initial zero-reputation assertion deterministic and prevents test runs from accumulating reputation events on the shared admin fixture.
+- **Evidence:** Read-only inspection found 71 existing events for user 1 (70 positive test fixtures and one confirmed-violation fixture), with a net reputation score of 6.50.
+- **Data safety:** Existing users and reputation events are preserved; the test uses a fresh user ID for its reputation scenarios.
+- **Verification:** PHP lint and ContentWrite integration rerun are pending on the owner machine. GitHub Actions were not triggered.
+- **Status:** Prepared on `fix/issue-content-type-validation-20261227`; PR #35 remains draft.
