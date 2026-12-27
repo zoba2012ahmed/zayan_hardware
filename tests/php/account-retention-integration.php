@@ -388,6 +388,18 @@ retentionExpect($pendingBeforeExecute['account_status'] === 'deletion_pending' &
 $execution = AccountRetentionService::run(true, 100, [$deletionRequestId]);
 retentionExpect($execution['mode'] === 'execute' && $execution['processed'] === 1 && $execution['errors'] === [], 'One due account must be anonymized without worker errors.');
 
+$untouchedRollback = $pdo->prepare(
+    'SELECT u.account_status, r.status FROM users u
+     INNER JOIN account_deletion_requests r ON r.user_id = u.id WHERE u.id = ?'
+);
+$untouchedRollback->execute([$rollbackUserId]);
+$untouchedRollbackState = $untouchedRollback->fetch(PDO::FETCH_ASSOC);
+retentionExpect(
+    $untouchedRollbackState['account_status'] === 'deletion_pending'
+    && $untouchedRollbackState['status'] === 'pending',
+    'A due request outside the explicit request-ID allow-list must remain untouched.'
+);
+
 $userStmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
 $userStmt->execute([$ownerId]);
 $anonymized = $userStmt->fetch(PDO::FETCH_ASSOC);
@@ -483,44 +495,62 @@ $repeat = AccountRetentionService::run(true, 100, [$deletionRequestId]);
 retentionExpect($repeat['due'] === 0 && $repeat['processed'] === 0, 'Repeated worker execution must not process the same completed request twice.');
 
 // A manually queued deletion request must never demote the last active admin.
-$pdo->prepare(
-    "INSERT INTO users
-        (username, display_name, email, phone, password_hash, role, account_status,
-         avatar_key, avatar_path, accept_help_requests, last_login_at)
-     VALUES (?, 'Last Admin', ?, ?, ?, 'admin', 'active', 'technician-blue', NULL, 1, UTC_TIMESTAMP())"
-)->execute([
-    'retention_last_admin_' . bin2hex(random_bytes(3)),
-    'last-admin@example.test',
-    '+201000000004',
-    password_hash('admin-password', PASSWORD_DEFAULT),
-]);
-$lastAdminId = (int) $pdo->lastInsertId();
-$pdo->prepare(
-    "INSERT INTO account_deletion_requests (user_id, status, scheduled_purge_at)
-     VALUES (?, 'pending', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE))"
-)->execute([$lastAdminId]);
-$lastAdminRequestId = (int) $pdo->lastInsertId();
-$pdo->prepare("UPDATE users SET account_status = 'deletion_pending' WHERE id = ?")->execute([$lastAdminId]);
+// Temporarily demote existing active admins and restore their original roles in finally.
+$existingActiveAdminIds = array_map('intval', $pdo->query(
+    "SELECT id FROM users WHERE role = 'admin' AND account_status = 'active'"
+)->fetchAll(PDO::FETCH_COLUMN));
+$pdo->exec("UPDATE users SET role = 'member' WHERE role = 'admin' AND account_status = 'active'");
+$lastAdminId = null;
+$lastAdminRequestId = null;
+try {
+    $pdo->prepare(
+        "INSERT INTO users
+            (username, display_name, email, phone, password_hash, role, account_status,
+             avatar_key, avatar_path, accept_help_requests, last_login_at)
+         VALUES (?, 'Last Admin', ?, ?, ?, 'admin', 'active', 'technician-blue', NULL, 1, UTC_TIMESTAMP())"
+    )->execute([
+        'retention_last_admin_' . bin2hex(random_bytes(3)),
+        'last-admin@example.test',
+        '+201000000004',
+        password_hash('admin-password', PASSWORD_DEFAULT),
+    ]);
+    $lastAdminId = (int) $pdo->lastInsertId();
+    $pdo->prepare(
+        "INSERT INTO account_deletion_requests (user_id, status, scheduled_purge_at)
+         VALUES (?, 'pending', DATE_SUB(UTC_TIMESTAMP(), INTERVAL 1 MINUTE))"
+    )->execute([$lastAdminId]);
+    $lastAdminRequestId = (int) $pdo->lastInsertId();
+    $pdo->prepare("UPDATE users SET account_status = 'deletion_pending' WHERE id = ?")->execute([$lastAdminId]);
 
-$adminGuardRun = AccountRetentionService::run(true, 100, [$lastAdminRequestId]);
-retentionExpect(
-    $adminGuardRun['processed'] === 0 && count($adminGuardRun['errors'] ?? []) === 1,
-    'The worker must refuse to anonymize the final administrator.'
-);
-$adminGuardUser = $pdo->prepare('SELECT role, account_status, email FROM users WHERE id = ?');
-$adminGuardUser->execute([$lastAdminId]);
-$adminGuardState = $adminGuardUser->fetch(PDO::FETCH_ASSOC);
-retentionExpect(
-    $adminGuardState['role'] === 'admin'
-    && $adminGuardState['account_status'] === 'deletion_pending'
-    && $adminGuardState['email'] === 'last-admin@example.test',
-    'The last administrator must remain unchanged when retention is blocked.'
-);
-$adminGuardRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
-$adminGuardRequest->execute([$lastAdminRequestId]);
-retentionExpect($adminGuardRequest->fetchColumn() === 'pending', 'Blocked last-admin request must remain pending.');
-$pdo->prepare("UPDATE users SET account_status = 'active' WHERE id = ?")->execute([$lastAdminId]);
-$pdo->prepare("UPDATE account_deletion_requests SET status = 'cancelled' WHERE id = ?")->execute([$lastAdminRequestId]);
+    $adminGuardRun = AccountRetentionService::run(true, 100, [$lastAdminRequestId]);
+    retentionExpect(
+        $adminGuardRun['processed'] === 0 && count($adminGuardRun['errors'] ?? []) === 1,
+        'The worker must refuse to anonymize the final administrator.'
+    );
+    $adminGuardUser = $pdo->prepare('SELECT role, account_status, email FROM users WHERE id = ?');
+    $adminGuardUser->execute([$lastAdminId]);
+    $adminGuardState = $adminGuardUser->fetch(PDO::FETCH_ASSOC);
+    retentionExpect(
+        $adminGuardState['role'] === 'admin'
+        && $adminGuardState['account_status'] === 'deletion_pending'
+        && $adminGuardState['email'] === 'last-admin@example.test',
+        'The last administrator must remain unchanged when retention is blocked.'
+    );
+    $adminGuardRequest = $pdo->prepare('SELECT status FROM account_deletion_requests WHERE id = ?');
+    $adminGuardRequest->execute([$lastAdminRequestId]);
+    retentionExpect($adminGuardRequest->fetchColumn() === 'pending', 'Blocked last-admin request must remain pending.');
+} finally {
+    if ($lastAdminId !== null) {
+        $pdo->prepare("UPDATE users SET account_status = 'active', role = 'member' WHERE id = ?")->execute([$lastAdminId]);
+    }
+    if ($lastAdminRequestId !== null) {
+        $pdo->prepare("UPDATE account_deletion_requests SET status = 'cancelled' WHERE id = ?")->execute([$lastAdminRequestId]);
+    }
+    $restoreAdmin = $pdo->prepare("UPDATE users SET role = 'admin' WHERE id = ?");
+    foreach ($existingActiveAdminIds as $existingAdminId) {
+        $restoreAdmin->execute([$existingAdminId]);
+    }
+}
 
 // A failure at the final audit insert must roll back every identity and profile change.
 $rollbackPublic = createPublicHelpPost($pdo, $rollbackUserId, $helperId, 'Rollback public article');
@@ -536,8 +566,9 @@ $pdo->prepare(
 $rollbackRequestId = (int) $pdo->lastInsertId();
 $pdo->prepare("UPDATE users SET account_status = 'deletion_pending' WHERE id = ?")->execute([$rollbackUserId]);
 
+$rollbackTrigger = 'trg_test_retention_rollback_' . bin2hex(random_bytes(4));
 $pdo->exec(
-    "CREATE TRIGGER trg_test_retention_rollback
+    "CREATE TRIGGER `{$rollbackTrigger}`
      BEFORE INSERT ON security_audit_logs
      FOR EACH ROW
      BEGIN
@@ -550,7 +581,7 @@ try {
     $failedRun = AccountRetentionService::run(true, 100, [$rollbackRequestId]);
     retentionExpect(count($failedRun['errors'] ?? []) === 1 && $failedRun['processed'] === 0, 'Injected audit failure must be reported.');
 } finally {
-    $pdo->exec('DROP TRIGGER IF EXISTS trg_test_retention_rollback');
+    $pdo->exec('DROP TRIGGER IF EXISTS `' . $rollbackTrigger . '`');
 }
 
 $rollbackStmt = $pdo->prepare('SELECT account_status, email FROM users WHERE id = ?');
@@ -563,6 +594,8 @@ retentionExpect($rollbackRequest->fetchColumn() === 'pending', 'Failed execution
 $rollbackPublicStmt = $pdo->prepare('SELECT requester_display_name FROM help_public_posts WHERE id = ?');
 $rollbackPublicStmt->execute([$rollbackPublic['post_id']]);
 retentionExpect($rollbackPublicStmt->fetchColumn() === 'Original requester', 'Failed execution must roll public author anonymization back.');
+$pdo->prepare("UPDATE users SET account_status = 'active' WHERE id = ?")->execute([$rollbackUserId]);
+$pdo->prepare("UPDATE account_deletion_requests SET status = 'cancelled' WHERE id = ?")->execute([$rollbackRequestId]);
 
 @unlink($technicalFile);
 @rmdir($issueDirectory);
