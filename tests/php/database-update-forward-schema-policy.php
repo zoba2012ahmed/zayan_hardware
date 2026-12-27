@@ -22,6 +22,10 @@ $checks = [
         !str_contains($updater, 'elseif ($tableCount < count($expectedTables))'),
     'existing schema baseline defers canonical inventory until forward updates' =>
         str_contains($updater, 'if ($freshInstallImported) $verifyCanonicalSchema();'),
+    'dry-run does not query a schema ledger that does not exist' =>
+        str_contains($updater, "if (\$hasLedger) {\n        \$baselineCheck = \$pdo->prepare")
+        && strpos($updater, 'if (!$hasLedger) { $pending[] = [$id, $file, $checksum]; continue; }')
+            < strpos($updater, '$check = $pdo->prepare'),
     'preflight detects missing canonical tables' =>
         str_contains($updater, '$missingTables = array_values(array_diff($expectedTables, $actualTables));'),
     'preflight detects missing canonical triggers' =>
