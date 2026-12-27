@@ -26,7 +26,7 @@
 - Runtime configuration: `config/database.php` reads `DB_HOST`, `DB_PORT`, `DB_NAME`, `DB_USER`, and `DB_PASS` through `App::env()`.
 - Canonical intended database name: `zayanhardware_db`.
 - Environment template: `.env.example`; real `.env` is local/private and must never be committed or exposed.
-- Private uploads/logs remain outside `public/`; the repository has no incremental migration runner or upgrade SQL. The canonical fresh-install schema is imported manually into a new empty database.
+- Private uploads/logs remain outside `public/`; the branch includes a controlled CLI-only forward updater for the local XAMPP database; each pending SQL update is backed up and checksum-recorded. The canonical fresh-install schema is imported only into a new empty database.
 - Fresh install: `database/fresh_install.sql` only against a newly created empty database. Existing-database adoption requires backup, isolated restore, schema comparison, and explicit reviewed plan.
 
 ## 3. Current Project Status
@@ -767,7 +767,7 @@
 - Graphify dependency graph passed: GitHub Actions run `49201991857`.
 - Fresh-install database integration passed: run `49201991882`; MySQL 8.0, MariaDB 10.4.32, and MariaDB 10.11 all succeeded.
 - Static source inventory confirmed 36 CREATE TABLE statements match the 36 CI expected tables and all 29 expected triggers are present. No incremental migration paths, migration ledger, draft tables, or unused recorder assets remain.
-- Main baseline verification above applies only to its recorded 36-table commit. The current post-details branch adds issue_status_history, issue_bookmarks and issue_followers plus owner_outcome, pinned_reply_id and views_count. The new branch has no PHP lint, JavaScript syntax, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
+- Main baseline verification above applies only to its recorded 36-table commit. The current post-details branch adds issue_status_history, issue_bookmarks, issue_followers and issue_reply_outcome_history plus owner_outcome, pinned_reply_id and views_count. The new branch has no PHP lint, JavaScript syntax, automated integration, local XAMPP, backup/restore, or browser verification yet. No local database or filesystem reset has been performed.
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
