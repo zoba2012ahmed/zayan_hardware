@@ -49,7 +49,7 @@
 - **Acceptance Criteria:** Every run creates a new fixture owner; initial reputation is zero; positive and negative reputation assertions remain scoped to that owner; no existing user reputation rows are modified or deleted.
 - **Dependencies:** Disposable integration database and existing user schema defaults.
 - **Affected Files:** `tests/php/content-write-integration.php`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`.
-- **Test Results:** Read-only inspection found 71 historical events on integration_admin (70 positive test fixture events and one violation; net score 6.50). The integration test has not yet been rerun after this correction.
+- **Test Results:** Owner-side PHP lint passed (`No syntax errors detected`). Owner-side ContentWrite integration passed with exit code 0: `Content-write integration passed: atomic writes, private media recovery, workshop publishing and likes.` Logger file-write warnings remain non-blocking. Read-only inspection found 71 historical events on integration_admin (70 positive test fixture events and one violation; net score 6.50); those records were preserved.
 - **Commit/PR:** Branch `fix/issue-content-type-validation-20261227`; stacked draft PR #35; not merged.
 - **Implementation Notes:** Insert a unique `cw_owner_<random>` member fixture before creating issues and use its generated ID throughout the test. Preserve all historical reputation events.
 
