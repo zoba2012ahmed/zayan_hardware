@@ -1,5 +1,14 @@
 # Post details, comments and closure
 
+## Feed post details modal (2026-12-29)
+
+- Clicking the post excerpt or comment count in the community feed opens a native modal dialog. Desktop uses a centered bounded surface; mobile uses a full-screen sheet.
+- The modal embeds the existing same-origin /issues/{id} page in an iframe and hides only the outer site header/navigation. This deliberately reuses the complete existing post-details implementation instead of duplicating PHP views, AJAX handlers, CSRF forms, media access, or authorization logic.
+- The comment discussion, one-level replies, inline reply editing, fixed emoji/attachment composer, post/reply reactions, owner actions, report flows, sorting/search/pagination, polling, and image viewer continue to execute inside the embedded page. Form redirects remain inside the iframe so the user stays in the popup.
+- Close button, Escape and backdrop dismissal close the popup; closing resets the iframe to stop polling/media work. The standalone details route remains available for direct links and non-JavaScript fallback.
+- No database/schema or route changes. Browser/runtime acceptance remains pending.
+
+
 ## Comment outcome audit history (2026-12-27)
 
 - `issue_reply_outcome_history` records every actual owner outcome change, including initial assignment and clearing, with issue/reply IDs, owner actor, previous/new enum values and timestamp.
