@@ -73,7 +73,7 @@
                                     </button>
                                 </form>
                             <?php else : ?>
-                                <span class="reply-like-count" aria-label="عدد الإعجابات"><?= $issueIcon('thumb-up') ?> <span><?= (int) ($reply['helpful_count'] ?? 0) ?></span></span>
+                                <span class="reply-like-count" role="group" aria-label="عدد الإعجابات"><?= $issueIcon('thumb-up') ?> <span><?= (int) ($reply['helpful_count'] ?? 0) ?></span></span>
                                 <?php $replyLikers = \App\Models\Issue::replyLikers((int) $reply['id'], (int) $currentUser['id']); ?>
                                 <?php if ($replyLikers) : ?>
                                     <details class="reply-likers"><summary aria-label="عرض من أعجبهم" title="عرض من أعجبهم"><?= $issueIcon('users') ?></summary>
