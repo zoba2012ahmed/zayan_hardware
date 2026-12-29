@@ -57,7 +57,7 @@
 - **Dependencies:** POST-DETAILS-SOCIAL-UX-001.
 - **Affected Files:** `app/views/partials/content-editor.php`, `public/js/content-editor.js`, `public/css/issue-discussion.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-details-discussion.md`, `docs/ui-ux-system.md`, `AI_CONTEXT.md`.
 - **Test Results:** Focused source-contract assertions pending. PHP lint, JavaScript syntax, and owner-side desktop/mobile browser acceptance pending. GitHub Actions not triggered.
-- **Commit/PR:** Branch `feat/comment-composer-fixed-toolbar-20261229`, based on `feat/facebook-style-post-interactions-20261229`; PR pending creation.
+- **Commit/PR:** Branch `feat/comment-composer-fixed-toolbar-20261229`, based on `feat/facebook-style-post-interactions-20261229`; draft PR #39 https://github.com/zoba2012ahmed/zayan_hardware/pull/39; not merged.
 - **Implementation Notes:** Scope is the compact editor used by post-detail comment/reply forms and inline reply editing. Full post-creation editor remains unchanged. The native file input is visually hidden but remains programmatically activated by the paperclip control; existing preview/removal logic is retained.
 
 
