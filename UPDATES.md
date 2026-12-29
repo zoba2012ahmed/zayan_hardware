@@ -1,3 +1,12 @@
+## 2026-12-29 — Fixed comment composer and icon toolbar
+
+- Replaced the emoji glyph trigger and paperclip glyph with consistent inline SVG smile and attachment icons.
+- Emoji picker now maintains `aria-expanded`, inserts at the caret, closes on outside click, and supports Escape.
+- Compact comment/reply textareas now have a fixed height, internal scrolling, and `resize:none`; the browser resize handle is removed.
+- The compact attachment input is visually hidden and opened from the paperclip icon. Existing file preview/removal and attachment token handling remain intact.
+- **Verification:** Focused source-contract assertions, PHP lint, JS syntax, and desktop/mobile acceptance pending. No database/schema changes; Actions not triggered.
+- **Branch:** `feat/comment-composer-fixed-toolbar-20261229`, based on `feat/facebook-style-post-interactions-20261229`; PR pending creation.
+
 ## 2026-12-29 — Social-feed interaction polish and inline reply editing
 
 - Refined post, engagement, and reply cards with consistent social-feed spacing, soft card separation, and touch-friendly action rows while retaining the existing Zayan Hardware design tokens.
