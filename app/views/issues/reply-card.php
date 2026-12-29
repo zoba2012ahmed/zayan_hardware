@@ -1,6 +1,6 @@
                 <?php if (!isset($issueIcon)) : ?>
                 <?php $issueIcon = static function (string $name): string {
-                    $paths = {
+                    $paths = [
     'arrow-right' => "<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>",
     'ellipsis' => "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>",
     'copy' => "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/>",
@@ -29,7 +29,7 @@
     'zoom-out' => "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4M8 11h6\"/>",
     'chevron-left' => "<path d=\"m15 18-6-6 6-6\"/>",
     'chevron-right' => "<path d=\"m9 18 6-6-6-6\"/>"
-};
+                    ];
                     return '<svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
                 }; ?>
                 <?php endif; ?>
@@ -66,7 +66,7 @@
                             <?php if ((int) $currentUser['id'] !== (int) $reply['user_id']) : ?>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/vote" class="reply-like-form" data-reply-like-form>
                                     <?= $csrf() ?><input type="hidden" name="reply_id" value="<?= (int) $reply['id'] ?>">
-                                    <button type="submit" class="text-action reply-like-button <?= !empty($reply['liked_by_viewer']) ? 'is-liked' : '' ?>" aria-pressed="<?= !empty($reply['liked_by_viewer']) ? 'true' : 'false' ?>">
+                                    <button type="submit" class="issue-icon-button reply-like-button <?= !empty($reply['liked_by_viewer']) ? 'is-liked' : '' ?>" aria-label="<?= !empty($reply['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>" title="<?= !empty($reply['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?>" aria-pressed="<?= !empty($reply['liked_by_viewer']) ? 'true' : 'false' ?>">
                                         <?= $issueIcon('thumb-up') ?>
                                         <span class="sr-only" data-reply-like-label><?= !empty($reply['liked_by_viewer']) ? 'إلغاء الإعجاب' : 'إعجاب' ?></span>
                                         <span data-reply-like-count><?= (int) ($reply['helpful_count'] ?? 0) ?></span>
