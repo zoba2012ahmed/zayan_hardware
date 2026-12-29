@@ -1,6 +1,6 @@
 <?php
 $issueIcon = static function (string $name): string {
-    $paths = {
+    $paths = [
     'arrow-right' => "<path d=\"M19 12H5\"/><path d=\"m12 19-7-7 7-7\"/>",
     'ellipsis' => "<circle cx=\"5\" cy=\"12\" r=\"1\"/><circle cx=\"12\" cy=\"12\" r=\"1\"/><circle cx=\"19\" cy=\"12\" r=\"1\"/>",
     'copy' => "<rect x=\"8\" y=\"8\" width=\"13\" height=\"13\" rx=\"2\"/><path d=\"M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3\"/>",
@@ -29,7 +29,7 @@ $issueIcon = static function (string $name): string {
     'zoom-out' => "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4M8 11h6\"/>",
     'chevron-left' => "<path d=\"m15 18-6-6 6-6\"/>",
     'chevron-right' => "<path d=\"m9 18 6-6-6-6\"/>"
-};
+    ];
     return '<svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
 };
 
@@ -129,10 +129,10 @@ foreach ($replies as $reply) {
 
     <section class="card issue-engagement" aria-label="إحصائيات وتفاعلات المنشور">
         <div class="issue-engagement__stats">
-            <div aria-label="مشاهدة"><span class="issue-stat__icon"><?= $issueIcon('eye') ?></span><strong data-engagement-views><?= (int) $engagement['views_count'] ?></strong><span class="sr-only">مشاهدة</span></div>
-            <div aria-label="إعجاب"><span class="issue-stat__icon"><?= $issueIcon('heart') ?></span><strong data-engagement-likes><?= (int) $engagement['likes_count'] ?></strong><span class="sr-only">إعجاب</span></div>
-            <div aria-label="تعليق"><span class="issue-stat__icon"><?= $issueIcon('message') ?></span><strong data-engagement-comments><?= (int) $engagement['comments_count'] ?></strong><span class="sr-only">تعليق</span></div>
-            <div aria-label="رد"><span class="issue-stat__icon"><?= $issueIcon('reply') ?></span><strong data-engagement-replies><?= (int) $engagement['replies_count'] ?></strong><span class="sr-only">رد</span></div>
+            <div role="group" aria-label="مشاهدة"><span class="issue-stat__icon"><?= $issueIcon('eye') ?></span><strong data-engagement-views><?= (int) $engagement['views_count'] ?></strong><span class="sr-only">مشاهدة</span></div>
+            <div role="group" aria-label="إعجاب"><span class="issue-stat__icon"><?= $issueIcon('heart') ?></span><strong data-engagement-likes><?= (int) $engagement['likes_count'] ?></strong><span class="sr-only">إعجاب</span></div>
+            <div role="group" aria-label="تعليق"><span class="issue-stat__icon"><?= $issueIcon('message') ?></span><strong data-engagement-comments><?= (int) $engagement['comments_count'] ?></strong><span class="sr-only">تعليق</span></div>
+            <div role="group" aria-label="رد"><span class="issue-stat__icon"><?= $issueIcon('reply') ?></span><strong data-engagement-replies><?= (int) $engagement['replies_count'] ?></strong><span class="sr-only">رد</span></div>
         </div>
         <div class="issue-engagement__actions">
             <?php if (!$isOwner) : ?>
