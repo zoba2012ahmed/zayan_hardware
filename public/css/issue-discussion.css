@@ -554,3 +554,20 @@
     min-height:2.45rem;
   }
 }
+
+/* Feed post details modal */
+.issue-card__excerpt-link{display:block;color:inherit;text-decoration:none;border-radius:.55rem;margin-inline:-.2rem;padding:.2rem}
+.issue-card__excerpt-link:hover{background:var(--color-primary-soft);color:var(--color-ink)}
+.issue-card__excerpt-link:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+.issue-card__comments{text-decoration:none}
+.issue-card__comments:hover{color:var(--color-primary)}
+.post-detail-modal{width:min(980px,96vw);height:min(92dvh,1000px);max-width:none;max-height:none;padding:0;border:1px solid var(--color-border);border-radius:1.1rem;background:var(--color-surface);color:var(--color-ink);overflow:hidden;box-shadow:0 24px 80px rgba(0,0,0,.28)}
+.post-detail-modal::backdrop{background:rgba(8,18,11,.68);backdrop-filter:blur(3px)}
+.post-detail-modal__bar{position:relative;z-index:2;display:flex;align-items:center;justify-content:space-between;min-height:3.4rem;padding:.45rem .8rem;border-bottom:1px solid var(--color-border);background:var(--color-surface)}
+.post-detail-modal__bar strong{font-size:.9rem}
+.post-detail-modal__close{display:grid;place-items:center;width:2.45rem;height:2.45rem;border:0;border-radius:50%;background:var(--color-bg);color:var(--color-ink);font-size:1.65rem;line-height:1;cursor:pointer}
+.post-detail-modal__close:hover{background:var(--color-primary-soft);color:var(--color-primary)}
+.post-detail-modal__frame{display:block;width:100%;height:calc(100% - 3.4rem);border:0;background:var(--color-bg)}
+.post-detail-modal__close:focus-visible{outline:2px solid var(--color-primary);outline-offset:2px}
+@media(max-width:640px){.post-detail-modal{width:100vw;height:100dvh;border:0;border-radius:0}.post-detail-modal__bar{min-height:3.1rem;padding:.3rem .65rem}.post-detail-modal__frame{height:calc(100% - 3.1rem)}}
+@media(prefers-reduced-motion:no-preference){.post-detail-modal[open]{animation:post-modal-enter .16s ease-out}@keyframes post-modal-enter{from{opacity:0;transform:translateY(8px) scale(.99)}to{opacity:1;transform:none}}}
