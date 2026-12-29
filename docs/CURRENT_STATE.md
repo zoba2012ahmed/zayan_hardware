@@ -1,3 +1,9 @@
+## 2026-12-29 — Fixed comment/reply composer
+
+- Active branch: `feat/comment-composer-fixed-toolbar-20261229`, stacked on the social-feed/inline-edit branch; PR creation pending.
+- Compact comment and reply editors now use smile and paperclip SVG controls, an accessible emoji picker, and a fixed-height textarea with no resize handle.
+- Existing attachment preview/removal and upload limits are retained. Runtime lint and desktop/mobile acceptance are pending; no database/schema changes.
+
 ## 2026-12-29 — Social-feed UX and inline reply editing
 
 - Active feature branch: `feat/facebook-style-post-interactions-20261229`, based on the icon-first post-details branch; not merged or deployed.
