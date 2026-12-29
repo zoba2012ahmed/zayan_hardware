@@ -1,3 +1,12 @@
+## 2026-12-29 — Icon-first post details and discussion UX
+
+- Replaced the primary post engagement actions (like, comment, share, bookmark, follow), Post ID copy, sort, search, pagination, comment/reply actions, image viewer controls and dialog actions with consistent inline SVG controls.
+- Added Arabic accessible names/tooltips, screen-reader-only action names, visible numeric counters, live copy feedback, and dynamic accessible-name updates for AJAX like/follow/bookmark actions without replacing SVG markup.
+- Refined touch target sizes, semantic active/disabled/focus states, compact action rows, search/composer layout, responsive spacing, and reduced-motion behavior in the existing issue-discussion stylesheet.
+- Preserved all existing form actions, CSRF fields, data hooks, POST routes, AJAX endpoints, role checks, pagination, polling, and non-JavaScript form behavior. No database/schema changes.
+- **Verification:** Source-level checks only; PHP lint, JavaScript syntax, browser interactions and local desktop/mobile acceptance remain pending. GitHub Actions were not triggered under the repository Actions budget policy.
+- **Branch:** `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; PR pending.
+
 ## 2026-12-27 — Fix PHP parse error in post details discussion
 - Removed the orphaned duplicate nested-reply form and unmatched PHP closing directives from `app/views/issues/show.php`. Reply cards continue to render through the existing `reply-card.php` partial, which remains the single owner of per-reply actions and nested-reply forms.
 - Preserved the top-level comment composer and discussion feed controls.
