@@ -40,6 +40,28 @@
 
 ## 4. Active Tasks
 
+### POST-DETAILS-ICON-FIRST-UX-001 — Refresh post details with icon-first interactions
+
+- **ID:** POST-DETAILS-ICON-FIRST-UX-001
+- **Title:** Make post details and discussion controls icon-first and easier to use
+- **Description:** Replace text-heavy interaction controls on the post details page with a consistent inline-SVG icon system. Improve action hierarchy, touch targets, feedback, focus visibility, responsive layout, and screen-reader naming while preserving all existing routes, forms, data attributes, authorization and AJAX behavior.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:**
+  - Post like, comment jump, share, bookmark, follow, copy ID, search, sort, pagination, reply, comment-like, pin, accept, edit, delete, outcome-save, report, dialog confirm/cancel, and image-viewer actions use consistent inline SVG icon controls rather than visible action words.
+  - Every icon-only control has an Arabic `aria-label` and `title`; dynamic like/follow/bookmark state updates accessible names without replacing the SVG.
+  - Counters remain visible beside recognizable icons; their semantic labels remain available to assistive technology.
+  - Copy, pagination error/success, polling, and AJAX updates preserve icon markup and announce feedback through live regions/accessible names.
+  - Touch targets are at least 40px, visible keyboard focus remains, hover/active/disabled states use semantic tokens, and reduced-motion preferences are respected.
+  - RTL desktop/tablet/mobile layouts remain overflow-safe; discussion composer and action rows remain compact.
+  - Existing CSRF fields, POST endpoints, authorization boundaries, sort/search values, pagination selectors, and fallback form behavior are unchanged.
+- **Dependencies:** Existing post details branch `feat/post-details-full-experience-20261226`, inline SVG conventions and semantic UI tokens.
+- **Affected Files:** `app/views/issues/show.php`, `app/views/issues/reply-card.php`, `public/css/issue-discussion.css`, `public/js/issue-discussion.js`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-details-discussion.md`, `docs/ui-ux-system.md`, `AI_CONTEXT.md`.
+- **Test Results:** Static source-contract review pending. PHP lint, JavaScript syntax, CSS validation, browser interaction and responsive XAMPP acceptance have not been run in the owner's environment.
+- **Commit/PR:** Branch `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; draft PR pending.
+- **Implementation Notes:** Use local inline SVG only (no external icon font, emoji, or private-use glyphs). Keep visible text for content, headings, statuses, menu choices, form labels, validation and destructive explanations; icon-only applies to compact action controls, not information users need to understand.
+
+
 ### POST-DETAILS-FULL-001 — Complete the post details experience
 - **ID:** POST-DETAILS-FULL-001
 - **Title:** Turn post details into the complete issue follow-up workspace
@@ -813,4 +835,4 @@
 
 ## 12. Next Priority
 
-Next priority: have the owner pull the latest feature-branch commit and rerun PHP syntax checks (especially `app/views/issues/show.php`), then complete isolated disposable-database integration and local page acceptance. After those checks, implement the owner-approved 3-day deleted-comment appeal/restoration workflow. Keep PR #34 draft and never replay `fresh_install.sql` against an existing database.
+Next priority: owner-side PHP lint, JavaScript syntax validation, and desktop/mobile browser acceptance for POST-DETAILS-ICON-FIRST-UX-001. Keep PR #34 and the icon-first UX PR draft/unmerged until focused and runtime verification is complete.
