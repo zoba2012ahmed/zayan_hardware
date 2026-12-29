@@ -5,7 +5,7 @@
 - Compact comment/reply textareas now have a fixed height, internal scrolling, and `resize:none`; the browser resize handle is removed.
 - The compact attachment input is visually hidden and opened from the paperclip icon. Existing file preview/removal and attachment token handling remain intact.
 - **Verification:** Focused source-contract assertions, PHP lint, JS syntax, and desktop/mobile acceptance pending. No database/schema changes; Actions not triggered.
-- **Branch:** `feat/comment-composer-fixed-toolbar-20261229`, based on `feat/facebook-style-post-interactions-20261229`; PR pending creation.
+- **Branch:** `feat/comment-composer-fixed-toolbar-20261229`, based on `feat/facebook-style-post-interactions-20261229`; draft PR #39 https://github.com/zoba2012ahmed/zayan_hardware/pull/39; not merged.
 
 ## 2026-12-29 — Social-feed interaction polish and inline reply editing
 
