@@ -125,3 +125,11 @@ This document is the durable design-review checklist for new and revised product
 - Use a minimum 40px touch target, clear focus-visible outline, semantic active/disabled/danger states, and reduced-motion support.
 - Preserve visible text for content, section headings, status badges, menu choices, form labels, validation errors and destructive confirmations. Icon-only is for compact actions, not information users need to understand.
 - Live feedback must be announced in a polite status region without replacing the control's icon.
+
+
+## Social-feed interaction patterns (2026-12-29)
+
+- Post, engagement and reply cards may use a familiar social-feed hierarchy: clear author identity, readable content, compact engagement metrics, and evenly spaced touch-friendly actions.
+- Editing comments/replies should happen in the content's original position, with an explicit check-to-save and X-to-cancel pair. Avoid detached edit panels or modal dialogs for short text edits.
+- Keep labels, status, technical metadata, and destructive explanations understandable; icon-only controls require Arabic accessible names and tooltips.
+- Preserve RTL flow, visible focus, reduced-motion preferences, and minimum 40px interaction targets.
