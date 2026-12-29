@@ -42,9 +42,11 @@
                     temporary.remove();
                     if (!copied) throw new Error('clipboard_unavailable');
                 }
-                const oldText = copyTarget.textContent;
-                copyTarget.textContent = isPostId ? 'تم نسخ الرقم' : 'تم نسخ الرابط';
-                window.setTimeout(() => { copyTarget.textContent = oldText; }, 1800);
+                const feedback = document.querySelector('[data-copy-feedback]');
+                if (feedback instanceof HTMLElement) {
+                    feedback.textContent = isPostId ? 'تم نسخ رقم المنشور' : 'تم نسخ رابط المنشور';
+                    window.setTimeout(() => { feedback.textContent = ''; }, 2200);
+                }
             } catch (_) {
                 window.prompt(isPostId ? 'انسخ رقم المنشور:' : 'انسخ رابط المنشور:', value);
             }
@@ -125,12 +127,14 @@
                 discussionFeed.dataset.hasMore = page.dataset.hasMore || '0';
                 if (discussionLoadButton instanceof HTMLButtonElement) {
                     discussionLoadButton.hidden = discussionFeed.dataset.hasMore !== '1';
-                    discussionLoadButton.textContent = 'تحميل المزيد من التعليقات';
+                    discussionLoadButton.setAttribute('aria-label', 'تحميل المزيد من التعليقات');
+                    discussionLoadButton.title = 'تحميل المزيد من التعليقات';
                 }
             } catch (_) {
                 if (discussionLoadButton instanceof HTMLButtonElement) {
                     discussionLoadButton.hidden = false;
-                    discussionLoadButton.textContent = 'تعذر التحميل — حاول مرة أخرى';
+                    discussionLoadButton.setAttribute('aria-label', 'تعذر التحميل — حاول مرة أخرى');
+                    discussionLoadButton.title = 'تعذر التحميل — حاول مرة أخرى';
                 }
             } finally {
                 loadingDiscussionPage = false;
@@ -224,7 +228,8 @@
                 if (pageAfterId > lastSeenReplyId) lastSeenReplyId = pageAfterId;
                 pendingCommentStart = Number(page.dataset.commentStart || pendingCommentStart);
                 const count = pendingNewNodes.length;
-                newDiscussionIndicator.textContent = count + ' تعليقات وردود جديدة';
+                newDiscussionIndicator.setAttribute('aria-label', count + ' تعليقات وردود جديدة');
+                newDiscussionIndicator.title = count + ' تعليقات وردود جديدة';
                 newDiscussionIndicator.hidden = false;
             } catch (_) {
                 // Polling is opportunistic; the discussion remains usable if a request fails.
