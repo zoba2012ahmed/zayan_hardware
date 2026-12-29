@@ -40,6 +40,27 @@
 
 ## 4. Active Tasks
 
+### COMMENT-COMPOSER-FIXED-TOOLBAR-001 — Fixed comment composer and icon toolbar
+
+- **ID:** COMMENT-COMPOSER-FIXED-TOOLBAR-001
+- **Title:** Simplify comment/reply composer with fixed field and icon controls
+- **Description:** Replace emoji glyph controls with clear smile and paperclip SVG icons, keep emoji selection in an accessible picker, open the existing file chooser from the attachment icon, and keep compact comment/reply textareas at a fixed height without a resize handle.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:**
+  - Compact comment/reply fields have a fixed height, no resize handle, and internal scrolling for longer text.
+  - Emoji and attachment controls are clear SVG icon buttons with Arabic accessible names and tooltips.
+  - Emoji picker opens/closes from the smile button, inserts at the caret, updates aria-expanded, closes on outside click, and supports Escape.
+  - Paperclip opens the existing attachment picker; selected media preview and remove behavior remain available.
+  - Existing attachment limits, content tokens, CSRF, form actions, validation, and upload policy remain unchanged.
+  - Desktop/mobile RTL layouts keep touch-friendly controls and do not cause the textarea to grow.
+- **Dependencies:** POST-DETAILS-SOCIAL-UX-001.
+- **Affected Files:** `app/views/partials/content-editor.php`, `public/js/content-editor.js`, `public/css/issue-discussion.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-details-discussion.md`, `docs/ui-ux-system.md`, `AI_CONTEXT.md`.
+- **Test Results:** Focused source-contract assertions pending. PHP lint, JavaScript syntax, and owner-side desktop/mobile browser acceptance pending. GitHub Actions not triggered.
+- **Commit/PR:** Branch `feat/comment-composer-fixed-toolbar-20261229`, based on `feat/facebook-style-post-interactions-20261229`; PR pending creation.
+- **Implementation Notes:** Scope is the compact editor used by post-detail comment/reply forms and inline reply editing. Full post-creation editor remains unchanged. The native file input is visually hidden but remains programmatically activated by the paperclip control; existing preview/removal logic is retained.
+
+
 ### POST-DETAILS-SOCIAL-UX-001 — Familiar social-feed interactions and inline reply editing
 
 - **ID:** POST-DETAILS-SOCIAL-UX-001
