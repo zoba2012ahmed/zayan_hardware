@@ -84,3 +84,14 @@ The rest of the agreed full workspace remains in the active task POST-DETAILS-FU
 
 ### Verification
 Focused source-contract checks are planned for owner-only outcomes, status history/reopen, route CSRF, schema declarations and responsive layout. PHP lint, JavaScript syntax, disposable database integration, browser/mobile runtime and local XAMPP acceptance are not yet claimed.
+
+
+## Icon-first interaction refresh (2026-12-29)
+
+- Compact action controls on post details, engagement, discussion, replies, image viewer and dialogs use consistent inline SVG icons instead of visible action words.
+- Each icon-only action retains a localized Arabic accessible name and native title tooltip. Dynamic AJAX state changes update `aria-label` and `title` rather than replacing icon markup.
+- Engagement metrics retain visible counts with recognizable icons; descriptive metric names remain available to assistive technology.
+- Copy feedback is announced in a polite live region. Infinite-scroll retry and new-discussion indicators retain their icon while updating accessible names.
+- CSS adds consistent 40px+ targets, visible keyboard focus, semantic active/disabled states, compact RTL action rows and reduced-motion handling.
+- Existing route/form/CSRF/data-hook contracts and server-side authorization are unchanged. No schema changes.
+- PHP lint, JavaScript syntax, and local desktop/mobile browser acceptance remain pending.
