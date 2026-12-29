@@ -283,9 +283,9 @@ foreach ($replies as $reply) {
             </div>
         </div>
         <div class="image-viewer__viewport" data-image-viewer-viewport>
-            <button type="button" class="image-viewer__nav image-viewer__nav--prev" data-image-prev aria-label="الصورة السابقة" title="الصورة السابقة"><?= $issueIcon('chevron-right') ?></button>
+            <button type="button" class="image-viewer__nav image-viewer__nav--prev" data-image-prev aria-label="الصورة السابقة" title="الصورة السابقة"><?= $issueIcon('chevron-left') ?></button>
             <img data-image-viewer-image alt="صورة فنية مكبرة" draggable="false">
-            <button type="button" class="image-viewer__nav image-viewer__nav--next" data-image-next aria-label="الصورة التالية" title="الصورة التالية"><?= $issueIcon('chevron-left') ?></button>
+            <button type="button" class="image-viewer__nav image-viewer__nav--next" data-image-next aria-label="الصورة التالية" title="الصورة التالية"><?= $issueIcon('chevron-right') ?></button>
         </div>
     </dialog>
     <script src="<?= $e($baseUrl) ?>/js/image-viewer.js" defer></script>
