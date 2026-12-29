@@ -189,7 +189,13 @@
 
         if (openFiles) openFiles.addEventListener('click', () => fileInput.click());
         if (emojiToggle && emojiPicker) {
-            emojiToggle.addEventListener('click', () => { emojiPicker.hidden = !emojiPicker.hidden; });
+            const setEmojiPickerOpen = (open) => {
+                emojiPicker.hidden = !open;
+                emojiToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+            };
+            emojiToggle.addEventListener('click', () => {
+                setEmojiPickerOpen(emojiPicker.hidden);
+            });
             emojiPicker.querySelectorAll('[data-insert-emoji]').forEach((button) => {
                 button.addEventListener('click', () => {
                     const emoji = button.dataset.insertEmoji || '';
@@ -198,11 +204,17 @@
                     textarea.setRangeText(emoji, start, end, 'end');
                     textarea.dispatchEvent(new Event('input', { bubbles: true }));
                     textarea.focus();
-                    emojiPicker.hidden = true;
+                    setEmojiPickerOpen(false);
                 });
             });
             document.addEventListener('click', (event) => {
-                if (!editor.contains(event.target)) emojiPicker.hidden = true;
+                if (!editor.contains(event.target)) setEmojiPickerOpen(false);
+            });
+            editor.addEventListener('keydown', (event) => {
+                if (event.key === 'Escape' && !emojiPicker.hidden) {
+                    setEmojiPickerOpen(false);
+                    emojiToggle.focus();
+                }
             });
         }
 

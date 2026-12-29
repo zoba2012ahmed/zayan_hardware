@@ -133,3 +133,10 @@ This document is the durable design-review checklist for new and revised product
 - Editing comments/replies should happen in the content's original position, with an explicit check-to-save and X-to-cancel pair. Avoid detached edit panels or modal dialogs for short text edits.
 - Keep labels, status, technical metadata, and destructive explanations understandable; icon-only controls require Arabic accessible names and tooltips.
 - Preserve RTL flow, visible focus, reduced-motion preferences, and minimum 40px interaction targets.
+
+
+## Compact comment composer controls (2026-12-29)
+
+- Compact comment/reply textareas should have a fixed height, disable native resizing, and scroll internally for long content.
+- Use recognizable icon buttons for emoji selection and file attachment; keep the emoji picker accessible with expanded state, outside-click dismissal, and Escape support.
+- Keep attachment previews and explicit remove controls visible after selection; hiding the native file input must not remove the accessible paperclip trigger.
