@@ -1,6 +1,6 @@
 ## 2026-12-29 — Icon-first post details UX
 
-- Active branch: `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; PR not yet created.
+- Active branch: `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; draft PR #37 https://github.com/zoba2012ahmed/zayan_hardware/pull/37; not merged.
 - Post engagement, copy ID, search/sort/pagination, comment/reply, pin/accept/edit/delete/outcome, image-viewer and dialog action controls now use local inline SVG icons.
 - Icon-only controls keep Arabic `aria-label` and `title`; AJAX updates state labels without replacing SVG markup. Copy feedback uses a polite live region.
 - Added consistent touch targets, focus/active/disabled states, compact RTL action/composer styling, and reduced-motion support.
