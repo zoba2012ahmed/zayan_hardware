@@ -4,7 +4,7 @@
 - Replaced the expanding reply-edit disclosure with an inline editor rendered at the original comment/reply body position. The edit action reveals the same-position editor; check submits through the existing POST endpoint and X cancels locally.
 - Kept the existing content editor, attachment support, CSRF token, endpoint, and server-side authorization/validation path. Delegated click handling supports replies inserted later by pagination or polling.
 - **Verification:** Not yet run: PHP lint, JavaScript syntax, focused source-contract checks, and browser/mobile acceptance. No database/schema changes and no GitHub Actions workflow triggered.
-- **Branch:** `feat/facebook-style-post-interactions-20261229`, based on `feat/post-details-icon-first-ux-20261229`; PR creation pending.
+- **Branch:** `feat/facebook-style-post-interactions-20261229`, based on `feat/post-details-icon-first-ux-20261229`; draft PR #38 https://github.com/zoba2012ahmed/zayan_hardware/pull/38; not merged.
 
 ## 2026-12-29 — Icon-first post details and discussion UX
 
@@ -180,7 +180,7 @@
 - Added a mobile-first cream/green visual layer with compact type choices, consistent card/field styling, and a two-column mobile photo preview grid.
 - Existing workshop upload flow, crop/preview/remove behavior, image limits, CSRF, authorization, and server validation were left unchanged.
 - Verification: 15 focused source assertions passed for four-section order, exact Arabic label, section grouping, retained field names, workshop branch, crop controls, accepted image types, eight-image cap, and responsive CSS. PHP lint, JS lint, browser rendering, screenshot pixel comparison, upload runtime, and CI have not yet been run.
-- Branch: feat/post-composer-reference-layout-20261221, stacked on PR #32 head; PR creation pending.
+- Branch: feat/post-composer-reference-layout-20261221, stacked on PR #32 head; draft PR #38 https://github.com/zoba2012ahmed/zayan_hardware/pull/38; not merged.
 
 ## 2026-12-19 — Reorder post composer and workshop photo upload
 - Added the missing «التفاصيل» quick-navigation target to the regular composer and aligned the four navigation links with device, details, steps, and photos.
