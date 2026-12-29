@@ -1,3 +1,12 @@
+## 2026-12-29 — Icon-first post details UX
+
+- Active branch: `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; PR not yet created.
+- Post engagement, copy ID, search/sort/pagination, comment/reply, pin/accept/edit/delete/outcome, image-viewer and dialog action controls now use local inline SVG icons.
+- Icon-only controls keep Arabic `aria-label` and `title`; AJAX updates state labels without replacing SVG markup. Copy feedback uses a polite live region.
+- Added consistent touch targets, focus/active/disabled states, compact RTL action/composer styling, and reduced-motion support.
+- Existing routes, CSRF fields, data hooks, server authorization, AJAX behavior and DB schema are unchanged.
+- PHP/JS lint and owner desktop/mobile browser acceptance remain pending; Actions not triggered.
+
 ## 2026-12-27 — Post-details view parse correction
 - Owner's local syntax sweep found a PHP parse error in `app/views/issues/show.php` at line 196: a duplicated orphaned reply-card fragment remained after the discussion-feed loop.
 - Removed the duplicate. `reply-card.php` remains the single renderer for reply cards and nested reply controls; the standalone top-level comment composer remains in `show.php`.
