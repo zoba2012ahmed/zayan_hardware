@@ -38,7 +38,7 @@
             frameDocument.addEventListener('click', (innerEvent) => {
                 const innerTarget = innerEvent.target;
                 if (innerTarget instanceof Element && innerTarget.closest('.issue-back')) { innerEvent.preventDefault(); closeModal(); }
-            }, {once:true});
+            });
         } catch (_) { /* The standalone details URL remains the fallback. */ }
     });
     dialog.addEventListener('click', (event) => { if (event.target === dialog) closeModal(); });
