@@ -304,11 +304,13 @@
                 const active = action === 'like' ? Boolean(result.liked) : action === 'bookmark' ? Boolean(result.saved) : Boolean(result.following);
                 button.setAttribute('aria-pressed', active ? 'true' : 'false');
                 button.classList.toggle('is-active', active);
-                button.textContent = action === 'like'
+                const actionLabel = action === 'like'
                     ? (active ? 'إلغاء الإعجاب' : 'إعجاب')
                     : action === 'bookmark'
                         ? (active ? 'إزالة من المحفوظات' : 'حفظ')
                         : (active ? 'إلغاء المتابعة' : 'متابعة المنشور');
+                button.setAttribute('aria-label', actionLabel);
+                button.title = actionLabel;
             }
             const engagement = result.engagement || {};
             const targets = [
