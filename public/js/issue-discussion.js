@@ -10,6 +10,34 @@
         const target = event.target;
         if (!(target instanceof Element)) return;
 
+        const startInlineEdit = target.closest('[data-start-inline-edit]');
+        if (startInlineEdit) {
+            const card = startInlineEdit.closest('.reply-card');
+            const wrap = card?.querySelector('[data-inline-edit-wrap]');
+            const body = wrap?.querySelector('[data-reply-body]');
+            const form = wrap?.querySelector('[data-inline-reply-edit]');
+            if (body instanceof HTMLElement && form instanceof HTMLFormElement) {
+                body.hidden = true;
+                form.hidden = false;
+                const textarea = form.querySelector('[data-content-textarea]');
+                if (textarea instanceof HTMLTextAreaElement) textarea.focus();
+            }
+            return;
+        }
+
+        const cancelInlineEdit = target.closest('[data-cancel-inline-edit]');
+        if (cancelInlineEdit) {
+            const form = cancelInlineEdit.closest('[data-inline-reply-edit]');
+            const wrap = cancelInlineEdit.closest('[data-inline-edit-wrap]');
+            const body = wrap?.querySelector('[data-reply-body]');
+            if (form instanceof HTMLFormElement && body instanceof HTMLElement) {
+                form.reset();
+                form.hidden = true;
+                body.hidden = false;
+            }
+            return;
+        }
+
         const opener = target.closest('[data-open-dialog]');
         if (opener) {
             openDialog(opener.getAttribute('data-open-dialog') || '');

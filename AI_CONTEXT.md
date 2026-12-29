@@ -1,3 +1,10 @@
+## 2026-12-29 — Social-feed UX and inline reply editing
+
+- Active branch: `feat/facebook-style-post-interactions-20261229`, based on `feat/post-details-icon-first-ux-20261229`; draft PR #38 https://github.com/zoba2012ahmed/zayan_hardware/pull/38; not merged.
+- Reply/comment editing now renders at the original reply body position. Edit toggles the inline content editor; check submits to the existing edit endpoint; X cancels and restores the rendered body.
+- Existing content editor and attachment behavior, CSRF, ownership/status checks, and backend edit flow are retained. Main post editing remains on its structured edit page in this slice.
+- Social card/action spacing has been polished. PHP/JS lint and browser/mobile acceptance are still pending; no DB/schema changes.
+
 ## 2026-12-29 — Icon-first post details UX
 
 - Active branch: `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; draft PR #37 https://github.com/zoba2012ahmed/zayan_hardware/pull/37; not merged.

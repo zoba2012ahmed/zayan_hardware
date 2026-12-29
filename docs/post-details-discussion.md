@@ -95,3 +95,13 @@ Focused source-contract checks are planned for owner-only outcomes, status histo
 - CSS adds consistent 40px+ targets, visible keyboard focus, semantic active/disabled states, compact RTL action rows and reduced-motion handling.
 - Existing route/form/CSRF/data-hook contracts and server-side authorization are unchanged. No schema changes.
 - PHP lint, JavaScript syntax, and local desktop/mobile browser acceptance remain pending.
+
+
+## Social-feed interaction polish and inline reply editing (2026-12-29)
+
+- Post, engagement and reply cards use a consistent social-feed visual rhythm, subtle card separation, and touch-friendly action rows while preserving the product's technical context and RTL design system.
+- Editing an authored comment/reply is performed in place: the rendered body is hidden and the content editor appears at that same location. The check icon submits to the existing edit route; the X icon cancels and restores the rendered body.
+- The existing content-editor partial remains in use, including its attachment selection/token behavior. The edit form still posts to `POST /issues/{id}/replies/{replyId}/edit` with the existing CSRF field. Controller/model ownership, status and validation checks are unchanged.
+- Delegated click handling means controls also work on cards inserted by the existing discussion pagination and polling flows.
+- The main post's structured edit workflow remains separate in this slice because it includes technical fields and media management.
+- PHP/JS lint, source regression checks and browser/mobile acceptance are pending.

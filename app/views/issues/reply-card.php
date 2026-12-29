@@ -50,7 +50,19 @@
                             <?php if (in_array($reply['role'], ['admin', 'moderator'], true)) : ?><span class="badge">خبير معتمد</span><?php endif; ?>
                         </header>
                         <?php if ((int) $reply['id'] === (int) ($issue['pinned_reply_id'] ?? 0)) : ?><span class="reply-pinned-badge">تعليق مثبت</span><?php endif; ?>
-                        <div class="reply-card__body" dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
+                        <div class="reply-card__body-wrap" data-inline-edit-wrap>
+                            <div class="reply-card__body" data-reply-body dir="auto"><?= \App\Services\ContentEditorService::renderInlineContent((string) $reply['body'], $attachments, $baseUrl) ?></div>
+                            <?php if ((int) $currentUser['id'] === (int) $reply['user_id'] && $open) : ?>
+                                <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/edit" class="reply-inline-editor" data-inline-reply-edit hidden enctype="multipart/form-data">
+                                    <?= $csrf() ?>
+                                    <?php $editorFieldName = 'body'; $editorLabel = 'تعديل التعليق'; $editorPlaceholder = 'اكتب تعليقك...'; $editorValue = (string) $reply['body']; $editorMaxLength = 5000; $editorRows = 3; $editorRequired = true; $editorCompact = true; $editorMaxFiles = 1; require __DIR__ . '/../partials/content-editor.php'; ?>
+                                    <div class="reply-inline-editor__actions">
+                                        <button class="issue-icon-button issue-icon-button--primary" type="submit" aria-label="حفظ التعديل" title="حفظ التعديل"><?= $issueIcon('check') ?></button>
+                                        <button class="issue-icon-button" type="button" data-cancel-inline-edit aria-label="إلغاء التعديل" title="إلغاء التعديل"><?= $issueIcon('x') ?></button>
+                                    </div>
+                                </form>
+                            <?php endif; ?>
+                        </div>
                         <?php $outcomeLabels = ['success' => 'نجح', 'failed' => 'لم ينجح', 'irrelevant' => 'خطأ / غير متعلق']; ?>
                         <?php if (!empty($reply['owner_outcome'])) : ?>
                             <span class="reply-outcome reply-outcome--<?= $e((string) $reply['owner_outcome']) ?>"><?= $e($outcomeLabels[$reply['owner_outcome']] ?? '') ?></span>
@@ -115,13 +127,7 @@
                                 </form>
                             <?php endif; ?>
                             <?php if ((int) $currentUser['id'] === (int) $reply['user_id'] && $open) : ?>
-                                <details class="reply-edit"><summary class="issue-icon-button" aria-label="تعديل التعليق" title="تعديل التعليق"><?= $issueIcon('edit') ?></summary>
-                                    <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/edit" class="issue-form" enctype="multipart/form-data">
-                                        <?= $csrf() ?>
-                                        <?php $editorFieldName = 'body'; $editorLabel = 'تعديل التعليق'; $editorPlaceholder = 'اكتب تعليقك...'; $editorValue = (string) $reply['body']; $editorMaxLength = 5000; $editorRows = 3; $editorRequired = true; $editorMaxFiles = 1; require __DIR__ . '/../partials/content-editor.php'; ?>
-                                        <button class="issue-icon-button issue-icon-button--primary" type="submit" aria-label="حفظ التعديل" title="حفظ التعديل"><?= $issueIcon('check') ?></button>
-                                    </form>
-                                </details>
+                                <button type="button" class="issue-icon-button" data-start-inline-edit aria-label="تعديل التعليق" title="تعديل التعليق"><?= $issueIcon('edit') ?></button>
                                 <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/replies/<?= (int) $reply['id'] ?>/delete">
                                     <?= $csrf() ?><button class="issue-icon-button issue-icon-button--danger" type="submit" aria-label="حذف تعليقي" title="حذف تعليقي"><?= $issueIcon('trash') ?></button>
                                 </form>

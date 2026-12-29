@@ -40,6 +40,27 @@
 
 ## 4. Active Tasks
 
+### POST-DETAILS-SOCIAL-UX-001 — Familiar social-feed interactions and inline reply editing
+
+- **ID:** POST-DETAILS-SOCIAL-UX-001
+- **Title:** Refine post details into a familiar social-feed experience
+- **Description:** Make the post card, engagement row, and discussion easier to scan and interact with using familiar social-network interaction patterns while retaining Zayan Hardware's technical identity and existing capabilities. Replace the separate expanding reply-edit panel with in-place editing at the original reply text position.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:**
+  - Post, engagement, and reply cards share a consistent compact visual hierarchy, soft separation, and touch-friendly action rows.
+  - A member's own editable comment/reply switches its existing body area into an inline editor; no detached/new panel or dialog is opened.
+  - The inline editor provides an icon-only check action to submit and an X action to cancel; cancel restores the original rendered body without submitting.
+  - Existing edit endpoint, CSRF token, server-side ownership/status checks, edit-window policy, attachment editor, content validation, and history behavior remain unchanged.
+  - The same inline-edit behavior works for initially rendered replies and replies added by pagination/live polling through delegated event handling.
+  - RTL desktop and mobile layouts remain overflow-safe and maintain usable touch targets.
+- **Dependencies:** POST-DETAILS-ICON-FIRST-UX-001 and POST-DETAILS-FULL-001.
+- **Affected Files:** `app/views/issues/reply-card.php`, `public/js/issue-discussion.js`, `public/css/issue-discussion.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-details-discussion.md`, `docs/ui-ux-system.md`, `AI_CONTEXT.md`.
+- **Test Results:** Implementation committed to the feature branch. PHP lint, JavaScript syntax, source-contract regression checks, and owner-side browser/mobile acceptance have not yet been run. GitHub Actions were not triggered.
+- **Commit/PR:** Branch `feat/facebook-style-post-interactions-20261229`, based on `feat/post-details-icon-first-ux-20261229`; draft PR #38 https://github.com/zoba2012ahmed/zayan_hardware/pull/38; not merged.
+- **Implementation Notes:** Inline editing is scoped to comments/replies. Main post editing still uses the existing dedicated edit workflow because it includes structured technical fields and attachment management; do not silently change that workflow in this slice. The UI borrows familiar interaction patterns without copying Facebook branding/assets or weakening technical-context labels.
+
+
 ### POST-DETAILS-ICON-FIRST-UX-001 — Refresh post details with icon-first interactions
 
 - **ID:** POST-DETAILS-ICON-FIRST-UX-001
@@ -267,7 +288,7 @@
 - **Dependencies:** Existing create-post view, post-composer.js, ContentWriteService attachment insertion order, Issue attachment ordering, and PR #32 parent branch.
 - **Affected Files:** app/views/issues/create.php, public/js/post-composer.js, public/css/post-composer.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-composer-and-drafts.md, docs/architecture-code-map.md.
 - **Test Results:** 13 focused GitHub source assertions passed for image management. 11 focused GitHub source assertions passed for the prior refinement. Latest update adds automatic first-step rendering, last-row plus/other-row delete controls, shared cream field background, and prevents adding another step until all existing steps contain text. Follow-up update separates the «الاسم» heading, moves the regular composer gallery picker beside the description counter, retains the workshop picker, and adds live per-step `current / 2000` counters; the latest pass moves the title above the icon-only exit link and simplifies the regular publish action to «نشر» with a send icon; focused source assertions and JavaScript syntax check passed. The single-field consolidation follow-up passed 12/12 focused source assertions and JavaScript syntax compilation. PHP/JS lint, browser/mobile interaction, upload persistence and CI have not been run; local XAMPP acceptance is pending.
-- **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; PR creation pending; stacked on fix/composer-workshop-media-ux-20261219.
+- **Commit/PR:** Branch feat/post-composer-reference-layout-20261221; draft PR #38 https://github.com/zoba2012ahmed/zayan_hardware/pull/38; not merged; stacked on fix/composer-workshop-media-ux-20261219.
 - **Implementation Notes:** No schema, route, or controller changes. The selected primary image is moved to index zero in the browser's upload FileList; ContentWriteService persists attachments in validated upload order, and attachment reads order by sort_order then id.
 ### COMPOSER-WORKSHOP-MEDIA-UX-001 — Clarify post creation and workshop photo upload flow
 - **ID:** COMPOSER-WORKSHOP-MEDIA-UX-001
@@ -414,7 +435,7 @@
 - **Dependencies:** Existing reputation_events table and canonical score_delta definition in database/fresh_install.sql; actual local schema repair remains separate.
 - **Affected Files:** app/models/Issue.php, app/views/profile/show.php, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, AI_CONTEXT.md.
 - **Test Results:** Source-level changes reviewed; PHP lint, disposable-database regression, CI and local browser runtime remain pending. No local DB was accessed or changed.
-- **Commit/PR:** Branch `fix/profile-reputation-schema-drift-20261219`; PR pending creation.
+- **Commit/PR:** Branch `fix/profile-reputation-schema-drift-20261219`; draft PR #38 https://github.com/zoba2012ahmed/zayan_hardware/pull/38; not merged.
 - **Implementation Notes:** Column availability is checked through information_schema.COLUMNS scoped to DATABASE(). No SQL schema mutation or automatic repair is performed.
 
 ### PROFILE-LIKES-DEGRADED-001 — Keep profiles available when issue_likes is missing
