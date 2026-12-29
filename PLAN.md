@@ -40,6 +40,27 @@
 
 ## 4. Active Tasks
 
+### POST-DETAILS-SOCIAL-UX-001 — Familiar social-feed interactions and inline reply editing
+
+- **ID:** POST-DETAILS-SOCIAL-UX-001
+- **Title:** Refine post details into a familiar social-feed experience
+- **Description:** Make the post card, engagement row, and discussion easier to scan and interact with using familiar social-network interaction patterns while retaining Zayan Hardware's technical identity and existing capabilities. Replace the separate expanding reply-edit panel with in-place editing at the original reply text position.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:**
+  - Post, engagement, and reply cards share a consistent compact visual hierarchy, soft separation, and touch-friendly action rows.
+  - A member's own editable comment/reply switches its existing body area into an inline editor; no detached/new panel or dialog is opened.
+  - The inline editor provides an icon-only check action to submit and an X action to cancel; cancel restores the original rendered body without submitting.
+  - Existing edit endpoint, CSRF token, server-side ownership/status checks, edit-window policy, attachment editor, content validation, and history behavior remain unchanged.
+  - The same inline-edit behavior works for initially rendered replies and replies added by pagination/live polling through delegated event handling.
+  - RTL desktop and mobile layouts remain overflow-safe and maintain usable touch targets.
+- **Dependencies:** POST-DETAILS-ICON-FIRST-UX-001 and POST-DETAILS-FULL-001.
+- **Affected Files:** `app/views/issues/reply-card.php`, `public/js/issue-discussion.js`, `public/css/issue-discussion.css`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-details-discussion.md`, `docs/ui-ux-system.md`, `AI_CONTEXT.md`.
+- **Test Results:** Implementation committed to the feature branch. PHP lint, JavaScript syntax, source-contract regression checks, and owner-side browser/mobile acceptance have not yet been run. GitHub Actions were not triggered.
+- **Commit/PR:** Branch `feat/facebook-style-post-interactions-20261229`, based on `feat/post-details-icon-first-ux-20261229`; PR pending creation.
+- **Implementation Notes:** Inline editing is scoped to comments/replies. Main post editing still uses the existing dedicated edit workflow because it includes structured technical fields and attachment management; do not silently change that workflow in this slice. The UI borrows familiar interaction patterns without copying Facebook branding/assets or weakening technical-context labels.
+
+
 ### POST-DETAILS-ICON-FIRST-UX-001 — Refresh post details with icon-first interactions
 
 - **ID:** POST-DETAILS-ICON-FIRST-UX-001
