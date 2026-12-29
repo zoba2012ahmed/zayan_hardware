@@ -1,6 +1,6 @@
 ## 2026-12-29 — Fixed comment/reply composer
 
-- Active branch: `feat/comment-composer-fixed-toolbar-20261229`, stacked on `feat/facebook-style-post-interactions-20261229`; PR creation pending.
+- Active branch: `feat/comment-composer-fixed-toolbar-20261229`, stacked on `feat/facebook-style-post-interactions-20261229`; draft PR #39 https://github.com/zoba2012ahmed/zayan_hardware/pull/39; not merged.
 - Compact content editors on post-detail comment/reply forms use inline SVG smile and paperclip buttons, an accessible emoji picker, and fixed-height textareas with resize disabled.
 - Emoji insertion remains at the caret; picker supports outside-click and Escape close. The paperclip opens the existing file input and preserves current preview/removal/token behavior.
 - PHP/JS lint and owner desktop/mobile browser acceptance pending. No schema changes.
