@@ -115,3 +115,13 @@ This document is the durable design-review checklist for new and revised product
 - Do not use a fixed viewport percentage for a content form across all desktop sizes. Prefer a centered fluid container with a readable maximum width and responsive inline gutters.
 - Primary actions inside forms should remain content-sized unless the workflow explicitly needs a full-width mobile CTA. Keep the button, label and icon in one coherent color treatment; avoid accidental two-tone styling.
 - Verify the composer at wide desktop, compact laptop/tablet, and narrow mobile widths, including RTL text wrapping and horizontal-overflow checks.
+
+
+## Icon-first action controls — 2026-12-29
+
+- Use the same inline SVG stroke style and explicit dimensions for action icons within a page; do not mix emoji, text glyphs, private-use symbols, or externally loaded icon fonts.
+- Icon-only controls must always include a concise Arabic `aria-label` and `title`. Do not remove accessible names when AJAX changes the state.
+- Keep numeric counters visible beside icons. The metric meaning must remain available to screen readers.
+- Use a minimum 40px touch target, clear focus-visible outline, semantic active/disabled/danger states, and reduced-motion support.
+- Preserve visible text for content, section headings, status badges, menu choices, form labels, validation errors and destructive confirmations. Icon-only is for compact actions, not information users need to understand.
+- Live feedback must be announced in a polite status region without replacing the control's icon.

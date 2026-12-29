@@ -666,3 +666,10 @@ Do not mark a phase complete while its acceptance criteria remain unverified.
 - The active composer branch combines the optional device/part name and fault description in one main field directly under the post-type selector, with one section marker. The attachments grid remains immediately below this main field.
 - The top-right exit control uses a plain arrow rather than an external-link/open-exit symbol.
 - Focused source verification passed (12/12 assertions plus JavaScript syntax compilation). Local browser/mobile acceptance and actual upload persistence are not verified.
+
+
+### Icon-first post details UX — 2026-12-29
+
+The post-details UI has been updated on `feat/post-details-icon-first-ux-20261229` (draft PR #37, stacked on PR #34; both unmerged). Primary social actions, discussion controls, comment/reply actions, image-viewer controls, and dialog actions now use local inline SVG icon buttons with Arabic accessible names/tooltips. Numeric engagement counts remain visible with semantic icon labels. AJAX state changes preserve SVG markup and update accessible names; copy feedback uses a live region. Touch/focus/active/disabled/reduced-motion styling is included.
+
+No routes, CSRF behavior, role checks, database schema, or content persistence changed. PHP/JS lint and local browser/mobile acceptance are pending; no Actions workflow was triggered.

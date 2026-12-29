@@ -42,9 +42,11 @@
                     temporary.remove();
                     if (!copied) throw new Error('clipboard_unavailable');
                 }
-                const oldText = copyTarget.textContent;
-                copyTarget.textContent = isPostId ? 'تم نسخ الرقم' : 'تم نسخ الرابط';
-                window.setTimeout(() => { copyTarget.textContent = oldText; }, 1800);
+                const feedback = document.querySelector('[data-copy-feedback]');
+                if (feedback instanceof HTMLElement) {
+                    feedback.textContent = isPostId ? 'تم نسخ رقم المنشور' : 'تم نسخ رابط المنشور';
+                    window.setTimeout(() => { feedback.textContent = ''; }, 2200);
+                }
             } catch (_) {
                 window.prompt(isPostId ? 'انسخ رقم المنشور:' : 'انسخ رابط المنشور:', value);
             }
@@ -125,12 +127,14 @@
                 discussionFeed.dataset.hasMore = page.dataset.hasMore || '0';
                 if (discussionLoadButton instanceof HTMLButtonElement) {
                     discussionLoadButton.hidden = discussionFeed.dataset.hasMore !== '1';
-                    discussionLoadButton.textContent = 'تحميل المزيد من التعليقات';
+                    discussionLoadButton.setAttribute('aria-label', 'تحميل المزيد من التعليقات');
+                    discussionLoadButton.title = 'تحميل المزيد من التعليقات';
                 }
             } catch (_) {
                 if (discussionLoadButton instanceof HTMLButtonElement) {
                     discussionLoadButton.hidden = false;
-                    discussionLoadButton.textContent = 'تعذر التحميل — حاول مرة أخرى';
+                    discussionLoadButton.setAttribute('aria-label', 'تعذر التحميل — حاول مرة أخرى');
+                    discussionLoadButton.title = 'تعذر التحميل — حاول مرة أخرى';
                 }
             } finally {
                 loadingDiscussionPage = false;
@@ -224,7 +228,8 @@
                 if (pageAfterId > lastSeenReplyId) lastSeenReplyId = pageAfterId;
                 pendingCommentStart = Number(page.dataset.commentStart || pendingCommentStart);
                 const count = pendingNewNodes.length;
-                newDiscussionIndicator.textContent = count + ' تعليقات وردود جديدة';
+                newDiscussionIndicator.setAttribute('aria-label', count + ' تعليقات وردود جديدة');
+                newDiscussionIndicator.title = count + ' تعليقات وردود جديدة';
                 newDiscussionIndicator.hidden = false;
             } catch (_) {
                 // Polling is opportunistic; the discussion remains usable if a request fails.
@@ -299,11 +304,13 @@
                 const active = action === 'like' ? Boolean(result.liked) : action === 'bookmark' ? Boolean(result.saved) : Boolean(result.following);
                 button.setAttribute('aria-pressed', active ? 'true' : 'false');
                 button.classList.toggle('is-active', active);
-                button.textContent = action === 'like'
+                const actionLabel = action === 'like'
                     ? (active ? 'إلغاء الإعجاب' : 'إعجاب')
                     : action === 'bookmark'
                         ? (active ? 'إزالة من المحفوظات' : 'حفظ')
                         : (active ? 'إلغاء المتابعة' : 'متابعة المنشور');
+                button.setAttribute('aria-label', actionLabel);
+                button.title = actionLabel;
             }
             const engagement = result.engagement || {};
             const targets = [
@@ -348,6 +355,11 @@
                 const label = button.querySelector('[data-reply-like-label]');
                 const count = button.querySelector('[data-reply-like-count]');
                 if (label instanceof HTMLElement) label.textContent = result.liked ? 'إلغاء الإعجاب' : 'إعجاب';
+                if (button instanceof HTMLButtonElement) {
+                    const likeLabel = result.liked ? 'إلغاء الإعجاب' : 'إعجاب';
+                    button.setAttribute('aria-label', likeLabel);
+                    button.title = likeLabel;
+                }
                 if (count instanceof HTMLElement) count.textContent = String(result.count);
             }
         } catch (_) {
