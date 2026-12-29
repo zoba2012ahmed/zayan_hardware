@@ -5,7 +5,7 @@
 - Refined touch target sizes, semantic active/disabled/focus states, compact action rows, search/composer layout, responsive spacing, and reduced-motion behavior in the existing issue-discussion stylesheet.
 - Preserved all existing form actions, CSRF fields, data hooks, POST routes, AJAX endpoints, role checks, pagination, polling, and non-JavaScript form behavior. No database/schema changes.
 - **Verification:** Source-level checks only; PHP lint, JavaScript syntax, browser interactions and local desktop/mobile acceptance remain pending. GitHub Actions were not triggered under the repository Actions budget policy.
-- **Branch:** `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; PR pending.
+- **Branch:** `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; draft PR #37 https://github.com/zoba2012ahmed/zayan_hardware/pull/37; not merged.
 
 ## 2026-12-27 — Fix PHP parse error in post details discussion
 - Removed the orphaned duplicate nested-reply form and unmatched PHP closing directives from `app/views/issues/show.php`. Reply cards continue to render through the existing `reply-card.php` partial, which remains the single owner of per-reply actions and nested-reply forms.
