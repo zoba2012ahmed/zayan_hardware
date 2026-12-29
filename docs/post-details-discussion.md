@@ -105,3 +105,12 @@ Focused source-contract checks are planned for owner-only outcomes, status histo
 - Delegated click handling means controls also work on cards inserted by the existing discussion pagination and polling flows.
 - The main post's structured edit workflow remains separate in this slice because it includes technical fields and media management.
 - PHP/JS lint, source regression checks and browser/mobile acceptance are pending.
+
+
+## Fixed comment/reply composer toolbar (2026-12-29)
+
+- Compact editors used by the post-detail comment composer, reply composer, and inline reply editor use an SVG smile button for emoji selection and an SVG paperclip button for attachments.
+- Emoji insertion uses the current caret/selection and the picker closes on outside click or Escape. The toggle exposes its expanded state to assistive technology.
+- Compact textareas have a fixed height and `resize:none`; overflow scrolls inside the field rather than expanding it or exposing the browser resize grip.
+- The native file field is visually hidden in compact mode and opened from the paperclip button. Existing preview, remove, token, and upload-limit behavior remains in place.
+- Runtime lint and desktop/mobile browser acceptance remain pending.
