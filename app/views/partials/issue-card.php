@@ -50,7 +50,7 @@ for ($i = 0; $i < 32; $i++) {
             (string) ($issue['model_code'] ?? $issue['model_commercial_name'] ?? $issue['device'] ?? ''));
         ?>
         <?php if ($deviceLabel !== '') : ?><span class="tag tech"><?= $e($deviceLabel) ?></span><?php endif; ?>
-        <p class="issue-card__excerpt" dir="auto"><?= $e($issue['excerpt']) ?></p>
+        <a class="issue-card__excerpt-link" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>" data-post-modal-link aria-label="عرض المنشور والتعليقات"><span class="issue-card__excerpt" dir="auto"><?= $e($issue['excerpt']) ?></span></a>
     </div>
 
     <?php if ($hasAudio) : ?>
@@ -70,9 +70,9 @@ for ($i = 0; $i < 32; $i++) {
         <span class="status<?= $solved ? ' status--solved' : '' ?>">
             <?= $solved ? 'تم الحل · ' : '' ?><?= $e(($issue['content_type'] ?? 'help_request') === 'help_request' ? ($issue['category'] ?? 'طلب مساعدة') : ($issue['type_label'] ?? 'منشور فني')) ?>
         </span>
-        <span class="issue-card__comments">
+        <a class="issue-card__comments" href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>#discussion" data-post-modal-link aria-label="فتح تعليقات المنشور">
             <svg class="icon icon--sm" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg>
             <?= (int) $issue['comments'] ?> تعليق
-        </span>
+        </a>
     </footer>
 </article>

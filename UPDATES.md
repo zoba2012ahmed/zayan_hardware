@@ -1,3 +1,11 @@
+## 2026-12-29 — Feed post details popup
+
+- The feed post excerpt and comment-count link now open the existing full post details experience in a responsive native dialog, rather than forcing navigation away from the community feed.
+- The popup uses a same-origin iframe to preserve the existing server-rendered discussion, AJAX pagination/polling, comment/reply composers, attachment and emoji controls, image viewer, and CSRF-protected actions without duplicating backend logic.
+- The embedded details view hides the surrounding site header/navigation while keeping the technical post and discussion usable. The modal supports a close button, Escape, backdrop dismissal, and full-screen mobile sizing.
+- Standalone /issues/{id} links remain unchanged. No route, database/schema, authorization, CSRF, or upload-policy changes.
+- Source-level assertions, JavaScript syntax, and owner-side desktop/mobile browser acceptance are pending. No GitHub Actions were triggered.
+
 ## 2026-12-29 — Fixed comment composer and icon toolbar
 
 - Replaced the emoji glyph trigger and paperclip glyph with consistent inline SVG smile and attachment icons.

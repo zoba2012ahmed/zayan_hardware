@@ -40,6 +40,26 @@
 
 ## 4. Active Tasks
 
+### POST-DETAIL-MODAL-001 — Open feed post details in a social-style modal
+
+- **ID:** POST-DETAIL-MODAL-001
+- **Title:** Open a post and its full discussion in a responsive popup from the feed
+- **Description:** Make the post text and comment-count entry points open the existing complete post-details experience in a focused modal over the community feed. Keep the standalone details URL available, and reuse the current server-rendered details page in a same-origin iframe so comments, replies, attachments, emoji, likes, edit/delete, moderation, polling, and CSRF-protected forms retain their existing behavior inside the popup.
+- **Priority:** P1
+- **State:** IN REVIEW
+- **Acceptance Criteria:**
+  - Clicking the post excerpt text or comment count opens a native accessible dialog; ordinary author/profile/audio interactions remain independent.
+  - The modal is centered and bounded on desktop and full-screen on narrow mobile screens, with a clear close control and Escape support.
+  - The existing details page loads inside the modal without duplicate site header/navigation; its full discussion, composer, media viewer, and existing controls remain available.
+  - Existing details URLs continue to work as standalone pages and links/forms inside the iframe remain in the popup context.
+  - Closing the modal stops its iframe activity; opening a different post loads the requested post without stale discussion state.
+  - No route, database, schema, authorization, CSRF, or upload-policy changes.
+- **Dependencies:** POST-DETAILS-FULL-001, POST-DETAILS-ICON-FIRST-UX-001, existing issue details page and social feed card.
+- **Affected Files:** app/views/partials/issue-card.php, app/views/feed/index.php, public/js/post-modal.js, public/css/issue-discussion.css, PLAN.md, UPDATES.md, docs/CURRENT_STATE.md, docs/post-details-discussion.md, AI_CONTEXT.md.
+- **Test Results:** Focused source-contract checks and JS syntax checks pending; PHP lint and owner-side desktop/mobile XAMPP browser acceptance pending. No database/schema changes; GitHub Actions not triggered.
+- **Commit/PR:** Branch feat/facebook-style-post-modal-20261229, based on feat/comment-composer-fixed-toolbar-20261229; PR creation pending.
+- **Implementation Notes:** The modal embeds the existing same-origin details route rather than duplicating its large PHP view or reimplementing its AJAX and security-sensitive interactions. The parent feed only owns modal open/close; all post actions remain served by the existing details application.
+
 ### COMMENT-COMPOSER-FIXED-TOOLBAR-001 — Fixed comment composer and icon toolbar
 
 - **ID:** COMMENT-COMPOSER-FIXED-TOOLBAR-001
@@ -880,5 +900,7 @@
 - PR #48 (audio recording/trimming): source was integrated on `integration/audio-feature-merge-20261103` as merge commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`. PR #51 merged the integration branch into `main` as `7437b190335dc4bffba3d6a542b0372a4e85dbca` on 2026-11-03. GitHub also marks source PR #48 merged through the second parent commit `ee66711032ebbf3dbc1d1ee2ecab25268a41f87b`.
 
 ## 12. Next Priority
+
+Next priority: owner-side desktop/mobile acceptance for POST-DETAIL-MODAL-001, including modal open/close, comment and reply interactions, attachment/emoji controls, and direct-link fallback.
 
 Next priority: owner-side PHP lint, JavaScript syntax validation, and desktop/mobile browser acceptance for POST-DETAILS-ICON-FIRST-UX-001. Keep PR #34 and the icon-first UX PR draft/unmerged until focused and runtime verification is complete.

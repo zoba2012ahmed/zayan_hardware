@@ -1,3 +1,9 @@
+## 2026-12-29 — Feed post details popup
+
+- Active branch: feat/facebook-style-post-modal-20261229, based on feat/comment-composer-fixed-toolbar-20261229; PR creation pending.
+- Feed excerpt text and comment count open the full existing issue-details route in a responsive same-origin iframe modal. Embedded page hides global header/navigation; all existing comments, replies, composer, media, AJAX and server-side security flows stay in the existing page.
+- Standalone detail URLs and server routes remain unchanged. No schema changes. Source/browser verification pending.
+
 ## 2026-12-29 — Fixed comment/reply composer
 
 - Active branch: `feat/comment-composer-fixed-toolbar-20261229`, stacked on `feat/facebook-style-post-interactions-20261229`; draft PR #39 https://github.com/zoba2012ahmed/zayan_hardware/pull/39; not merged.
