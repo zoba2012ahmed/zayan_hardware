@@ -394,3 +394,14 @@
 @media(prefers-reduced-motion:reduce){
   .issue-icon-button{transition:none}
 }
+
+.issue-menu__items a,.issue-menu__items button{display:flex;align-items:center;gap:.65rem}
+.issue-menu__items .ui-icon{width:1.05rem;height:1.05rem;flex:0 0 auto}
+.issue-sidebar__discussion-link{width:2.8rem;height:2.8rem;min-width:2.8rem;min-height:2.8rem;justify-self:stretch;display:grid;place-items:center;padding:0}
+.issue-action-dialog__form .issue-dialog-close{width:2.45rem;height:2.45rem;min-width:2.45rem;min-height:2.45rem}
+.reply-card__actions .reply-like-button{border:1px solid var(--color-border);background:var(--color-surface);color:var(--color-muted);font-size:.75rem}
+.reply-card__actions .reply-like-button.is-liked{border-color:var(--color-primary-border);background:var(--color-primary-soft);color:var(--color-primary)}
+.reply-outcome-form{gap:.45rem}
+.reply-outcome-form .issue-icon-button{width:2.25rem;height:2.25rem;min-width:2.25rem;min-height:2.25rem}
+.issue-action-dialog__form>.issue-icon-button{justify-self:end}
+.issue-dialog-actions{align-items:center}
