@@ -355,6 +355,11 @@
                 const label = button.querySelector('[data-reply-like-label]');
                 const count = button.querySelector('[data-reply-like-count]');
                 if (label instanceof HTMLElement) label.textContent = result.liked ? 'إلغاء الإعجاب' : 'إعجاب';
+                if (button instanceof HTMLButtonElement) {
+                    const likeLabel = result.liked ? 'إلغاء الإعجاب' : 'إعجاب';
+                    button.setAttribute('aria-label', likeLabel);
+                    button.title = likeLabel;
+                }
                 if (count instanceof HTMLElement) count.textContent = String(result.count);
             }
         } catch (_) {
