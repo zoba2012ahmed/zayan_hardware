@@ -57,8 +57,8 @@
   - Existing CSRF fields, POST endpoints, authorization boundaries, sort/search values, pagination selectors, and fallback form behavior are unchanged.
 - **Dependencies:** Existing post details branch `feat/post-details-full-experience-20261226`, inline SVG conventions and semantic UI tokens.
 - **Affected Files:** `app/views/issues/show.php`, `app/views/issues/reply-card.php`, `public/css/issue-discussion.css`, `public/js/issue-discussion.js`, `PLAN.md`, `UPDATES.md`, `docs/CURRENT_STATE.md`, `docs/post-details-discussion.md`, `docs/ui-ux-system.md`, `AI_CONTEXT.md`.
-- **Test Results:** Static source-contract review pending. PHP lint, JavaScript syntax, CSS validation, browser interaction and responsive XAMPP acceptance have not been run in the owner's environment.
-- **Commit/PR:** Branch `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; draft PR pending.
+- **Test Results:** 18/18 focused source-contract assertions passed (inline SVG helpers, action coverage, accessible names, AJAX SVG preservation, CSS brace balance, touch targets, focus/reduced-motion, and 12 PLAN sections). PHP lint, JavaScript syntax validation, and browser interaction/responsive XAMPP acceptance have not been run in the owner's environment.
+- **Commit/PR:** Branch `feat/post-details-icon-first-ux-20261229`, based on `feat/post-details-full-experience-20261226`; draft PR #37 https://github.com/zoba2012ahmed/zayan_hardware/pull/37; not merged.
 - **Implementation Notes:** Use local inline SVG only (no external icon font, emoji, or private-use glyphs). Keep visible text for content, headings, statuses, menu choices, form labels, validation and destructive explanations; icon-only applies to compact action controls, not information users need to understand.
 
 
@@ -809,6 +809,8 @@
 
 ## 10. Testing & Verification
 
+- **2026-12-29 icon-first post details:** 18/18 focused source-contract assertions passed. PHP lint, JavaScript syntax validation, browser interaction and responsive XAMPP acceptance remain pending; GitHub Actions not triggered.
+
 - **DB-SCHEMA-POST-001 (2026-12-27):** Forward-only, backup-gated schema update is recorded in the local experimental database. Owner verified 42 tables, 29 triggers, both schema-ledger entries, and updater dry-run PASS with no pending updates (exit 0). The focused forward-schema policy test passed 16/16 (exit 0). Disposable DB integration remains pending.
 - **POST-DETAILS-SHOW-PARSE-001 (2026-12-27):** Owner-side PHP lint exposed an orphaned duplicate reply-card fragment in `app/views/issues/show.php` (parse error at line 196). Removed the duplicate from the existing branch; the `reply-card.php` include and single comment composer remain. Pre-fix CLI boot, router and CSRF checks passed (45 routes; 2 allow-listed). Post-fix PHP lint and complete syntax sweep are pending.
 
@@ -821,6 +823,8 @@
 - CI usage policy: read `docs/github-actions-policy.md`; do not trigger repeated runs solely for documentation changes.
 
 ## 11. GitHub References
+
+- PR #37: https://github.com/zoba2012ahmed/zayan_hardware/pull/37 — draft icon-first post-details UX, stacked on PR #34; not merged.
 
 - Repository: https://github.com/abdelhamidzayansocial-wq/ZayanHardwareWebsite
 - Target main before synchronization: `7ec6c4844df85be07573e29e10debba557871880`.
