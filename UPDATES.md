@@ -1,3 +1,11 @@
+## 2026-12-29 — Social-feed interaction polish and inline reply editing
+
+- Refined post, engagement, and reply cards with consistent social-feed spacing, soft card separation, and touch-friendly action rows while retaining the existing Zayan Hardware design tokens.
+- Replaced the expanding reply-edit disclosure with an inline editor rendered at the original comment/reply body position. The edit action reveals the same-position editor; check submits through the existing POST endpoint and X cancels locally.
+- Kept the existing content editor, attachment support, CSRF token, endpoint, and server-side authorization/validation path. Delegated click handling supports replies inserted later by pagination or polling.
+- **Verification:** Not yet run: PHP lint, JavaScript syntax, focused source-contract checks, and browser/mobile acceptance. No database/schema changes and no GitHub Actions workflow triggered.
+- **Branch:** `feat/facebook-style-post-interactions-20261229`, based on `feat/post-details-icon-first-ux-20261229`; PR creation pending.
+
 ## 2026-12-29 — Icon-first post details and discussion UX
 
 - Replaced the primary post engagement actions (like, comment, share, bookmark, follow), Post ID copy, sort, search, pagination, comment/reply actions, image viewer controls and dialog actions with consistent inline SVG controls.
