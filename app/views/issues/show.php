@@ -247,7 +247,7 @@ foreach ($replies as $reply) {
         <dialog class="issue-action-dialog" id="reopen-issue-dialog" data-issue-dialog>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/reopen" class="issue-action-dialog__form">
                 <?= $csrf() ?>
-                <header><h2>إعادة فتح المشكلة</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
+                <header><h2>إعادة فتح المشكلة</h2><button type="button" class="issue-icon-button issue-dialog-close" data-close-dialog aria-label="إغلاق" title="إغلاق"><?= $issueIcon('x') ?></button></header>
                 <p class="muted">ستعود الحالة إلى «قيد المتابعة»، وسيظل الحل السابق محفوظًا في سجل المنشور.</p>
                 <label class="field"><span class="field__label">سبب إعادة الفتح (اختياري)</span><textarea class="field__input" name="reason" rows="3" maxlength="1000"></textarea></label>
                 <div class="issue-dialog-actions"><button type="button" class="issue-icon-button" data-close-dialog aria-label="إلغاء" title="إلغاء"><?= $issueIcon('x') ?></button><button type="submit" class="issue-icon-button issue-icon-button--primary" aria-label="إعادة الفتح" title="إعادة الفتح"><?= $issueIcon('history') ?></button></div>
@@ -256,7 +256,7 @@ foreach ($replies as $reply) {
         <dialog class="issue-action-dialog" id="delete-issue-dialog" data-issue-dialog>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/delete" class="issue-action-dialog__form">
                 <?= $csrf() ?>
-                <header><h2>حذف المنشور</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
+                <header><h2>حذف المنشور</h2><button type="button" class="issue-icon-button issue-dialog-close" data-close-dialog aria-label="إغلاق" title="إغلاق"><?= $issueIcon('x') ?></button></header>
                 <p>سيتم إخفاء المنشور مع الاحتفاظ بسجل التعليقات والحلول والمرفقات.</p>
                 <div class="issue-dialog-actions"><button type="button" class="issue-icon-button" data-close-dialog aria-label="إلغاء" title="إلغاء"><?= $issueIcon('x') ?></button><button type="submit" class="issue-icon-button issue-icon-button--danger" aria-label="تأكيد الحذف" title="تأكيد الحذف"><?= $issueIcon('trash') ?></button></div>
             </form>
@@ -265,7 +265,7 @@ foreach ($replies as $reply) {
         <dialog class="issue-action-dialog" id="report-issue-dialog" data-issue-dialog>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/report" class="issue-action-dialog__form">
                 <?= $csrf() ?>
-                <header><h2>الإبلاغ عن المنشور</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
+                <header><h2>الإبلاغ عن المنشور</h2><button type="button" class="issue-icon-button issue-dialog-close" data-close-dialog aria-label="إغلاق" title="إغلاق"><?= $issueIcon('x') ?></button></header>
                 <label class="field"><span class="field__label">سبب البلاغ</span><textarea class="field__input" name="reason" rows="4" minlength="5" maxlength="1000" required></textarea></label>
                 <button type="submit" class="issue-icon-button issue-icon-button--primary" aria-label="إرسال البلاغ" title="إرسال البلاغ"><?= $issueIcon('send') ?></button>
             </form>
