@@ -1,3 +1,10 @@
+## 2026-12-29 — Social-feed UX and inline reply editing
+
+- Active feature branch: `feat/facebook-style-post-interactions-20261229`, based on the icon-first post-details branch; not merged or deployed.
+- Post/engagement/reply card spacing and action rows have been refined. Own comments/replies now expose an inline editor in the original body location with check-to-submit and X-to-cancel controls.
+- Existing content editor, attachment controls, CSRF, edit endpoint, and server-side policy remain in use. Main post editing still uses its dedicated structured editor.
+- PHP/JS lint, focused regression checks, and owner desktop/mobile browser acceptance remain pending. No schema or database changes; Actions were not triggered.
+
 ## 2026-12-27 — Correct post-details PHP parse error
 - The owner's local PHP syntax sweep found an orphaned duplicate reply-card fragment in `app/views/issues/show.php`, producing an unmatched `endif` parse error at line 196.
 - Removed the duplicated 13-line fragment. The discussion feed still includes `reply-card.php` once, and the top-level comment composer remains once after the feed.
