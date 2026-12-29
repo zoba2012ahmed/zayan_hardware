@@ -28,7 +28,10 @@ $issueIcon = static function (string $name): string {
     'zoom-in' => "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4M11 8v6m-3-3h6\"/>",
     'zoom-out' => "<circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"m20 20-4-4M8 11h6\"/>",
     'chevron-left' => "<path d=\"m15 18-6-6 6-6\"/>",
-    'chevron-right' => "<path d=\"m9 18 6-6-6-6\"/>"
+    'chevron-right' => "<path d=\"m9 18 6-6-6-6\"/>",
+    'flag' => "<path d=\"M4 22V4\"/><path d=\"M4 4c5-4 11 4 16 0v12c-5 4-11-4-16 0\"/>",
+    'check-circle' => "<circle cx=\"12\" cy=\"12\" r=\"9\"/><path d=\"m8 12 2.5 2.5L16 9\"/>",
+    'file-edit' => "<path d=\"M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8Z\"/><path d=\"M14 2v6h6M8 15l5-5 3 3-5 5-3 1Z\"/>"
     ];
     return '<svg class="ui-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' . ($paths[$name] ?? '') . '</svg>';
 };
@@ -63,12 +66,12 @@ foreach ($replies as $reply) {
                 <summary class="issue-icon-button" aria-label="خيارات المنشور" title="خيارات المنشور"><?= $issueIcon('ellipsis') ?></summary>
                 <div class="issue-menu__items">
                     <?php if ($isOwner) : ?>
-                        <a href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit">تعديل المنشور</a>
-                        <?php if ($open) : ?><button type="button" data-open-dialog="close-issue-dialog">إنهاء النقاش</button><?php elseif ($resolved) : ?><button type="button" data-open-dialog="reopen-issue-dialog">إعادة فتح المشكلة</button><?php endif; ?>
-                        <button type="button" class="is-danger" data-open-dialog="delete-issue-dialog">حذف المنشور</button>
+                        <a href="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/edit"><?= $issueIcon('edit') ?><span>تعديل المنشور</span></a>
+                        <?php if ($open) : ?><button type="button" data-open-dialog="close-issue-dialog"><?= $issueIcon('check-circle') ?><span>إنهاء النقاش</span></button><?php elseif ($resolved) : ?><button type="button" data-open-dialog="reopen-issue-dialog"><?= $issueIcon('history') ?><span>إعادة فتح المشكلة</span></button><?php endif; ?>
+                        <button type="button" class="is-danger" data-open-dialog="delete-issue-dialog"><?= $issueIcon('trash') ?><span>حذف المنشور</span></button>
                     <?php else : ?>
-                        <button type="button" data-copy-issue-link>نسخ رابط المنشور</button>
-                        <button type="button" data-open-dialog="report-issue-dialog">الإبلاغ عن المنشور</button>
+                        <button type="button" data-copy-issue-link><?= $issueIcon('copy') ?><span>نسخ رابط المنشور</span></button>
+                        <button type="button" data-open-dialog="report-issue-dialog"><?= $issueIcon('flag') ?><span>الإبلاغ عن المنشور</span></button>
                     <?php endif; ?>
                 </div>
             </details>
@@ -228,7 +231,7 @@ foreach ($replies as $reply) {
         <dialog class="issue-action-dialog" id="close-issue-dialog" data-issue-dialog>
             <form method="post" action="<?= $e($baseUrl) ?>/issues/<?= (int) $issue['id'] ?>/close" class="issue-action-dialog__form" data-closure-form>
                 <?= $csrf() ?>
-                <header><h2>إنهاء النقاش</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
+                <header><h2>إنهاء النقاش</h2><button type="button" class="issue-icon-button issue-dialog-close" data-close-dialog aria-label="إغلاق" title="إغلاق"><?= $issueIcon('x') ?></button></header>
                 <fieldset class="issue-outcome-options">
                     <legend>نتيجة الإصلاح</legend>
                     <label><input type="radio" name="outcome" value="success" required> نجح الإصلاح</label>
@@ -238,7 +241,7 @@ foreach ($replies as $reply) {
                     <span class="field__label" data-outcome-label>اكتب الحل أو سبب تعثر الإصلاح</span>
                     <textarea class="field__input" name="outcome_text" rows="4" maxlength="5000" required data-outcome-text></textarea>
                 </label>
-                <button class="btn btn--primary" type="submit">تأكيد النتيجة</button>
+                <button class="issue-icon-button issue-icon-button--primary" type="submit" aria-label="تأكيد النتيجة" title="تأكيد النتيجة"><?= $issueIcon('check-circle') ?></button>
             </form>
         </dialog>
         <dialog class="issue-action-dialog" id="reopen-issue-dialog" data-issue-dialog>
@@ -247,7 +250,7 @@ foreach ($replies as $reply) {
                 <header><h2>إعادة فتح المشكلة</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
                 <p class="muted">ستعود الحالة إلى «قيد المتابعة»، وسيظل الحل السابق محفوظًا في سجل المنشور.</p>
                 <label class="field"><span class="field__label">سبب إعادة الفتح (اختياري)</span><textarea class="field__input" name="reason" rows="3" maxlength="1000"></textarea></label>
-                <div class="issue-dialog-actions"><button type="button" class="btn btn--secondary" data-close-dialog>إلغاء</button><button type="submit" class="btn btn--primary">إعادة الفتح</button></div>
+                <div class="issue-dialog-actions"><button type="button" class="issue-icon-button" data-close-dialog aria-label="إلغاء" title="إلغاء"><?= $issueIcon('x') ?></button><button type="submit" class="issue-icon-button issue-icon-button--primary" aria-label="إعادة الفتح" title="إعادة الفتح"><?= $issueIcon('history') ?></button></div>
             </form>
         </dialog>
         <dialog class="issue-action-dialog" id="delete-issue-dialog" data-issue-dialog>
@@ -255,7 +258,7 @@ foreach ($replies as $reply) {
                 <?= $csrf() ?>
                 <header><h2>حذف المنشور</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
                 <p>سيتم إخفاء المنشور مع الاحتفاظ بسجل التعليقات والحلول والمرفقات.</p>
-                <div class="issue-dialog-actions"><button type="button" class="btn btn--secondary" data-close-dialog>إلغاء</button><button type="submit" class="btn btn--danger">تأكيد الحذف</button></div>
+                <div class="issue-dialog-actions"><button type="button" class="issue-icon-button" data-close-dialog aria-label="إلغاء" title="إلغاء"><?= $issueIcon('x') ?></button><button type="submit" class="issue-icon-button issue-icon-button--danger" aria-label="تأكيد الحذف" title="تأكيد الحذف"><?= $issueIcon('trash') ?></button></div>
             </form>
         </dialog>
     <?php else : ?>
@@ -264,7 +267,7 @@ foreach ($replies as $reply) {
                 <?= $csrf() ?>
                 <header><h2>الإبلاغ عن المنشور</h2><button type="button" class="issue-dialog-close" data-close-dialog aria-label="إغلاق">×</button></header>
                 <label class="field"><span class="field__label">سبب البلاغ</span><textarea class="field__input" name="reason" rows="4" minlength="5" maxlength="1000" required></textarea></label>
-                <button type="submit" class="btn btn--primary">إرسال البلاغ</button>
+                <button type="submit" class="issue-icon-button issue-icon-button--primary" aria-label="إرسال البلاغ" title="إرسال البلاغ"><?= $issueIcon('send') ?></button>
             </form>
         </dialog>
     <?php endif; ?>
@@ -326,6 +329,6 @@ foreach ($replies as $reply) {
                 <p class="muted">لا توجد تغييرات مسجلة على الحالة حتى الآن.</p>
             <?php endif; ?>
         </section>
-        <a class="issue-sidebar__discussion-link" href="#discussion">الانتقال إلى النقاش ↓</a>
+        <a class="issue-sidebar__discussion-link issue-icon-button" href="#discussion" aria-label="الانتقال إلى النقاش" title="الانتقال إلى النقاش"><?= $issueIcon('message') ?></a>
     </aside>
 </div>
